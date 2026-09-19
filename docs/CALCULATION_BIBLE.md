@@ -1,41 +1,152 @@
 # Astrotalk Master Calculation Bible (v1.0.0)
 
-> **Execution Directive for AI Agents**: This document is the single source of truth for all Vedic astronomical, astrological, and predictive algorithms in Astrotalk. No LLM may guess or compute astronomical coordinates; all computations must originate from the deterministic C++ / WASM / TS ephemeris engine documented herein.
+> **Golden Architectural Axioms**:
+> 1. **LLM should NEVER calculate.**
+> 2. **RAG should NEVER be the source of numerical truth.**
+> 3. **Rule Engine should NEVER invent rules.**
+> 4. **Calculation Engine should NEVER interpret.**
+> 5. **Every interpretation MUST point backwards to calculations + rules + sources.**
 
 ---
 
-## Architecture Overview
+## 1. System Architecture & Information Pipeline
 
 ```
-                      +-----------------------------+
-                      |   Birth Input Parameters    |
-                      | (Date, Time, Lat, Lon, TZ)  |
-                      +--------------+--------------+
-                                     |
-                                     v
-                      +-----------------------------+
-                      | Layer 1: Astronomical Core  |
-                      |  (JD, Lahiri, Sidereal Lg)  |
-                      +--------------+--------------+
-                                     |
-                                     v
-                      +-----------------------------+
-                      | Layer 2: Parashari Math Engine|
-                      | (Rashi, Nakshatra, Bhavas)  |
-                      +--------------+--------------+
-                                     |
-     +-------------------------------+-------------------------------+
-     |                               |                               |
-     v                               v                               v
-+----+--------------------+   +------+-------------------+   +-------+--------------------+
-| Module Group A: Vargas  |   | Module Group B: Dashas   |   | Module Group C: Doshas     |
-| (D1, D9, D10..D60)      |   | (Vimshottari, Ashtottari)|   | (Manglik + Bhanga, Sade Sati)|
-+-------------------------+   +--------------------------+   +----------------------------+
+BIRTH DATA (Date, Local Time, Lat, Lon, TZ)
+                     │
+                     ▼
+             ┌──────────────┐
+             │ EPHEMERIS    │ (Swiss Ephemeris / WASM / C++)
+             │ ENGINE       │
+             └──────┬───────┘
+                    │
+                    ▼
+             PLANETARY FACTS (Julian Day, Sidereal Longitudes)
+                    │
+          ┌─────────┼─────────┐
+          ▼         ▼         ▼
+       RASHI     NAKSHATRA   LAGNA
+          │         │         │
+          └─────────┼─────────┘
+                    ▼
+             DERIVED FACTS
+                    │
+       ┌────────────┼────────────┐
+       ▼            ▼            ▼
+     DASHA        DRISHTI      VARGA (D1..D60)
+       │            │            │
+       └────────────┼────────────┘
+                    ▼
+               RULE ENGINE (Deterministic Matches)
+                    │
+                    ▼
+              EVIDENCE GRAPH (FactChecker + Provenance)
+                    │
+                    ▼
+              LLM SYNTHESIS (Natural Language Polish Only)
+                    │
+                    ▼
+             EXPLAINABLE ANSWER + [PROV-AUDIT-LINK]
 ```
 
 ---
 
-## Master Checklist of 100+ Calculation Modules
+## 2. Convention Registry Schema
+
+Because Jyotish traditions differ across schools (e.g. Rahu/Ketu True vs Mean Nodes, Whole-Sign vs Placidus Houses, Amanta vs Purnimanta Panchanga), Astrotalk enforces a **Convention Registry** attached to every single chart calculation:
+
+```json
+{
+  "calculationStandard": {
+    "ayanamsa": "LAHIRI",
+    "nodeType": "TRUE",
+    "houseSystem": "WHOLE_SIGN",
+    "dashaSystem": "VIMSHOTTARI",
+    "aspectSystem": "PARASHARI",
+    "vargaConvention": "PARASHARI_STANDARD",
+    "panchangaMonth": "AMANTA"
+  }
+}
+```
+
+Every derived result item stores provenance:
+```json
+{
+  "value": "Purva Phalguni",
+  "convention": "NAKSHATRA_27_LAHIRI_V1",
+  "engineVersion": "1.0.0",
+  "sourceRefs": ["BPHS Ch. 3 Sloka 12"],
+  "inputs": { "longitude": 133.814396 },
+  "formula": "floor(longitude / 13.333333)"
+}
+```
+
+---
+
+## 3. Mathematical Foundations & Canonical Formulas
+
+### 3.1 Local Birth Time to UTC
+$$UTC = \text{LocalTime} - \text{UTCOffset}$$
+DST-aware timezone resolution via IANA timezone database (e.g., `Asia/Kolkata` = $+05:30$).
+
+### 3.2 Astronomical Julian Day ($JD_{\text{UT}}$)
+For Gregorian calendar ($Y, M, D$):
+$$a = \left\lfloor\frac{14-M}{12}\right\rfloor, \quad y = Y + 4800 - a, \quad m = M + 12a - 3$$
+$$JD_0 = D + \left\lfloor\frac{153m+2}{5}\right\rfloor + 365y + \left\lfloor\frac{y}{4}\right\rfloor - \left\lfloor\frac{y}{100}\right\rfloor + \left\lfloor\frac{y}{400}\right\rfloor - 32045$$
+$$JD_{\text{UT}} = JD_0 + \frac{\text{hour} + \text{minute}/60 + \text{second}/3600 - 12}{24}$$
+
+### 3.3 Chitrapaksha Lahiri Ayanamsha & Sidereal Conversion
+$$\lambda_{\text{sidereal}} = (\lambda_{\text{tropical}} - Ayanamsa) \pmod{360^{\circ}}$$
+*Ayanamsha at $J2000.0 = 23.85709167^{\circ}$ with precession $50.290966"/\text{year}$.*
+
+### 3.4 Rashi Calculation
+$$RashiIndex = \left\lfloor\frac{\lambda_{\text{sidereal}}}{30^{\circ}}\right\rfloor \in [0, 11]$$
+$$\lambda_{\text{rashi}} = \lambda_{\text{sidereal}} \bmod 30^{\circ}$$
+
+### 3.5 Nakshatra & Pada Calculation
+$$NakshatraIndex = \left\lfloor\frac{\lambda_{\text{sidereal}}}{13^{\circ} 20'}\right\rfloor = \left\lfloor\frac{\lambda_{\text{sidereal}}}{13.333333333333334^{\circ}}\right\rfloor \in [0, 26]$$
+$$NakshatraRelative = \lambda_{\text{sidereal}} \bmod 13.333333333333334^{\circ}$$
+$$Pada = \left\lfloor\frac{NakshatraRelative}{3.3333333333333335^{\circ}}\right\rfloor + 1 \in [1, 4]$$
+
+### 3.6 Lagna (Sidereal Ascendant)
+$$Lagna = \text{Ecliptic longitude of eastern horizon} = \text{RAMC} + \text{Local Sidereal Time corrections} - \text{Ayanamsa}$$
+Whole Sign House Mapping:
+$$HouseIndex = ((SignIndex - LagnaSignIndex + 12) \bmod 12) + 1 \in [1, 12]$$
+
+### 3.7 Vimshottari Dasha & Sub-Periods
+Total Cycle = $120\text{ Solar Years}$.
+Sequence & Years: Ketu (7), Venus (20), Sun (6), Moon (10), Mars (7), Rahu (18), Jupiter (16), Saturn (19), Mercury (17).
+
+Remaining Dasha of Birth Nakshatra Lord:
+$$p = \frac{NakshatraRelative}{13^{\circ} 20'}, \quad r = 1 - p, \quad RemainingYears = r \times FullDashaYears$$
+
+Antardasha ($AD$) of planet $B$ in Mahadasha ($MD$) of planet $A$:
+$$AD_{\text{years}} = \frac{MD_{\text{years}} \times B_{\text{years}}}{120}$$
+
+Pratyantardasha ($PD$) of planet $C$ in $AD$:
+$$PD_{\text{years}} = \frac{AD_{\text{years}} \times C_{\text{years}}}{120}$$
+
+### 3.8 Panchanga Determinants
+1. **Tithi**:
+   $$ elongation = (\lambda_{\text{Moon}} - \lambda_{\text{Sun}}) \pmod{360^{\circ}}$$
+   $$TithiIndex = \left\lfloor\frac{elongation}{12^{\circ}}\right\rfloor + 1 \in [1, 30]$$
+2. **Yoga**:
+   $$sum = (\lambda_{\text{Sun}} + \lambda_{\text{Moon}}) \pmod{360^{\circ}}$$
+   $$YogaIndex = \left\lfloor\frac{sum}{13.333333333333334^{\circ}}\right\rfloor + 1 \in [1, 27]$$
+3. **Karana (Half-Tithi)**:
+   $$KaranaIndex = \left\lfloor\frac{elongation}{6^{\circ}}\right\rfloor + 1 \in [1, 60]$$
+
+---
+
+## 4. Boundary Root-Finding Engine Spec (Brent's Method)
+
+For precise event timestamps (Tithi end time, Nakshatra transition, Dasha boundary), Astrotalk uses numerical root-finding on continuous astronomical functions:
+$$f(t) = \text{TargetAngle} - \text{ActualAngle}(t) = 0$$
+Using **Brent's Method** (combining bisection, secant, and inverse quadratic interpolation) over the interval $[t_0, t_0 + 24\text{h}]$, solving to a precision of $\pm 0.1\text{ second}$.
+
+---
+
+## 5. Master Checklist of 100+ Calculation Modules
 
 ### Phase 1: Astronomical & Ephemeris Core (Modules 1 - 15)
 - [x] **MOD-001**: Julian Day Number (UT1/TDB) Calculation
@@ -162,40 +273,11 @@
 
 ---
 
-## Detailed Specification Format Example
+## 6. Audit Verification & Test Execution
 
-### Module MOD-043: Kuja Dosha Bhanga (Manglik Cancellation Engine)
-
-```yaml
-id: MOD-043
-name: Kuja Dosha Bhanga Evaluator
-category: Doshas
-purpose: Evaluate classical Parashari exemptions that neutralize Kuja/Manglik Dosha
-inputs:
-  mars: PlanetPosition
-  lagna: LagnaPosition
-  allPlanets: PlanetPosition[]
-outputs:
-  isManglik: boolean
-  hasDoshaPlacement: boolean
-  isCancelled: boolean
-  cancellationReason: string | undefined
-  reason: string
-  factors: string[]
-classical_source_refs:
-  - BPHS Chapter 20 (Kuja Dosha Fundamentals)
-  - Muhurta Chintamani (Astage cha vrishabhe dhane...)
-  - Devakeralam / Chandra Kala Nadi
-invariants:
-  - If mars.house is in [1, 4, 7, 8, 12] AND mars.rashi is Taurus in House 8 => isCancelled MUST be true and isManglik MUST be false.
-  - If lagna.rashi is Cancer or Leo => isCancelled MUST be true (Yogakaraka Mars).
-  - If Jupiter aspects Mars => isCancelled MUST be true.
-test_fixtures:
-  - fixture_id: Golden-001-Sarthak
-    dob: "2005-11-27T04:00:00+05:30"
-    pob: "Amethi, UP"
-    expected_result:
-      isManglik: false
-      isCancelled: true
-      cancellationReason: "Mars in 8th house in Vrishabha cancels Kuja Dosha (\"Astage cha vrishabhe dhane\")."
+Run full test suite:
+```bash
+npx tsc --noEmit
+npm run test
 ```
+
