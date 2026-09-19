@@ -120,16 +120,16 @@ function ClerkAuthSection({
           <SignInButton mode="modal">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/40 text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 text-amber-200 border border-amber-500/30 hover:border-amber-400 text-xs font-semibold shadow-xs transition-all cursor-pointer"
             >
-              <LogIn size={13} />
+              <LogIn size={13} className="text-amber-400" />
               <span>Log In</span>
             </button>
           </SignInButton>
           <SignUpButton mode="modal">
             <button
               type="button"
-              className="hidden md:inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-xs font-bold shadow-md shadow-amber-500/25 transition-all cursor-pointer"
             >
               <span>Sign Up</span>
             </button>
@@ -173,14 +173,14 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#070d1a]/90 backdrop-blur-md border-b border-cyan-500/20 shadow-lg">
+    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-amber-500/20 shadow-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo & Name: ASTROGURU */}
         <div
           onClick={() => onNavigate({ page: "landing" })}
           className="flex items-center gap-2.5 cursor-pointer select-none group shrink-0"
         >
-          <div className="w-10 h-10 rounded-full shadow-sm overflow-hidden flex-shrink-0 border-2 border-cyan-500/40 group-hover:border-cyan-400 transition-colors">
+          <div className="w-10 h-10 rounded-full shadow-md overflow-hidden flex-shrink-0 border-2 border-amber-500/40 group-hover:border-amber-300 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.2)]">
             <img src="/logo.png" alt="AstroGuru Logo" className="w-full h-full object-cover" />
           </div>
           <div>
@@ -188,16 +188,16 @@ export default function Navbar({
               <span className="font-sacred text-base sm:text-lg font-bold tracking-wider text-white">
                 ASTROGURU
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-orange-500 shadow-xs shadow-orange-500" />
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-xs shadow-amber-400 animate-pulse" />
             </div>
-            <span className="text-[10px] text-cyan-400/80 tracking-wide block -mt-1 font-display">
+            <span className="text-[10px] text-amber-300/80 tracking-wide block -mt-1 font-display font-medium">
               Vedic Guidance & Living Counsel
             </span>
           </div>
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/80 p-1 rounded-full border border-slate-800">
+        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/90 p-1 rounded-full border border-amber-500/20 shadow-inner">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item.route);
@@ -209,11 +209,11 @@ export default function Navbar({
                 onClick={() => onNavigate(item.route)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   active
-                    ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800"
+                    ? "bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 text-slate-950 font-bold shadow-md shadow-amber-500/20 border border-amber-300/40"
+                    : "text-slate-300 hover:text-amber-200 hover:bg-slate-800/80"
                 }`}
               >
-                <Icon size={13} />
+                <Icon size={13} className={active ? "text-slate-950" : "text-amber-400/80"} />
                 <span>{item.label}</span>
               </button>
             );
@@ -228,10 +228,10 @@ export default function Navbar({
               id="nav-setup-birth-details"
               type="button"
               onClick={onOpenOnboarding}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-orange-500/20 to-amber-500/20 border border-orange-500/50 hover:border-orange-400 text-xs font-bold text-orange-300 shadow-xs animate-pulse transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/50 hover:border-amber-300 text-xs font-bold text-amber-200 shadow-xs animate-pulse transition-all cursor-pointer"
               title="Set your birth details for accurate Kundli"
             >
-              <Sparkles size={13} className="text-orange-400" />
+              <Sparkles size={13} className="text-amber-400" />
               <span>Setup Kundli</span>
             </button>
           )}
@@ -247,12 +247,12 @@ export default function Navbar({
               id="nav-orchestrator-btn"
               type="button"
               onClick={onOpenOrchestrator}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-amber-500/50 hover:border-amber-400 text-xs font-bold text-amber-300 shadow-xs transition-all cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-amber-500/40 hover:border-amber-300 text-xs font-bold text-amber-300 shadow-xs transition-all cursor-pointer"
               title="Inspect AI Orchestrator, Quota Pools & Evidence Pipeline"
             >
               <Cpu size={14} className="text-amber-400 animate-pulse" />
               <span className="hidden md:inline">AI Router</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 font-mono text-[10px] text-amber-200">
+              <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 font-mono text-[10px] text-amber-200 border border-amber-500/30">
                 {aiCredits} cr
               </span>
             </button>
@@ -265,12 +265,12 @@ export default function Navbar({
             onClick={onOpenProfile}
             className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
               currentRoute.page === "profile"
-                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white border-orange-400"
-                : "bg-slate-900/80 border-slate-800 hover:border-cyan-500/40 text-slate-200"
+                ? "bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold border-amber-300 shadow-md"
+                : "bg-slate-900/80 border-slate-800 hover:border-amber-500/40 text-slate-200"
             }`}
             title="My Account & Saved Charts"
           >
-            <User size={14} className={currentRoute.page === "profile" ? "text-white" : "text-cyan-400"} />
+            <User size={14} className={currentRoute.page === "profile" ? "text-slate-950" : "text-amber-400"} />
             <span className="hidden sm:inline truncate max-w-[80px]">
               {userProfile.displayName ? userProfile.displayName.split(" ")[0] : "Profile"}
             </span>
@@ -281,14 +281,14 @@ export default function Navbar({
             id="nav-wallet-btn"
             type="button"
             onClick={onOpenWallet}
-            className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-full bg-gradient-to-r from-slate-900 to-cyan-950 border border-cyan-500/40 hover:border-cyan-400 shadow-xs transition-all cursor-pointer group"
+            className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-full bg-slate-900/90 border border-amber-500/30 hover:border-amber-400/70 shadow-xs transition-all cursor-pointer group"
           >
-            <Wallet size={14} className="text-cyan-400 group-hover:scale-110 transition-transform" />
+            <Wallet size={14} className="text-amber-400 group-hover:scale-110 transition-transform" />
             <div className="flex flex-col items-start leading-none">
-              <span className="text-[10px] font-bold text-cyan-400">F: {freeCredits.toFixed(0)}</span>
+              <span className="text-[10px] font-bold text-amber-300">F: {freeCredits.toFixed(0)}</span>
               <span className="text-[10px] font-bold text-orange-400">P: {paidCredits.toFixed(0)}</span>
             </div>
-            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-orange-500 to-amber-600 text-white text-[11px] font-bold flex items-center justify-center shadow-xs">
+            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
               +
             </span>
           </button>

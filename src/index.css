@@ -1,22 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* Dark Cosmic Theme Colors */
-  --bg-space: #070d1a;
-  --bg-card: rgba(13, 22, 42, 0.75);
-  --bg-card-hover: rgba(18, 30, 58, 0.85);
-  --bg-surface: #0b1528;
+  /* Dark Cosmic Gold Theme Colors */
+  --bg-space: #060913;
+  --bg-card: rgba(14, 20, 38, 0.85);
+  --bg-card-hover: rgba(22, 30, 56, 0.95);
+  --bg-surface: #0d1326;
   
-  --border-cosmic: rgba(6, 182, 212, 0.2);
-  --border-cosmic-bright: rgba(6, 182, 212, 0.5);
-  --border-glow: rgba(249, 115, 22, 0.3);
+  --border-cosmic: rgba(245, 158, 11, 0.25);
+  --border-cosmic-bright: rgba(245, 158, 11, 0.55);
+  --border-glow: rgba(245, 158, 11, 0.4);
 
-  --accent-teal: #06b6d4;
-  --accent-teal-light: #22d3ee;
-  --accent-orange: #f97316;
-  --accent-orange-light: #fb923c;
-  --accent-purple: #8b5cf6;
   --accent-gold: #f59e0b;
+  --accent-gold-light: #fcd34d;
+  --accent-orange: #f97316;
+  --accent-purple: #a855f7;
 
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
@@ -28,8 +26,8 @@ body {
   color: var(--text-main);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-image: 
-    radial-gradient(ellipse 80% 60% at 50% -20%, rgba(6, 182, 212, 0.15), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(139, 92, 246, 0.12), transparent 70%);
+    radial-gradient(ellipse 80% 60% at 50% -20%, rgba(245, 158, 11, 0.12), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(168, 85, 247, 0.1), transparent 70%);
   background-attachment: fixed;
   min-height: 100vh;
   -webkit-tap-highlight-color: transparent;
@@ -49,22 +47,22 @@ body {
 /* Glassmorphic Cosmic Card */
 .card-cosmic {
   background: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-cosmic);
   border-radius: 1.25rem;
-  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4), 0 0 15px rgba(6, 182, 212, 0.05);
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 158, 11, 0.08);
   transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .card-cosmic:hover {
   background: var(--bg-card-hover);
   border-color: var(--border-cosmic-bright);
-  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), 0 0 20px rgba(6, 182, 212, 0.15);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.7), 0 0 30px rgba(245, 158, 11, 0.2);
   transform: translateY(-2px);
 }
 
-/* Glowing Primary CTA Button (Saffron Orange) */
+/* Glowing Primary CTA Button (Gold / Saffron Gradient) */
 .btn-cosmic-primary {
   display: inline-flex;
   align-items: center;
@@ -72,18 +70,18 @@ body {
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
-  font-weight: 600;
-  color: #ffffff;
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-  border: 1px solid rgba(253, 186, 116, 0.4);
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  font-weight: 700;
+  color: #090d16;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+  border: 1px solid rgba(254, 243, 199, 0.5);
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
   transition: all 200ms ease;
   cursor: pointer;
 }
 
 .btn-cosmic-primary:hover {
-  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
-  box-shadow: 0 0 28px rgba(249, 115, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+  box-shadow: 0 0 32px rgba(245, 158, 11, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transform: translateY(-2px);
 }
 
@@ -91,7 +89,7 @@ body {
   transform: translateY(1px);
 }
 
-/* Cyan/Teal Secondary Outline Button */
+/* Cosmic Gold Secondary Outline Button */
 .btn-cosmic-teal {
   display: inline-flex;
   align-items: center;
@@ -100,32 +98,33 @@ body {
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
   font-weight: 600;
-  color: var(--accent-teal-light);
-  background: rgba(6, 182, 212, 0.1);
-  border: 1px solid var(--border-cosmic-bright);
-  box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  box-shadow: 0 0 16px rgba(245, 158, 11, 0.15);
   transition: all 200ms ease;
   cursor: pointer;
 }
 
 .btn-cosmic-teal:hover {
-  background: rgba(6, 182, 212, 0.2);
-  border-color: var(--accent-teal);
-  box-shadow: 0 0 25px rgba(6, 182, 212, 0.3);
+  background: rgba(245, 158, 11, 0.22);
+  border-color: #f59e0b;
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
+  color: #ffffff;
   transform: translateY(-2px);
 }
 
 /* Glowing text utilities */
 .glow-teal {
-  text-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+  text-shadow: 0 0 14px rgba(245, 158, 11, 0.6);
 }
 
 .glow-orange {
-  text-shadow: 0 0 12px rgba(249, 115, 22, 0.6);
+  text-shadow: 0 0 14px rgba(249, 115, 22, 0.6);
 }
 
 .glow-gold {
-  text-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+  text-shadow: 0 0 16px rgba(245, 158, 11, 0.7);
 }
 
 /* Custom Cosmic Divider */
