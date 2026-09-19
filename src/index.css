@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+:root {
+  /* Dark Cosmic Theme Colors */
+  --bg-space: #070d1a;
+  --bg-card: rgba(13, 22, 42, 0.75);
+  --bg-card-hover: rgba(18, 30, 58, 0.85);
+  --bg-surface: #0b1528;
+  
+  --border-cosmic: rgba(6, 182, 212, 0.2);
+  --border-cosmic-bright: rgba(6, 182, 212, 0.5);
+  --border-glow: rgba(249, 115, 22, 0.3);
+
+  --accent-teal: #06b6d4;
+  --accent-teal-light: #22d3ee;
+  --accent-orange: #f97316;
+  --accent-orange-light: #fb923c;
+  --accent-purple: #8b5cf6;
+  --accent-gold: #f59e0b;
+
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+}
+
+body {
+  background-color: var(--bg-space);
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-image: 
+    radial-gradient(ellipse 80% 60% at 50% -20%, rgba(6, 182, 212, 0.15), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(139, 92, 246, 0.12), transparent 70%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-feature-settings: "ss01";
+  letter-spacing: -0.01em;
+}
+
+.font-sacred {
+  font-family: 'Cinzel', serif;
+}
+
+/* Glassmorphic Cosmic Card */
+.card-cosmic {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-cosmic);
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4), 0 0 15px rgba(6, 182, 212, 0.05);
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-cosmic:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-cosmic-bright);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), 0 0 20px rgba(6, 182, 212, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Glowing Primary CTA Button (Saffron Orange) */
+.btn-cosmic-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  border: 1px solid rgba(253, 186, 116, 0.4);
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: all 200ms ease;
+  cursor: pointer;
+}
+
+.btn-cosmic-primary:hover {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+  box-shadow: 0 0 28px rgba(249, 115, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-cosmic-primary:active {
+  transform: translateY(1px);
+}
+
+/* Cyan/Teal Secondary Outline Button */
+.btn-cosmic-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: var(--accent-teal-light);
+  background: rgba(6, 182, 212, 0.1);
+  border: 1px solid var(--border-cosmic-bright);
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+  transition: all 200ms ease;
+  cursor: pointer;
+}
+
+.btn-cosmic-teal:hover {
+  background: rgba(6, 182, 212, 0.2);
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 25px rgba(6, 182, 212, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Glowing text utilities */
+.glow-teal {
+  text-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+}
+
+.glow-orange {
+  text-shadow: 0 0 12px rgba(249, 115, 22, 0.6);
+}
+
+.glow-gold {
+  text-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+}
+
+/* Custom Cosmic Divider */
+.rule-cosmic {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-muted);
+}
+
+.rule-cosmic::before, .rule-cosmic::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border-cosmic-bright), transparent);
+}
+
+.rule-diamond {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--accent-teal);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px var(--accent-teal);
+}
+
+/* Pulse animation for live calls/status */
+@keyframes pulse-teal {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(6, 182, 212, 0); }
+}
+
+.pulse-teal {
+  animation: pulse-teal 2s ease-out infinite;
+}
+
+/* Card paper / Cosmic Parchment compatibility */
+.card-paper {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-cosmic);
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4);
+  color: var(--text-main);
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-cosmic-bright);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), 0 0 20px rgba(6, 182, 212, 0.15);
+  transform: translateY(-2px);
+}
+
+/* Saffron Button (Standard across Astroguru) */
+.btn-saffron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  border: 1px solid rgba(253, 186, 116, 0.4);
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: all 200ms ease;
+  cursor: pointer;
+}
+
+.btn-saffron:hover {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+  box-shadow: 0 0 28px rgba(249, 115, 22, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: var(--accent-teal-light);
+  background: rgba(6, 182, 212, 0.1);
+  border: 1px solid var(--border-cosmic-bright);
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+  transition: all 200ms ease;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  background: rgba(6, 182, 212, 0.2);
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 25px rgba(6, 182, 212, 0.3);
+  transform: translateY(-2px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

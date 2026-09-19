@@ -1,0 +1,31 @@
+node_modules/
+build/
+dist/
+.next/
+coverage/
+.DS_Store
+*.log
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# ⚠️ SENSITIVE — Payment keys & secrets (NEVER commit these)
+rzp-key.csv
+*.csv
+*-key.csv
+*-keys.csv
+*-secret.csv
+
+# Build caches
+*.tsbuildinfo
+
+# Keep example only
+!.env.example
+
+# Test files (not for production)
+test_*.ts
+test_*.cjs
+test_*.mjs
+browser-test.mjs

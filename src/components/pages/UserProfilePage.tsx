@@ -1,0 +1,538 @@
+import React, { useState, useEffect } from "react";
+import {
+  User,
+  Calendar,
+  Clock,
+  MapPin,
+  Sparkles,
+  Wallet,
+  Phone,
+  MessageSquare,
+  Plus,
+  Trash2,
+  ExternalLink,
+  ShieldCheck,
+  CreditCard,
+  History,
+  CheckCircle2,
+} from "lucide-react";
+import type { PageRoute, UserProfile, SavedKundli, PastSessionLog } from "../../types";
+import { updateSEO } from "../../lib/seo";
+
+interface UserProfilePageProps {
+  initialTab?: "details" | "charts" | "history" | "ledger";
+  userProfile: UserProfile;
+  freeCredits: number;
+  paidCredits: number;
+  onUpdateProfile: (profile: UserProfile) => void;
+  onOpenWallet: () => void;
+  onNavigate: (route: PageRoute) => void;
+}
+
+export const UserProfilePage: React.FC<UserProfilePageProps> = ({
+  initialTab = "details",
+  userProfile,
+  freeCredits,
+  paidCredits,
+  onUpdateProfile,
+  onOpenWallet,
+  onNavigate,
+}) => {
+  const [activeTab, setActiveTab] = useState<"details" | "charts" | "history" | "ledger">(initialTab);
+
+  // Profile Form state
+  const [displayName, setDisplayName] = useState(userProfile.displayName || "");
+  const [gender, setGender] = useState<"male" | "female" | "other">(userProfile.gender || "male");
+  const [birthDate, setBirthDate] = useState(userProfile.birthDate || "");
+  const [birthTime, setBirthTime] = useState(userProfile.birthTime || "12:00");
+  const [birthPlace, setBirthPlace] = useState(userProfile.birthPlace || "");
+  const [savedSuccess, setSavedSuccess] = useState(false);
+
+  // Saved Kundlis state
+  const [savedKundlis, setSavedKundlis] = useState<SavedKundli[]>([
+    {
+      id: "chart_1",
+      relation: "Self",
+      name: userProfile.displayName || "Astro Seeker",
+      gender: userProfile.gender || "male",
+      dob: userProfile.birthDate || "1998-05-15",
+      tob: userProfile.birthTime || "14:30",
+      pob: userProfile.birthPlace || "New Delhi, India",
+      moonSign: "Simha",
+      lagna: "Kanya",
+      savedAt: "2026-02-10",
+    },
+    {
+      id: "chart_2",
+      relation: "Spouse",
+      name: "Pooja Sharma",
+      gender: "female",
+      dob: "2000-08-22",
+      tob: "09:15",
+      pob: "Jaipur, Rajasthan",
+      moonSign: "Vrishabha",
+      lagna: "Tula",
+      savedAt: "2026-02-18",
+    },
+  ]);
+
+  // Past Sessions log
+  const pastSessions: PastSessionLog[] = [
+    {
+      id: "sess_1",
+      type: "call",
+      counsellorName: "Pratyuksha Trivedi",
+      counsellorSlug: "pratyuksha",
+      counsellorPortrait: "/portraits/pratyuksha.png",
+      date: "Yesterday, 04:30 PM",
+      durationMinutes: 5,
+      amountCharged: 325,
+      status: "completed",
+    },
+    {
+      id: "sess_2",
+      type: "chat",
+      counsellorName: "Pt. Devrajit Sharma",
+      counsellorSlug: "devrajit",
+      counsellorPortrait: "/portraits/devrajit.png",
+      date: "02 Mar 2026, 11:20 AM",
+      durationMinutes: 4,
+      amountCharged: 232,
+      status: "completed",
+    },
+  ];
+
+  // Ledger history
+  const ledgerHistory = [
+    {
+      id: "tx_101",
+      type: "Recharge",
+      date: "05 Mar 2026",
+      amount: "+ ₹500",
+      paymentMethod: "Razorpay UPI",
+      status: "Successful",
+      bonus: "₹100 Extra",
+    },
+    {
+      id: "tx_102",
+      type: "Call Deduction",
+      date: "04 Mar 2026",
+      amount: "- ₹325",
+      paymentMethod: "Pratyuksha Trivedi (5 mins)",
+      status: "Completed",
+      bonus: "-",
+    },
+    {
+      id: "tx_103",
+      type: "Recharge",
+      date: "28 Feb 2026",
+      amount: "+ ₹200",
+      paymentMethod: "Razorpay Card",
+      status: "Successful",
+      bonus: "₹40 Extra",
+    },
+  ];
+
+  useEffect(() => {
+    updateSEO({
+      title: "My Profile & Saved Kundli Charts — Astroguru",
+      description: "Manage your birth details, saved family Kundlis, consultation history, and Razorpay wallet balance on Astroguru.",
+      canonicalPath: "/profile",
+    });
+  }, []);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const updatedProfile = {
+      ...userProfile,
+      displayName,
+      gender,
+      birthDate,
+      birthTime,
+      birthPlace,
+    };
+    
+    // Optimistic UI update
+    onUpdateProfile(updatedProfile);
+    
+    // Persist to database
+    try {
+      await fetch("/api/user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: userProfile.id || "default_user",
+          displayName,
+          gender,
+          birthDate,
+          birthTime,
+          birthPlace,
+        }),
+      });
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
+    } catch (err) {
+      console.error("Failed to save profile to DB", err);
+    }
+  };
+
+  return (
+    <div className="w-full min-h-screen text-slate-100 pb-16">
+      {/* Header */}
+      <div className="bg-gradient-to-b from-cyan-950/40 via-slate-900/60 to-transparent border-b border-cyan-500/20 py-8 px-4">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center font-bold text-2xl shadow-lg shadow-orange-500/20 border border-orange-400/40">
+              {displayName ? displayName.charAt(0).toUpperCase() : "A"}
+            </div>
+            <div>
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
+                {displayName || "Astro Seeker"}
+              </h1>
+              <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <MapPin size={13} className="text-cyan-400" /> {birthPlace || "Location Not Set"}
+              </p>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 shadow-lg flex items-center justify-between gap-4 w-full sm:w-auto">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-cyan-950/60 border border-cyan-500/40 text-cyan-400">
+                <Wallet size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold text-white text-xs sm:text-sm">Wallet Balance</h3>
+                <div className="text-xs text-slate-400">
+                  <span className="text-cyan-400 font-semibold">Free: {freeCredits.toFixed(0)}</span> |{" "}
+                  <span className="text-orange-400 font-semibold">Paid: {paidCredits.toFixed(0)}</span>
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={onOpenWallet}
+              className="px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-600 text-white text-xs font-bold hover:from-orange-600 hover:to-amber-700 transition-all shadow-xs cursor-pointer"
+            >
+              Add Funds
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Tabs Container */}
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        {/* Navigation Tabs */}
+        <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-6 overflow-x-auto no-scrollbar">
+          <button
+            type="button"
+            onClick={() => setActiveTab("details")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+              activeTab === "details"
+                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
+                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+            }`}
+          >
+            <User size={14} />
+            <span>Birth Profile</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("charts")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+              activeTab === "charts"
+                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
+                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+            }`}
+          >
+            <Sparkles size={14} />
+            <span>Saved Family Kundlis ({savedKundlis.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("history")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+              activeTab === "history"
+                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
+                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+            }`}
+          >
+            <History size={14} />
+            <span>Session History ({pastSessions.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("ledger")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+              activeTab === "ledger"
+                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
+                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+            }`}
+          >
+            <CreditCard size={14} />
+            <span>Transaction Ledger</span>
+          </button>
+        </div>
+
+        {/* TAB 1: BIRTH PROFILE FORM */}
+        {activeTab === "details" && (
+          <div className="card-cosmic p-6 sm:p-8 max-w-2xl">
+            <h2 className="font-display font-bold text-xl text-white mb-1">
+              Your Astrological Birth Details
+            </h2>
+            <p className="text-xs text-slate-400 mb-6">
+              Used automatically to cast your Janma Kundli, D9 Navamsha, and transit alignments.
+            </p>
+
+            {savedSuccess && (
+              <div className="mb-4 p-3 bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 text-xs rounded-xl flex items-center gap-2">
+                <CheckCircle2 size={16} />
+                <span>Birth profile saved successfully!</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+              <div>
+                <label className="block text-slate-300 font-medium mb-1">Full Name</label>
+                <input
+                  type="text"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700/80 focus:border-cyan-500 focus:outline-hidden bg-slate-900/90 text-white placeholder-slate-500"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-medium mb-1">Gender</label>
+                <div className="grid grid-cols-3 gap-3">
+                  {(["male", "female", "other"] as const).map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGender(g)}
+                      className={`py-2 rounded-xl border text-xs font-semibold capitalize transition-all cursor-pointer ${
+                        gender === g
+                          ? "border-orange-500 bg-orange-500/20 text-orange-300"
+                          : "border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      {g}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-slate-300 font-medium mb-1">Birth Date</label>
+                  <input
+                    type="date"
+                    value={birthDate}
+                    onChange={(e) => setBirthDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700/80 focus:border-cyan-500 focus:outline-hidden bg-slate-900/90 text-white"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-medium mb-1">Birth Time</label>
+                  <input
+                    type="time"
+                    value={birthTime}
+                    onChange={(e) => setBirthTime(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700/80 focus:border-cyan-500 focus:outline-hidden bg-slate-900/90 text-white"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-medium mb-1">Birth Place (City, State)</label>
+                <input
+                  type="text"
+                  value={birthPlace}
+                  onChange={(e) => setBirthPlace(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700/80 focus:border-cyan-500 focus:outline-hidden bg-slate-900/90 text-white placeholder-slate-500"
+                  placeholder="e.g. New Delhi, India"
+                  required
+                />
+              </div>
+
+              <div className="pt-4 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: "kundli" })}
+                  className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Open Kundli with these details</span>
+                  <ExternalLink size={13} />
+                </button>
+
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-xs rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
+                >
+                  Save Profile
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* TAB 2: SAVED FAMILY KUNDLIS */}
+        {activeTab === "charts" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display font-bold text-xl text-white">
+                  Saved Family & Friends' Kundlis
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Quickly switch between charts during consultations without re-entering details.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {savedKundlis.map((k) => (
+                <div
+                  key={k.id}
+                  className="card-cosmic p-5 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[10px] uppercase tracking-wider font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30 px-2 py-0.5 rounded-md">
+                        {k.relation}
+                      </span>
+                      <span className="text-xs text-slate-400">Saved {k.savedAt}</span>
+                    </div>
+
+                    <h3 className="font-bold text-base text-white mb-1">{k.name}</h3>
+                    <div className="text-xs text-slate-400 space-y-0.5 mb-3">
+                      <div>DOB: {k.dob} at {k.tob}</div>
+                      <div>POB: {k.pob}</div>
+                      {k.moonSign && <div>Moon Sign: {k.moonSign} • Lagna: {k.lagna}</div>}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ page: "kundli" })}
+                      className="flex-1 py-2 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/40 text-cyan-300 font-semibold text-xs rounded-xl transition-all text-center cursor-pointer"
+                    >
+                      View Kundli
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: SESSION HISTORY */}
+        {activeTab === "history" && (
+          <div className="card-cosmic p-6 sm:p-8">
+            <h2 className="font-display font-bold text-xl text-white mb-4">
+              Past Consultation History
+            </h2>
+
+            <div className="divide-y divide-slate-800">
+              {pastSessions.map((sess) => (
+                <div key={sess.id} className="py-4 flex items-center justify-between gap-4 first:pt-0 last:pb-0">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={sess.counsellorPortrait}
+                      alt={sess.counsellorName}
+                      referrerPolicy="no-referrer"
+                      className="w-12 h-12 rounded-xl object-cover border border-cyan-500/30"
+                    />
+                    <div>
+                      <h4 className="font-bold text-xs sm:text-sm text-white">
+                        {sess.counsellorName}
+                      </h4>
+                      <div className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+                        <span className="flex items-center gap-1 font-semibold text-orange-400">
+                          {sess.type === "call" ? <Phone size={12} /> : <MessageSquare size={12} />}
+                          {sess.type.toUpperCase()}
+                        </span>
+                        <span>•</span>
+                        <span>{sess.date}</span>
+                        <span>•</span>
+                        <span>{sess.durationMinutes} mins</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <span className="font-bold text-sm text-white">
+                      ₹{sess.amountCharged}
+                    </span>
+                    <span className="block text-[10px] text-emerald-400 font-medium">
+                      Completed
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: TRANSACTION LEDGER */}
+        {activeTab === "ledger" && (
+          <div className="card-cosmic p-6 sm:p-8">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display font-bold text-xl text-white">
+                Wallet Transactions & Razorpay Invoices
+              </h2>
+              <button
+                type="button"
+                onClick={onOpenWallet}
+                className="px-3 py-1.5 bg-gradient-to-r from-orange-500 to-amber-600 text-white font-bold text-xs rounded-xl cursor-pointer"
+              >
+                + Recharge Wallet
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left">
+                <thead>
+                  <tr className="border-b border-slate-800 text-slate-400">
+                    <th className="py-2.5 px-3">Date</th>
+                    <th className="py-2.5 px-3">Description</th>
+                    <th className="py-2.5 px-3">Method</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800">
+                  {ledgerHistory.map((item, idx) => (
+                    <tr key={idx} className="hover:bg-slate-900/40 transition-colors">
+                      <td className="py-3 px-3 text-slate-400">{item.date}</td>
+                      <td className="py-3 px-3 font-semibold text-white">{item.type}</td>
+                      <td className="py-3 px-3 text-slate-300">{item.paymentMethod}</td>
+                      <td className="py-3 px-3">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-500/40">
+                          {item.status}
+                        </span>
+                      </td>
+                      <td
+                        className={`py-3 px-3 text-right font-bold ${
+                          item.amount.startsWith("+") ? "text-emerald-400" : "text-orange-400"
+                        }`}
+                      >
+                        {item.amount}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
