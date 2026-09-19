@@ -6,6 +6,7 @@ import {
   calculateSiderealLagna,
   mapLongitudeToJyotish,
   normalizeDegrees,
+  evaluateManglikDosha,
 } from "./calculationEngine";
 
 // ============================================================
@@ -173,9 +174,52 @@ function computeAstroDetailsForDate(
   const marsJyotish = mapLongitudeToJyotish(marsSidereal);
   const marsHouse = ((marsJyotish.rashiIndex - lagnaJyotish.rashiIndex + 12) % 12) + 1;
 
-  // Classical Manglik Dosha: Mars in houses 1, 4, 7, 8, 12
-  const manglikHouses = [1, 4, 7, 8, 12];
-  const isManglik = manglikHouses.includes(marsHouse);
+  const dummyLagnaObj = {
+    tropicalLongitude: lagnaResult.tropicalLagna,
+    siderealLongitude: lagnaResult.siderealLagna,
+    rashiIndex: lagnaJyotish.rashiIndex,
+    rashi: lagnaJyotish.rashi,
+    rashiLord: lagnaJyotish.rashiLord,
+    degreeInSign: lagnaJyotish.degInRashi,
+    formattedDegree: "",
+    nakshatraIndex: lagnaJyotish.nakshatraIndex,
+    nakshatra: lagnaJyotish.nakshatra,
+    pada: lagnaJyotish.pada,
+    nakshatraLord: lagnaJyotish.nakshatraLord,
+    element: "Air" as const,
+    provenance: {} as any,
+  };
+
+  const planetNames = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"] as const;
+  const dummyPlanets = planetNames.map((pName) => {
+    const pSid = normalizeDegrees(planets[pName].sidereal);
+    const pJyo = mapLongitudeToJyotish(pSid);
+    const pHouse = ((pJyo.rashiIndex - lagnaJyotish.rashiIndex + 12) % 12) + 1;
+    return {
+      name: pName,
+      vedicName: pName as any,
+      tropicalLongitude: planets[pName].tropical,
+      siderealLongitude: pSid,
+      rashiIndex: pJyo.rashiIndex,
+      rashi: pJyo.rashi,
+      rashiLord: pJyo.rashiLord,
+      degreeInSign: pJyo.degInRashi,
+      formattedDegree: "",
+      nakshatraIndex: pJyo.nakshatraIndex,
+      nakshatra: pJyo.nakshatra,
+      pada: pJyo.pada,
+      nakshatraLord: pJyo.nakshatraLord,
+      house: pHouse,
+      isRetrograde: planets[pName].isRetro,
+      dignity: "Neutral" as any,
+      drishtiHouses: [],
+      provenance: {} as any,
+    };
+  });
+
+  const marsObj = dummyPlanets.find((p) => p.name === "Mars")!;
+  const manglikEval = evaluateManglikDosha(marsObj, dummyLagnaObj, dummyPlanets);
+  const isManglik = manglikEval.isManglik;
 
   return {
     nakshatraIdx: moonJyotish.nakshatraIndex,

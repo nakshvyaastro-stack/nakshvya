@@ -202,20 +202,26 @@ export function evaluateDeterministicAnswer(
   // 6. Chart-Specific: "Manglik dosha hai kya?", "Kya main manglik hoon?"
   if (q.includes("manglik") || q.includes("mangal dosha") || q.includes("kuja dosha")) {
     const rule = CLASSICAL_RULES_DATABASE.find((r) => r.id === "BPHS-20-14-MANGLIK")!;
+    const isCancelled = kundli.chartV1?.manglikStatus?.isCancelled;
+    const cancelReason = kundli.chartV1?.manglikStatus?.cancellationReason;
+
+    let answerText = "";
+    if (isCancelled) {
+      answerText = `शुभ सूचना: आपकी जन्म कुंडली में मंगल की स्थिति दर्ज है, परंतु शास्त्रोक्त 'कुज दोष भंग' (Manglik Bhanga) नियमों के अनुसार आपका मांगलिक दोष पूर्णतः निरस्त व समाप्त (Nirdosh) हो चुका है।\n\nशास्त्रीय कारण: ${cancelReason || "शास्त्रोक्त मंगल दोष भंग नियम लागू"}\n\nआप मांगलिक दोष से पूर्णतः मुक्त हैं।`;
+    } else if (kundli.isManglik) {
+      answerText = `हाँ, आपके जन्मांग के भाव संयोजन के अनुसार कुंडली में मांगलिक योग (Kuja Dosha) की उपस्थिति दर्ज है।\n\nशास्त्रीय प्रमाण: ${rule.sourceText} (${rule.chapter}):\n"${rule.sanskritSloka}"\nपरामर्श: मांगलिक होना कोई भय का विषय नहीं है। विवाह मिलान में 28+ गुण मिलान अथवा सामने वाले साथी की कुंडली में शनि या मंगल का साम्य देखने पर यह प्रभाव स्वतः शांत हो जाता है। मंगलवार को सुंदरकांड का पाठ व हनुमान चालीसा श्रेष्ठ संतुलन प्रदान करता है।`;
+    } else {
+      answerText = `शुभ सूचना: आपकी जन्म कुंडली के भाव 1, 4, 7, 8 अथवा 12 में मंगल की प्रतिकूल उपस्थिति नहीं है — आप मांगलिक दोष से पूर्णतः मुक्त हैं। वैवाहिक भाव सौम्य व अनुकूल स्थिति में है।`;
+    }
+
     return {
       canAnswer: true,
       intentLabel: "CHART_DETERMINISTIC: Mangal Dosha Audit",
-      answerText: kundli.isManglik
-        ? `हाँ, आपके जन्मांग के भाव संयोजन के अनुसार कुंडली में मांगलिक योग (Kuja Dosha) की उपस्थिति दर्ज है।
-
-शास्त्रीय प्रमाण: ${rule.sourceText} (${rule.chapter}):
-"${rule.sanskritSloka}"
-परामर्श: मांगलिक होना कोई भय का विषय नहीं है। विवाह मिलान में 28+ गुण मिलान अथवा सामने वाले साथी की कुंडली में शनि या मंगल का साम्य देखने पर यह प्रभाव स्वतः शांत हो जाता है। मंगलवार को सुंदरकांड का पाठ व हनुमान चालीसा श्रेष्ठ संतुलन प्रदान करता है।`
-        : `शुभ सूचना: आपकी जन्म कुंडली के भाव 1, 4, 7, 8 अथवा 12 में मंगल की प्रतिकूल उपस्थिति नहीं है — आप मांगलिक दोष से पूर्णतः मुक्त हैं। वैवाहिक भाव सौम्य व अनुकूल स्थिति में है।`,
+      answerText,
       matchedRules: [rule],
       factsSummary: [
-        `Manglik Status: ${kundli.isManglik ? "Active Kuja Dosha" : "No Manglik Dosha (Clean)"}`,
-        "Verified against Houses 1, 4, 7, 8, 12",
+        `Manglik Status: ${isCancelled ? "Nirdosh (Manglik Bhanga - Cancelled)" : kundli.isManglik ? "Active Kuja Dosha" : "No Manglik Dosha (Clean)"}`,
+        "Verified against Houses 1, 4, 7, 8, 12 and Parashari Kuja Dosha Bhanga Axioms",
       ],
     };
   }

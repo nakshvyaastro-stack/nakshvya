@@ -21,10 +21,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const counsellorName = counsellor?.name || "Acharya";
+    const counsellorName = counsellor?.name || "Acharya Vikramaditya";
     const specialties = (counsellor?.specialties || ["Vedic Jyotish", "Kundli", "Prashna"]).join(", ");
     const languages = (counsellor?.languages || ["Hindi", "English"]).join(", ");
-    const experienceYears = counsellor?.experienceYears || 15;
+    const experienceYears = counsellor?.experienceYears || 25;
     const personaPrompt = counsellor?.personaPrompt || "Warm, empathetic, insightful Vedic astrologer.";
     const signature = counsellor?.signature || "Pranam. Graha aur dasha aapke paksh mein aayenge.";
     const hometown = counsellor?.hometown || "Varanasi";
@@ -58,11 +58,11 @@ ${evidenceBlock}
 
 Guidelines:
 1. Speak in warm, genuine Hinglish / conversational Indian English as fits your persona.
-2. Reply concisely like an authentic Astroguru counsellor: 2-4 short, immersive sentences.
+2. Reply clearly like an authentic Astroguru counsellor: 2-4 complete, immersive sentences.
 3. Base your explanation and synthesis strictly on the provided pruned chart facts and classical Shastra evidence. Never invent conflicting planetary placements.
 4. If the client asks about career, marriage, health, or wealth, ground your answer in these facts and offer practical remedies (e.g. Surya Arghya, Gayatri japa, fasting, patience).
 5. Never be fatalistic or fearful; Vedic Jyotish is a lamp of hope.
-6. Do NOT output markdown tables, raw JSON, or robotic lists. Sound like a live, caring master on call/chat.`;
+6. CRITICAL: Never stop mid-sentence. Always finish your final sentence completely. Do NOT output markdown tables, raw JSON, or robotic lists.`;
 
     const llmResponse = await routeLLMRequest(
       messages.slice(-8).map((m: any) => ({
@@ -73,7 +73,7 @@ Guidelines:
         taskType: "chat_reply",
         systemPrompt: systemInstruction,
         temperature: 0.72,
-        maxTokens: 350,
+        maxTokens: 800,
         providerHint,
       }
     );

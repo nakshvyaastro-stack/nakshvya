@@ -835,20 +835,30 @@ export default function KundliViewer({
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7]">
-                  <div>
+                  <div className="pr-2">
                     <span className="text-xs font-bold text-[#1b1612] block">Manglik Dosha</span>
-                    <span className="text-[11px] text-[#786a55]">
-                      Mars placement in 1, 4, 7, 8, 12th house
+                    <span className="text-[11px] text-[#786a55] block leading-tight">
+                      {kundli.chartV1?.manglikStatus?.isCancelled
+                        ? (kundli.chartV1.manglikStatus.cancellationReason || "Kuja Dosha Cancelled (Manglik Bhanga)")
+                        : kundli.isManglik
+                        ? "Mars placement in 1, 4, 7, 8, 12th house"
+                        : "Absent (Favorable - Nirdosh)"}
                     </span>
                   </div>
                   <span
-                    className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
-                      kundli.isManglik
+                    className={`text-xs px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap ${
+                      kundli.chartV1?.manglikStatus?.isCancelled
+                        ? "bg-[#d9ece8] text-[#1f5f5b] border border-[#3f8a82]"
+                        : kundli.isManglik
                         ? "bg-[#f4d6cf] text-[#a8231a] border border-[#d35a4f]"
                         : "bg-[#d9ece8] text-[#1f5f5b] border border-[#3f8a82]"
                     }`}
                   >
-                    {kundli.isManglik ? "Partial Dosha" : "Nirdosh (Safe)"}
+                    {kundli.chartV1?.manglikStatus?.isCancelled
+                      ? "Nirdosh (Manglik Bhanga)"
+                      : kundli.isManglik
+                      ? "Active Dosha"
+                      : "Absent (Favorable)"}
                   </span>
                 </div>
 

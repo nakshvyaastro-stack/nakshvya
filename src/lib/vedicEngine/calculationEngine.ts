@@ -135,6 +135,9 @@ export interface CalculatedChartV1 {
   dasha: VimshottariDashaTree;
   manglikStatus: {
     isManglik: boolean;
+    hasDoshaPlacement?: boolean;
+    isCancelled?: boolean;
+    cancellationReason?: string;
     reason: string;
     factors: string[];
   };
@@ -726,6 +729,193 @@ export function calculateParashariDrishti(planetName: string, planetHouse: numbe
 }
 
 // ==========================================
+// KUJA DOSHA (MANGLIK) & BHANGA (CANCELLATION) EVALUATOR
+// ==========================================
+
+export type ManglikAnalysisResult = {
+  isManglik: boolean;
+  hasDoshaPlacement: boolean;
+  isCancelled: boolean;
+  cancellationReason?: string;
+  reason: string;
+  factors: string[];
+};
+
+export function evaluateManglikDosha(
+  mars: PlanetPosition,
+  lagna: LagnaPosition,
+  allPlanets: PlanetPosition[]
+): ManglikAnalysisResult {
+  const marsHouse = mars.house;
+  const marsRashi = mars.rashi;
+  const lagnaRashi = lagna.rashi;
+
+  const manglikHouses = [1, 4, 7, 8, 12];
+  const hasDoshaPlacement = manglikHouses.includes(marsHouse);
+
+  if (!hasDoshaPlacement) {
+    return {
+      isManglik: false,
+      hasDoshaPlacement: false,
+      isCancelled: false,
+      reason: `Mangal is placed in House ${marsHouse} (${marsRashi}), outside the vulnerable 1, 4, 7, 8, 12 Bhavas. Complete Manglik freedom (Nirdosh).`,
+      factors: [
+        `Mars House: ${marsHouse} (${marsRashi})`,
+        `Mars Dignity: ${mars.dignity}`,
+        `Aspect on 7th House: ${mars.drishtiHouses?.includes(7) ? "Active" : "None"}`,
+      ],
+    };
+  }
+
+  const cancellationReasons: string[] = [];
+
+  // 1. Sign-based house exceptions (Muhurta Chintamani / Devakeralam slokas)
+  if (
+    marsHouse === 8 &&
+    (marsRashi === "Taurus" ||
+      marsRashi === "Vrishabha" ||
+      marsRashi === "Sagittarius" ||
+      marsRashi === "Dhanu")
+  ) {
+    cancellationReasons.push(
+      `Mars in 8th house in ${marsRashi} cancels Kuja Dosha ("Astage cha vrishabhe dhane").`
+    );
+  }
+
+  if (
+    marsHouse === 1 &&
+    (marsRashi === "Aries" ||
+      marsRashi === "Mesha" ||
+      marsRashi === "Scorpio" ||
+      marsRashi === "Vrischika" ||
+      marsRashi === "Capricorn" ||
+      marsRashi === "Makara")
+  ) {
+    cancellationReasons.push(
+      `Mars in Lagna (House 1) in ${marsRashi} (own/exalted sign) cancels Kuja Dosha.`
+    );
+  }
+
+  if (
+    marsHouse === 2 &&
+    (marsRashi === "Gemini" ||
+      marsRashi === "Mithuna" ||
+      marsRashi === "Virgo" ||
+      marsRashi === "Kanya")
+  ) {
+    cancellationReasons.push(
+      `Mars in 2nd house in ${marsRashi} neutralizes Manglik Dosha.`
+    );
+  }
+
+  if (
+    marsHouse === 4 &&
+    (marsRashi === "Aries" ||
+      marsRashi === "Mesha" ||
+      marsRashi === "Scorpio" ||
+      marsRashi === "Vrischika")
+  ) {
+    cancellationReasons.push(
+      `Mars in 4th house in ${marsRashi} (own sign) cancels Kuja Dosha.`
+    );
+  }
+
+  if (
+    marsHouse === 7 &&
+    (marsRashi === "Cancer" ||
+      marsRashi === "Karka" ||
+      marsRashi === "Capricorn" ||
+      marsRashi === "Makara")
+  ) {
+    cancellationReasons.push(
+      `Mars in 7th house in ${marsRashi} neutralizes Kuja Dosha.`
+    );
+  }
+
+  if (
+    marsHouse === 12 &&
+    (marsRashi === "Taurus" ||
+      marsRashi === "Vrishabha" ||
+      marsRashi === "Gemini" ||
+      marsRashi === "Mithuna")
+  ) {
+    cancellationReasons.push(
+      `Mars in 12th house in ${marsRashi} neutralizes Kuja Dosha.`
+    );
+  }
+
+  // 2. Dignity Exceptions
+  if (
+    mars.dignity === "Own Sign" ||
+    mars.dignity === "Exalted" ||
+    mars.dignity === "Debilitated"
+  ) {
+    if (!cancellationReasons.some((r) => r.includes("own/exalted"))) {
+      cancellationReasons.push(
+        `Mars is in ${mars.dignity} status in ${marsRashi}, neutralizing harsh Kuja effects.`
+      );
+    }
+  }
+
+  // 3. Yogakaraka Ascendant Exception (Cancer & Leo Lagna)
+  if (
+    lagnaRashi === "Cancer" ||
+    lagnaRashi === "Karka" ||
+    lagnaRashi === "Leo" ||
+    lagnaRashi === "Simha"
+  ) {
+    cancellationReasons.push(
+      `Mars is Yogakaraka for ${lagnaRashi} Ascendant, making it auspicious rather than malefic.`
+    );
+  }
+
+  // 4. Jupiter (Guru) Conjunction or Aspect
+  const jupiter = allPlanets.find((p) => p.name === "Jupiter");
+  if (jupiter) {
+    if (jupiter.house === marsHouse) {
+      cancellationReasons.push(
+        `Jupiter conjoins Mars in House ${marsHouse} (Guru-Mangal Yoga), neutralizing Kuja Dosha.`
+      );
+    } else if (
+      jupiter.drishtiHouses &&
+      jupiter.drishtiHouses.includes(marsHouse)
+    ) {
+      cancellationReasons.push(
+        `Jupiter in House ${jupiter.house} aspects Mars in House ${marsHouse} with divine Parashari Drishti, neutralizing Kuja Dosha.`
+      );
+    }
+  }
+
+  // 5. Moon Conjunction
+  const moon = allPlanets.find((p) => p.name === "Moon");
+  if (moon && moon.house === marsHouse) {
+    cancellationReasons.push(
+      `Moon conjoins Mars in House ${marsHouse} (Chandra-Mangal Yoga), neutralizing Kuja Dosha.`
+    );
+  }
+
+  const isCancelled = cancellationReasons.length > 0;
+  const isManglik = !isCancelled;
+  const cancellationReason = isCancelled ? cancellationReasons.join(" ") : undefined;
+
+  return {
+    isManglik,
+    hasDoshaPlacement,
+    isCancelled,
+    cancellationReason,
+    reason: isCancelled
+      ? `Mars is in House ${marsHouse} (${marsRashi}), but Kuja Dosha is CANCELLED (Manglik Bhanga). ${cancellationReason}`
+      : `Mangal is placed in House ${marsHouse} (${marsRashi}), creating Kuja/Manglik placement according to BPHS Ch. 20.`,
+    factors: [
+      `Mars House: ${marsHouse} (${marsRashi})`,
+      `Mars Dignity: ${mars.dignity}`,
+      `Ascendant: ${lagnaRashi}`,
+      `Dosha Cancellation (Bhanga): ${isCancelled ? "Active — " + cancellationReasons[0] : "None"}`,
+    ],
+  };
+}
+
+// ==========================================
 // MASTER VEDIC CHART GENERATOR V1.0.0
 // ==========================================
 
@@ -941,21 +1131,9 @@ export function calculateVedicChartV1(params: {
   const birthDateObj = new Date(year, month - 1, day, hour, minute, second);
   const dasha = calculateVimshottariDasha(moon.siderealLongitude, birthDateObj, provenance);
 
-  // Step 7: Manglik Dosha Determinant (Houses 1, 4, 7, 8, 12 from Lagna)
+  // Step 7: Manglik Dosha Determinant with Classical Kuja Dosha Bhanga (Cancellation) Rules
   const mars = calculatedPlanets.find((p) => p.name === "Mars")!;
-  const manglikHouses = [1, 4, 7, 8, 12];
-  const isManglik = manglikHouses.includes(mars.house);
-  const manglikStatus = {
-    isManglik,
-    reason: isManglik
-      ? `Mangal is placed in House ${mars.house} (${mars.rashi}), creating Kuja/Manglik placement according to BPHS Ch. 20.`
-      : `Mangal is in House ${mars.house} (${mars.rashi}), outside the vulnerable 1, 4, 7, 8, 12 Bhavas. Complete Manglik freedom (Nirdosh).`,
-    factors: [
-      `Mars House: ${mars.house} (${mars.rashi})`,
-      `Mars Dignity: ${mars.dignity}`,
-      `Aspect on 7th House: ${mars.drishtiHouses.includes(7) ? "Active" : "None"}`,
-    ],
-  };
+  const manglikStatus = evaluateManglikDosha(mars, lagnaPosition, calculatedPlanets);
 
   // Step 8: Shani Sade Sati — dynamically computed from Saturn's CURRENT transit vs natal Moon rashi
   // Rule: Saturn in 12th, 1st (same), or 2nd sign from natal Moon Rashi = Sade Sati active (7.5 yrs)
