@@ -22,16 +22,16 @@ export function ChatInputBar({
   onToggleVoice,
 }: ChatInputBarProps) {
   return (
-    <footer className="shrink-0 bg-[#fbf6e8] border-t border-[#c9b884] p-3 px-4 shadow-md">
+    <footer className="shrink-0 bg-[#070b18]/95 backdrop-blur-md border-t border-amber-500/30 p-3 px-4 shadow-xl">
       <div className="max-w-4xl mx-auto flex items-center gap-2">
         <button
           id="btn-voice-input"
           type="button"
           onClick={onToggleVoice}
-          className={`p-2.5 rounded-full transition-all cursor-pointer ${
+          className={`p-2.5 rounded-full transition-all cursor-pointer border ${
             isListening
-              ? "bg-[#a8231a] text-white animate-bounce"
-              : "bg-[#ebe2c8] hover:bg-[#d9cda7] text-[#1b1612]"
+              ? "bg-rose-600 text-white animate-bounce border-rose-400"
+              : "bg-amber-500/20 border-amber-500/40 hover:bg-amber-500/30 text-amber-300"
           }`}
           title={isListening ? "Listening... click to stop" : "Speak question in Hindi/English"}
           aria-label={isListening ? "Stop voice input" : "Start voice input"}
@@ -56,7 +56,7 @@ export function ChatInputBar({
               ? "Bolna shuru karein (Listening)..."
               : "Poochiye (e.g. Manglik dosha, Career, Sade Sati...)..."
           }
-          className="flex-1 rounded-full bg-[#f6efdc] border border-[#c9b884] focus:border-[#c8531c] focus:outline-none px-4 py-2.5 text-sm text-[#1b1612] placeholder-[#a89a7d]"
+          className="flex-1 rounded-full bg-slate-900/90 border border-slate-700 focus:border-amber-500 focus:outline-none px-4 py-2.5 text-sm text-slate-100 placeholder-slate-400 shadow-inner"
           aria-label="Chat message input"
         />
 
@@ -65,7 +65,7 @@ export function ChatInputBar({
           type="button"
           onClick={onSend}
           disabled={!input.trim() || isTyping}
-          className="p-2.5 rounded-full bg-[#c8531c] hover:bg-[#a53f12] disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-xs transition-all cursor-pointer"
+          className="p-2.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold shadow-md transition-all cursor-pointer"
           title="Send Message"
           aria-label="Send message"
         >
@@ -75,3 +75,4 @@ export function ChatInputBar({
     </footer>
   );
 }
+

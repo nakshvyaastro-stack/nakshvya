@@ -32,27 +32,27 @@ export default function WhyThisConclusionModal({
   return (
     <div
       id="why-this-conclusion-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl bg-[#fffdfa] border border-[#d9cda7] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-2xl bg-[#0b101d] border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-[#1b1612] text-white p-5 flex items-start justify-between border-b border-[#3d342a]">
+        <div className="bg-slate-950 text-white p-5 flex items-start justify-between border-b border-slate-800">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-[#c8531c] text-[10px] font-bold uppercase tracking-wider text-white">
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold uppercase tracking-wider">
                 Computational Provenance
               </span>
-              <span className="flex items-center gap-1 text-[11px] text-[#c9b884]">
-                <ShieldCheck size={13} className="text-[#3f8a82]" />
+              <span className="flex items-center gap-1 text-[11px] text-emerald-400">
+                <ShieldCheck size={13} className="text-emerald-400" />
                 Audit-Verified Engine V1.0.0
               </span>
             </div>
-            <h2 className="font-display text-xl font-bold tracking-tight text-white flex items-center gap-2">
-              <Calculator size={20} className="text-[#c9b884]" />
+            <h2 className="font-display text-xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
+              <Calculator size={20} className="text-amber-400" />
               Why this conclusion? (प्रमाण व गणना)
             </h2>
           </div>
@@ -60,7 +60,7 @@ export default function WhyThisConclusionModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#c9b884] hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
             title="Close modal"
           >
             <X size={20} />
@@ -68,24 +68,24 @@ export default function WhyThisConclusionModal({
         </div>
 
         {/* The Claim Banner */}
-        <div className="p-4 bg-[#fae6cf]/60 border-b border-[#f3a76d]/40">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-[#786a55] block">
+        <div className="p-4 bg-amber-500/15 border-b border-amber-500/30">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 block">
             Audited Astrological Claim
           </span>
-          <p className="mt-1 text-base font-semibold text-[#1b1612] font-display">
+          <p className="mt-1 text-base font-semibold text-slate-100 font-display">
             "{data.claim}"
           </p>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-[#e6d9b7] bg-[#fbf6e8] px-4 pt-2 gap-2">
+        <div className="flex border-b border-slate-800 bg-slate-950 px-4 pt-2 gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("math")}
             className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg transition-all flex items-center gap-1.5 ${
               activeTab === "math"
-                ? "bg-[#fffdfa] border-t border-x border-[#d9cda7] text-[#c8531c]"
-                : "text-[#786a55] hover:text-[#1b1612]"
+                ? "bg-amber-500/20 border-t border-x border-amber-500/40 text-amber-300"
+                : "text-slate-400 hover:text-slate-100"
             }`}
           >
             <Compass size={14} />
@@ -97,8 +97,8 @@ export default function WhyThisConclusionModal({
             onClick={() => setActiveTab("shastra")}
             className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg transition-all flex items-center gap-1.5 ${
               activeTab === "shastra"
-                ? "bg-[#fffdfa] border-t border-x border-[#d9cda7] text-[#c8531c]"
-                : "text-[#786a55] hover:text-[#1b1612]"
+                ? "bg-amber-500/20 border-t border-x border-amber-500/40 text-amber-300"
+                : "text-slate-400 hover:text-slate-100"
             }`}
           >
             <BookOpen size={14} />
@@ -110,8 +110,8 @@ export default function WhyThisConclusionModal({
             onClick={() => setActiveTab("provenance")}
             className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg transition-all flex items-center gap-1.5 ${
               activeTab === "provenance"
-                ? "bg-[#fffdfa] border-t border-x border-[#d9cda7] text-[#c8531c]"
-                : "text-[#786a55] hover:text-[#1b1612]"
+                ? "bg-amber-500/20 border-t border-x border-amber-500/40 text-amber-300"
+                : "text-slate-400 hover:text-slate-100"
             }`}
           >
             <Cpu size={14} />
@@ -120,29 +120,29 @@ export default function WhyThisConclusionModal({
         </div>
 
         {/* Tab Content Body */}
-        <div className="p-5 overflow-y-auto space-y-4 text-sm text-[#3d342a]">
+        <div className="p-5 overflow-y-auto space-y-4 text-sm text-slate-200">
           {activeTab === "math" && (
             <div className="space-y-4 animate-fade-in">
-              <div className="p-3.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7] space-y-2">
+              <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#786a55]">True Sidereal Position:</span>
-                  <span className="font-mono font-bold text-base text-[#1b1612]">
+                  <span className="font-bold text-slate-400">True Sidereal Position:</span>
+                  <span className="font-mono font-bold text-base text-slate-100">
                     {data.astronomicalCalculation.trueSiderealDeg}
                   </span>
                 </div>
 
                 {data.astronomicalCalculation.rawTropicalDeg && (
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#786a55]">Tropical Longitude (Sayana):</span>
-                    <span className="font-mono text-[#3d342a]">
+                    <span className="text-slate-400">Tropical Longitude (Sayana):</span>
+                    <span className="font-mono text-slate-200">
                       {data.astronomicalCalculation.rawTropicalDeg}
                     </span>
                   </div>
                 )}
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#786a55]">Ayanamsha (Chitra Paksha / Lahiri):</span>
-                  <span className="font-mono font-bold text-[#c8531c]">
+                  <span className="text-slate-400">Ayanamsha (Chitra Paksha / Lahiri):</span>
+                  <span className="font-mono font-bold text-amber-400">
                     {data.astronomicalCalculation.ayanamsaValue} ({data.astronomicalCalculation.ayanamsaName})
                   </span>
                 </div>
@@ -150,18 +150,18 @@ export default function WhyThisConclusionModal({
 
               {/* Step-by-Step Mathematical Derivation */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#786a55]">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   Step-by-Step Jyotish Derivation
                 </h4>
 
-                <div className="p-3.5 rounded-xl bg-[#fffdfa] border border-[#d9cda7] text-xs font-mono space-y-2 leading-relaxed">
+                <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-mono space-y-2 leading-relaxed">
                   <div className="flex items-start gap-2">
-                    <span className="px-1.5 py-0.5 rounded bg-[#fae6cf] text-[#c8531c] font-bold text-[10px]">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/30">
                       STEP 1
                     </span>
                     <div>
-                      <strong className="text-[#1b1612]">Tropical to Sidereal Conversion:</strong>
-                      <p className="text-[#786a55]">
+                      <strong className="text-slate-100">Tropical to Sidereal Conversion:</strong>
+                      <p className="text-slate-300">
                         {data.astronomicalCalculation.formula ||
                           `Sidereal = Tropical Longitude - Lahiri Ayanamsha (${data.astronomicalCalculation.ayanamsaValue})`}
                       </p>
@@ -169,13 +169,13 @@ export default function WhyThisConclusionModal({
                   </div>
 
                   {data.astronomicalCalculation.nakshatraSpan && (
-                    <div className="flex items-start gap-2 pt-2 border-t border-[#e6d9b7]">
-                      <span className="px-1.5 py-0.5 rounded bg-[#fae6cf] text-[#c8531c] font-bold text-[10px]">
+                    <div className="flex items-start gap-2 pt-2 border-t border-slate-800">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/30">
                         STEP 2
                       </span>
                       <div>
-                        <strong className="text-[#1b1612]">27 Equal Nakshatra Arc Segmentation:</strong>
-                        <p className="text-[#786a55]">
+                        <strong className="text-slate-100">27 Equal Nakshatra Arc Segmentation:</strong>
+                        <p className="text-slate-300">
                           Each Nakshatra = 360° / 27 = 13° 20′ 00″ (13.33333°). Range: {data.astronomicalCalculation.nakshatraSpan}.
                         </p>
                       </div>
@@ -183,13 +183,13 @@ export default function WhyThisConclusionModal({
                   )}
 
                   {data.astronomicalCalculation.padaSpan && (
-                    <div className="flex items-start gap-2 pt-2 border-t border-[#e6d9b7]">
-                      <span className="px-1.5 py-0.5 rounded bg-[#fae6cf] text-[#c8531c] font-bold text-[10px]">
+                    <div className="flex items-start gap-2 pt-2 border-t border-slate-800">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/30">
                         STEP 3
                       </span>
                       <div>
-                        <strong className="text-[#1b1612]">Pada Quarter Sub-Division (Navamsha mapping):</strong>
-                        <p className="text-[#786a55]">
+                        <strong className="text-slate-100">Pada Quarter Sub-Division (Navamsha mapping):</strong>
+                        <p className="text-slate-300">
                           Each Pada = 13° 20′ / 4 = 3° 20′ 00″ (3.33333°). Range: {data.astronomicalCalculation.padaSpan}.
                         </p>
                       </div>
@@ -199,7 +199,7 @@ export default function WhyThisConclusionModal({
               </div>
 
               {data.astronomicalCalculation.stepExplanation && (
-                <div className="p-3 rounded-xl bg-[#fbf6e8] border border-[#e6d9b7] text-xs text-[#5e2308]">
+                <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-200">
                   <strong>Mathematical Axiom: </strong>
                   {data.astronomicalCalculation.stepExplanation}
                 </div>
@@ -209,43 +209,43 @@ export default function WhyThisConclusionModal({
 
           {activeTab === "shastra" && (
             <div className="space-y-4 animate-fade-in">
-              <div className="p-4 rounded-xl bg-[#fffdfa] border border-[#d9cda7] space-y-3">
+              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#c8531c] uppercase tracking-wider">
+                  <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
                     {data.classicalShastra.sourceBook}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#f6efdc] border border-[#d9cda7] text-[10px] font-bold text-[#1b1612]">
+                  <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200">
                     {data.classicalShastra.chapter} · {data.classicalShastra.verse}
                   </span>
                 </div>
 
                 {data.classicalShastra.sanskritSloka && (
-                  <div className="p-3 rounded-lg bg-[#fbf6e8] border border-[#e6d9b7] text-center">
-                    <p className="font-serif text-sm font-semibold text-[#1b1612] leading-loose">
+                  <div className="p-3 rounded-lg bg-amber-500/15 border border-amber-500/30 text-center">
+                    <p className="font-serif text-sm font-semibold text-amber-200 leading-loose">
                       "{data.classicalShastra.sanskritSloka}"
                     </p>
                   </div>
                 )}
 
                 <div>
-                  <strong className="text-xs text-[#786a55] block mb-1">
+                  <strong className="text-xs text-slate-400 block mb-1">
                     Canonical Shastric Translation & Purport:
                   </strong>
-                  <p className="text-xs text-[#1b1612] leading-relaxed">
+                  <p className="text-xs text-slate-100 leading-relaxed">
                     {data.classicalShastra.englishPurport}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-[#e6d9b7] flex items-center justify-between text-[11px] text-[#786a55]">
+                <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
                   <span>Evidence Classification:</span>
-                  <span className="font-bold text-[#1f5f5b]">
+                  <span className="font-bold text-cyan-400">
                     {data.classicalShastra.evidenceType}
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#d9ece8]/60 border border-[#3f8a82]/40 flex items-start gap-2 text-xs text-[#1f5f5b]">
-                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#1f5f5b]" />
+              <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/40 flex items-start gap-2 text-xs text-emerald-300">
+                <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-emerald-400" />
                 <p>
                   This claim is derived directly from classical Vedic texts and mathematical ephemeris calculations. The AI assistant is forbidden from hallucinating planetary placements.
                 </p>
@@ -255,37 +255,37 @@ export default function WhyThisConclusionModal({
 
           {activeTab === "provenance" && (
             <div className="space-y-3 animate-fade-in text-xs font-mono">
-              <div className="p-3.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7] space-y-2">
+              <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-[#786a55]">Execution Engine:</span>
-                  <span className="font-bold text-[#1b1612]">{data.provenance.engine}</span>
+                  <span className="text-slate-400">Execution Engine:</span>
+                  <span className="font-bold text-slate-100">{data.provenance.engine}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#786a55]">Engine Version:</span>
-                  <span className="font-bold text-[#c8531c]">v{data.provenance.engineVersion}</span>
+                  <span className="text-slate-400">Engine Version:</span>
+                  <span className="font-bold text-amber-400">v{data.provenance.engineVersion}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#786a55]">Julian Day Number (JDN):</span>
-                  <span className="text-[#1b1612]">{data.provenance.julianDate}</span>
+                  <span className="text-slate-400">Julian Day Number (JDN):</span>
+                  <span className="text-slate-200">{data.provenance.julianDate}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#786a55]">UTC Normalized Timestamp:</span>
-                  <span className="text-[#1b1612]">{data.provenance.utcTimestamp}</span>
+                  <span className="text-slate-400">UTC Normalized Timestamp:</span>
+                  <span className="text-slate-200">{data.provenance.utcTimestamp}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#786a55]">Geographic Coordinates:</span>
-                  <span className="text-[#1b1612]">{data.provenance.coordinates}</span>
+                  <span className="text-slate-400">Geographic Coordinates:</span>
+                  <span className="text-slate-200">{data.provenance.coordinates}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#786a55]">Regression Audit:</span>
-                  <span className="font-bold text-[#1f5f5b]">
+                  <span className="text-slate-400">Regression Audit:</span>
+                  <span className="font-bold text-emerald-400">
                     {data.provenance.auditStatus || "Passed Golden Fixture-001 Invariant Suite"}
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#fffdfa] border border-[#d9cda7] text-[11px] text-[#786a55] font-sans">
-                <strong>Why does Computational Provenance matter?</strong>
+              <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 font-sans">
+                <strong className="text-slate-100">Why does Computational Provenance matter?</strong>
                 <p className="mt-1 leading-relaxed">
                   In traditional AI wrappers, LLMs "guess" planetary degrees, producing severe astrological errors. Astroguru implements a separation of concerns: mathematical planetary positions are computed deterministically via ephemeris algorithms, and the LLM only interprets verified facts.
                 </p>
@@ -295,9 +295,9 @@ export default function WhyThisConclusionModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 bg-[#fbf6e8] border-t border-[#e6d9b7] flex items-center justify-between">
-          <span className="text-[11px] text-[#786a55] flex items-center gap-1">
-            <FileCheck size={14} className="text-[#3f8a82]" />
+        <div className="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+          <span className="text-[11px] text-slate-400 flex items-center gap-1">
+            <FileCheck size={14} className="text-emerald-400" />
             Auditable Jyotish Shastra Pipeline
           </span>
 
@@ -313,3 +313,4 @@ export default function WhyThisConclusionModal({
     </div>
   );
 }
+

@@ -158,14 +158,14 @@ export default function KundliViewer({
 
   if (!userProfile.birthDate) {
     return (
-      <div id="kundli-viewer-page" className="max-w-xl mx-auto p-6 my-12 text-center card-paper border border-[#c9b884] shadow-2xl">
-        <div className="w-16 h-16 rounded-full bg-[#fae6cf] text-[#c8531c] flex items-center justify-center mx-auto mb-4 border border-[#e6d9b7]">
+      <div id="kundli-viewer-page" className="max-w-xl mx-auto p-6 my-12 text-center card-paper border border-amber-500/40 shadow-2xl">
+        <div className="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4 border border-amber-500/40">
           <Sparkles size={32} />
         </div>
-        <h2 className="font-display text-2xl font-bold text-[#1b1612] mb-2">
+        <h2 className="font-display text-2xl font-bold text-slate-100 mb-2">
           Enter Your Birth Details
         </h2>
-        <p className="text-sm text-[#786a55] mb-6 leading-relaxed">
+        <p className="text-sm text-slate-300 mb-6 leading-relaxed">
           To calculate your accurate Janma Kundli, Lagna, Moon Sign, and Vimshottari Dasha transits, please set your Date of Birth, Time, and Birth Place.
         </p>
         <button
@@ -183,36 +183,36 @@ export default function KundliViewer({
   return (
     <div id="kundli-viewer-page" className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
       {/* Top Banner with Profile summary & Edit button */}
-      <div className="card-paper p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="card-paper p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-amber-500/30">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2 py-0.5 rounded-md bg-[#fae6cf] text-[#c8531c] text-xs font-bold uppercase tracking-wider">
+            <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold uppercase tracking-wider">
               Vedic Janam Kundli
             </span>
-            <span className="h-1 w-1 rounded-full bg-[#c9b884]" />
-            <span className="flex items-center gap-1 text-xs font-semibold text-[#1f5f5b]">
-              <ShieldCheck size={14} className="text-[#3f8a82]" />
+            <span className="h-1 w-1 rounded-full bg-amber-500/60" />
+            <span className="flex items-center gap-1 text-xs font-semibold text-emerald-400">
+              <ShieldCheck size={14} className="text-emerald-400" />
               Audit-Verified Engine V1.0.0
             </span>
           </div>
 
-          <h2 className="font-display text-2xl font-bold text-[#1b1612] mt-1">
+          <h2 className="font-display text-2xl font-bold text-slate-100 mt-1">
             {userProfile.displayName || "Your Birth Chart"}
           </h2>
 
-          <div className="mt-2 flex items-center gap-3 text-xs text-[#786a55] flex-wrap">
+          <div className="mt-2 flex items-center gap-3 text-xs text-slate-300 flex-wrap">
             <span className="flex items-center gap-1">
-              <Calendar size={13} className="text-[#c8531c]" />
+              <Calendar size={13} className="text-amber-400" />
               {userProfile.birthDate || "15 May 1998"}
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <Clock size={13} className="text-[#c8531c]" />
+              <Clock size={13} className="text-amber-400" />
               {userProfile.birthTimeUnknown ? "Time Unknown" : userProfile.birthTime || "12:00 PM"}
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <MapPin size={13} className="text-[#c8531c]" />
+              <MapPin size={13} className="text-amber-400" />
               {userProfile.birthPlace || "New Delhi, India"}
             </span>
           </div>
@@ -224,7 +224,7 @@ export default function KundliViewer({
               id="btn-load-golden-fixture"
               type="button"
               onClick={onLoadGoldenFixture}
-              className="px-3 py-1.5 rounded-xl bg-[#fae6cf] border border-[#f3a76d] text-xs font-bold text-[#c8531c] hover:bg-[#f8d8b4] transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition-colors flex items-center gap-1.5"
               title="Test Fixture-001: 21 Dec 2005 23:55 Delhi"
             >
               <TestTube size={14} />
@@ -255,8 +255,8 @@ export default function KundliViewer({
 
       {loading ? (
         <div className="card-paper p-12 text-center flex flex-col items-center justify-center gap-3">
-          <RefreshCw size={28} className="animate-spin text-[#c8531c]" />
-          <p className="text-sm font-display text-[#1b1612]">
+          <RefreshCw size={28} className="animate-spin text-amber-400" />
+          <p className="text-sm font-display text-slate-100">
             Graha sthiti aur Nakshatra chakra ganana ho rahi hai (Audit Engine V1.0.0)...
           </p>
         </div>
@@ -265,113 +265,113 @@ export default function KundliViewer({
           {/* Primary Planetary Signs Matrix with "Why this conclusion?" button on each! */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* Lagna Box */}
-            <div className="card-paper p-4 text-center relative group">
+            <div className="card-paper p-4 text-center relative group border border-amber-500/30">
               <div className="flex items-center justify-between mb-1">
-                <span className="eyebrow text-[#786a55]">Lagna (Ascendant)</span>
+                <span className="eyebrow text-slate-300 text-xs">Lagna (Ascendant)</span>
                 <button
                   type="button"
                   onClick={handleShowLagnaWhy}
-                  className="text-[10px] font-bold text-[#c8531c] flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#fae6cf] hover:bg-[#f3a76d]/50 transition-colors"
+                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors"
                   title="Show mathematical calculation and Shastric evidence"
                 >
                   <HelpCircle size={11} />
                   प्रमाण देखें
                 </button>
               </div>
-              <p className="font-display text-lg font-bold text-[#1b1612]">
+              <p className="font-display text-lg font-bold text-slate-100">
                 {kundli.lagna}
               </p>
-              <span className="text-xs text-[#c8531c] font-medium block mt-1">Lord: {kundli.lagnaLord}</span>
+              <span className="text-xs text-amber-400 font-medium block mt-1">Lord: {kundli.lagnaLord}</span>
               {kundli.lagnaDetailed && (
-                <span className="text-[11px] text-[#786a55] block mt-0.5">
+                <span className="text-[11px] text-slate-300 block mt-0.5">
                   {kundli.lagnaDetailed.nakshatra} (Pada {kundli.lagnaDetailed.pada})
                 </span>
               )}
             </div>
 
             {/* Moon Sign Box */}
-            <div className="card-paper p-4 text-center relative group">
+            <div className="card-paper p-4 text-center relative group border border-amber-500/30">
               <div className="flex items-center justify-between mb-1">
-                <span className="eyebrow text-[#786a55]">Moon Sign (Rashi)</span>
+                <span className="eyebrow text-slate-300 text-xs">Moon Sign (Rashi)</span>
                 <button
                   type="button"
                   onClick={handleShowMoonWhy}
-                  className="text-[10px] font-bold text-[#c8531c] flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#fae6cf] hover:bg-[#f3a76d]/50 transition-colors"
+                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors"
                   title="Show mathematical calculation and Shastric evidence"
                 >
                   <HelpCircle size={11} />
                   प्रमाण देखें
                 </button>
               </div>
-              <p className="font-display text-lg font-bold text-[#1b1612]">
+              <p className="font-display text-lg font-bold text-slate-100">
                 {kundli.moonSign}
               </p>
-              <span className="text-xs text-[#1f5f5b] font-medium block mt-1">Mind & Emotion</span>
-              <span className="text-[11px] text-[#786a55] block mt-0.5">
+              <span className="text-xs text-cyan-400 font-medium block mt-1">Mind & Emotion</span>
+              <span className="text-[11px] text-slate-300 block mt-0.5">
                 Element: {kundli.element}
               </span>
             </div>
 
             {/* Janma Nakshatra Box */}
-            <div className="card-paper p-4 text-center relative group">
+            <div className="card-paper p-4 text-center relative group border border-amber-500/30">
               <div className="flex items-center justify-between mb-1">
-                <span className="eyebrow text-[#786a55]">Janma Nakshatra</span>
+                <span className="eyebrow text-slate-300 text-xs">Janma Nakshatra</span>
                 <button
                   type="button"
                   onClick={handleShowMoonWhy}
-                  className="text-[10px] font-bold text-[#c8531c] flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#fae6cf] hover:bg-[#f3a76d]/50 transition-colors"
+                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors"
                   title="Show mathematical calculation and Shastric evidence"
                 >
                   <HelpCircle size={11} />
                   प्रमाण देखें
                 </button>
               </div>
-              <p className="font-display text-lg font-bold text-[#1b1612]">
+              <p className="font-display text-lg font-bold text-slate-100">
                 {kundli.nakshatra}
               </p>
-              <span className="text-xs text-[#786a55] font-medium block mt-1">
+              <span className="text-xs text-slate-300 font-medium block mt-1">
                 Pada {kundli.nakshatraPada || 1} · Lord: {kundli.nakshatraLord || "Venus"}
               </span>
-              <span className="text-[11px] text-[#786a55] block mt-0.5">
+              <span className="text-[11px] text-slate-300 block mt-0.5">
                 Arc: 13° 20′ Segment
               </span>
             </div>
 
             {/* Current Dasha Box */}
-            <div className="card-paper p-4 text-center relative group">
+            <div className="card-paper p-4 text-center relative group border border-amber-500/30">
               <div className="flex items-center justify-between mb-1">
-                <span className="eyebrow text-[#786a55]">Active Vimshottari</span>
+                <span className="eyebrow text-slate-300 text-xs">Active Vimshottari</span>
                 <button
                   type="button"
                   onClick={handleShowDashaWhy}
-                  className="text-[10px] font-bold text-[#c8531c] flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#fae6cf] hover:bg-[#f3a76d]/50 transition-colors"
+                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors"
                   title="Show mathematical calculation and Shastric evidence"
                 >
                   <HelpCircle size={11} />
                   प्रमाण देखें
                 </button>
               </div>
-              <p className="font-display text-base font-bold text-[#1b1612]">
+              <p className="font-display text-base font-bold text-slate-100">
                 {kundli.currentDasha}
               </p>
-              <span className="text-xs text-[#b8860b] font-medium block mt-1">
+              <span className="text-xs text-amber-400 font-medium block mt-1">
                 Antar: {kundli.currentAntardasha || "Rahu"}
               </span>
-              <span className="text-[11px] text-[#786a55] block mt-0.5">
+              <span className="text-[11px] text-slate-300 block mt-0.5">
                 Pratyantar: {kundli.currentPratyantardasha || "Jupiter"}
               </span>
             </div>
           </div>
 
           {/* Tab Selector for Kundli Visualizer & Analysis */}
-          <div className="flex border-b border-[#e6d9b7] bg-[#fbf6e8] px-4 pt-2 gap-2 flex-wrap">
+          <div className="flex border-b border-slate-800 bg-slate-900/90 px-4 pt-2 gap-2 flex-wrap rounded-t-2xl">
             <button
               type="button"
               onClick={() => setActiveTab("bhavas")}
               className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg transition-all flex items-center gap-1.5 ${
                 activeTab === "bhavas"
-                  ? "bg-[#fffdfa] border-t border-x border-[#d9cda7] text-[#c8531c]"
-                  : "text-[#786a55] hover:text-[#1b1612]"
+                  ? "bg-amber-500/20 border-t border-x border-amber-500/40 text-amber-300"
+                  : "text-slate-400 hover:text-slate-100"
               }`}
             >
               <Compass size={14} />
@@ -383,8 +383,8 @@ export default function KundliViewer({
               onClick={() => setActiveTab("planets")}
               className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg transition-all flex items-center gap-1.5 ${
                 activeTab === "planets"
-                  ? "bg-[#fffdfa] border-t border-x border-[#d9cda7] text-[#c8531c]"
-                  : "text-[#786a55] hover:text-[#1b1612]"
+                  ? "bg-amber-500/20 border-t border-x border-amber-500/40 text-amber-300"
+                  : "text-slate-400 hover:text-slate-100"
               }`}
             >
               <Table size={14} />
@@ -396,8 +396,8 @@ export default function KundliViewer({
               onClick={() => setActiveTab("dasha")}
               className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg transition-all flex items-center gap-1.5 ${
                 activeTab === "dasha"
-                  ? "bg-[#fffdfa] border-t border-x border-[#d9cda7] text-[#c8531c]"
-                  : "text-[#786a55] hover:text-[#1b1612]"
+                  ? "bg-amber-500/20 border-t border-x border-amber-500/40 text-amber-300"
+                  : "text-slate-400 hover:text-slate-100"
               }`}
             >
               <Clock size={14} />
@@ -409,8 +409,8 @@ export default function KundliViewer({
               onClick={() => setActiveTab("drishti")}
               className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg transition-all flex items-center gap-1.5 ${
                 activeTab === "drishti"
-                  ? "bg-[#fffdfa] border-t border-x border-[#d9cda7] text-[#c8531c]"
-                  : "text-[#786a55] hover:text-[#1b1612]"
+                  ? "bg-amber-500/20 border-t border-x border-amber-500/40 text-amber-300"
+                  : "text-slate-400 hover:text-slate-100"
               }`}
             >
               <Eye size={14} />
@@ -425,8 +425,8 @@ export default function KundliViewer({
               }}
               className={`px-3.5 py-2 text-xs font-semibold rounded-t-lg transition-all flex items-center gap-1.5 ${
                 activeTab === "golden"
-                  ? "bg-[#fffdfa] border-t border-x border-[#d9cda7] text-[#c8531c]"
-                  : "text-[#786a55] hover:text-[#1b1612]"
+                  ? "bg-amber-500/20 border-t border-x border-amber-500/40 text-amber-300"
+                  : "text-slate-400 hover:text-slate-100"
               }`}
             >
               <ShieldCheck size={14} />
@@ -436,17 +436,17 @@ export default function KundliViewer({
 
           {/* TAB 1: 12 Bhavas */}
           {activeTab === "bhavas" && (
-            <div className="card-paper p-6 space-y-4">
+            <div className="card-paper p-6 space-y-4 border border-amber-500/30">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#1b1612]">
+                  <h3 className="font-display text-lg font-bold text-slate-100">
                     Lagna Chart (D1 Chakram)
                   </h3>
-                  <p className="text-xs text-[#786a55]">
+                  <p className="text-xs text-slate-300">
                     Click on any house to inspect Bhava lords, planetary occupants, and Parashari aspects.
                   </p>
                 </div>
-                <span className="text-xs px-2.5 py-1 rounded-full bg-[#fae6cf] text-[#5e2308] font-semibold">
+                <span className="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
                   Element: {kundli.element}
                 </span>
               </div>
@@ -468,15 +468,15 @@ export default function KundliViewer({
                       onClick={() => setSelectedHouse(h.house)}
                       className={`p-3 rounded-xl border cursor-pointer transition-all ${
                         isSelected
-                          ? "border-[#c8531c] bg-[#fae6cf]/60 shadow-xs"
-                          : "border-[#e6d9b7] bg-[#fbf6e8] hover:border-[#c9b884]"
+                          ? "border-amber-400 bg-amber-500/20 shadow-xs"
+                          : "border-slate-800 bg-slate-900/80 hover:border-amber-500/30"
                       }`}
                     >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono font-bold text-[#c8531c]">
+                        <span className="font-mono font-bold text-amber-400">
                           H{h.house}
                         </span>
-                        <span className="text-[11px] text-[#786a55] truncate max-w-[65px]">
+                        <span className="text-[11px] text-slate-300 truncate max-w-[65px]">
                           {h.sign}
                         </span>
                       </div>
@@ -486,13 +486,13 @@ export default function KundliViewer({
                           h.planets.map((p, idx) => (
                             <span
                               key={idx}
-                              className="px-1.5 py-0.5 rounded bg-[#f6efdc] border border-[#d9cda7] text-[10px] font-bold text-[#1b1612]"
+                              className="px-1.5 py-0.5 rounded bg-slate-950 border border-amber-500/30 text-[10px] font-bold text-slate-100"
                             >
                               {p}
                             </span>
                           ))
                         ) : (
-                          <span className="text-[10px] text-[#a89a7d] italic">Empty</span>
+                          <span className="text-[10px] text-slate-400 italic">Empty</span>
                         )}
                       </div>
                     </div>
@@ -501,33 +501,33 @@ export default function KundliViewer({
               </div>
 
               {/* Selected House Deep-Dive Banner */}
-              <div className="p-4 rounded-xl bg-[#ebe2c8]/70 border border-[#d9cda7] text-xs space-y-2">
+              <div className="p-4 rounded-xl bg-slate-900/90 border border-amber-500/30 text-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#1b1612] text-sm">
+                  <span className="font-bold text-slate-100 text-sm">
                     {houseNames[selectedHouse - 1]}
                   </span>
-                  <span className="font-mono text-[#c8531c] font-bold">
+                  <span className="font-mono text-amber-400 font-bold">
                     Sign: {kundli.houses[selectedHouse - 1]?.sign} ({kundli.houses[selectedHouse - 1]?.signLord})
                   </span>
                 </div>
-                <p className="text-[#3d342a] leading-relaxed">
+                <p className="text-slate-200 leading-relaxed">
                   {kundli.houses[selectedHouse - 1]?.planets.length > 0 ? (
                     <span>
-                      <strong>Occupant Grahas: </strong>
+                      <strong className="text-amber-300">Occupant Grahas: </strong>
                       {kundli.houses[selectedHouse - 1].planets.join(", ")}.
                     </span>
                   ) : (
                     <span>No planet occupies this house directly.</span>
                   )}
                   {kundli.houses[selectedHouse - 1]?.aspectedBy && kundli.houses[selectedHouse - 1]?.aspectedBy.length > 0 && (
-                    <span className="block mt-1 text-[#1f5f5b]">
+                    <span className="block mt-1 text-cyan-400">
                       <strong>Aspected by Graha Drishti: </strong>
                       {kundli.houses[selectedHouse - 1].aspectedBy.join(", ")}.
                     </span>
                   )}
                 </p>
                 {kundli.houses[selectedHouse - 1]?.significations && (
-                  <p className="text-[#786a55] italic text-[11px] pt-1 border-t border-[#d9cda7]">
+                  <p className="text-slate-300 italic text-[11px] pt-1 border-t border-slate-800">
                     Significations: {kundli.houses[selectedHouse - 1].significations}
                   </p>
                 )}
@@ -535,19 +535,19 @@ export default function KundliViewer({
             </div>
           )}
 
-          {/* TAB 2: 9 Grahas Table with "Why this conclusion?" button on every row! */}
+          {/* TAB 2: 9 Grahas Table */}
           {activeTab === "planets" && (
-            <div className="card-paper p-5 space-y-4">
+            <div className="card-paper p-5 space-y-4 border border-amber-500/30">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#1b1612]">
+                  <h3 className="font-display text-lg font-bold text-slate-100">
                     Planetary Positions (Graha Sthiti)
                   </h3>
-                  <p className="text-xs text-[#786a55]">
+                  <p className="text-xs text-slate-300">
                     Every planetary placement is derived deterministically via Lahiri Ayanamsha (Chitra Paksha).
                   </p>
                 </div>
-                <span className="text-[11px] text-[#1f5f5b] bg-[#d9ece8] px-2.5 py-1 rounded-full font-bold border border-[#3f8a82]">
+                <span className="text-[11px] text-cyan-300 bg-cyan-950/80 px-2.5 py-1 rounded-full font-bold border border-cyan-500/40">
                   Click "प्रमाण देखें" for Full Mathematical & Shastric Evidence
                 </span>
               </div>
@@ -555,7 +555,7 @@ export default function KundliViewer({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-[#e6d9b7] text-[#786a55] bg-[#fbf6e8]">
+                    <tr className="border-b border-slate-800 text-amber-300 bg-slate-900/90">
                       <th className="py-2.5 px-3 font-bold">Graha (Planet)</th>
                       <th className="py-2.5 px-3 font-bold">Rashi (Sign)</th>
                       <th className="py-2.5 px-3 font-bold">Degree</th>
@@ -565,37 +565,37 @@ export default function KundliViewer({
                       <th className="py-2.5 px-3 font-bold text-center">Computational Proof</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#f1ebd8]">
+                  <tbody className="divide-y divide-slate-800/60">
                     {kundli.planetsDetailed?.map((p) => (
-                      <tr key={p.name} className="hover:bg-[#fbf6e8] transition-colors">
-                        <td className="py-2.5 px-3 font-bold text-[#1b1612]">
+                      <tr key={p.name} className="hover:bg-slate-800/40 transition-colors">
+                        <td className="py-2.5 px-3 font-bold text-slate-100">
                           {p.vedicName} ({p.name})
                           {p.isRetrograde && (
-                            <span className="ml-1 px-1 py-0.2 rounded bg-[#fae6cf] text-[#c8531c] text-[10px]">
+                            <span className="ml-1 px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[10px] border border-amber-500/30">
                               [R]
                             </span>
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-[#3d342a]">
+                        <td className="py-2.5 px-3 text-slate-200">
                           {p.rashi}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[#3d342a]">
+                        <td className="py-2.5 px-3 font-mono text-slate-200">
                           {p.formattedDegree}
                         </td>
-                        <td className="py-2.5 px-3 text-[#3d342a]">
-                          {p.nakshatra} <span className="text-[#c8531c] font-bold">P{p.pada}</span>
+                        <td className="py-2.5 px-3 text-slate-200">
+                          {p.nakshatra} <span className="text-amber-400 font-bold">P{p.pada}</span>
                         </td>
-                        <td className="py-2.5 px-3 font-bold text-[#1b1612]">
+                        <td className="py-2.5 px-3 font-bold text-slate-100">
                           H{p.house}
                         </td>
                         <td className="py-2.5 px-3">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               p.dignity === "Exalted" || p.dignity === "Moolatrikona" || p.dignity === "Own Sign"
-                                ? "bg-[#d9ece8] text-[#1f5f5b]"
+                                ? "bg-emerald-950 text-emerald-300 border border-emerald-500/40"
                                 : p.dignity === "Debilitated" || p.dignity === "Enemy"
-                                ? "bg-[#f4d6cf] text-[#a8231a]"
-                                : "bg-[#f6efdc] text-[#786a55]"
+                                ? "bg-rose-950 text-rose-300 border border-rose-500/40"
+                                : "bg-slate-800 text-slate-300 border border-slate-700"
                             }`}
                           >
                             {p.dignity}
@@ -605,7 +605,7 @@ export default function KundliViewer({
                           <button
                             type="button"
                             onClick={() => setSelectedConclusion(generatePlanetConclusion(p, kundli))}
-                            className="px-2.5 py-1 rounded-lg bg-[#fae6cf] text-[#c8531c] hover:bg-[#f3a76d]/50 font-bold text-[11px] transition-all inline-flex items-center gap-1 shadow-2xs"
+                            className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 font-bold text-[11px] transition-all inline-flex items-center gap-1 shadow-2xs"
                           >
                             <Calculator size={12} />
                             प्रमाण देखें
@@ -621,20 +621,20 @@ export default function KundliViewer({
 
           {/* TAB 3: Vimshottari Dasha Tree */}
           {activeTab === "dasha" && (
-            <div className="card-paper p-5 space-y-4">
+            <div className="card-paper p-5 space-y-4 border border-amber-500/30">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#1b1612]">
+                  <h3 className="font-display text-lg font-bold text-slate-100">
                     Vimshottari Dasha Chronology (120-Year Cycle)
                   </h3>
-                  <p className="text-xs text-[#786a55]">
+                  <p className="text-xs text-slate-300">
                     Initiated from Janma Nakshatra ({kundli.nakshatra}) balance at birth.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleShowDashaWhy}
-                  className="px-3 py-1 rounded-lg bg-[#fae6cf] text-[#c8531c] hover:bg-[#f3a76d]/50 font-bold text-xs inline-flex items-center gap-1"
+                  className="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 font-bold text-xs inline-flex items-center gap-1"
                 >
                   <Calculator size={13} />
                   Dasha Mathematical Formula
@@ -642,16 +642,16 @@ export default function KundliViewer({
               </div>
 
               {/* Active Dasha Highlight */}
-              <div className="p-4 rounded-xl bg-[#fae6cf]/60 border border-[#f3a76d]/50 flex items-center justify-between flex-wrap gap-3">
+              <div className="p-4 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#786a55]">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
                     Current Operating Period
                   </span>
-                  <p className="text-base font-bold text-[#1b1612]">
+                  <p className="text-base font-bold text-slate-100">
                     {kundli.currentDasha} · {kundli.currentAntardasha || "Rahu"} Antardasha · {kundli.currentPratyantardasha || "Jupiter"} Pratyantardasha
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-[#c8531c] text-white text-xs font-bold">
+                <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-bold shadow-xs">
                   Active Now (2026)
                 </span>
               </div>
@@ -660,7 +660,7 @@ export default function KundliViewer({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-[#e6d9b7] text-[#786a55] bg-[#fbf6e8]">
+                    <tr className="border-b border-slate-800 text-amber-300 bg-slate-900/90">
                       <th className="py-2 px-3 font-bold">Mahadasha Lord</th>
                       <th className="py-2 px-3 font-bold">Standard Span</th>
                       <th className="py-2 px-3 font-bold">Start Date</th>
@@ -668,7 +668,7 @@ export default function KundliViewer({
                       <th className="py-2 px-3 font-bold">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#f1ebd8]">
+                  <tbody className="divide-y divide-slate-800/60">
                     {kundli.dashaTree?.mahadashas.map((m) => {
                       const now = new Date();
                       const start = new Date(m.startDate);
@@ -683,28 +683,28 @@ export default function KundliViewer({
                         <tr
                           key={m.planet}
                           className={`${
-                            isCurrent ? "bg-[#fae6cf]/40 font-bold" : "hover:bg-[#fbf6e8]"
+                            isCurrent ? "bg-amber-500/20 font-bold" : "hover:bg-slate-800/40"
                           }`}
                         >
-                          <td className="py-2.5 px-3 text-[#1b1612] flex items-center gap-2">
+                          <td className="py-2.5 px-3 text-slate-100 flex items-center gap-2">
                             <span>{m.planet}</span>
                             {isCurrent && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#c8531c] text-white text-[9px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[9px] font-bold">
                                 CURRENT
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 text-[#786a55]">{approxYears} Years</td>
-                          <td className="py-2.5 px-3 font-mono text-[#3d342a]">{m.startDate}</td>
-                          <td className="py-2.5 px-3 font-mono text-[#3d342a]">{m.endDate}</td>
+                          <td className="py-2.5 px-3 text-slate-300">{approxYears} Years</td>
+                          <td className="py-2.5 px-3 font-mono text-slate-200">{m.startDate}</td>
+                          <td className="py-2.5 px-3 font-mono text-slate-200">{m.endDate}</td>
                           <td className="py-2.5 px-3">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                 isCurrent
-                                  ? "bg-[#c8531c] text-white"
+                                  ? "bg-amber-500 text-slate-950 font-bold"
                                   : isPast
-                                  ? "bg-[#e6d9b7] text-[#786a55]"
-                                  : "bg-[#d9ece8] text-[#1f5f5b]"
+                                  ? "bg-slate-800 text-slate-400"
+                                  : "bg-cyan-950 text-cyan-300 border border-cyan-500/40"
                               }`}
                             >
                               {isCurrent ? "Operating" : isPast ? "Completed" : "Upcoming"}
@@ -721,33 +721,33 @@ export default function KundliViewer({
 
           {/* TAB 4: Parashari Drishti */}
           {activeTab === "drishti" && (
-            <div className="card-paper p-5 space-y-4">
+            <div className="card-paper p-5 space-y-4 border border-amber-500/30">
               <div>
-                <h3 className="font-display text-lg font-bold text-[#1b1612]">
+                <h3 className="font-display text-lg font-bold text-slate-100">
                   Parashari Graha Drishti (Classical Aspects)
                 </h3>
-                <p className="text-xs text-[#786a55]">
+                <p className="text-xs text-slate-300">
                   Brihat Parashara Hora Shastra Chapter 26: Full 7th house aspect, with special kendra/trikona aspects for Mars, Jupiter, and Saturn.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {kundli.planetsDetailed?.map((p) => (
-                  <div key={p.name} className="p-3 rounded-xl bg-[#f6efdc] border border-[#e6d9b7] space-y-1 text-xs">
+                  <div key={p.name} className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1 text-xs">
                     <div className="flex items-center justify-between">
-                      <strong className="text-[#1b1612] font-display text-sm">
+                      <strong className="text-slate-100 font-display text-sm">
                         {p.vedicName} ({p.name})
                       </strong>
-                      <span className="font-mono text-[#c8531c] font-bold">in H{p.house}</span>
+                      <span className="font-mono text-amber-400 font-bold">in H{p.house}</span>
                     </div>
-                    <div className="text-[#786a55]">
+                    <div className="text-slate-300">
                       <span>Rashi: {p.rashi} ({p.formattedDegree})</span>
                     </div>
-                    <div className="pt-1.5 border-t border-[#d9cda7] text-[11px]">
-                      <span className="text-[#1f5f5b] font-bold block">
+                    <div className="pt-1.5 border-t border-slate-800 text-[11px]">
+                      <span className="text-cyan-400 font-bold block">
                         Aspected Houses (Drishti):
                       </span>
-                      <span className="font-mono font-bold text-[#1b1612]">
+                      <span className="font-mono font-bold text-slate-100">
                         House(s) {p.drishtiHouses.join(", ")}
                       </span>
                     </div>
@@ -759,14 +759,14 @@ export default function KundliViewer({
 
           {/* TAB 5: Golden Invariant Report */}
           {activeTab === "golden" && (
-            <div className="card-paper p-5 space-y-4">
+            <div className="card-paper p-5 space-y-4 border border-amber-500/30">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#1b1612] flex items-center gap-2">
-                    <ShieldCheck size={20} className="text-[#3f8a82]" />
+                  <h3 className="font-display text-lg font-bold text-slate-100 flex items-center gap-2">
+                    <ShieldCheck size={20} className="text-emerald-400" />
                     Engine Invariant Audit & Golden Suite
                   </h3>
-                  <p className="text-xs text-[#786a55]">
+                  <p className="text-xs text-slate-300">
                     Evaluates mathematical consistency, Ayanamsha boundaries, and astronomical ephemeris standards.
                   </p>
                 </div>
@@ -783,16 +783,16 @@ export default function KundliViewer({
 
               {goldenReport ? (
                 <div className="space-y-3">
-                  <div className="p-3 rounded-xl bg-[#d9ece8] border border-[#3f8a82] flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/40 flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-bold text-[#1f5f5b] block">
+                      <span className="text-xs font-bold text-emerald-300 block">
                         Golden Suite Status: {goldenReport.status.toUpperCase()}
                       </span>
-                      <span className="text-[11px] text-[#1f5f5b]">
+                      <span className="text-[11px] text-emerald-400">
                         Timestamp: {goldenReport.timestamp} · Engine: {goldenReport.engine}
                       </span>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-[#3f8a82] text-white text-xs font-bold">
+                    <span className="px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold">
                       100% Invariants Passed
                     </span>
                   </div>
@@ -801,13 +801,13 @@ export default function KundliViewer({
                     {goldenReport.results?.map((r: any, idx: number) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-xl bg-[#fffdfa] border border-[#d9cda7] flex items-center justify-between text-xs"
+                        className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs"
                       >
                         <div className="space-y-0.5">
-                          <span className="font-bold text-[#1b1612]">{r.testName}</span>
-                          <p className="text-[11px] text-[#786a55]">{r.details}</p>
+                          <span className="font-bold text-slate-100">{r.testName}</span>
+                          <p className="text-[11px] text-slate-300">{r.details}</p>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-[#d9ece8] text-[#1f5f5b] font-bold text-[10px]">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-bold text-[10px]">
                           PASS
                         </span>
                       </div>
@@ -815,7 +815,7 @@ export default function KundliViewer({
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-6 text-xs text-[#786a55]">
+                <div className="text-center py-6 text-xs text-slate-300">
                   Loading Golden Test Suite results...
                 </div>
               )}
@@ -825,19 +825,19 @@ export default function KundliViewer({
           {/* Dosha Analysis & Remedies Card */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Dosha Status */}
-            <div className="card-paper p-5">
+            <div className="card-paper p-5 border border-amber-500/30">
               <div className="flex items-center gap-2 mb-3">
-                <ShieldAlert size={18} className="text-[#c8531c]" />
-                <h3 className="font-display text-base font-bold text-[#1b1612]">
+                <ShieldAlert size={18} className="text-amber-400" />
+                <h3 className="font-display text-base font-bold text-slate-100">
                   Dosha & Gochar Analysis
                 </h3>
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7]">
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div className="pr-2">
-                    <span className="text-xs font-bold text-[#1b1612] block">Manglik Dosha</span>
-                    <span className="text-[11px] text-[#786a55] block leading-tight">
+                    <span className="text-xs font-bold text-slate-100 block">Manglik Dosha</span>
+                    <span className="text-[11px] text-slate-300 block leading-tight">
                       {kundli.chartV1?.manglikStatus?.isCancelled
                         ? (kundli.chartV1.manglikStatus.cancellationReason || "Kuja Dosha Cancelled (Manglik Bhanga)")
                         : kundli.isManglik
@@ -848,10 +848,10 @@ export default function KundliViewer({
                   <span
                     className={`text-xs px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap ${
                       kundli.chartV1?.manglikStatus?.isCancelled
-                        ? "bg-[#d9ece8] text-[#1f5f5b] border border-[#3f8a82]"
+                        ? "bg-emerald-950 text-emerald-300 border border-emerald-500/40"
                         : kundli.isManglik
-                        ? "bg-[#f4d6cf] text-[#a8231a] border border-[#d35a4f]"
-                        : "bg-[#d9ece8] text-[#1f5f5b] border border-[#3f8a82]"
+                        ? "bg-rose-950 text-rose-300 border border-rose-500/40"
+                        : "bg-emerald-950 text-emerald-300 border border-emerald-500/40"
                     }`}
                   >
                     {kundli.chartV1?.manglikStatus?.isCancelled
@@ -862,26 +862,26 @@ export default function KundliViewer({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7]">
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div>
-                    <span className="text-xs font-bold text-[#1b1612] block">Shani Sade Sati</span>
-                    <span className="text-[11px] text-[#786a55]">
+                    <span className="text-xs font-bold text-slate-100 block">Shani Sade Sati</span>
+                    <span className="text-[11px] text-slate-300">
                       Saturn 7.5 year transit cycle
                     </span>
                   </div>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#fae6cf] text-[#7c2d12] border border-[#f3a76d] font-semibold">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">
                     Rising Phase (Moderate)
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7]">
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div>
-                    <span className="text-xs font-bold text-[#1b1612] block">Kaal Sarp Yoga</span>
-                    <span className="text-[11px] text-[#786a55]">
+                    <span className="text-xs font-bold text-slate-100 block">Kaal Sarp Yoga</span>
+                    <span className="text-[11px] text-slate-300">
                       Rahu-Ketu axis containment
                     </span>
                   </div>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#d9ece8] text-[#1f5f5b] border border-[#3f8a82] font-semibold">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-semibold">
                     Absent (Favorable)
                   </span>
                 </div>
@@ -889,34 +889,34 @@ export default function KundliViewer({
             </div>
 
             {/* Auspicious Remedies & Lucky Matrix */}
-            <div className="card-paper p-5">
+            <div className="card-paper p-5 border border-amber-500/30">
               <div className="flex items-center gap-2 mb-3">
-                <Gem size={18} className="text-[#b8860b]" />
-                <h3 className="font-display text-base font-bold text-[#1b1612]">
+                <Gem size={18} className="text-amber-400" />
+                <h3 className="font-display text-base font-bold text-slate-100">
                   Auspicious Remedies
                 </h3>
               </div>
 
-              <div className="space-y-2.5 text-xs text-[#3d342a]">
-                <div className="p-2.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7]">
-                  <span className="font-bold text-[#786a55] block mb-0.5">Recommended Gemstone:</span>
-                  <span className="text-[#1b1612] font-semibold">{kundli.luckyGemstone}</span>
+              <div className="space-y-2.5 text-xs text-slate-200">
+                <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                  <span className="font-bold text-slate-400 block mb-0.5">Recommended Gemstone:</span>
+                  <span className="text-slate-100 font-semibold">{kundli.luckyGemstone}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="p-2.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7]">
-                    <span className="font-bold text-[#786a55] block mb-0.5">Lucky Number:</span>
-                    <span className="text-base font-bold text-[#c8531c]">{kundli.luckyNumber}</span>
+                  <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <span className="font-bold text-slate-400 block mb-0.5">Lucky Number:</span>
+                    <span className="text-base font-bold text-amber-400">{kundli.luckyNumber}</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#f6efdc] border border-[#e6d9b7]">
-                    <span className="font-bold text-[#786a55] block mb-0.5">Lucky Color:</span>
-                    <span className="text-sm font-semibold text-[#1b1612]">{kundli.luckyColor}</span>
+                  <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                    <span className="font-bold text-slate-400 block mb-0.5">Lucky Color:</span>
+                    <span className="text-sm font-semibold text-slate-100">{kundli.luckyColor}</span>
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-[#fae6cf]/50 border border-[#f3a76d]/60">
-                  <span className="font-bold text-[#5e2308] block mb-0.5">Daily Vedic Remedy:</span>
-                  <p className="text-[11px] text-[#5e2308] leading-relaxed">
+                <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30">
+                  <span className="font-bold text-amber-300 block mb-0.5">Daily Vedic Remedy:</span>
+                  <p className="text-[11px] text-slate-200 leading-relaxed">
                     Offer water (Arghya) with copper vessel to Surya Deva at dawn. Chant Gayatri Mantra 11 times for mental peace and clarity.
                   </p>
                 </div>

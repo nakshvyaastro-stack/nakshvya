@@ -566,12 +566,12 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                 />
               </SignedIn>
               <SignedOut>
-                <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
-                  <div className="w-16 h-16 bg-[#fae6cf] rounded-full flex items-center justify-center mb-4 border border-[#f3a76d]">
-                    <ShieldCheck size={32} className="text-[#c8531c]" />
+                <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 bg-[#0b101d] border border-amber-500/20 rounded-2xl">
+                  <div className="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mb-4 border border-amber-500/40">
+                    <ShieldCheck size={32} className="text-amber-400" />
                   </div>
-                  <h2 className="text-2xl font-display font-bold text-[#1b1612] mb-2">Secure Access</h2>
-                  <p className="text-[#786a55] mb-6 max-w-md">Please sign in to view your profile, saved Kundlis, and manage your wallet.</p>
+                  <h2 className="text-2xl font-display font-bold text-slate-100 mb-2">Secure Access</h2>
+                  <p className="text-slate-300 mb-6 max-w-md">Please sign in to view your profile, saved Kundlis, and manage your wallet.</p>
                   <button onClick={() => triggerAuthSignIn()} className="btn-saffron px-8 py-2.5 shadow-md">
                     Sign In
                   </button>
@@ -600,23 +600,23 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         {currentRoute.page === "consult" && (
           <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
             {/* Welcome Banner */}
-            <div className="card-paper p-5 bg-gradient-to-r from-[#fbf6e8] via-[#f8f0d8] to-[#f4e6cf] border-[#c9b884] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="p-5 rounded-2xl bg-[#0b101d] border border-amber-500/30 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-slate-100">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-full bg-[#fae6cf] border border-[#f3a76d] flex items-center justify-center text-[#c8531c] shrink-0">
+                <div className="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
                   <Sparkles size={24} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#c8531c] uppercase tracking-wider">
+                    <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
                       Welcome Bonus Active
                     </span>
-                    <span className="h-1 w-1 rounded-full bg-[#c9b884]" />
-                    <span className="text-xs text-[#786a55]">₹10 Free Bonus in Wallet</span>
+                    <span className="h-1 w-1 rounded-full bg-amber-500/50" />
+                    <span className="text-xs text-slate-400">₹10 Free Bonus in Wallet</span>
                   </div>
-                  <h1 className="font-display text-xl sm:text-2xl font-bold text-[#1b1612] mt-0.5">
+                  <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-100 mt-0.5">
                     Consult India&rsquo;s Best Astrologers in Real-Time
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#786a55] mt-1">
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1">
                     Vedic Jyotish, Prashna Kundli, Tarot & Vastu guidance with live voice calls & chat.
                   </p>
                 </div>
@@ -627,10 +627,10 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                   id="banner-btn-orchestrator"
                   type="button"
                   onClick={() => setIsOrchestratorOpen(true)}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#1a1410] hover:bg-[#261d16] text-[#fbbf24] border border-[#d97706]/60 text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/50 text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
                   title="Inspect Multi-Provider Router, Shastra Evidence & Quotas"
                 >
-                  <Cpu size={13} className="text-[#fbbf24] animate-pulse" />
+                  <Cpu size={13} className="text-amber-400 animate-pulse" />
                   <span>AI Router & Pipeline ({creditProfile.creditsRemaining} cr)</span>
                 </button>
                 <button
@@ -653,10 +653,10 @@ export default function App({ isClerkConfigured = false }: AppProps) {
             </div>
 
             {/* AstroGuru AI Unified Interface */}
-            <div className="card-paper p-8 text-center mt-6">
-              <img src="/logo.png" alt="AstroGuru AI" className="w-24 h-24 mx-auto mb-6 rounded-full border-2 border-[#c8531c]" />
-              <h2 className="font-display text-2xl font-bold text-[#1b1612] mb-2">AstroGuru AI</h2>
-              <p className="text-sm text-[#786a55] max-w-lg mx-auto mb-8">
+            <div className="bg-[#0b101d] border border-amber-500/30 rounded-2xl p-8 text-center mt-6 shadow-xl text-slate-100">
+              <img src="/logo.png" alt="AstroGuru AI" className="w-24 h-24 mx-auto mb-6 rounded-full border-2 border-amber-400 shadow-md shadow-amber-500/20" />
+              <h2 className="font-display text-2xl font-bold text-slate-100 mb-2">AstroGuru AI</h2>
+              <p className="text-sm text-slate-300 max-w-lg mx-auto mb-8">
                 Your personal, omniscient Vedic astrologer. Get instant answers to your life's deepest questions through chat or voice call.
               </p>
               

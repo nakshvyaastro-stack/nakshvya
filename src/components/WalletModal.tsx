@@ -197,30 +197,30 @@ export default function WalletModal({
   return (
     <div
       id="wallet-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-2xl bg-[#fbf6e8] border border-[#c9b884] shadow-2xl p-6 text-[#1b1612]"
+        className="relative w-full max-w-md rounded-2xl bg-[#0b101d] border border-amber-500/40 shadow-2xl p-6 text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-[#ebe2c8] text-[#786a55] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
           aria-label="Close"
         >
           <X size={20} />
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-3 rounded-full bg-[#fae6cf] border border-[#f3a76d] text-[#c8531c]">
+          <div className="p-3 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-400">
             <Wallet size={24} />
           </div>
           <div>
-            <h2 className="font-display text-xl font-bold text-[#1b1612]">
+            <h2 className="font-display text-xl font-bold text-slate-100">
               Astroguru Wallet
             </h2>
-            <p className="text-xs text-[#786a55]">
+            <p className="text-xs text-slate-300">
               Secure instant billing for Call & Chat sessions
             </p>
           </div>
@@ -228,47 +228,47 @@ export default function WalletModal({
 
         {/* Current Balance Display */}
         <div className="flex gap-3 mb-5">
-          <div className="flex-1 p-4 rounded-xl bg-[#f6efdc] border border-[#e6d9b7] flex flex-col justify-center">
-            <span className="text-xs text-[#786a55] font-semibold uppercase">Free Credits</span>
-            <div className="text-2xl font-display font-bold text-[#1b1612]">
+          <div className="flex-1 p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-center">
+            <span className="text-xs text-slate-400 font-semibold uppercase">Free Credits</span>
+            <div className="text-2xl font-display font-bold text-slate-100">
               {freeCredits}
             </div>
-            <span className="text-[10px] text-[#a89a7d]">Valid for Chat only</span>
+            <span className="text-[10px] text-slate-400">Valid for Chat only</span>
           </div>
-          <div className="flex-1 p-4 rounded-xl bg-[#f6efdc] border border-[#e6d9b7] flex flex-col justify-center">
-            <span className="text-xs text-[#786a55] font-semibold uppercase">Paid Credits</span>
-            <div className="text-2xl font-display font-bold text-[#c8531c]">
+          <div className="flex-1 p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-center">
+            <span className="text-xs text-slate-400 font-semibold uppercase">Paid Credits</span>
+            <div className="text-2xl font-display font-bold text-amber-400">
               {paidCredits}
             </div>
-            <span className="text-[10px] text-[#a89a7d]">Valid for Chat & Calls</span>
+            <span className="text-[10px] text-slate-400">Valid for Chat & Calls</span>
           </div>
         </div>
 
         {/* Daily Streak Claim */}
-        <div className="mb-5 p-3 rounded-xl bg-linear-to-r from-[#ffe4c4] to-[#f6efdc] border border-[#f3a76d] flex items-center justify-between">
+        <div className="mb-5 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-between">
           <div>
-            <div className="text-sm font-bold text-[#1b1612] flex items-center gap-1">
-              <Sparkles size={14} className="text-[#c8531c]" /> Daily Login Streak
+            <div className="text-sm font-bold text-slate-100 flex items-center gap-1">
+              <Sparkles size={14} className="text-amber-400" /> Daily Login Streak
             </div>
-            <div className="text-xs text-[#786a55]">Current: <span className="font-bold text-[#c8531c]">{claimStreak} days</span></div>
+            <div className="text-xs text-slate-300">Current: <span className="font-bold text-amber-400">{claimStreak} days</span></div>
           </div>
           <button
             onClick={handleClaimStreak}
             disabled={claimLoading}
-            className="bg-[#c8531c] text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#a64010] transition-colors disabled:opacity-50"
+            className="bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs hover:from-amber-400 hover:to-orange-400 transition-colors disabled:opacity-50"
           >
             {claimLoading ? "Claiming..." : "Claim Bonus"}
           </button>
         </div>
         {claimSuccess && (
-          <div className="mb-4 p-2 rounded-xl bg-[#d9ece8] border border-[#3f8a82] text-xs font-bold text-[#1f5f5b] text-center">
+          <div className="mb-4 p-2 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-500/40 text-xs font-bold text-center">
             {claimSuccess}
           </div>
         )}
 
         {/* Error Alert */}
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-red-100 border border-red-300 text-xs font-bold text-red-700 flex items-center gap-2">
+          <div className="mb-4 p-3 rounded-xl bg-rose-950 border border-rose-500/40 text-xs font-bold text-rose-300 flex items-center gap-2">
             <X size={16} />
             {errorMessage}
           </div>
@@ -276,27 +276,27 @@ export default function WalletModal({
 
         {/* Success Alert */}
         {successMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-[#d9ece8] border border-[#3f8a82] text-xs font-bold text-[#1f5f5b] flex items-center gap-2">
+          <div className="mb-4 p-3 rounded-xl bg-emerald-950 border border-emerald-500/40 text-xs font-bold text-emerald-300 flex items-center gap-2">
             <Check size={16} />
             {successMessage}
           </div>
         )}
 
         {/* 5-Hour Trial Pass */}
-        <div className="mb-5 p-4 rounded-xl bg-gradient-to-r from-[#d1fae5] to-[#f6efdc] border border-[#34d399] flex flex-col gap-3">
+        <div className="mb-5 p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-sm font-bold text-[#065f46] flex items-center gap-1">
-                <Sparkles size={16} className="text-[#10b981]" /> 5-Hour Free Chat Pass
+              <div className="text-sm font-bold text-emerald-300 flex items-center gap-1">
+                <Sparkles size={16} className="text-emerald-400" /> 5-Hour Free Chat Pass
               </div>
-              <div className="text-[11px] text-[#064e3b] mt-0.5">Unlimited free chats for 5 hours</div>
+              <div className="text-[11px] text-emerald-200 mt-0.5">Unlimited free chats for 5 hours</div>
             </div>
-            <div className="font-display font-bold text-[#065f46] text-xl">₹50</div>
+            <div className="font-display font-bold text-emerald-300 text-xl">₹50</div>
           </div>
           <button
             onClick={() => handlePay(50, true)}
             disabled={loading}
-            className="w-full bg-[#10b981] text-white py-2 rounded-lg text-sm font-bold shadow-md hover:bg-[#059669] transition-colors disabled:opacity-50"
+            className="w-full bg-emerald-500 text-slate-950 font-bold py-2 rounded-lg text-sm shadow-md hover:bg-emerald-400 transition-colors disabled:opacity-50"
           >
             Activate Pass Now
           </button>
@@ -304,12 +304,12 @@ export default function WalletModal({
 
         {/* Recharge Options */}
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-[#786a55] block mb-2.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
             Enter Custom Amount (Min ₹10, Multiples of ₹5)
           </span>
 
           <div className="flex gap-2">
-            <span className="flex-none p-3 rounded-xl border border-[#e6d9b7] bg-[#f6efdc] text-lg font-display font-bold text-[#1b1612]">
+            <span className="flex-none p-3 rounded-xl border border-slate-700 bg-slate-900 text-lg font-display font-bold text-amber-400">
               ₹
             </span>
             <input
@@ -318,14 +318,14 @@ export default function WalletModal({
               step="5"
               value={customAmount}
               onChange={(e) => setCustomAmount(Number(e.target.value))}
-              className="flex-1 p-3 rounded-xl border border-[#c8531c] bg-[#fae6cf] shadow-xs text-lg font-display font-bold text-[#1b1612] outline-none"
+              className="flex-1 p-3 rounded-xl border border-slate-700 bg-slate-900 text-lg font-display font-bold text-slate-100 placeholder-slate-400 focus:border-amber-500 outline-none"
               placeholder="Enter amount"
             />
           </div>
         </div>
 
         {/* Pay Button */}
-        <div className="mt-6 pt-4 border-t border-[#e6d9b7]">
+        <div className="mt-6 pt-4 border-t border-slate-800">
           <button
             id="btn-confirm-recharge"
             type="button"
@@ -345,7 +345,7 @@ export default function WalletModal({
               </>
             )}
           </button>
-          <p className="text-[11px] text-[#a89a7d] text-center mt-2">
+          <p className="text-[11px] text-slate-400 text-center mt-2">
             Instant credit to your balance. Unused balance never expires.
           </p>
         </div>

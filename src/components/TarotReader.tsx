@@ -96,12 +96,12 @@ export default function TarotReader() {
 
   return (
     <div id="tarot-reader-view" className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
-      <div className="card-paper p-5 sm:p-6 text-center max-w-xl mx-auto">
-        <span className="eyebrow text-[#c8531c]">Astro-Tarot Divination</span>
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1b1612] mt-1">
+      <div className="bg-[#0b101d] border border-amber-500/20 rounded-2xl p-5 sm:p-6 text-center max-w-xl mx-auto shadow-xl backdrop-blur-md">
+        <span className="eyebrow text-amber-400 font-semibold uppercase tracking-wider text-xs">Astro-Tarot Divination</span>
+        <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-100 mt-1">
           Draw Your Destiny Cards
         </h2>
-        <p className="mt-2 text-xs sm:text-sm text-[#786a55] leading-relaxed">
+        <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
           Align your consciousness with celestial energies. Pick a spread to unveil cosmic guidance.
         </p>
 
@@ -115,8 +115,8 @@ export default function TarotReader() {
             }}
             className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               spreadMode === "one"
-                ? "bg-[#fae6cf] border-[#c8531c] text-[#5e2308]"
-                : "bg-[#f6efdc] border-[#e6d9b7] text-[#3d342a]"
+                ? "bg-amber-500/20 border-amber-400 text-amber-300 font-bold shadow-md shadow-amber-500/10"
+                : "bg-slate-900/80 border-slate-800 text-slate-300 hover:border-amber-500/40"
             }`}
           >
             One-Card Insight (Daily Oracle)
@@ -130,8 +130,8 @@ export default function TarotReader() {
             }}
             className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               spreadMode === "three"
-                ? "bg-[#fae6cf] border-[#c8531c] text-[#5e2308]"
-                : "bg-[#f6efdc] border-[#e6d9b7] text-[#3d342a]"
+                ? "bg-amber-500/20 border-amber-400 text-amber-300 font-bold shadow-md shadow-amber-500/10"
+                : "bg-slate-900/80 border-slate-800 text-slate-300 hover:border-amber-500/40"
             }`}
           >
             Three-Card Spread (Past • Present • Future)
@@ -145,7 +145,7 @@ export default function TarotReader() {
             type="button"
             onClick={drawCards}
             disabled={isShuffling}
-            className="btn-saffron px-6 py-2.5 text-sm inline-flex items-center gap-2"
+            className="bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold hover:from-amber-400 hover:to-amber-500 px-6 py-2.5 text-sm inline-flex items-center gap-2 rounded-full shadow-lg shadow-amber-500/20 cursor-pointer"
           >
             <Sparkles size={16} />
             {isShuffling ? "Shuffling Celestial Deck..." : drawnCards.length > 0 ? "Shuffle & Redraw" : "Draw Cards"}
@@ -165,36 +165,36 @@ export default function TarotReader() {
             return (
               <div
                 key={idx}
-                className="card-paper p-5 flex flex-col justify-between border-2 border-[#c9b884] shadow-md transition-all hover:scale-[1.01]"
+                className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 flex flex-col justify-between shadow-xl transition-all hover:border-amber-400 hover:scale-[1.01]"
               >
                 <div>
                   {spreadMode === "three" && (
-                    <span className="eyebrow text-[#c8531c] block mb-2 text-center">
+                    <span className="eyebrow text-amber-400 block mb-2 text-center text-xs font-semibold uppercase tracking-wider">
                       {spreadLabels[idx]}
                     </span>
                   )}
 
-                  <div className="w-full h-44 rounded-xl bg-gradient-to-b from-[#fbf6e8] to-[#ebe2c8] border border-[#d9cda7] flex flex-col items-center justify-center p-4 shadow-inner mb-4">
+                  <div className="w-full h-44 rounded-xl bg-slate-950 border border-amber-500/20 flex flex-col items-center justify-center p-4 shadow-inner mb-4">
                     <span className="text-5xl mb-2">{card.symbol}</span>
-                    <h3 className="font-display text-lg font-bold text-[#1b1612] text-center">
+                    <h3 className="font-display text-lg font-bold text-slate-100 text-center">
                       {card.name}
                     </h3>
-                    <span className="text-[10px] text-[#786a55] font-mono mt-0.5">
+                    <span className="text-[10px] text-amber-400/80 font-mono mt-0.5">
                       {card.arcana}
                     </span>
                   </div>
 
                   <div className="space-y-2 text-xs">
-                    <div className="px-2.5 py-1 rounded-md bg-[#fae6cf]/50 border border-[#f3a76d]/50 text-[#7c2d12] font-semibold text-[11px]">
+                    <div className="px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-300 font-semibold text-[11px]">
                       {card.planetaryAssociation}
                     </div>
 
-                    <p className="text-[#3d342a] leading-relaxed pt-1">
-                      <strong>Significance:</strong> {card.meaning}
+                    <p className="text-slate-200 leading-relaxed pt-1">
+                      <strong className="text-slate-100">Significance:</strong> {card.meaning}
                     </p>
 
-                    <p className="text-[#786a55] italic leading-relaxed pt-1">
-                      <strong>Sacred Counsel:</strong> {card.advice}
+                    <p className="text-slate-300 italic leading-relaxed pt-1">
+                      <strong className="text-amber-300 not-italic">Sacred Counsel:</strong> {card.advice}
                     </p>
                   </div>
                 </div>

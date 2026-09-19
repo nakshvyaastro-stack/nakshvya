@@ -33,12 +33,12 @@ export function PaymentPromptModal({
     freeCredits >= CHAT_FREE_CREDITS_THRESHOLD;
 
   return (
-    <div className="absolute inset-0 bg-[#1b1612]/80 z-50 flex items-center justify-center p-4">
-      <div className="bg-[#fbf6e8] rounded-2xl p-6 max-w-sm w-full text-center shadow-xl border border-[#c9b884]">
-        <h3 className="font-display font-bold text-xl text-[#1b1612] mb-2">
+    <div className="absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-[#0b101d] rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl border border-amber-500/40">
+        <h3 className="font-display font-bold text-xl text-slate-100 mb-2">
           Free Messages Exhausted
         </h3>
-        <p className="text-sm text-[#786a55] mb-6">
+        <p className="text-sm text-slate-300 mb-6">
           You have used your {messageQuota} free messages. Continue by purchasing{" "}
           {CHAT_MESSAGES_PER_PACK} messages for ₹{CHAT_PACK_PRICE_INR}.
         </p>
@@ -47,7 +47,7 @@ export function PaymentPromptModal({
           <button
             type="button"
             onClick={hasEnoughCredits ? onPayFromWallet : onOpenWallet}
-            className="btn-cosmic-teal w-full py-3 text-sm font-bold flex items-center justify-center gap-2"
+            className="btn-saffron w-full py-3 text-sm font-bold flex items-center justify-center gap-2"
           >
             <Wallet size={16} />
             {hasEnoughCredits
@@ -66,4 +66,5 @@ export function PaymentPromptModal({
       </div>
     </div>
   );
+
 }

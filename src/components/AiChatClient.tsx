@@ -252,17 +252,17 @@ export default function AiChatClient({
 
   // ─── Render ──────────────────────────────────────────────────────────────────
   return (
-    <div id="ai-chat-view" className="relative flex flex-col h-full bg-[#f6efdc]">
+    <div id="ai-chat-view" className="relative flex flex-col h-full bg-[#060913] text-slate-100">
 
       {/* ── Header ────────────────────────────────────────────────────────────── */}
-      <header className="shrink-0 bg-[#fbf6e8] border-b border-[#c9b884] p-3 px-4 shadow-xs z-10">
+      <header className="shrink-0 bg-[#070b18]/95 backdrop-blur-md border-b border-amber-500/30 p-3 px-4 shadow-md z-10">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               id="btn-chat-back"
               type="button"
               onClick={onBack}
-              className="p-1.5 rounded-full hover:bg-[#ebe2c8] text-[#1b1612] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full hover:bg-slate-800 text-slate-200 transition-colors cursor-pointer"
               title="Back to Astrologers"
               aria-label="Go back to astrologers list"
             >
@@ -270,21 +270,21 @@ export default function AiChatClient({
             </button>
 
             <div className="relative">
-              <div className="w-10 h-10 rounded-full overflow-hidden border border-[#c9b884] bg-[#ece4cb]">
+              <div className="w-10 h-10 rounded-full overflow-hidden border border-amber-500/40 bg-slate-900">
                 <img src={counsellor.portrait} alt={counsellor.name} className="w-full h-full object-cover" />
               </div>
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#1f5f5b] border-2 border-[#fbf6e8]" aria-label="Online" />
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#070b18]" aria-label="Online" />
             </div>
 
             <div>
               <div className="flex items-center gap-1">
-                <h3 className="font-display font-bold text-sm text-[#1b1612] leading-tight">
+                <h3 className="font-display font-bold text-sm text-slate-100 leading-tight">
                   {counsellor.name}
                 </h3>
-                <ShieldCheck size={14} className="text-[#1f5f5b]" aria-label="Verified astrologer" />
+                <ShieldCheck size={14} className="text-emerald-400" aria-label="Verified astrologer" />
               </div>
-              <p className="text-[11px] text-[#786a55] flex items-center gap-1.5">
-                <span className="text-[#1f5f5b] font-medium">Online</span>
+              <p className="text-[11px] text-slate-300 flex items-center gap-1.5">
+                <span className="text-emerald-400 font-medium">Online</span>
                 <span>•</span>
                 <span>₹{counsellor.pricePerMin}/min</span>
               </p>
@@ -296,18 +296,18 @@ export default function AiChatClient({
             <button
               type="button"
               onClick={() => onOpenOrchestrator()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1a1410] border border-[#d97706]/40 text-xs text-[#fbbf24] hover:bg-[#261d16] transition-all cursor-pointer shadow-xs"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-amber-500/40 text-xs text-amber-300 hover:bg-slate-800 transition-all cursor-pointer shadow-xs"
               title="Inspect AI Orchestrator & Evidence Pipeline"
             >
-              <Cpu size={13} className="text-[#fbbf24] animate-pulse" />
+              <Cpu size={13} className="text-amber-400 animate-pulse" />
               <span className="font-bold">AI Orchestrator</span>
-              <span className="px-1.5 py-0.2 rounded bg-[#d97706]/30 font-mono text-[10px] text-white">
+              <span className="px-1.5 py-0.2 rounded bg-amber-500/20 font-mono text-[10px] text-amber-300 border border-amber-500/30">
                 {creditProfile.creditsRemaining} cr
               </span>
             </button>
 
-            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ebe2c8] border border-[#d9cda7] text-xs font-mono text-[#3d342a]">
-              <Clock size={12} className="text-[#c8531c]" />
+            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
+              <Clock size={12} className="text-amber-400" />
               <span>{formatTimer(sessionDuration)}</span>
             </div>
 
@@ -315,9 +315,9 @@ export default function AiChatClient({
               id="chat-header-wallet-btn"
               type="button"
               onClick={onOpenWallet}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fae6cf] border border-[#f3a76d] text-xs font-semibold text-[#5e2308] hover:bg-[#f3a76d]/30 transition-colors cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer"
             >
-              <Wallet size={13} className="text-[#c8531c]" />
+              <Wallet size={13} className="text-amber-400" />
               <span>{freeCredits} Free | {paidCredits} Paid</span>
             </button>
 
@@ -325,7 +325,7 @@ export default function AiChatClient({
               id="btn-switch-to-call"
               type="button"
               onClick={() => onStartCall(counsellor)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#1f5f5b] hover:bg-[#184d4a] text-white text-xs font-semibold px-3 py-1.5 transition-all shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 transition-all shadow-xs cursor-pointer"
             >
               <Phone size={13} />
               <span className="hidden sm:inline">Call</span>
@@ -335,25 +335,25 @@ export default function AiChatClient({
       </header>
 
       {/* ── Kundli Context Bar ────────────────────────────────────────────────── */}
-      <div className="bg-[#ebe2c8]/70 border-b border-[#e6d9b7] py-1.5 px-4 text-xs text-[#786a55]">
+      <div className="bg-slate-900/90 border-b border-amber-500/20 py-1.5 px-4 text-xs text-slate-300">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 truncate">
-            <Sparkles size={13} className="text-[#c8531c] shrink-0" />
+            <Sparkles size={13} className="text-amber-400 shrink-0" />
             <span className="truncate">
               {userProfile.birthDate && userProfile.isProfileComplete && kundli ? (
                 <>
-                  Kundli: <strong className="text-[#1b1612]">{userProfile.displayName || "Client"}</strong>
+                  Kundli: <strong className="text-slate-100">{userProfile.displayName || "Client"}</strong>
                   {` (${kundli.lagna} Lagna • ${kundli.moonSign} Rashi)`}
                 </>
               ) : (
                 <span className="flex items-center gap-1">
                   <span>Kundli:</span>
-                  <span className="font-semibold text-[#c8531c]">Birth Details Not Set</span>
+                  <span className="font-semibold text-amber-400">Birth Details Not Set</span>
                   <span>•</span>
                   <button
                     type="button"
                     onClick={onOpenOnboarding}
-                    className="text-[#1f5f5b] hover:underline font-bold cursor-pointer"
+                    className="text-cyan-400 hover:underline font-bold cursor-pointer"
                   >
                     Set Date of Birth for Natal Chart
                   </button>
@@ -365,7 +365,7 @@ export default function AiChatClient({
           <button
             type="button"
             onClick={() => onOpenOrchestrator()}
-            className="shrink-0 text-[11px] text-[#c8531c] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+            className="shrink-0 text-[11px] text-amber-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
           >
             <Cpu size={12} />
             <span>Telemetry Pipeline</span>
@@ -378,11 +378,11 @@ export default function AiChatClient({
 
         {/* Missing profile banner */}
         {(!userProfile.birthDate || !userProfile.isProfileComplete) && (
-          <div className="p-3.5 rounded-xl bg-[#fae6cf] border border-[#f3a76d] text-xs text-[#5e2308] flex items-center justify-between gap-3 shadow-xs my-2">
+          <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 flex items-center justify-between gap-3 shadow-xs my-2">
             <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-[#c8531c] shrink-0" />
+              <Sparkles size={16} className="text-amber-400 shrink-0" />
               <span>
-                <strong>Birth details missing.</strong> Set your Date of Birth for Lagna, Rashi & Dasha calculations.
+                <strong className="text-amber-300">Birth details missing.</strong> Set your Date of Birth for Lagna, Rashi & Dasha calculations.
               </span>
             </div>
             <button
@@ -404,31 +404,31 @@ export default function AiChatClient({
           return (
             <div key={msg.id} className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
               <div
-                className={`max-w-[88%] sm:max-w-[80%] rounded-2xl p-3.5 sm:p-4 text-sm leading-relaxed shadow-xs transition-all ${
+                className={`max-w-[88%] sm:max-w-[80%] rounded-2xl p-3.5 sm:p-4 text-sm leading-relaxed shadow-md transition-all ${
                   isUser
-                    ? "bg-[#c8531c] text-white rounded-tr-xs"
-                    : "bg-[#fbf6e8] text-[#1b1612] border border-[#e6d9b7] rounded-tl-xs"
+                    ? "bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-medium rounded-tr-xs"
+                    : "bg-slate-900/90 text-slate-100 border border-amber-500/25 rounded-tl-xs"
                 }`}
               >
                 {!isUser && (
-                  <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-[#e6d9b7]/60">
-                    <span className="font-display font-semibold text-xs text-[#c8531c]">
+                  <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-slate-800">
+                    <span className="font-display font-bold text-xs text-amber-400">
                       {counsellor.name}
                     </span>
                     <button
                       type="button"
                       onClick={() => togglePlayAudio(msg.id, msg.content)}
-                      className="inline-flex items-center gap-1 text-[11px] text-[#786a55] hover:text-[#1b1612] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-100 transition-colors cursor-pointer"
                       aria-label={isPlaying ? "Stop audio" : "Play voice note"}
                     >
                       {isPlaying ? (
                         <>
-                          <Square size={11} className="text-[#a8231a] fill-current" />
-                          <span className="text-[#a8231a] font-medium">Stop</span>
+                          <Square size={11} className="text-rose-400 fill-current" />
+                          <span className="text-rose-400 font-medium">Stop</span>
                         </>
                       ) : (
                         <>
-                          <Volume2 size={12} className="text-[#1f5f5b]" />
+                          <Volume2 size={12} className="text-cyan-400" />
                           <span>Voice Note</span>
                         </>
                       )}
@@ -440,27 +440,27 @@ export default function AiChatClient({
 
                 {/* Evidence & Telemetry Inspector */}
                 {!isUser && msg.trace && (
-                  <div className="mt-3 pt-2.5 border-t border-[#e6d9b7]/70">
+                  <div className="mt-3 pt-2.5 border-t border-slate-800">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${
                             msg.trace.isDeterministic || msg.trace.routeDecision.providerName === "Deterministic Engine"
-                              ? "bg-[#10b981]/15 text-[#047857] border border-[#10b981]/30"
+                              ? "bg-emerald-950 text-emerald-300 border border-emerald-500/40"
                               : msg.trace.routeDecision.providerName === "Sarvam Synthesizer"
-                              ? "bg-[#f59e0b]/15 text-[#b45309] border border-[#f59e0b]/30"
-                              : "bg-[#3b82f6]/15 text-[#1d4ed8] border border-[#3b82f6]/30"
+                              ? "bg-amber-950 text-amber-300 border border-amber-500/40"
+                              : "bg-blue-950 text-blue-300 border border-blue-500/40"
                           }`}
                         >
                           {msg.trace.isDeterministic ? "⚡ Deterministic" : msg.trace.routeDecision.providerName}
                           <span className="opacity-75">({msg.trace.routeDecision.creditsCharged} cr)</span>
                         </span>
 
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#1f5f5b]/10 text-[#1f5f5b]">
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-cyan-950 text-cyan-300 border border-cyan-500/30">
                           -{msg.trace.tokensSavedPercentage}% tok
                         </span>
 
-                        <span className="inline-flex items-center gap-0.5 text-[10px] text-[#047857]">
+                        <span className="inline-flex items-center gap-0.5 text-[10px] text-emerald-400">
                           <CheckCircle2 size={11} />
                           Verified
                         </span>
@@ -469,7 +469,7 @@ export default function AiChatClient({
                       <button
                         type="button"
                         onClick={() => setExpandedTraceId(isTraceExpanded ? null : msg.id)}
-                        className="text-[10px] text-[#786a55] hover:text-[#c8531c] flex items-center gap-1 font-medium cursor-pointer"
+                        className="text-[10px] text-slate-400 hover:text-amber-400 flex items-center gap-1 font-medium cursor-pointer"
                         aria-expanded={isTraceExpanded}
                       >
                         <BookOpen size={11} />
@@ -479,39 +479,39 @@ export default function AiChatClient({
                     </div>
 
                     {isTraceExpanded && (
-                      <div className="mt-2 p-2.5 rounded-lg bg-[#faebd7]/70 border border-[#e6d9b7] text-[11px] space-y-2 animate-in fade-in">
-                        <div className="flex items-center justify-between text-[#5e2308] font-semibold text-[10px] uppercase tracking-wider">
+                      <div className="mt-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] space-y-2 animate-in fade-in">
+                        <div className="flex items-center justify-between text-amber-300 font-semibold text-[10px] uppercase tracking-wider">
                           <span>Matched Classical Shastra Citations:</span>
                           <button
                             type="button"
                             onClick={() => onOpenOrchestrator(msg.trace)}
-                            className="text-[#c8531c] hover:underline flex items-center gap-1 cursor-pointer"
+                            className="text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
                           >
                             <Cpu size={10} />
                             Full Trace & Pools
                           </button>
                         </div>
                         {msg.trace.matchedRules.map((rule, rIdx) => (
-                          <div key={rIdx} className="bg-[#fbf6e8] p-2 rounded border border-[#d9cda7]/60">
-                            <div className="font-bold text-[#c8531c] text-[11px]">
+                          <div key={rIdx} className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/30 text-slate-100">
+                            <div className="font-bold text-amber-400 text-[11px]">
                               {rule.sourceText} — {rule.chapter} ({rule.verse})
                             </div>
                             {rule.sanskritSloka && (
-                              <div className="font-serif italic text-[#3d342a] my-0.5 text-[11px]">
+                              <div className="font-serif italic text-amber-200 my-0.5 text-[11px]">
                                 &ldquo;{rule.sanskritSloka}&rdquo;
                               </div>
                             )}
-                            <div className="text-[10px] text-[#786a55]">{rule.purport}</div>
-                            <div className="flex items-center justify-between mt-1.5 pt-1 border-t border-[#d9cda7]/50">
+                            <div className="text-[10px] text-slate-300">{rule.purport}</div>
+                            <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-amber-500/20">
                               <button
                                 type="button"
                                 onClick={() => setWhyModalData(generateRuleConclusion(rule, kundli))}
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#1f5f5b] hover:text-[#184d4a] cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer"
                               >
                                 <Calculator size={11} />
                                 <span>प्रमाण व गणना (Show Me Why)</span>
                               </button>
-                              <span className="text-[9px] text-[#a89a7d] font-mono">Verified Shastra</span>
+                              <span className="text-[9px] text-amber-400/70 font-mono">Verified Shastra</span>
                             </div>
                           </div>
                         ))}
@@ -520,7 +520,7 @@ export default function AiChatClient({
                   </div>
                 )}
 
-                <div className={`mt-1.5 flex items-center justify-end gap-1 text-[10px] ${isUser ? "text-white/70" : "text-[#a89a7d]"}`}>
+                <div className={`mt-1.5 flex items-center justify-end gap-1 text-[10px] ${isUser ? "text-white/70" : "text-slate-400"}`}>
                   <span>
                     {new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                   </span>
@@ -533,16 +533,16 @@ export default function AiChatClient({
 
         {/* Typing indicator */}
         {isTyping && (
-          <div className="flex items-center gap-2 text-xs text-[#786a55] italic bg-[#fbf6e8] border border-[#e6d9b7] p-2.5 px-4 rounded-xl w-fit shadow-xs animate-pulse">
-            <Sparkles size={14} className="text-[#c8531c] animate-spin" />
+          <div className="flex items-center gap-2 text-xs text-slate-300 italic bg-slate-900 border border-amber-500/30 p-2.5 px-4 rounded-xl w-fit shadow-xs animate-pulse">
+            <Sparkles size={14} className="text-amber-400 animate-spin" />
             <span>AI Orchestrator: Shastra matching & deterministic engine checking...</span>
           </div>
         )}
 
         {/* Transcribing indicator */}
         {isTranscribing && (
-          <div className="flex items-center gap-2 text-xs text-[#c8531c] font-semibold bg-[#fae6cf] border border-[#f3a76d] p-2.5 px-4 rounded-xl w-fit shadow-xs animate-pulse">
-            <Mic size={14} className="animate-spin" />
+          <div className="flex items-center gap-2 text-xs text-amber-300 font-semibold bg-amber-500/20 border border-amber-500/40 p-2.5 px-4 rounded-xl w-fit shadow-xs animate-pulse">
+            <Mic size={14} className="animate-spin text-amber-400" />
             <span>Transcribing Hindi/English speech via Sarvam AI saaras:v2...</span>
           </div>
         )}
@@ -558,7 +558,7 @@ export default function AiChatClient({
               key={idx}
               type="button"
               onClick={() => handleSendMessage(q)}
-              className="shrink-0 text-xs bg-[#fbf6e8] border border-[#d9cda7] hover:border-[#c8531c] hover:bg-[#fae6cf] text-[#3d342a] px-3 py-1.5 rounded-full transition-all cursor-pointer shadow-2xs"
+              className="shrink-0 text-xs bg-slate-900 border border-amber-500/30 text-slate-200 hover:border-amber-400 hover:bg-amber-500/20 hover:text-amber-300 px-3 py-1.5 rounded-full transition-all cursor-pointer shadow-2xs"
             >
               {q}
             </button>
