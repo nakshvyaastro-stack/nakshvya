@@ -162,7 +162,7 @@ export type AstrologyIntent =
 
 export type ClassicalRuleCitation = {
   id: string;
-  sourceText: "Brihat Parashara Hora Shastra" | "Phaladeepika" | "Saravali" | "Jataka Parijata" | "Lal Kitab";
+  sourceText: "Brihat Parashara Hora Shastra" | "Phaladeepika" | "Saravali" | "Jataka Parijata" | "Lal Kitab" | "Daivajna Vallabha";
   chapter: string;
   verse: string;
   sanskritSloka?: string;

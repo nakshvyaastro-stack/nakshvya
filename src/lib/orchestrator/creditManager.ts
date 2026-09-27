@@ -51,49 +51,8 @@ export class AICreditManager {
     } catch (e) {
       console.error(e);
     }
-    // Seed initial ledger entries for demonstration
-    return [
-      {
-        id: "led-1",
-        timestamp: Date.now() - 3600000 * 2,
-        question: "Purva Phalguni kya hota hai?",
-        intent: "GENERAL_SHASTRA_DEF",
-        creditsCharged: 0,
-        provider: "Deterministic Engine",
-        tokensSavedPct: 100,
-        reason: "Mathematical / Static Shastra calculation (0 LLM Tokens)",
-      },
-      {
-        id: "led-2",
-        timestamp: Date.now() - 3600000,
-        question: "Career kaisa rahega?",
-        intent: "CAREER_10TH_HOUSE",
-        creditsCharged: 3,
-        provider: "Sarvam Synthesizer",
-        tokensSavedPct: 94.2,
-        reason: "Normal synthesis with 10th house context pruning",
-      },
-      {
-        id: "led-3",
-        timestamp: Date.now() - 1800000,
-        question: "Manglik dosha hai kya meri kundli mein?",
-        intent: "DETERMINISTIC_DIRECT",
-        creditsCharged: 0,
-        provider: "Deterministic Engine",
-        tokensSavedPct: 100,
-        reason: "1/4/7/8/12 House Check (0 LLM Tokens)",
-      },
-      {
-        id: "led-4",
-        timestamp: Date.now() - 600000,
-        question: "Vivah aur Mangal Shanti ka shastra praman?",
-        intent: "MARRIAGE_7TH_HOUSE",
-        creditsCharged: 8,
-        provider: "Gemini Deep Reasoning",
-        tokensSavedPct: 92.5,
-        reason: "Deep synthesis & multi-source classical reconciliation",
-      },
-    ];
+    // Return real recorded transactions or empty list if none recorded yet
+    return [];
   }
 
   public static recordTransaction(trace: OrchestratorTrace): AICreditProfile {

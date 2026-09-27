@@ -207,15 +207,16 @@ class MemoryStore {
   calls: any[] = [];
 
   constructor() {
-    // Default initial user
+    // Initial user template (uncompleted profile prompting onboarding)
     this.users.set("default_user", {
       _id: "default_user",
-      displayName: "Astro Seeker",
+      displayName: "",
       gender: "male",
-      birthDate: "2005-12-21",
-      birthTime: "11:55 PM",
+      birthDate: "",
+      birthTime: "12:00",
       birthTimeUnknown: false,
-      birthPlace: "New Delhi, Delhi, India",
+      birthPlace: "",
+      isProfileComplete: false,
       freeCredits: 150,
       paidCredits: 0,
       aiCredits: 10,
@@ -226,7 +227,13 @@ class MemoryStore {
     if (!this.users.has(userId)) {
       this.users.set(userId, {
         _id: userId,
-        displayName: "Astro Seeker",
+        displayName: "",
+        gender: "male",
+        birthDate: "",
+        birthTime: "12:00",
+        birthTimeUnknown: false,
+        birthPlace: "",
+        isProfileComplete: false,
         freeCredits: 150,
         paidCredits: 0,
         aiCredits: 10,
