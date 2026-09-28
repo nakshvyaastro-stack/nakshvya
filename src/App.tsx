@@ -99,8 +99,21 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
   // Listen to popstate and custom app:routechange events
   useEffect(() => {
-    const handlePopState = () => {
-      setCurrentRoute(getCurrentRoute());
+    // Ensure initial history state has route object for smooth back navigation
+    if (typeof window !== "undefined" && !window.history.state?.route) {
+      window.history.replaceState(
+        { route: getCurrentRoute() },
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
+
+    const handlePopState = (e: PopStateEvent) => {
+      if (e.state && e.state.route) {
+        setCurrentRoute(e.state.route);
+      } else {
+        setCurrentRoute(getCurrentRoute());
+      }
     };
     const handleCustomRoute = (e: Event) => {
       const customEvent = e as CustomEvent<PageRoute>;
@@ -697,6 +710,30 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
         {/* 9. TAROT CARD READING (/tarot) */}
         {currentRoute.page === "tarot" && <TarotReader />}
+
+        {/* 10. WALLET / LEDGER (/wallet) */}
+        {currentRoute.page === "wallet" && (
+          <UserProfilePage
+            initialTab="ledger"
+            userProfile={userProfile}
+            freeCredits={freeCredits}
+            paidCredits={paidCredits}
+            onUpdateProfile={updateProfile}
+            onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
+            onNavigate={handleNavigate}
+          />
+        )}
+
+        {/* 11. SUPPORT & HELP (/support) */}
+        {currentRoute.page === "support" && (
+          <LandingPage
+            onNavigate={handleNavigate}
+            onStartChat={handleStartChat}
+            onStartCall={handleStartCall}
+            userProfile={userProfile}
+            onOpenOnboarding={() => setIsOnboardingOpen(true)}
+          />
+        )}
       </main>
 
       {/* Global Enterprise Footer */}

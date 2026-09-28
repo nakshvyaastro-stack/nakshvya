@@ -30,6 +30,22 @@ export function pathToRoute(pathname: string, search = ""): PageRoute {
     return { page: "landing" };
   }
 
+  if (cleanPath === "/home") {
+    return { page: "home" };
+  }
+
+  if (cleanPath === "/archetype") {
+    return { page: "archetype" };
+  }
+
+  if (cleanPath === "/life-timeline" || cleanPath === "/timeline") {
+    return { page: "life-timeline" };
+  }
+
+  if (cleanPath === "/remedies") {
+    return { page: "remedies" };
+  }
+
   if (cleanPath === "/consult") {
     const category = params.get("category") || undefined;
     return { page: "consult", category };
@@ -94,6 +110,14 @@ export function routeToPath(route: PageRoute): string {
   switch (route.page) {
     case "landing":
       return "/";
+    case "home":
+      return "/home";
+    case "archetype":
+      return "/archetype";
+    case "life-timeline":
+      return "/life-timeline";
+    case "remedies":
+      return "/remedies";
     case "consult":
       return route.category ? `/consult?category=${encodeURIComponent(route.category)}` : "/consult";
     case "astrologer-detail":
@@ -126,7 +150,8 @@ export function navigateTo(route: PageRoute, replace = false) {
   if (typeof window === "undefined") return;
 
   const targetPath = routeToPath(route);
-  if (window.location.pathname !== targetPath) {
+  const currentFullPath = window.location.pathname + window.location.search;
+  if (currentFullPath !== targetPath) {
     if (replace) {
       window.history.replaceState({ route }, "", targetPath);
     } else {
