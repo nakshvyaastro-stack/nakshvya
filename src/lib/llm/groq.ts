@@ -10,10 +10,10 @@ export async function callGroq(
   }
 
   const startTime = Date.now();
-  // Updated to currently available Groq models
+  // Active models on Groq
   const model = options.taskType === 'deep_reasoning' 
-    ? 'llama-3.3-70b-versatile'
-    : 'llama-3.1-8b-instant';
+    ? 'openai/gpt-oss-120b'
+    : 'qwen/qwen3.8-27b';
 
   const formattedMessages = options.systemPrompt 
     ? [{ role: 'system', content: options.systemPrompt }, ...messages]
@@ -41,7 +41,8 @@ export async function callGroq(
 
   const data = await response.json();
   const latencyMs = Date.now() - startTime;
-  let rawContent: string = data.choices?.[0]?.message?.content || '';
+  const msgObj = data.choices?.[0]?.message;
+  let rawContent: string = msgObj?.content || msgObj?.reasoning || '';
 
   // Strip <think>...</think> reasoning blocks from Qwen3 / compound models
   rawContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();

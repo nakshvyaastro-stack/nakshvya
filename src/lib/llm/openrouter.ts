@@ -10,10 +10,10 @@ export async function callOpenRouter(
   }
 
   const startTime = Date.now();
-  // Updated to currently available OpenRouter free models (Sep 2026)
+  // Updated to currently available OpenRouter free models
   const model = options.taskType === 'structured_json'
-    ? 'meta-llama/llama-3.3-70b-instruct:free'
-    : 'meta-llama/llama-3.3-70b-instruct:free';
+    ? 'qwen/qwen3.8-27b:free'
+    : 'qwen/qwen3.8-27b:free';
 
   const formattedMessages = options.systemPrompt 
     ? [{ role: 'system', content: options.systemPrompt }, ...messages]
@@ -42,7 +42,8 @@ export async function callOpenRouter(
 
   const data = await response.json();
   const latencyMs = Date.now() - startTime;
-  const rawContent = data.choices?.[0]?.message?.content || '';
+  const msgObj = data.choices?.[0]?.message;
+  let rawContent: string = msgObj?.content || msgObj?.reasoning || '';
   const cleanedContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 
   return {

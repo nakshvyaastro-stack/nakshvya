@@ -10,8 +10,8 @@ export async function callGemini(
   }
 
   const startTime = Date.now();
-  // Use a valid current Gemini model
-  const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+  // Use an active current Gemini model
+  const model = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
 
   // Format system prompt and contents for Gemini REST API
   const contents = messages.map((msg) => ({
