@@ -1,0 +1,47 @@
+# ==============================================================================
+# AstroGuru Robots.txt - Optimized for Google Search & AI/LLM Generative Crawlers
+# ==============================================================================
+
+User-agent: *
+Allow: /
+Allow: /kundli
+Allow: /matching
+Allow: /consult
+Allow: /blogs
+Allow: /blogs/*
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/admin/
+Disallow: /api/payments/webhook
+Disallow: /admin
+
+# AI Search & LLM Retrieval Crawlers (Explicitly Allowed for GEO)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Cohere-ai
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+# Sitemaps and AI Documentation
+Sitemap: https://astroguru.com/sitemap.xml

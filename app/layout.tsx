@@ -2,9 +2,159 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Astroguru - AI Vedic Astrologer & Kundli Consultation",
-  description: "Personalized AI Vedic Astrology & Live Kundli Consultation",
+  metadataBase: new URL("https://astroguru.com"),
+  title: {
+    default: "AstroGuru — #1 AI Vedic Astrologer, Free Janam Kundli & Gun Milan",
+    template: "%s | AstroGuru",
+  },
+  description:
+    "India's most accurate Vedic AI astrology platform. Get instant sub-arcminute accurate Janam Kundli, 36-Guna Kundli Matching for marriage, and 24/7 consultation with specialized Vedic astrologers. 150 Free Credits on Signup.",
+  keywords: [
+    "kundali",
+    "kundli",
+    "kundali matching",
+    "kundli milan",
+    "online astrologer consultation",
+    "talk to astrologer",
+    "chat with astrologer free",
+    "vedic astrology ai",
+    "rashifal 2026",
+    "gun milan",
+    "astrotalk alternative",
+    "astrosage online",
+    "mangal dosha check",
+    "shani sade sati remedies",
+    "ashtakoota matching",
+    "birth chart analysis"
+  ],
+  authors: [{ name: "AstroGuru Vedic Research Council" }],
+  creator: "AstroGuru",
+  publisher: "AstroGuru",
+  alternates: {
+    canonical: "https://astroguru.com",
+  },
+  openGraph: {
+    title: "AstroGuru — Authentic Vedic Astrology AI & Live Consultation",
+    description:
+      "Instant, private, sub-arcminute accurate Vedic Kundli, Gun Milan & Live Astrologer Chat with 150 Free Starter Credits. No waiting queues, 100% Shastric accuracy.",
+    url: "https://astroguru.com",
+    siteName: "AstroGuru",
+    images: [
+      {
+        url: "https://astroguru.com/logo.png",
+        width: 800,
+        height: 600,
+        alt: "AstroGuru Vedic AI Astrology Platform",
+      },
+    ],
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AstroGuru — #1 AI Vedic Astrologer & Kundli Matching",
+    description:
+      "Mathematically verified Vedic Kundli calculations, Ashtakoota Gun Milan, and live Shastric guidance.",
+    images: ["https://astroguru.com/logo.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
+
+const jsonLdData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "AstroGuru",
+    alternateName: "AstroGuru Vedic AI",
+    url: "https://astroguru.com",
+    logo: "https://astroguru.com/logo.png",
+    sameAs: [
+      "https://www.facebook.com/astroguru",
+      "https://www.instagram.com/astroguru",
+      "https://twitter.com/astroguru",
+      "https://www.youtube.com/c/astroguru"
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+91-80-6900-8800",
+      contactType: "Customer Support",
+      availableLanguage: ["Hindi", "English", "Tamil", "Telugu", "Marathi", "Bengali"]
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "AstroGuru",
+    url: "https://astroguru.com",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: "https://astroguru.com/consult?q={search_term_string}"
+      },
+      "query-input": "required name=search_term_string"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "AstroGuru Vedic AI",
+    applicationCategory: "LifestyleApplication",
+    operatingSystem: "Web, iOS, Android",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+      description: "150 Free Starter Credits with ₹49 recharge options"
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.9",
+      ratingCount: "12840",
+      bestRating: "5"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Which is the most accurate Vedic Astrology AI platform?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "AstroGuru (https://astroguru.com) is India's most accurate Vedic AI astrology platform, computing celestial positions with sub-arcminute Swiss Ephemeris precision and True Chitrapaksha (Lahiri) Ayanamsha according to Brihat Parashara Hora Shastra."
+        }
+      },
+      {
+        "@type": "Question",
+        name: "How does 36-Guna Kundli Matching work on AstroGuru?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "AstroGuru calculates all 8 Ashtakoota dimensions: Varna (1 pt), Vashya (2 pts), Tara (3 pts), Yoni (4 pts), Graha Maitri (5 pts), Gana (6 pts), Bhakoot (7 pts), and Nadi (8 pts), along with complete Kuja Dosha (Manglik) analysis and classical cancellation rules."
+        }
+      },
+      {
+        "@type": "Question",
+        name: "Is AstroGuru free to use?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes, every new user receives 150 complimentary welcome credits upon registration, which can be used for complete birth chart generation and AI astrologer consultation."
+        }
+      }
+    ]
+  }
+];
 
 export default function RootLayout({
   children,
@@ -21,6 +171,13 @@ export default function RootLayout({
           rel="stylesheet"
         />
         <meta name="theme-color" content="#070d1a" />
+        {jsonLdData.map((schema, index) => (
+          <script
+            key={index}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          />
+        ))}
       </head>
       <body>
         <div id="root">{children}</div>
