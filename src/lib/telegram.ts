@@ -17,12 +17,22 @@ const COOLDOWN_MS = 45 * 1000; // 45 seconds cooldown for identical alerts to pr
 
 export async function sendTelegramAlert(messageHtml: string, cooldownKey?: string): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const rawChatIds = process.env.TELEGRAM_CHAT_ID;
 
-  if (!token || !chatId) {
+  if (!token || !rawChatIds) {
     if (process.env.NODE_ENV !== "production") {
       console.log("[Telegram Sentinel (Simulated)]:\n" + messageHtml);
     }
+    return false;
+  }
+
+  // Support single or multiple comma-separated chat IDs (e.g. "6489196936,1908607103")
+  const chatIds = rawChatIds
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+
+  if (chatIds.length === 0) {
     return false;
   }
 
@@ -38,19 +48,23 @@ export async function sendTelegramAlert(messageHtml: string, cooldownKey?: strin
 
   try {
     const url = `https://api.telegram.org/bot${token}/sendMessage`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: messageHtml,
-        parse_mode: "HTML",
-        disable_web_page_preview: true,
-      }),
+    const dispatches = chatIds.map(async (cid) => {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: cid,
+          text: messageHtml,
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+        }),
+      });
+      const data = await response.json();
+      return data.ok === true;
     });
 
-    const data = await response.json();
-    return data.ok === true;
+    const results = await Promise.allSettled(dispatches);
+    return results.some((r) => r.status === "fulfilled" && r.value === true);
   } catch (err: any) {
     console.error("[Telegram Sentinel] Failed to dispatch alert:", err?.message || err);
     return false;
