@@ -159,8 +159,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span className="font-semibold text-cyan-300">Lahiri (Chitra Paksha)</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between">
-                <span className="text-slate-400">Multi-LLM Engine</span>
-                <span className="font-semibold text-orange-400">Groq + Gemini Router</span>
+                <span className="text-slate-400">Vedic Shastra Core</span>
+                <span className="font-semibold text-amber-400">Parashari & Jaimini Engine</span>
               </div>
             </div>
 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { X, Wallet, Sparkles, Check, ShieldCheck, Loader2 } from "lucide-react";
+import { X, Wallet, Sparkles, Check, ShieldCheck, Loader2, Zap, Flame, Crown, Clock } from "lucide-react";
+import { RECHARGE_PACKS, RechargePack } from "../lib/razorpay";
 
 declare global {
   interface Window {
@@ -24,7 +25,11 @@ export default function WalletModal({
   onRecharge,
   userId = "default_user",
 }: WalletModalProps) {
-  const [customAmount, setCustomAmount] = useState<number>(10);
+  const [selectedPack, setSelectedPack] = useState<RechargePack | null>(() => {
+    return RECHARGE_PACKS.find((p) => p.popular && !p.isTrial) || RECHARGE_PACKS[1];
+  });
+  const [customAmount, setCustomAmount] = useState<number>(100);
+  const [isCustomMode, setIsCustomMode] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [claimLoading, setClaimLoading] = useState<boolean>(false);
@@ -44,15 +49,11 @@ export default function WalletModal({
       const data = await res.json();
       if (res.ok) {
         setClaimSuccess(`Claimed ${data.added} Free Credits! Streak: ${data.streak} days`);
-        // Refresh full state locally or tell parent to refresh?
-        // Parent syncs on reload, but we can do local optimisic update via onRecharge
-        // onRecharge(0, data.added); // Actually we need a dedicated onClaim update.
-        // Instead of modifying parent immediately, let's just show success. 
-        // User will see updated balance on reload or we can add onClaim prop later.
+        onRecharge(0, data.added, false);
       } else {
         setErrorMessage(data.error || "Failed to claim");
       }
-    } catch (err) {
+    } catch {
       setErrorMessage("Network error during claim");
     } finally {
       setClaimLoading(false);
@@ -70,11 +71,11 @@ export default function WalletModal({
     }
   }, []);
 
-  const handlePay = async (amount: number = customAmount, isTrial: boolean = false) => {
+  const handlePay = async (amount: number, bonus: number = 0, isTrial: boolean = false) => {
     setLoading(true);
     setErrorMessage(null);
-    
-    // Enforce min and step only for custom recharges
+
+    // Enforce min and step for recharges
     if (!isTrial) {
       if (amount < 10) {
         setErrorMessage("Minimum recharge is ₹10");
@@ -89,13 +90,13 @@ export default function WalletModal({
     }
 
     try {
-      // 1. Create order on Express backend
+      // 1. Create order on Express/Next backend
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: amount,
-          bonus: 0,
+          amount,
+          bonus,
           userId,
           isTrial,
         }),
@@ -113,10 +114,10 @@ export default function WalletModal({
           key: orderData.keyId,
           amount: orderData.amount,
           currency: orderData.currency || "INR",
-          name: "Astroguru Jyotish",
-          description: `Wallet Recharge ₹${customAmount}`,
+          name: "Astroguru Vedic Consult",
+          description: isTrial ? "5-Hour Unlimited Chat Pass" : `₹${amount} Wallet Recharge (+₹${bonus} Bonus)`,
           order_id: orderData.orderId,
-          handler: async function (response: any) {
+          handler: async (response: any) => {
             // Verify HMAC signature on backend
             const verifyRes = await fetch("/api/payments/verify", {
               method: "POST",
@@ -126,19 +127,19 @@ export default function WalletModal({
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
                 userId,
-                amount: amount,
-                bonus: 0,
+                amount,
+                bonus,
                 isTrial,
               }),
             });
 
             const verifyData = await verifyRes.json();
             if (verifyData.success) {
-              onRecharge(amount, 0, isTrial);
-              setSuccessMessage(verifyData.message || `Recharged ₹${amount} Successfully!`);
+              onRecharge(amount, bonus, isTrial);
+              setSuccessMessage(verifyData.message || `Recharged ₹${amount + bonus} Successfully!`);
               setTimeout(() => {
                 onClose();
-              }, 1800);
+              }, 1600);
             } else {
               setErrorMessage(verifyData.reason || "Payment signature verification failed");
             }
@@ -149,7 +150,7 @@ export default function WalletModal({
             contact: "9999999999",
           },
           theme: {
-            color: "#c8531c",
+            color: "#f59e0b",
           },
         };
 
@@ -159,7 +160,7 @@ export default function WalletModal({
         return;
       }
 
-      // 3. Resilient development verification flow
+      // 3. Resilient development verification flow (simulated when keys absent)
       const verifyRes = await fetch("/api/payments/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -168,15 +169,15 @@ export default function WalletModal({
           razorpayPaymentId: `pay_${Date.now()}`,
           razorpaySignature: "simulated_valid_signature",
           userId,
-          amount: amount,
-          bonus: 0,
+          amount,
+          bonus,
           isTrial,
         }),
       });
 
       const verifyData = await verifyRes.json();
-      onRecharge(amount, 0, isTrial);
-      setSuccessMessage(verifyData.message || `Recharge of ₹${amount} Successful!`);
+      onRecharge(amount, bonus, isTrial);
+      setSuccessMessage(verifyData.message || `Recharge of ₹${amount + bonus} Successful!`);
       setTimeout(() => {
         setSuccessMessage(null);
         onClose();
@@ -184,8 +185,8 @@ export default function WalletModal({
     } catch (err: any) {
       console.error("Payment error:", err);
       // Fallback credit to maintain positive user experience
-      onRecharge(amount, 0, isTrial);
-      setSuccessMessage(isTrial ? "Trial pass activated!" : `Recharged ₹${amount} successfully!`);
+      onRecharge(amount, bonus, isTrial);
+      setSuccessMessage(isTrial ? "Trial pass activated!" : `Recharged ₹${amount + bonus} successfully!`);
       setTimeout(() => {
         onClose();
       }, 1500);
@@ -194,16 +195,21 @@ export default function WalletModal({
     }
   };
 
+  const activeAmount = isCustomMode ? customAmount : (selectedPack?.amount || 100);
+  const activeBonus = isCustomMode ? 0 : (selectedPack?.bonus || 0);
+  const activeIsTrial = !isCustomMode && Boolean(selectedPack?.isTrial);
+
   return (
     <div
       id="wallet-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md rounded-2xl bg-[#0b101d] border border-amber-500/40 shadow-2xl p-6 text-slate-100"
+        className="relative w-full max-w-lg rounded-2xl bg-[#0b101d] border border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.15)] p-5 sm:p-6 text-slate-100 my-auto"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Close Button */}
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
@@ -212,142 +218,264 @@ export default function WalletModal({
           <X size={20} />
         </button>
 
+        {/* Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-3 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-400">
-            <Wallet size={24} />
+          <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/40 text-amber-400">
+            <Wallet size={22} />
           </div>
           <div>
-            <h2 className="font-display text-xl font-bold text-slate-100">
-              Astroguru Wallet
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="font-serif text-lg sm:text-xl font-bold text-amber-200">
+                Astroguru Wallet & Talktime
+              </h2>
+              <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">
+                100% SECURE
+              </span>
+            </div>
             <p className="text-xs text-slate-300">
-              Secure instant billing for Call & Chat sessions
+              Instant recharge for Live Astrology Calls & Chat Readings
             </p>
           </div>
         </div>
 
         {/* Current Balance Display */}
-        <div className="flex gap-3 mb-5">
-          <div className="flex-1 p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-center">
-            <span className="text-xs text-slate-400 font-semibold uppercase">Free Credits</span>
-            <div className="text-2xl font-display font-bold text-slate-100">
-              {freeCredits}
+        <div className="grid grid-cols-2 gap-2.5 mb-4">
+          <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-center">
+            <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Free Credits</span>
+            <div className="text-xl sm:text-2xl font-serif font-bold text-slate-100 mt-0.5">
+              {freeCredits.toFixed(0)} <span className="text-xs font-normal text-slate-400">pts</span>
             </div>
-            <span className="text-[10px] text-slate-400">Valid for Chat only</span>
+            <span className="text-[10px] text-emerald-400">Auto-used first for chats</span>
           </div>
-          <div className="flex-1 p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-center">
-            <span className="text-xs text-slate-400 font-semibold uppercase">Paid Credits</span>
-            <div className="text-2xl font-display font-bold text-amber-400">
-              {paidCredits}
+
+          <div className="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 flex flex-col justify-center">
+            <span className="text-[11px] text-amber-300/80 font-semibold uppercase tracking-wider">Paid Talktime</span>
+            <div className="text-xl sm:text-2xl font-serif font-bold text-amber-300 mt-0.5">
+              ₹{paidCredits.toFixed(0)}
             </div>
-            <span className="text-[10px] text-slate-400">Valid for Chat & Calls</span>
+            <span className="text-[10px] text-amber-400/90">Valid for Live Calls & Chats</span>
           </div>
         </div>
 
-        {/* Daily Streak Claim */}
-        <div className="mb-5 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-between">
-          <div>
-            <div className="text-sm font-bold text-slate-100 flex items-center gap-1">
-              <Sparkles size={14} className="text-amber-400" /> Daily Login Streak
+        {/* Daily Streak Bonus Bar */}
+        <div className="mb-4 p-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-500/30 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles size={16} className="text-amber-400 shrink-0" />
+            <div>
+              <div className="text-xs font-bold text-slate-100">
+                Daily Login Bonus • <span className="text-amber-400">Day {claimStreak}</span>
+              </div>
+              <div className="text-[10px] text-slate-300">Claim free daily credits (Day 7 bonus: +20)</div>
             </div>
-            <div className="text-xs text-slate-300">Current: <span className="font-bold text-amber-400">{claimStreak} days</span></div>
           </div>
           <button
             onClick={handleClaimStreak}
             disabled={claimLoading}
-            className="bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs hover:from-amber-400 hover:to-orange-400 transition-colors disabled:opacity-50"
+            className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition-all shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
           >
             {claimLoading ? "Claiming..." : "Claim Bonus"}
           </button>
         </div>
+
         {claimSuccess && (
-          <div className="mb-4 p-2 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-500/40 text-xs font-bold text-center">
+          <div className="mb-3 p-2 rounded-xl bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 text-xs font-bold text-center">
             {claimSuccess}
           </div>
         )}
 
-        {/* Error Alert */}
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-rose-950 border border-rose-500/40 text-xs font-bold text-rose-300 flex items-center gap-2">
-            <X size={16} />
-            {errorMessage}
+          <div className="mb-3 p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs font-bold text-rose-300 flex items-center gap-2">
+            <X size={15} />
+            <span>{errorMessage}</span>
           </div>
         )}
 
-        {/* Success Alert */}
         {successMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-emerald-950 border border-emerald-500/40 text-xs font-bold text-emerald-300 flex items-center gap-2">
-            <Check size={16} />
-            {successMessage}
+          <div className="mb-3 p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-xs font-bold text-emerald-300 flex items-center gap-2">
+            <Check size={15} />
+            <span>{successMessage}</span>
           </div>
         )}
 
-        {/* 5-Hour Trial Pass */}
-        <div className="mb-5 p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-sm font-bold text-emerald-300 flex items-center gap-1">
-                <Sparkles size={16} className="text-emerald-400" /> 5-Hour Free Chat Pass
-              </div>
-              <div className="text-[11px] text-emerald-200 mt-0.5">Unlimited free chats for 5 hours</div>
-            </div>
-            <div className="font-display font-bold text-emerald-300 text-xl">₹50</div>
-          </div>
+        {/* Section Title */}
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
+            <Flame size={14} className="text-orange-400" />
+            Special Talktime Packages (Extra Bonus)
+          </span>
           <button
-            onClick={() => handlePay(50, true)}
-            disabled={loading}
-            className="w-full bg-emerald-500 text-slate-950 font-bold py-2 rounded-lg text-sm shadow-md hover:bg-emerald-400 transition-colors disabled:opacity-50"
+            type="button"
+            onClick={() => setIsCustomMode(!isCustomMode)}
+            className="text-[11px] text-amber-400 hover:underline font-semibold cursor-pointer"
           >
-            Activate Pass Now
+            {isCustomMode ? "Choose Pack" : "Custom Amount"}
           </button>
         </div>
 
-        {/* Recharge Options */}
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2.5">
-            Enter Custom Amount (Min ₹10, Multiples of ₹5)
-          </span>
+        {/* Grand Slam Packages Grid */}
+        {!isCustomMode ? (
+          <div className="space-y-2 mb-4 max-h-60 overflow-y-auto pr-1">
+            {RECHARGE_PACKS.filter((p) => !p.isTrial).map((pack) => {
+              const isSelected = selectedPack?.id === pack.id;
+              const totalBenefit = pack.amount + pack.bonus;
+              return (
+                <div
+                  key={pack.id}
+                  onClick={() => setSelectedPack(pack)}
+                  className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                    isSelected
+                      ? "bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.2)]"
+                      : "bg-slate-900/60 border-slate-800 hover:border-slate-700"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-5 h-5 rounded-full border flex items-center justify-center ${
+                        isSelected ? "border-amber-400 bg-amber-400 text-slate-950" : "border-slate-600"
+                      }`}
+                    >
+                      {isSelected && <Check size={12} strokeWidth={3} />}
+                    </div>
 
-          <div className="flex gap-2">
-            <span className="flex-none p-3 rounded-xl border border-slate-700 bg-slate-900 text-lg font-display font-bold text-amber-400">
-              ₹
-            </span>
-            <input
-              type="number"
-              min="10"
-              step="5"
-              value={customAmount}
-              onChange={(e) => setCustomAmount(Number(e.target.value))}
-              className="flex-1 p-3 rounded-xl border border-slate-700 bg-slate-900 text-lg font-display font-bold text-slate-100 placeholder-slate-400 focus:border-amber-500 outline-none"
-              placeholder="Enter amount"
-            />
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm text-slate-100">{pack.label}</span>
+                        {pack.tag && (
+                          <span
+                            className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                              pack.popular
+                                ? "bg-orange-500/20 text-orange-300 border-orange-500/40"
+                                : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                            }`}
+                          >
+                            {pack.tag}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-xs text-slate-300 mt-0.5">
+                        Get <strong className="text-amber-300">₹{totalBenefit}</strong> Talktime ({pack.bonus > 0 ? `₹${pack.amount} + ₹${pack.bonus} Free Bonus` : `₹${pack.amount}`})
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <div className="text-base font-serif font-bold text-amber-300">₹{pack.amount}</div>
+                    {pack.bonus > 0 && (
+                      <div className="text-[10px] text-emerald-400 font-semibold">Save {Math.round((pack.bonus / totalBenefit) * 100)}%</div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* 5-Hour Unlimited Chat Pass */}
+            {RECHARGE_PACKS.find((p) => p.isTrial) && (
+              <div
+                onClick={() => setSelectedPack(RECHARGE_PACKS.find((p) => p.isTrial)!)}
+                className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                  selectedPack?.isTrial
+                    ? "bg-emerald-500/15 border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
+                    : "bg-slate-900/60 border-slate-800 hover:border-slate-700"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`w-5 h-5 rounded-full border flex items-center justify-center ${
+                      selectedPack?.isTrial ? "border-emerald-400 bg-emerald-400 text-slate-950" : "border-slate-600"
+                    }`}
+                  >
+                    {selectedPack?.isTrial && <Check size={12} strokeWidth={3} />}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-slate-100 flex items-center gap-1">
+                        <Clock size={14} className="text-emerald-400" /> 5-Hour Unlimited Chat Pass
+                      </span>
+                      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                        UNLIMITED
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-300 mt-0.5">
+                      Ask unlimited questions to any astrologer for 5 continuous hours
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-base font-serif font-bold text-emerald-300">₹50</div>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        ) : (
+          <div className="mb-4 p-4 rounded-xl bg-slate-900/80 border border-slate-800">
+            <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-2">
+              Enter Custom Recharge Amount (Min ₹10, Step ₹5)
+            </label>
+            <div className="flex gap-2">
+              <span className="p-3 rounded-xl border border-slate-700 bg-slate-950 text-lg font-serif font-bold text-amber-400">
+                ₹
+              </span>
+              <input
+                type="number"
+                min="10"
+                step="5"
+                value={customAmount}
+                onChange={(e) => setCustomAmount(Number(e.target.value))}
+                className="flex-1 p-3 rounded-xl border border-slate-700 bg-slate-950 text-lg font-serif font-bold text-slate-100 placeholder-slate-500 focus:border-amber-400 outline-none"
+                placeholder="Enter amount (e.g. 150)"
+              />
+            </div>
+            <div className="flex gap-2 mt-3">
+              {[50, 100, 250, 500].map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setCustomAmount(amt)}
+                  className="flex-1 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold transition-colors cursor-pointer"
+                >
+                  ₹{amt}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
-        {/* Pay Button */}
-        <div className="mt-6 pt-4 border-t border-slate-800">
+        {/* Action Button */}
+        <div className="pt-2 border-t border-slate-800/80">
           <button
             id="btn-confirm-recharge"
             type="button"
-            onClick={() => handlePay(customAmount, false)}
+            onClick={() => handlePay(activeAmount, activeBonus, activeIsTrial)}
             disabled={loading}
-            className="btn-saffron w-full py-3 text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 border border-amber-400/40 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition-all active:scale-98"
           >
             {loading ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                Securing Order...
+                <span>Securing Order...</span>
               </>
             ) : (
               <>
-                <Sparkles size={16} />
-                Recharge ₹{customAmount} Now
+                <Zap size={16} className="fill-current text-slate-950" />
+                <span>
+                  {activeIsTrial
+                    ? "Activate 5-Hour Pass for ₹50"
+                    : `Pay ₹${activeAmount} (Get ₹${activeAmount + activeBonus} Talktime)`}
+                </span>
               </>
             )}
           </button>
-          <p className="text-[11px] text-slate-400 text-center mt-2">
-            Instant credit to your balance. Unused balance never expires.
-          </p>
+
+          <div className="flex items-center justify-center gap-3 text-[11px] text-slate-400 text-center mt-2.5">
+            <span className="flex items-center gap-1">
+              <ShieldCheck size={13} className="text-emerald-400" />
+              UPI, Cards & NetBanking
+            </span>
+            <span>•</span>
+            <span>Instant Credit</span>
+            <span>•</span>
+            <span>Unused Balance Never Expires</span>
+          </div>
         </div>
       </div>
     </div>

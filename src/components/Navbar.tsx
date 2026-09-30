@@ -241,22 +241,7 @@ export default function Navbar({
             <ClerkAuthSection isClerkConfigured={isClerkConfigured} onOpenProfile={onOpenProfile} />
           </div>
 
-          {/* AI Orchestrator Trigger Button */}
-          {onOpenOrchestrator && (
-            <button
-              id="nav-orchestrator-btn"
-              type="button"
-              onClick={onOpenOrchestrator}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 border border-amber-500/40 hover:border-amber-300 text-xs font-bold text-amber-300 shadow-xs transition-all cursor-pointer"
-              title="Inspect AI Orchestrator, Quota Pools & Evidence Pipeline"
-            >
-              <Cpu size={14} className="text-amber-400 animate-pulse" />
-              <span className="hidden md:inline">AI Router</span>
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-500/20 font-mono text-[10px] text-amber-200 border border-amber-500/30">
-                {aiCredits} cr
-              </span>
-            </button>
-          )}
+
 
           {/* Profile Shortcut */}
           <button

@@ -333,12 +333,13 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       }
     }
     
-    if (paidCredits >= 25) {
-      setPaidCredits((prev) => Math.max(0, prev - 25));
-      return true;
-    }
+    // Prioritize consuming free promotional credits first, preserving real money (paidCredits)
     if (freeCredits >= 25) {
       setFreeCredits((prev) => Math.max(0, prev - 25));
+      return true;
+    }
+    if (paidCredits >= 25) {
+      setPaidCredits((prev) => Math.max(0, prev - 25));
       return true;
     }
     return false;
@@ -560,7 +561,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
         {/* 3. KUNDLI MATCHING (GUN MILAN 36 GUNAS) */}
         {currentRoute.page === "kundli-matching" && (
-          <KundliMatchingPage onNavigate={handleNavigate} />
+          <KundliMatchingPage onNavigate={handleNavigate} userProfile={userProfile} />
         )}
 
         {/* 4. USER PROFILE & SAVED KUNDLIS */}
@@ -636,16 +637,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <button
-                  id="banner-btn-orchestrator"
-                  type="button"
-                  onClick={() => setIsOrchestratorOpen(true)}
-                  className="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/50 text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
-                  title="Inspect Multi-Provider Router, Shastra Evidence & Quotas"
-                >
-                  <Cpu size={13} className="text-amber-400 animate-pulse" />
-                  <span>AI Router & Pipeline ({creditProfile.creditsRemaining} cr)</span>
-                </button>
+
                 <button
                   id="banner-btn-kundli"
                   type="button"
@@ -738,6 +730,28 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
       {/* Global Enterprise Footer */}
       <Footer onNavigate={handleNavigate} />
+
+      {/* Floating First Recharge Offer Bar (High-Converting Conversion Hook) */}
+      {paidCredits < 25 && !activeChatCounsellor && !activeCallCounsellor && (
+        <div className="fixed bottom-16 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg p-2 px-3.5 rounded-full bg-[#0d1527]/95 border border-amber-500/50 backdrop-blur-md shadow-[0_4px_25px_rgba(245,158,11,0.25)] flex items-center justify-between gap-2.5 animate-in slide-in-from-bottom duration-300">
+          <div className="flex items-center gap-2 truncate">
+            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center shrink-0">
+              <Sparkles size={11} strokeWidth={2.5} />
+            </span>
+            <div className="text-[11px] truncate">
+              <strong className="text-amber-300">शुभ शुरुआत ऑफर:</strong>{" "}
+              <span className="text-slate-200">Recharge ₹49, Get ₹75 Talktime (+50% Bonus)</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => requireAuth(() => setIsWalletOpen(true))}
+            className="shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-[10px] shadow-sm cursor-pointer transition-all active:scale-95"
+          >
+            Recharge
+          </button>
+        </div>
+      )}
 
       {/* Mobile Bottom Navigation */}
       <BottomNav 

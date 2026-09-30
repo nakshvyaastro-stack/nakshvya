@@ -1,5 +1,5 @@
 import React from "react";
-import { Sparkles, Phone, ScrollText, User } from "lucide-react";
+import { Sparkles, Phone, ScrollText, User, HeartHandshake } from "lucide-react";
 import type { PageRoute } from "../types";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/clerk-react";
 
@@ -28,20 +28,30 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
         <button
           onClick={() => onNavigate({ page: "kundli" })}
           className={`flex flex-col items-center justify-center w-full py-1 cursor-pointer transition-colors ${
-            isRouteActive("kundli") ? "text-cyan-400" : "text-slate-400 hover:text-slate-200"
+            isRouteActive("kundli") ? "text-amber-400" : "text-slate-400 hover:text-slate-200"
           }`}
         >
-          <ScrollText size={20} />
+          <ScrollText size={19} />
           <span className="text-[10px] font-semibold mt-1">Kundli</span>
+        </button>
+
+        <button
+          onClick={() => onNavigate({ page: "kundli-matching" })}
+          className={`flex flex-col items-center justify-center w-full py-1 cursor-pointer transition-colors ${
+            isRouteActive("kundli-matching") ? "text-pink-400 font-bold" : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <HeartHandshake size={19} className={isRouteActive("kundli-matching") ? "text-pink-400" : ""} />
+          <span className="text-[10px] font-semibold mt-1">Matching</span>
         </button>
 
         <button
           onClick={() => onNavigate({ page: "consult" })}
           className={`flex flex-col items-center justify-center w-full py-1 cursor-pointer transition-colors ${
-            isRouteActive("consult") ? "text-orange-400" : "text-slate-400 hover:text-slate-200"
+            isRouteActive("consult") ? "text-orange-400 font-bold" : "text-slate-400 hover:text-slate-200"
           }`}
         >
-          <Phone size={20} />
+          <Phone size={19} />
           <span className="text-[10px] font-semibold mt-1">Consult</span>
         </button>
 

@@ -293,19 +293,6 @@ export default function AiChatClient({
 
           {/* Right Header Controls */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenOrchestrator()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 border border-amber-500/40 text-xs text-amber-300 hover:bg-slate-800 transition-all cursor-pointer shadow-xs"
-              title="Inspect AI Orchestrator & Evidence Pipeline"
-            >
-              <Cpu size={13} className="text-amber-400 animate-pulse" />
-              <span className="font-bold">AI Orchestrator</span>
-              <span className="px-1.5 py-0.2 rounded bg-amber-500/20 font-mono text-[10px] text-amber-300 border border-amber-500/30">
-                {creditProfile.creditsRemaining} cr
-              </span>
-            </button>
-
             <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
               <Clock size={12} className="text-amber-400" />
               <span>{formatTimer(sessionDuration)}</span>
@@ -361,15 +348,6 @@ export default function AiChatClient({
               )}
             </span>
           </div>
-
-          <button
-            type="button"
-            onClick={() => onOpenOrchestrator()}
-            className="shrink-0 text-[11px] text-amber-400 hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-          >
-            <Cpu size={12} />
-            <span>Telemetry Pipeline</span>
-          </button>
         </div>
       </div>
 
@@ -439,57 +417,33 @@ export default function AiChatClient({
                 <p className="whitespace-pre-wrap">{msg.content}</p>
 
                 {/* Evidence & Telemetry Inspector */}
-                {!isUser && msg.trace && (
+                {/* Vedic Shastric Evidence */}
+                {!isUser && msg.trace && msg.trace.matchedRules && msg.trace.matchedRules.length > 0 && (
                   <div className="mt-3 pt-2.5 border-t border-slate-800">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${
-                            msg.trace.isDeterministic || msg.trace.routeDecision.providerName === "Deterministic Engine"
-                              ? "bg-emerald-950 text-emerald-300 border border-emerald-500/40"
-                              : msg.trace.routeDecision.providerName === "Sarvam Synthesizer"
-                              ? "bg-amber-950 text-amber-300 border border-amber-500/40"
-                              : "bg-blue-950 text-blue-300 border border-blue-500/40"
-                          }`}
-                        >
-                          {msg.trace.isDeterministic ? "⚡ Deterministic" : msg.trace.routeDecision.providerName}
-                          <span className="opacity-75">({msg.trace.routeDecision.creditsCharged} cr)</span>
-                        </span>
-
-                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-cyan-950 text-cyan-300 border border-cyan-500/30">
-                          -{msg.trace.tokensSavedPercentage}% tok
-                        </span>
-
-                        <span className="inline-flex items-center gap-0.5 text-[10px] text-emerald-400">
-                          <CheckCircle2 size={11} />
-                          Verified
+                      <div className="flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                          <Sparkles size={11} className="text-amber-400" />
+                          <span>वैदिक ज्योतिष प्रमाण (Verified Shastra)</span>
                         </span>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => setExpandedTraceId(isTraceExpanded ? null : msg.id)}
-                        className="text-[10px] text-slate-400 hover:text-amber-400 flex items-center gap-1 font-medium cursor-pointer"
+                        className="text-[10px] text-slate-400 hover:text-amber-300 flex items-center gap-1 font-medium cursor-pointer transition-colors"
                         aria-expanded={isTraceExpanded}
                       >
                         <BookOpen size={11} />
-                        <span>{isTraceExpanded ? "Hide Shastra" : "View Shastra Evidence"}</span>
+                        <span>{isTraceExpanded ? "श्लोक छिपाएं" : "शास्त्र प्रमाण देखें (View Sloka)"}</span>
                         {isTraceExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                       </button>
                     </div>
 
                     {isTraceExpanded && (
                       <div className="mt-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] space-y-2 animate-in fade-in">
-                        <div className="flex items-center justify-between text-amber-300 font-semibold text-[10px] uppercase tracking-wider">
-                          <span>Matched Classical Shastra Citations:</span>
-                          <button
-                            type="button"
-                            onClick={() => onOpenOrchestrator(msg.trace)}
-                            className="text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
-                          >
-                            <Cpu size={10} />
-                            Full Trace & Pools
-                          </button>
+                        <div className="text-amber-300 font-semibold text-[10px] uppercase tracking-wider">
+                          संबद्ध शास्त्रीय सूत्र (Classical Shastra Citations):
                         </div>
                         {msg.trace.matchedRules.map((rule, rIdx) => (
                           <div key={rIdx} className="bg-slate-950 p-2.5 rounded-xl border border-amber-500/30 text-slate-100">
@@ -511,7 +465,7 @@ export default function AiChatClient({
                                 <Calculator size={11} />
                                 <span>प्रमाण व गणना (Show Me Why)</span>
                               </button>
-                              <span className="text-[9px] text-amber-400/70 font-mono">Verified Shastra</span>
+                              <span className="text-[9px] text-amber-400/70 font-serif">प्रमाणित सूत्र</span>
                             </div>
                           </div>
                         ))}
@@ -533,9 +487,9 @@ export default function AiChatClient({
 
         {/* Typing indicator */}
         {isTyping && (
-          <div className="flex items-center gap-2 text-xs text-slate-300 italic bg-slate-900 border border-amber-500/30 p-2.5 px-4 rounded-xl w-fit shadow-xs animate-pulse">
+          <div className="flex items-center gap-2 text-xs text-amber-200 bg-slate-900 border border-amber-500/30 p-2.5 px-4 rounded-xl w-fit shadow-xs animate-pulse">
             <Sparkles size={14} className="text-amber-400 animate-spin" />
-            <span>AI Orchestrator: Shastra matching & deterministic engine checking...</span>
+            <span>आचार्य जी आपकी जन्म पत्रिका का विश्लेषण कर रहे हैं...</span>
           </div>
         )}
 
@@ -543,7 +497,7 @@ export default function AiChatClient({
         {isTranscribing && (
           <div className="flex items-center gap-2 text-xs text-amber-300 font-semibold bg-amber-500/20 border border-amber-500/40 p-2.5 px-4 rounded-xl w-fit shadow-xs animate-pulse">
             <Mic size={14} className="animate-spin text-amber-400" />
-            <span>Transcribing Hindi/English speech via Sarvam AI saaras:v2...</span>
+            <span>आपकी वाणी को सुना जा रहा है...</span>
           </div>
         )}
 

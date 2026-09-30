@@ -12,12 +12,12 @@ export interface RechargePack {
 }
 
 export const RECHARGE_PACKS: RechargePack[] = [
-  { id: "pack_trial_50", amount: 50, bonus: 0, label: "5-Hour Free Chat Pass", popular: false, tag: "TRIAL", isTrial: true },
-  { id: "pack_50", amount: 50, bonus: 10, label: "Starter Pack", popular: false },
-  { id: "pack_100", amount: 100, bonus: 25, label: "Value Pack", popular: true, tag: "MOST POPULAR" },
-  { id: "pack_200", amount: 200, bonus: 60, label: "Super Pack", popular: false },
-  { id: "pack_500", amount: 500, bonus: 175, label: "Pro Pack", popular: false, tag: "BEST VALUE" },
-  { id: "pack_1000", amount: 1000, bonus: 400, label: "VIP Pack", popular: false },
+  { id: "pack_50", amount: 50, bonus: 25, label: "Shubh Aarambh (Starter)", popular: false, tag: "+50% EXTRA" },
+  { id: "pack_100", amount: 100, bonus: 50, label: "Graha Shanti (Value)", popular: true, tag: "🔥 MOST POPULAR" },
+  { id: "pack_200", amount: 200, bonus: 120, label: "Rajayoga (Super)", popular: false, tag: "+60% BONUS" },
+  { id: "pack_500", amount: 500, bonus: 350, label: "Kuber Samriddhi (Pro)", popular: false, tag: "⭐ BEST VALUE (70% Extra)" },
+  { id: "pack_1000", amount: 1000, bonus: 800, label: "Mahalakshmi VIP", popular: false, tag: "👑 80% EXTRA TALKTIME" },
+  { id: "pack_trial_50", amount: 50, bonus: 0, label: "5-Hour Unlimited Chat Pass", popular: false, tag: "UNLIMITED", isTrial: true },
 ];
 
 let razorpayClient: Razorpay | null = null;

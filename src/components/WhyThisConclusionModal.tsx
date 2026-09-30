@@ -285,9 +285,9 @@ export default function WhyThisConclusionModal({
               </div>
 
               <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 font-sans">
-                <strong className="text-slate-100">Why does Computational Provenance matter?</strong>
+                <strong className="text-slate-100">Why does Classical Provenance matter?</strong>
                 <p className="mt-1 leading-relaxed">
-                  In traditional AI wrappers, LLMs "guess" planetary degrees, producing severe astrological errors. Astroguru implements a separation of concerns: mathematical planetary positions are computed deterministically via ephemeris algorithms, and the LLM only interprets verified facts.
+                  Unlike generic tools that approximate planetary degrees, Astroguru computes planetary positions with astronomical ephemeris algorithms, ensuring all conclusions strictly adhere to classical Vedic principles.
                 </p>
               </div>
             </div>

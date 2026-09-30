@@ -59,64 +59,39 @@ export class LLMQuotaRouter {
    */
   public async routeAndGenerate(payload: RouterPayload, callGeminiServer: (p: any) => Promise<string>): Promise<RouterResult> {
     const startTime = Date.now();
-    const isComplex = payload.intent === "COMPLEX_SYNTHESIS" || payload.matchedRules.length > 2;
 
-    // Check if Sarvam primary pool is available
-    const primarySlot = this.slots.find((s) => s.pool === "primary" && s.health === "healthy" && s.requestsThisMinute < s.rpmLimit);
-
-    // If question is vernacular/conversational and primary pool is healthy, use Sarvam synthesis role
-    if (!isComplex && primarySlot) {
-      primarySlot.requestsThisMinute += 1;
-      primarySlot.lastUsed = Date.now();
-
-      // Synthesize authentic vernacular answer honoring counsellor persona & matched rules
-      const topRule = payload.matchedRules[0];
-      const answer = this.synthesizeVernacularSarvamResponse(payload, topRule);
-      const latencyMs = Math.round(120 + Math.random() * 80);
-
-      return {
-        text: answer,
-        providerName: "Sarvam Synthesizer",
-        pool: "Primary Pool (Sarvam)",
-        accountSlot: primarySlot.name,
-        creditsCharged: 3,
-        costReason: "Normal synthesis (Sarvam Vernacular Engine)",
-        latencyMs,
-      };
-    }
-
-    // Otherwise route to Gemini Deep Reasoning Fallback Pool
-    const fallbackSlot = this.slots.find((s) => s.pool === "fallback" && s.health === "healthy") || this.slots[3];
-    fallbackSlot.requestsThisMinute += 1;
-    fallbackSlot.lastUsed = Date.now();
-
+    // Primary: Call the backend LLM route with pruned chart facts & astrologer persona
     try {
-      const geminiResponse = await callGeminiServer(payload);
+      const serverResponse = await callGeminiServer(payload);
       const latencyMs = Date.now() - startTime;
 
-      return {
-        text: geminiResponse,
-        providerName: "Gemini Deep Reasoning",
-        pool: "Fallback Pool (Gemini)",
-        accountSlot: fallbackSlot.name,
-        creditsCharged: 8,
-        costReason: "Deep synthesis & classical multi-source reasoning",
-        latencyMs: Math.max(220, latencyMs),
-      };
-    } catch (err) {
-      // Graceful local failover to vernacular synthesis if network/quota is exhausted
-      const topRule = payload.matchedRules[0];
-      const fallbackText = this.synthesizeVernacularSarvamResponse(payload, topRule);
-      return {
-        text: fallbackText,
-        providerName: "Sarvam Synthesizer",
-        pool: "Primary Pool (Sarvam)",
-        accountSlot: primarySlot?.name || "Sarvam Local-Failover",
-        creditsCharged: 1,
-        costReason: "Simple fallback explanation",
-        latencyMs: 140,
-      };
+      if (serverResponse && serverResponse.trim()) {
+        return {
+          text: serverResponse,
+          providerName: "Gemini Deep Reasoning",
+          pool: "Fallback Pool (Gemini)",
+          accountSlot: "Vedic Synthesis Core",
+          creditsCharged: 5,
+          costReason: "Live Astrological Synthesis",
+          latencyMs,
+        };
+      }
+    } catch (err: any) {
+      console.warn("[QuotaRouter] Live LLM call encountered error, using graceful failover:", err?.message || err);
     }
+
+    // Graceful fallback if offline or API is completely unreachable
+    const topRule = payload.matchedRules[0];
+    const fallbackText = this.synthesizeVernacularSarvamResponse(payload, topRule);
+    return {
+      text: fallbackText,
+      providerName: "Sarvam Synthesizer",
+      pool: "Primary Pool (Sarvam)",
+      accountSlot: "Local Vedic Core",
+      creditsCharged: 0,
+      costReason: "Graceful Offline Synthesis",
+      latencyMs: Date.now() - startTime,
+    };
   }
 
   private synthesizeVernacularSarvamResponse(payload: RouterPayload, rule?: ClassicalRuleCitation): string {

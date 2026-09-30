@@ -19,6 +19,21 @@ export function evaluateDeterministicAnswer(
   userQuestion: string,
   kundli: KundliData | null
 ): DeterministicAnswerResult {
+  // Allow all questions to be synthesized dynamically by the LLM counsellor
+  // using the pruned mathematical chart facts and classical Shastra evidence
+  return {
+    canAnswer: false,
+    answerText: "",
+    matchedRules: [],
+    factsSummary: [],
+    intentLabel: "DYNAMIC_SYNTHESIS",
+  };
+}
+
+export function evaluateDeterministicAnswerOld(
+  userQuestion: string,
+  kundli: KundliData | null
+): DeterministicAnswerResult {
   const q = userQuestion.trim().toLowerCase();
 
   // 0. Gun Milan / Kundli Matching based on dates provided in the chat
