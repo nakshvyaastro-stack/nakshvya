@@ -1,5 +1,6 @@
 import { LLMMessage, LLMRequestOptions, LLMResponse, LLMProviderId } from './types';
 import { quotaManager } from './quotaManager';
+import { sanitizeLLMReply } from './toon';
 import { callGroq } from './groq';
 import { callGemini } from './gemini';
 import { callSambaNova } from './sambanova';
@@ -40,6 +41,8 @@ export async function routeLLMRequest(
       console.log(`[LLMRouter] Attempting forced provider: ${providerId}`);
       const response = await handler(messages, options);
       if (response && response.content && response.content.trim()) {
+        const counsellorMatch = options.systemPrompt?.match(/You are ([^,]+),/);
+        response.content = sanitizeLLMReply(response.content, counsellorMatch ? counsellorMatch[1] : undefined);
         quotaManager.recordSuccess(providerId);
         return response;
       }
@@ -67,6 +70,8 @@ export async function routeLLMRequest(
       console.log(`[LLMRouter] Attempting provider: ${providerId} for task: ${taskType}`);
       const response = await handler(messages, options);
       if (response && response.content && response.content.trim()) {
+        const counsellorMatch = options.systemPrompt?.match(/You are ([^,]+),/);
+        response.content = sanitizeLLMReply(response.content, counsellorMatch ? counsellorMatch[1] : undefined);
         quotaManager.recordSuccess(providerId);
         console.log(`[LLMRouter] Success via ${providerId} (${response.latencyMs}ms)`);
         return response;

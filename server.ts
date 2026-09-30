@@ -18,6 +18,7 @@ import {
 } from "./src/lib/db/models";
 import { SarvamAIService } from "./src/lib/sarvam";
 import { routeLLMRequest } from "./src/lib/llm/router";
+import { objectToToon, sanitizeLLMReply } from "./src/lib/llm/toon";
 import { quotaManager } from "./src/lib/llm/quotaManager";
 import {
   createRazorpayOrder,
@@ -234,17 +235,25 @@ app.post("/api/chat", actionLimiter, async (req, res) => {
 
     let contextBlock = "The client has not yet provided birth chart details.";
     if (prunedFacts && Object.keys(prunedFacts).length > 0) {
-      contextBlock = `PRUNED RELEVANT CHART FACTS (Calculated by Astroguru Vedic Engine - DO NOT RECALCULATE):
-${JSON.stringify(prunedFacts, null, 2)}`;
+      contextBlock = `PRUNED RELEVANT CHART FACTS (Format: TOON - Token-Oriented Object Notation):\n${objectToToon(prunedFacts)}`;
     } else if (profile?.displayName && profile?.birthDate) {
-      contextBlock = `CLIENT BIRTH DETAILS:
-Name: ${profile.displayName}, DoB: ${profile.birthDate}, Time: ${profile.birthTime || "12:00"}, Place: ${profile.birthPlace || "India"}`;
+      contextBlock = `CLIENT BIRTH DETAILS (Format: TOON):\n${objectToToon({
+        client: {
+          name: profile.displayName,
+          dob: profile.birthDate,
+          time: profile.birthTime || "12:00",
+          place: profile.birthPlace || "India"
+        }
+      })}`;
     }
 
     let evidenceBlock = "";
     if (Array.isArray(matchedRules) && matchedRules.length > 0) {
-      evidenceBlock = `MATCHED CLASSICAL SHASTRA EVIDENCE:
-${matchedRules.map((r: any) => `- [${r.sourceText} ${r.chapter} ${r.verse}]: "${r.purport}"`).join("\n")}`;
+      const formattedCitations = matchedRules.map((r: any) => ({
+        source: `${r.sourceText} ${r.chapter}:${r.verse}`,
+        purport: r.purport,
+      }));
+      evidenceBlock = `MATCHED CLASSICAL SHASTRA EVIDENCE (Format: TOON):\n${objectToToon({ classical_evidence: formattedCitations })}`;
     }
 
     const systemInstruction = `You are ${counsellorName}, a verified and revered Indian astrology counsellor with ${experienceYears} years of experience from ${hometown}.
@@ -259,13 +268,14 @@ ${contextBlock}
 
 ${evidenceBlock}
 
-Guidelines:
+Formatting & Tone Guidelines:
 1. Speak in warm, genuine Hinglish / conversational Indian English as fits your persona.
 2. Reply clearly like an authentic Astroguru counsellor: 2-4 complete, immersive sentences.
-3. Base your explanation and synthesis strictly on the provided pruned chart facts and classical Shastra evidence. Never invent conflicting planetary placements.
-4. If the client asks about career, marriage, health, or wealth, ground your answer in these facts and offer practical remedies (e.g. Surya Arghya, Gayatri japa, fasting, patience).
-5. Never be fatalistic or fearful; Vedic Jyotish is a lamp of hope.
-6. CRITICAL: Never stop mid-sentence. Always finish your final sentence completely. Do NOT output markdown tables, raw JSON, or robotic lists.`;
+3. The chart facts and classical evidence above are serialized in compact TOON (Token-Oriented Object Notation). Use them to derive your astrological synthesis.
+4. ABSOLUTE OUTPUT RULE: You MUST output pure, natural, conversational prose. You must NEVER output TOON keys, raw JSON, markdown code blocks, tables, or robotic bulleted lists.
+5. If the client asks about career, marriage, health, or wealth, ground your answer in these facts and offer practical remedies (e.g. Surya Arghya, Gayatri japa, fasting, patience).
+6. Never be fatalistic or fearful; Vedic Jyotish is a lamp of hope.
+7. CRITICAL: Never stop mid-sentence. Always finish your final sentence completely.`;
 
     const llmResponse = await routeLLMRequest(
       messages.slice(-8).map((m: any) => ({
@@ -281,7 +291,7 @@ Guidelines:
       }
     );
 
-    const replyText = llmResponse.content;
+    const replyText = sanitizeLLMReply(llmResponse.content, counsellorName);
     const provider = llmResponse.provider;
     const modelName = llmResponse.model;
 

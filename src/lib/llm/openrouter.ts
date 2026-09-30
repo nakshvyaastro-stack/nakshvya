@@ -42,9 +42,11 @@ export async function callOpenRouter(
 
   const data = await response.json();
   const latencyMs = Date.now() - startTime;
+  const rawContent = data.choices?.[0]?.message?.content || '';
+  const cleanedContent = rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 
   return {
-    content: data.choices?.[0]?.message?.content || '',
+    content: cleanedContent,
     provider: 'openrouter',
     model,
     latencyMs,
