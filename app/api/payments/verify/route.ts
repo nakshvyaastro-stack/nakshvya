@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { TransactionModel, UserModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { verifyRazorpaySignature } from "@/src/lib/razorpay";
+import { notifyPaymentReceived, notifyCriticalSystemIssue } from "@/src/lib/telegram";
 
 export async function POST(req: NextRequest) {
   try {
@@ -75,6 +76,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Dispatch Telegram Payment Alert
+    notifyPaymentReceived({
+      orderId: razorpayOrderId,
+      amount: Number(amount) || 0,
+      packName: isTrial ? "5-Hour Free Chat Pass" : `₹${amount} Recharge (+₹${bonus} Bonus)`,
+      userId,
+      creditsAdded: totalCredit,
+    });
+
     if (isTrial) {
       return NextResponse.json({
         success: true,
@@ -92,6 +102,10 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("Verify payment error:", err);
+    notifyCriticalSystemIssue({
+      module: "Payment Verification",
+      error: err.message || String(err),
+    });
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

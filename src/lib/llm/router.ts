@@ -1,6 +1,7 @@
 import { LLMMessage, LLMRequestOptions, LLMResponse, LLMProviderId } from './types';
 import { quotaManager } from './quotaManager';
 import { sanitizeLLMReply } from './toon';
+import { notifyLLMQuotaWarning, notifyCriticalSystemIssue } from '../telegram';
 import { callGroq } from './groq';
 import { callGemini } from './gemini';
 import { callSambaNova } from './sambanova';
@@ -81,10 +82,23 @@ export async function routeLLMRequest(
       console.warn(`[LLMRouter] Provider ${providerId} failed: ${errorMsg}`);
       quotaManager.recordError(providerId, errorMsg);
       errors.push({ provider: providerId, error: errorMsg });
+
+      // Telegram notification for quota/rate limit or unexpected provider error
+      notifyLLMQuotaWarning({
+        failedProvider: providerId,
+        error: errorMsg,
+        fallbackProvider: candidates.find((c) => c !== providerId) || "offline",
+        taskType,
+      });
     }
   }
 
   // If all candidate external providers failed, fallback to offline
   console.warn('[LLMRouter] All LLM providers failed. Executing offline fallback.');
+  notifyCriticalSystemIssue({
+    module: "LLMRouter",
+    error: `All external LLM providers (${candidates.join(", ")}) failed. System has fallen back to offline synthesizer.`,
+    details: { errors },
+  });
   return callOffline(messages, options);
 }
