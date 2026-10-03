@@ -9,11 +9,10 @@ import {
   Compass,
   HeartHandshake,
   BookOpen,
-  Cpu,
   LogIn,
   Key,
 } from "lucide-react";
-import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton, useUser } from "@clerk/nextjs";
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import type { UserProfile, PageRoute } from "../types";
 import { isProfileFullySet } from "../lib/profileSanitizer";
 
@@ -55,7 +54,7 @@ function ClerkAuthSection({
         </button>
 
         {showSetupNotice && (
-          <div className="absolute right-0 mt-2 w-80 p-4 bg-slate-900 border border-cyan-500/30 rounded-2xl shadow-2xl z-50 text-left">
+          <div className="absolute right-0 mt-2 w-72 sm:w-80 p-4 bg-slate-900 border border-cyan-500/30 rounded-2xl shadow-2xl z-50 text-left">
             <div className="flex items-center justify-between gap-2 mb-2 text-orange-400 font-bold text-xs">
               <span className="flex items-center gap-1.5">
                 <Key size={14} />
@@ -70,7 +69,7 @@ function ClerkAuthSection({
               </button>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed mb-3">
-              If you added <strong>VITE_CLERK_PUBLISHABLE_KEY</strong> or <strong>NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY</strong> in Vercel, please trigger a <strong>Redeploy</strong> (without build cache) so Next.js embeds the key.
+              If you added <strong>NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY</strong> in Vercel, please trigger a <strong>Redeploy</strong> (without build cache) so Next.js embeds the key.
             </p>
             <div className="flex items-center gap-2">
               {onOpenProfile && (
@@ -108,15 +107,6 @@ function ClerkAuthSection({
       </SignedIn>
       <SignedOut>
         <div className="flex items-center gap-1.5">
-          <SignInButton mode="modal">
-            <button
-              id="clerk-hidden-signin"
-              className="hidden"
-              type="button"
-            >
-              Hidden Sign In
-            </button>
-          </SignInButton>
           <SignInButton mode="modal">
             <button
               type="button"
@@ -162,46 +152,45 @@ export default function Navbar({
     { id: "home", label: "Home", route: { page: "landing" }, icon: Sparkles },
     { id: "consult", label: "Consult", route: { page: "consult" }, icon: Phone },
     { id: "kundli", label: "Kundli", route: { page: "kundli" }, icon: ScrollText },
-    { id: "matching", label: "Matching (36 Gunas)", route: { page: "kundli-matching" }, icon: HeartHandshake },
+    { id: "matching", label: "36 Gunas", route: { page: "kundli-matching" }, icon: HeartHandshake },
     { id: "horoscope", label: "Horoscope", route: { page: "horoscope" }, icon: Sun },
     { id: "tarot", label: "Tarot", route: { page: "tarot" }, icon: Compass },
     { id: "blogs", label: "Articles", route: { page: "blogs" }, icon: BookOpen },
   ];
 
-  const isRouteActive = (route: PageRoute) => {
-    return currentRoute.page === route.page;
-  };
+  const isRouteActive = (route: PageRoute) => currentRoute.page === route.page;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-amber-500/20 shadow-xl max-w-full overflow-hidden">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 max-w-full">
-        {/* Brand Logo & Name: ASTROGURU */}
+    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-amber-500/20 shadow-xl overflow-hidden">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        {/* Brand Logo */}
         <div
           role="button"
           tabIndex={0}
           aria-label="Home"
           onClick={() => onNavigate({ page: "landing" })}
-          onKeyDown={(e) => e.key === 'Enter' && onNavigate({ page: "landing" })}
-          className="flex items-center gap-2.5 cursor-pointer select-none group shrink-0"
+          onKeyDown={(e) => e.key === "Enter" && onNavigate({ page: "landing" })}
+          className="flex items-center gap-2 cursor-pointer select-none group shrink-0"
         >
-          <div className="w-10 h-10 rounded-full shadow-md overflow-hidden flex-shrink-0 border-2 border-amber-500/40 group-hover:border-amber-300 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.2)]">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full shadow-md overflow-hidden flex-shrink-0 border-2 border-amber-500/40 group-hover:border-amber-300 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.2)]">
             <img src="/logo.png" alt="AstroGuru Logo" className="w-full h-full object-cover" />
           </div>
-          <div>
+          {/* Tailwind v4 has no `xs` breakpoint — use an arbitrary 400px variant so the brand shows on ≥400px screens */}
+          <div className="hidden min-[400px]:block">
             <div className="flex items-center gap-1.5">
               <span className="font-sacred text-base sm:text-lg font-bold tracking-wider text-white">
                 ASTROGURU
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-xs shadow-amber-400 animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
             </div>
-            <span className="text-[10px] text-amber-300/80 tracking-wide block -mt-1 font-display font-medium">
+            <span className="text-[10px] text-amber-300/80 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
               Vedic Guidance & Living Counsel
             </span>
           </div>
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/90 p-1 rounded-full border border-amber-500/20 shadow-inner">
+        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/90 p-1 rounded-full border border-amber-500/20 shadow-inner overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item.route);
@@ -211,7 +200,7 @@ export default function Navbar({
                 id={`nav-link-${item.id}`}
                 type="button"
                 onClick={() => onNavigate(item.route)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   active
                     ? "bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 text-slate-950 font-bold shadow-md shadow-amber-500/20 border border-amber-300/40"
                     : "text-slate-300 hover:text-amber-200 hover:bg-slate-800/80"
@@ -224,15 +213,15 @@ export default function Navbar({
           })}
         </nav>
 
-        {/* User Kundli Profile, AI Orchestrator, Clerk Auth & Wallet Action */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Setup Kundli Button if Profile Incomplete */}
+        {/* Right Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Setup Kundli — hidden on mobile to save space */}
           {onOpenOnboarding && !isProfileFullySet(userProfile) && (
             <button
               id="nav-setup-birth-details"
               type="button"
               onClick={onOpenOnboarding}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/50 hover:border-amber-300 text-xs font-bold text-amber-200 shadow-xs animate-pulse transition-all cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/50 hover:border-amber-300 text-xs font-bold text-amber-200 shadow-xs animate-pulse transition-all cursor-pointer"
               title="Set your birth details for accurate Kundli"
             >
               <Sparkles size={13} className="text-amber-400" />
@@ -240,18 +229,15 @@ export default function Navbar({
             </button>
           )}
 
-          {/* Clerk Auth Section */}
-          <div className="flex items-center">
-            <ClerkAuthSection isClerkConfigured={isClerkConfigured} onOpenProfile={onOpenProfile} />
-          </div>
+          {/* Clerk Auth */}
+          <ClerkAuthSection isClerkConfigured={isClerkConfigured} onOpenProfile={onOpenProfile} />
 
-
-
-          {/* Profile Shortcut */}
+          {/* Profile — desktop only */}
           <button
             id="nav-profile-btn"
             type="button"
             onClick={onOpenProfile}
+            aria-label="My profile"
             className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
               currentRoute.page === "profile"
                 ? "bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold border-amber-300 shadow-md"
@@ -260,24 +246,25 @@ export default function Navbar({
             title="My Account & Saved Charts"
           >
             <User size={14} className={currentRoute.page === "profile" ? "text-slate-950" : "text-amber-400"} />
-            <span className="hidden sm:inline truncate max-w-[80px]">
+            <span className="truncate max-w-[72px]">
               {userProfile.displayName ? userProfile.displayName.split(" ")[0] : "Profile"}
             </span>
           </button>
 
-          {/* Wallet Recharge / Balance Button */}
+          {/* Wallet Button */}
           <button
             id="nav-wallet-btn"
             type="button"
             onClick={onOpenWallet}
-            className="flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-full bg-slate-900/90 border border-amber-500/30 hover:border-amber-400/70 shadow-xs transition-all cursor-pointer group"
+            aria-label={`Wallet: ${freeCredits} free credits, ${paidCredits} paid credits`}
+            className="flex items-center gap-1.5 pl-2.5 pr-2 py-1.5 rounded-full bg-slate-900/90 border border-amber-500/30 hover:border-amber-400/70 shadow-xs transition-all cursor-pointer group"
           >
-            <Wallet size={14} className="text-amber-400 group-hover:scale-110 transition-transform" />
-            <div className="flex flex-col items-start leading-none">
-              <span className="text-[10px] font-bold text-amber-300">F: {freeCredits.toFixed(0)}</span>
-              <span className="text-[10px] font-bold text-orange-400">P: {paidCredits.toFixed(0)}</span>
+            <Wallet size={14} className="text-amber-400 group-hover:scale-110 transition-transform shrink-0" />
+            <div className="hidden sm:flex flex-col items-start leading-none">
+              <span className="text-[10px] font-bold text-amber-300">F:{freeCredits.toFixed(0)}</span>
+              <span className="text-[10px] font-bold text-orange-400">P:{paidCredits.toFixed(0)}</span>
             </div>
-            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-[11px] font-bold flex items-center justify-center shadow-xs">
+            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-[11px] font-bold flex items-center justify-center shadow-xs shrink-0">
               +
             </span>
           </button>

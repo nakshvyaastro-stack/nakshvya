@@ -3,6 +3,7 @@ import { X, Wallet, Sparkles, Check, ShieldCheck, Loader2, Zap, Flame, Crown, Cl
 import { RECHARGE_PACKS, RechargePack } from "../lib/razorpay";
 import { useAuth } from "@clerk/nextjs";
 import { WalletService } from "../services/wallet.service";
+import type { UserProfile } from "../types";
 
 declare global {
   interface Window {
@@ -16,6 +17,7 @@ interface WalletModalProps {
   claimStreak: number;
   onClose: () => void;
   onRecharge: (amount: number, bonus: number, isTrial?: boolean) => void;
+  userProfile?: UserProfile;
 }
 
 export default function WalletModal({
@@ -24,6 +26,7 @@ export default function WalletModal({
   claimStreak,
   onClose,
   onRecharge,
+  userProfile,
 }: WalletModalProps) {
   const [selectedPack, setSelectedPack] = useState<RechargePack | null>(() => {
     return RECHARGE_PACKS.find((p) => p.popular && !p.isTrial) || RECHARGE_PACKS[1];
@@ -117,9 +120,8 @@ export default function WalletModal({
             }
           },
           prefill: {
-            name: "Astro Seeker",
-            email: "seeker@astroguru.com",
-            contact: "9999999999",
+            // Real user details when available — never send hardcoded fake data to Razorpay
+            name: userProfile?.displayName?.trim() || "Astro Seeker",
           },
           theme: {
             color: "#f59e0b",
@@ -173,14 +175,14 @@ export default function WalletModal({
   return (
     <div
       id="wallet-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="wallet-modal-title"
-        className="relative w-full max-w-lg rounded-2xl bg-[#0b101d] border border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.15)] p-4 sm:p-6 text-slate-100 my-auto max-h-[95vh] overflow-y-auto flex flex-col"
+        className="relative w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-[#0b101d] border-t sm:border border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.15)] p-4 sm:p-6 text-slate-100 my-auto sm:my-auto flex flex-col" style={{ maxHeight: 'min(96dvh, 700px)', overflowY: 'auto' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}

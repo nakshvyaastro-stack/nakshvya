@@ -48,8 +48,8 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
   const [birthPlace, setBirthPlace] = useState(userProfile.birthPlace || "");
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  // Saved Kundlis state
-  const [savedKundlis, setSavedKundlis] = useState<SavedKundli[]>([
+  // Saved Kundlis — loaded from /api/user/kundli-profiles (seed data only as fallback)
+  const FALLBACK_SAVED_KUNDLIS: SavedKundli[] = [
     {
       id: "chart_1",
       relation: "Self",
@@ -62,76 +62,25 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
       lagna: "Kanya",
       savedAt: "2026-02-10",
     },
-    {
-      id: "chart_2",
-      relation: "Spouse",
-      name: "Pooja Sharma",
-      gender: "female",
-      dob: "2000-08-22",
-      tob: "09:15",
-      pob: "Jaipur, Rajasthan",
-      moonSign: "Vrishabha",
-      lagna: "Tula",
-      savedAt: "2026-02-18",
-    },
-  ]);
-
-  // Past Sessions log
-  const pastSessions: PastSessionLog[] = [
-    {
-      id: "sess_1",
-      type: "call",
-      counsellorName: "Pratyuksha Trivedi",
-      counsellorSlug: "pratyuksha",
-      counsellorPortrait: "/portraits/pratyuksha.png",
-      date: "Yesterday, 04:30 PM",
-      durationMinutes: 5,
-      amountCharged: 325,
-      status: "completed",
-    },
-    {
-      id: "sess_2",
-      type: "chat",
-      counsellorName: "Pt. Devrajit Sharma",
-      counsellorSlug: "devrajit",
-      counsellorPortrait: "/portraits/devrajit.png",
-      date: "02 Mar 2026, 11:20 AM",
-      durationMinutes: 4,
-      amountCharged: 232,
-      status: "completed",
-    },
   ];
+  const [savedKundlis, setSavedKundlis] = useState<SavedKundli[]>(FALLBACK_SAVED_KUNDLIS);
+  const [savedKundlisFromDb, setSavedKundlisFromDb] = useState(false);
 
-  // Ledger history
-  const ledgerHistory = [
-    {
-      id: "tx_101",
-      type: "Recharge",
-      date: "05 Mar 2026",
-      amount: "+ ₹500",
-      paymentMethod: "Razorpay UPI",
-      status: "Successful",
-      bonus: "₹100 Extra",
-    },
-    {
-      id: "tx_102",
-      type: "Call Deduction",
-      date: "04 Mar 2026",
-      amount: "- ₹325",
-      paymentMethod: "Pratyuksha Trivedi (5 mins)",
-      status: "Completed",
-      bonus: "-",
-    },
-    {
-      id: "tx_103",
-      type: "Recharge",
-      date: "28 Feb 2026",
-      amount: "+ ₹200",
-      paymentMethod: "Razorpay Card",
-      status: "Successful",
-      bonus: "₹40 Extra",
-    },
-  ];
+  // Past Sessions — loaded from /api/user/sessions (real calls + chat activity)
+  const FALLBACK_SESSIONS: PastSessionLog[] = [];
+  const [pastSessions, setPastSessions] = useState<PastSessionLog[]>(FALLBACK_SESSIONS);
+
+  // Ledger — loaded from /api/wallet/history (real Razorpay txns + call deductions)
+  type LedgerRow = {
+    id: string;
+    type: string;
+    date: string;
+    amount: string;
+    paymentMethod: string;
+    status: string;
+    bonus: string;
+  };
+  const [ledgerHistory, setLedgerHistory] = useState<LedgerRow[]>([]);
 
   useEffect(() => {
     updateSEO({
@@ -140,6 +89,62 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
       canonicalPath: "/profile",
     });
   }, []);
+
+  // Load real saved kundlis, session history and wallet ledger from the API
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [kpRes, sessRes, ledgerRes] = await Promise.all([
+          fetch("/api/user/kundli-profiles").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetch("/api/user/sessions").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+          fetch("/api/wallet/history").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        ]);
+        if (cancelled) return;
+
+        if (kpRes && Array.isArray(kpRes.profiles) && kpRes.profiles.length > 0) {
+          setSavedKundlis(
+            kpRes.profiles.map((p: any) => ({
+              id: String(p._id ?? p.id),
+              relation: p.relation || "Self",
+              name: p.name,
+              gender: p.gender || "male",
+              dob: p.dob,
+              tob: p.tob || "12:00",
+              pob: p.pob || "India",
+              moonSign: p.moonSign,
+              lagna: p.lagna,
+              savedAt: (p.createdAt || p.savedAt || "").slice(0, 10),
+            }))
+          );
+          setSavedKundlisFromDb(Boolean(kpRes.isDatabaseConnected));
+        }
+
+        if (sessRes && Array.isArray(sessRes.sessions) && sessRes.sessions.length > 0) {
+          setPastSessions(sessRes.sessions);
+        }
+
+        if (ledgerRes && Array.isArray(ledgerRes.history) && ledgerRes.history.length > 0) {
+          setLedgerHistory(ledgerRes.history);
+        }
+      } catch {
+        // Silent — fallback seed data is already rendered
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleDeleteSavedKundli = async (id: string) => {
+    if (!savedKundlisFromDb) return; // fallback seed rows are not deletable
+    setSavedKundlis((prev) => prev.filter((k) => k.id !== id));
+    try {
+      await fetch(`/api/user/kundli-profiles/${id}`, { method: "DELETE" });
+    } catch {
+      // Optimistic delete already applied; server is source of truth on next load
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -225,7 +230,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab("details")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeTab === "details"
                 ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
                 : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
@@ -238,7 +243,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab("charts")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeTab === "charts"
                 ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
                 : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
@@ -251,7 +256,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab("history")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeTab === "history"
                 ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
                 : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
@@ -264,7 +269,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab("ledger")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeTab === "ledger"
                 ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
                 : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
@@ -425,6 +430,17 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
                     >
                       View Kundli
                     </button>
+                    {savedKundlisFromDb && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSavedKundli(k.id)}
+                        aria-label={`Delete saved kundli for ${k.name}`}
+                        title="Delete this saved kundli"
+                        className="min-h-[40px] min-w-[40px] p-2 rounded-xl border border-rose-500/30 bg-rose-950/40 text-rose-400 hover:bg-rose-900/50 hover:text-rose-300 transition-all cursor-pointer flex items-center justify-center"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -440,6 +456,11 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             </h2>
 
             <div className="divide-y divide-slate-800">
+              {pastSessions.length === 0 && (
+                <p className="py-10 text-center text-xs text-slate-500">
+                  Abhi tak koi consultation record nahi hui. Pehla prashna poochein — yahan aapki real chat/call history dikhegi.
+                </p>
+              )}
               {pastSessions.map((sess) => (
                 <div key={sess.id} className="py-4 flex items-center justify-between gap-4 first:pt-0 last:pb-0">
                   <div className="flex items-center gap-3">
@@ -497,6 +518,11 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             </div>
 
             <div className="overflow-x-auto">
+              {ledgerHistory.length === 0 ? (
+                <p className="py-10 text-center text-xs text-slate-500">
+                  Abhi tak koi transaction nahi hui. Recharge karne par yahan aapka real Razorpay ledger dikhega.
+                </p>
+              ) : (
               <table className="w-full text-xs text-left">
                 <thead>
                   <tr className="border-b border-slate-800 text-slate-400">
@@ -529,6 +555,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
                   ))}
                 </tbody>
               </table>
+              )}
             </div>
           </div>
         )}

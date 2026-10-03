@@ -434,7 +434,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       setIsOnboardingOpen(true);
     } else {
       return (
-        <div className="h-[100dvh] flex flex-col bg-[#f6efdc]">
+        <div className="h-[100dvh] flex flex-col bg-void">
           <AiChatClient
             counsellor={activeChatCounsellor}
             userProfile={userProfile}
@@ -459,6 +459,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
               freeCredits={freeCredits}
               paidCredits={paidCredits}
               claimStreak={claimStreak}
+              userProfile={userProfile}
               onClose={() => setIsWalletOpen(false)}
               onRecharge={(amount, bonus, isTrial) => handleRecharge(amount, bonus, isTrial)}
             />
@@ -740,7 +741,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
       {/* Floating First Recharge Offer Bar (High-Converting Conversion Hook) */}
       {paidCredits < 25 && !activeChatCounsellor && !activeCallCounsellor && (
-        <div className="fixed bottom-16 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg p-2 px-3.5 rounded-full bg-[#0d1527]/95 border border-amber-500/50 backdrop-blur-md shadow-[0_4px_25px_rgba(245,158,11,0.25)] flex items-center justify-between gap-2.5 animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg p-2 px-3.5 rounded-full bg-[#0d1527]/95 border border-amber-500/50 backdrop-blur-md shadow-[0_4px_25px_rgba(245,158,11,0.25)] flex items-center justify-between gap-2.5 animate-in slide-in-from-bottom duration-300">
           <div className="flex items-center gap-2 truncate">
             <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center shrink-0">
               <Sparkles size={11} strokeWidth={2.5} />
@@ -753,7 +754,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
           <button
             type="button"
             onClick={() => requireAuth(() => setIsWalletOpen(true))}
-            className="shrink-0 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-[10px] shadow-sm cursor-pointer transition-all active:scale-95"
+            className="shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs shadow-sm cursor-pointer transition-all active:scale-95"
           >
             Recharge
           </button>
@@ -795,6 +796,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
           freeCredits={freeCredits}
           paidCredits={paidCredits}
           claimStreak={claimStreak}
+          userProfile={userProfile}
           onClose={() => setIsWalletOpen(false)}
           onRecharge={(amount, bonus, isTrial) => handleRecharge(amount, bonus, isTrial)}
         />

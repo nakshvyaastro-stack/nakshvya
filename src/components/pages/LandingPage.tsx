@@ -137,7 +137,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           {/* Quick Preview Card */}
-          <div className="w-full md:w-90 card-cosmic p-6 relative group border-cyan-500/30">
+          <div className="w-full md:w-[360px] shrink-0 card-cosmic p-6 relative group border-cyan-500/30">
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400 flex items-center gap-1">
                 <Flame className="w-3.5 h-3.5 text-orange-400" /> Free AI Birth Chart
@@ -355,9 +355,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
             <button
               onClick={() => {
-                const pwaBtn = document.querySelector('[data-pwa-install]');
-                if (pwaBtn) (pwaBtn as HTMLElement).click();
-                else alert('To install AstroGuru 247: Tap your browser menu (⋮ or Share) and select "Add to Home Screen"');
+                window.dispatchEvent(new CustomEvent('astroguru:pwa-install-request'));
               }}
               className="btn-cosmic-primary text-sm px-8 py-4 flex items-center gap-2 shadow-xl shadow-orange-500/20"
             >

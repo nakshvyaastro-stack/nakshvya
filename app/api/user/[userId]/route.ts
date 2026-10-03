@@ -17,9 +17,10 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ userId: string }> }
 ) {
+  const { userId } = await params;
+
   try {
     await dbConnect();
-    const { userId } = await params;
 
     const cached = getCached(userId);
     if (cached)
@@ -48,7 +49,8 @@ export async function GET(
     return NextResponse.json({ user, isDatabaseConnected: false, fromCache: false });
   } catch (err: any) {
     console.error("User fetch error:", err);
-    const user = memoryFallbackStore.getUser("default_user");
+    // Never fall back to a shared ghost user — create/return the requested user's own record
+    const user = memoryFallbackStore.getUser(userId);
     return NextResponse.json({ user, isDatabaseConnected: false });
   }
 }

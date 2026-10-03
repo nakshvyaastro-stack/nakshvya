@@ -70,7 +70,3 @@ export async function connectToDatabase(): Promise<{ isConnected: boolean; isFal
     return { isConnected: false, isFallback: true };
   }
 }
-
-export function isDatabaseConnected(): boolean {
-  return mongoose.connection.readyState === 1 || cached.isFallback;
-}

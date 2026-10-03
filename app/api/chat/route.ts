@@ -186,7 +186,10 @@ Formatting & Tone Guidelines:
           role: "assistant",
           content: replyText,
           provider,
-          tokensUsed: 120,
+          // Real usage from the provider when reported; otherwise a length-based estimate
+          tokensUsed:
+            llmResponse.tokensUsed?.totalTokens ??
+            Math.ceil((JSON.stringify(messages).length + replyText.length) / 4),
           creditsCharged: 5,
         });
       }

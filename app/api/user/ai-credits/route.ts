@@ -36,27 +36,27 @@ export async function GET() {
     }
 
     if (!user) {
-      // Return defaults if not found
+      // Return honest defaults if not found (no fabricated metrics)
       return NextResponse.json({
-        planName: "₹10 / 24-Hour Pass",
+        planName: "Explorer Free",
         dailyCreditsLimit: 100,
-        creditsRemaining: 86,
-        creditsUsedToday: 14,
-        totalTokensSaved: 48920,
-        deterministicQueriesCount: 8,
-        llmQueriesCount: 3,
+        creditsRemaining: 100,
+        creditsUsedToday: 0,
+        totalTokensSaved: 0,
+        deterministicQueriesCount: 0,
+        llmQueriesCount: 0,
         expiresAt: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
       });
     }
 
     const aiCreditProfile: AICreditProfile = {
-      planName: "₹10 / 24-Hour Pass",
+      planName: user.aiCreditProfile?.dailyCreditsLimit ? "₹10 / 24-Hour Pass" : "Explorer Free",
       dailyCreditsLimit: user.aiCreditProfile?.dailyCreditsLimit ?? 100,
-      creditsRemaining: user.aiCredits ?? 86,
-      creditsUsedToday: user.aiCreditProfile?.creditsUsedToday ?? 14,
-      totalTokensSaved: user.aiCreditProfile?.totalTokensSaved ?? 48920,
-      deterministicQueriesCount: user.aiCreditProfile?.deterministicQueriesCount ?? 8,
-      llmQueriesCount: user.aiCreditProfile?.llmQueriesCount ?? 3,
+      creditsRemaining: user.aiCredits ?? 100,
+      creditsUsedToday: user.aiCreditProfile?.creditsUsedToday ?? 0,
+      totalTokensSaved: user.aiCreditProfile?.totalTokensSaved ?? 0,
+      deterministicQueriesCount: user.aiCreditProfile?.deterministicQueriesCount ?? 0,
+      llmQueriesCount: user.aiCreditProfile?.llmQueriesCount ?? 0,
       expiresAt: user.aiCreditProfile?.expiresAt?.toISOString() ?? new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
     };
 

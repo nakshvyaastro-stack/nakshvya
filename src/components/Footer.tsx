@@ -8,26 +8,26 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   return (
-    <footer className="bg-[#1b140e] text-[#cfc1af] border-t border-[#3b2d1f] pt-12 pb-16 md:pb-12 text-xs">
+    <footer className="bg-[#080c16] text-slate-300 border-t border-slate-800/80 pt-12 pb-16 md:pb-12 text-xs">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-[#3b2d1f]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-slate-800/80">
           {/* Brand Col */}
           <div className="lg:col-span-2">
             <div
               onClick={() => onNavigate({ page: "landing" })}
               className="flex items-center gap-2 cursor-pointer mb-3"
             >
-              <div className="w-8 h-8 rounded-full bg-[#c8531c] flex items-center justify-center text-white">
+              <div className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white">
                 <Sparkles size={16} />
               </div>
               <span className="font-serif text-lg font-bold text-white tracking-wider">
                 ASTROGURU
               </span>
             </div>
-            <p className="text-xs text-[#9d8d7a] leading-relaxed max-w-sm mb-4">
+            <p className="text-xs text-slate-400 leading-relaxed max-w-sm mb-4">
               India's premier Vedic astrology consultation network. Connecting millions with certified Vedic scholars, Prashna Jyotish masters, and tarot readers with 100% confidential privacy.
             </p>
-            <div className="flex items-center gap-4 text-[#cfc1af]">
+            <div className="flex items-center gap-4 text-slate-300">
               <span className="flex items-center gap-1">
                 <Lock size={13} className="text-emerald-400" /> 256-bit Encrypted
               </span>
@@ -47,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "kundli" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Free Janma Kundli
                 </button>
@@ -56,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "kundli-matching" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Kundli Matching (36 Gunas)
                 </button>
@@ -65,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "horoscope" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Daily Horoscope & Panchang
                 </button>
@@ -74,7 +74,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "tarot" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   3-Card Tarot Reading
                 </button>
@@ -92,7 +92,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "consult" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Talk to Astrologer (Call)
                 </button>
@@ -101,7 +101,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "consult" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Chat with Astrologer
                 </button>
@@ -110,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "consult", category: "love" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Love & Relationship Guidance
                 </button>
@@ -119,7 +119,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "consult", category: "career" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Career & Wealth Timing
                 </button>
@@ -137,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "blogs" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   All Astrology Articles
                 </button>
@@ -146,7 +146,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "blogs", slug: "purva-phalguni-nakshatra-guide" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Purva Phalguni Guide
                 </button>
@@ -155,7 +155,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "blogs", slug: "shani-sade-sati-phases-remedies" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Shani Sade Sati 2026
                 </button>
@@ -164,7 +164,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "blogs", slug: "gemstone-astrology-guide-rules" })}
-                  className="hover:text-[#f3a76d] transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Ratna Shastra Gemstone Rules
                 </button>
@@ -173,13 +173,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div className="pt-8 pb-4 border-b border-[#3b2d1f]">
-          <p className="text-[10px] text-[#7d6f5e] leading-relaxed text-center max-w-4xl mx-auto uppercase tracking-wide">
+        <div className="pt-8 pb-4 border-b border-slate-800/80">
+          <p className="text-[10px] text-slate-500 leading-relaxed text-center max-w-4xl mx-auto uppercase tracking-wide">
             <strong>Entertainment & AI Disclaimer:</strong> Astrology, Tarot, and related services are provided for entertainment purposes only. The information provided by Astroguru is generated by Artificial Intelligence (AI) algorithms and should not be treated as medical, psychological, financial, or legal advice. You are interacting with AI agents, not human astrologers. Users must be 18 years or older. All outcomes are based on individual beliefs and interpretations.
           </p>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#7d6f5e]">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
           <div>
             © 2026 Astroguru Services Private Limited. All rights reserved. Calculations verified via Lahiri Ephemeris.
           </div>

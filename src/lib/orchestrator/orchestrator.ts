@@ -7,7 +7,7 @@ import type {
 import { evaluateDeterministicAnswer } from "./deterministicEngine";
 import { pruneAstrologyContext } from "./contextPruner";
 import { astrologyCache } from "./cacheLayer";
-import { quotaRouter } from "./llmRouter";
+import { quotaRouter, type ServerLLMResult } from "./llmRouter";
 import { verifyAstrologicalClaims } from "./factChecker";
 
 export interface PipelineExecutionResult {
@@ -24,11 +24,17 @@ export async function executeOrchestratorPipeline(
   counsellor: Counsellor,
   userProfile: UserProfile,
   kundli: KundliData | null,
-  callGeminiServer: (payload: any) => Promise<string>
+  callGeminiServer: (payload: any) => Promise<ServerLLMResult>
 ): Promise<PipelineExecutionResult> {
   const startTime = Date.now();
   const traceId = `trace-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-  const chartId = kundli ? `${kundli.lagna}_${kundli.moonSign}_${kundli.dob}` : "no_chart";
+  // Cache key must be unique per user — include birth TIME and PLACE, and prefer the
+  // authenticated userId so two people with similar birth data never share cached answers.
+  const chartId = userProfile.id
+    ? `u_${userProfile.id}`
+    : kundli
+    ? `${kundli.lagna}_${kundli.moonSign}_${kundli.dob}_${userProfile.birthTime || "12:00"}_${(userProfile.birthPlace || "india").toLowerCase().replace(/[^a-z]/g, "").slice(0, 24)}`
+    : "no_chart";
 
   // STEP 1: Deterministic Engine Check (Zero LLM cost, Zero Credits)
   const deterministicResult = evaluateDeterministicAnswer(userQuestion, kundli);

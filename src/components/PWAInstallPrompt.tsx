@@ -9,18 +9,28 @@ export const PWAInstallPrompt: React.FC = () => {
     const handler = (e: any) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      // Only show if user hasn't dismissed in this session
       if (!sessionStorage.getItem('pwa_prompt_dismissed')) {
         setShowPrompt(true);
       }
     };
 
+    // Listen for the custom event fired by the landing page install button
+    const externalTrigger = () => {
+      if (deferredPrompt) {
+        handleInstallClick();
+      } else {
+        alert('To install AstroGuru 247: tap your browser menu (⋮ or Share icon) and select "Add to Home Screen"');
+      }
+    };
+
     window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('astroguru:pwa-install-request', externalTrigger);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('astroguru:pwa-install-request', externalTrigger);
     };
-  }, []);
+  }, [deferredPrompt]);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
@@ -40,7 +50,7 @@ export const PWAInstallPrompt: React.FC = () => {
   if (!showPrompt) return null;
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:w-96 z-50 animate-in fade-in slide-in-from-bottom duration-300">
+    <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:w-96 z-50 animate-in fade-in slide-in-from-bottom duration-300">
       <div className="card-cosmic p-4 border border-cyan-500/30 bg-slate-950/90 shadow-2xl backdrop-blur-xl rounded-2xl flex items-center gap-3">
         <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 p-0.5 flex-shrink-0 shadow-lg shadow-cyan-500/20">
           <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">

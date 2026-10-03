@@ -1,20 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { MapPin, Search, Loader2 } from "lucide-react";
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import dynamic from "next/dynamic";
 
-// Fix leaflet default icon issue
-import icon from "leaflet/dist/images/marker-icon.png";
-import iconShadow from "leaflet/dist/images/marker-shadow.png";
-
-let DefaultIcon = L.icon({
-  iconUrl: icon,
-  shadowUrl: iconShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
+// Leaflet touches `window` at import time, so the map is client-only (ssr: false)
+// to keep static prerender working. The input itself renders on the server normally.
+const LeafletMap = dynamic(() => import("./LeafletMap"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full bg-slate-800" />,
 });
-L.Marker.prototype.options.icon = DefaultIcon;
 
 interface LocationResult {
   place_id: number;
@@ -28,16 +21,6 @@ interface LocationAutocompleteProps {
   onChange: (value: string, lat?: number, lng?: number) => void;
   placeholder?: string;
   className?: string;
-}
-
-// Sub-component to handle map clicks for tuning position
-function LocationMarker({ position, setPosition }: { position: [number, number], setPosition: (p: [number, number]) => void }) {
-  useMapEvents({
-    click(e) {
-      setPosition([e.latlng.lat, e.latlng.lng]);
-    },
-  });
-  return position ? <Marker position={position} /> : null;
 }
 
 export default function LocationAutocomplete({
@@ -167,19 +150,11 @@ export default function LocationAutocomplete({
             <span>Tap map to fine-tune exact birth coordinates</span>
             <span className="text-[10px] text-slate-400 font-mono">{coords[0].toFixed(4)}, {coords[1].toFixed(4)}</span>
           </div>
-          <MapContainer 
-            center={coords} 
-            zoom={10} 
-            scrollWheelZoom={false} 
-            style={{ height: '100%', width: '100%', zIndex: 10 }}
+          <LeafletMap
+            center={coords}
+            onPinMove={handleMapPinMove}
             key={`${coords[0]}-${coords[1]}-init`} // force re-center on new search
-          >
-            <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-            <LocationMarker position={coords} setPosition={handleMapPinMove} />
-          </MapContainer>
+          />
         </div>
       )}
     </div>

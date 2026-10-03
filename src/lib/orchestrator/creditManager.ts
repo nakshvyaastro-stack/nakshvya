@@ -15,13 +15,13 @@ export type CreditLedgerEntry = {
 };
 
 const DEFAULT_CREDIT_PROFILE: AICreditProfile = {
-  planName: "₹10 / 24-Hour Pass",
+  planName: "Explorer Free",
   dailyCreditsLimit: 100,
-  creditsRemaining: 86, // Active balance
-  creditsUsedToday: 14,
-  totalTokensSaved: 48920,
-  deterministicQueriesCount: 8,
-  llmQueriesCount: 3,
+  creditsRemaining: 100, // Active balance
+  creditsUsedToday: 0,
+  totalTokensSaved: 0,
+  deterministicQueriesCount: 0,
+  llmQueriesCount: 0,
   expiresAt: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
 };
 

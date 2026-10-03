@@ -72,7 +72,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
         <span>Your Vedic Toolkit</span>
       </h2>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-10">
         <button
           onClick={() => onNavigate({ page: 'kundli' })}
           className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-amber-500/50 group cursor-pointer"

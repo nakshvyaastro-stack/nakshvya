@@ -1,5 +1,48 @@
 @import "tailwindcss";
 
+/* ─── Semantic Design Tokens (Tailwind v4 @theme) ─────────────────────────
+   Single source of truth for the dark cosmic-gold theme. Use utilities like
+   bg-void, bg-surface, border-line, text-ink-muted instead of raw hexes. */
+@theme {
+  --color-void: #070d1a;          /* app page background */
+  --color-abyss: #060913;         /* deepest background (chat) */
+  --color-surface: #0b101d;       /* card background */
+  --color-surface-2: #0d1527;     /* raised card / nested surface */
+  --color-surface-3: #111a2e;     /* highest elevation */
+  --color-line: rgba(245, 158, 11, 0.25);       /* default amber border */
+  --color-line-strong: rgba(245, 158, 11, 0.4); /* emphasized border */
+  --color-gold: #f59e0b;
+  --color-gold-light: #fcd34d;
+  --color-ember: #f97316;
+  --color-ink: #f1f5f9;           /* primary text */
+  --color-ink-muted: #94a3b8;     /* secondary text (AA on surface) */
+  --color-ink-faint: #64748b;     /* decorative/faint text */
+}
+
+/* Keyboard focus ring for every interactive element (a11y baseline) */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Minimum comfortable touch target for small interactive controls */
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 :root {
   /* Dark Cosmic Gold Theme Colors */
   --bg-space: #060913;

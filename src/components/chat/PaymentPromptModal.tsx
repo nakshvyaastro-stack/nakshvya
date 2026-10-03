@@ -25,8 +25,8 @@ export function PaymentPromptModal({
   const hasEnoughCredits = freeCredits >= 25 || paidCredits >= 25;
 
   return (
-    <div className="absolute inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
-      <div className="bg-[#0b101d] rounded-2xl p-6 max-w-sm w-full text-center shadow-[0_0_50px_rgba(245,158,11,0.2)] border border-amber-500/50 relative overflow-hidden animate-in fade-in duration-200">
+    <div className="absolute inset-0 bg-black/85 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-[#0b101d] rounded-t-3xl sm:rounded-2xl p-6 max-w-sm w-full text-center shadow-[0_0_50px_rgba(245,158,11,0.2)] border-t sm:border border-amber-500/50 relative overflow-hidden animate-in fade-in duration-200 max-h-[92dvh] overflow-y-auto">
         <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500/20 to-orange-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto mb-3.5 shadow-md">
           <Sparkles size={24} className="animate-pulse" />
         </div>

@@ -11,13 +11,16 @@ export interface RouterPayload {
 
 export interface RouterResult {
   text: string;
-  providerName: "Sarvam Synthesizer" | "Gemini Deep Reasoning" | "Deterministic Engine" | "Cache Layer";
-  pool: "Primary Pool (Sarvam)" | "Fallback Pool (Gemini)" | "Deterministic" | "Semantic Cache";
+  providerName: "Sarvam Synthesizer" | "Gemini Deep Reasoning" | "Deterministic Engine" | "Cache Layer" | "External LLM Provider";
+  pool: "Primary Pool (Sarvam)" | "Fallback Pool (Gemini)" | "Deterministic" | "Semantic Cache" | "External LLM Pool";
   accountSlot: string;
   creditsCharged: number;
   costReason: string;
   latencyMs: number;
 }
+
+/** The server callback may return a plain string or a full response object */
+export type ServerLLMResult = string | { text?: string; provider?: string; model?: string } | null | undefined;
 
 export interface ProviderSlot {
   id: string;
@@ -57,20 +60,46 @@ export class LLMQuotaRouter {
    * - Vernacular Hindi / Simple conversational -> Sarvam Primary Pool (1-3 credits)
    * - Deep synthesis / Complex rules -> Gemini Reasoning Pool (8 credits)
    */
-  public async routeAndGenerate(payload: RouterPayload, callGeminiServer: (p: any) => Promise<string>): Promise<RouterResult> {
+  public async routeAndGenerate(payload: RouterPayload, callGeminiServer: (p: any) => Promise<ServerLLMResult>): Promise<RouterResult> {
     const startTime = Date.now();
 
-    // Primary: Call the backend LLM route with pruned chart facts & astrologer persona
+    // Primary: Call the backend LLM route with pruned chart facts & astrologer persona.
+    // The backend router (src/lib/llm/router.ts) picks the real provider (Sarvam/Groq/
+    // Gemini/...) — report the ACTUAL provider instead of hardcoding one label.
     try {
-      const serverResponse = await callGeminiServer(payload);
+      const raw = await callGeminiServer(payload);
+      const serverResponse = typeof raw === "string" ? raw : raw?.text || "";
+      const providerId = typeof raw === "string" ? undefined : raw?.provider;
       const latencyMs = Date.now() - startTime;
 
       if (serverResponse && serverResponse.trim()) {
+        if (providerId === "sarvam") {
+          return {
+            text: serverResponse,
+            providerName: "Sarvam Synthesizer",
+            pool: "Primary Pool (Sarvam)",
+            accountSlot: "Sarvam Vernacular Core",
+            creditsCharged: 3,
+            costReason: "Vernacular Synthesis (Sarvam)",
+            latencyMs,
+          };
+        }
+        if (providerId === "gemini") {
+          return {
+            text: serverResponse,
+            providerName: "Gemini Deep Reasoning",
+            pool: "Fallback Pool (Gemini)",
+            accountSlot: "Vedic Synthesis Core",
+            creditsCharged: 5,
+            costReason: "Deep Astrological Synthesis",
+            latencyMs,
+          };
+        }
         return {
           text: serverResponse,
-          providerName: "Gemini Deep Reasoning",
-          pool: "Fallback Pool (Gemini)",
-          accountSlot: "Vedic Synthesis Core",
+          providerName: "External LLM Provider",
+          pool: "External LLM Pool",
+          accountSlot: providerId ? `Auto-Routed (${providerId})` : "Auto-Routed",
           creditsCharged: 5,
           costReason: "Live Astrological Synthesis",
           latencyMs,

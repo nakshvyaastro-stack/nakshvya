@@ -52,13 +52,13 @@ const UserSchema = new Schema<IUser>(
       isActive: { type: Boolean, default: false },
       expiresAt: { type: Date },
     },
-    aiCredits: { type: Number, default: 86 },
+    aiCredits: { type: Number, default: 100 },
     aiCreditProfile: {
       dailyCreditsLimit: { type: Number, default: 100 },
-      creditsUsedToday: { type: Number, default: 14 },
-      totalTokensSaved: { type: Number, default: 48920 },
-      deterministicQueriesCount: { type: Number, default: 8 },
-      llmQueriesCount: { type: Number, default: 3 },
+      creditsUsedToday: { type: Number, default: 0 },
+      totalTokensSaved: { type: Number, default: 0 },
+      deterministicQueriesCount: { type: Number, default: 0 },
+      llmQueriesCount: { type: Number, default: 0 },
       expiresAt: { type: Date, default: () => new Date(Date.now() + 24 * 3600 * 1000) },
     },
   },
@@ -200,6 +200,37 @@ const CallSessionSchema = new Schema<ICallSession>(
   { timestamps: true }
 );
 
+// ==========================================
+// 6. Saved Family Kundli Profile Interface & Schema
+// ==========================================
+export interface ISavedKundli extends Document {
+  userId: string;
+  relation: string;
+  name: string;
+  gender: string;
+  dob: string;
+  tob: string;
+  pob: string;
+  moonSign?: string;
+  lagna?: string;
+  createdAt: Date;
+}
+
+const SavedKundliSchema = new Schema<ISavedKundli>(
+  {
+    userId: { type: String, required: true, index: true },
+    relation: { type: String, enum: ["Self", "Spouse", "Child", "Parent", "Friend", "Business"], default: "Self" },
+    name: { type: String, required: true },
+    gender: { type: String, enum: ["male", "female", "other"], default: "male" },
+    dob: { type: String, required: true },
+    tob: { type: String, default: "12:00" },
+    pob: { type: String, default: "India" },
+    moonSign: { type: String },
+    lagna: { type: String },
+  },
+  { timestamps: true }
+);
+
 // Reuse or register models to avoid OverwriteModelError in hot reload environments
 export const UserModel: Model<IUser> =
   mongoose.models.User || mongoose.model<IUser>("User", UserSchema);
@@ -216,29 +247,21 @@ export const ChatMessageModel: Model<IChatMessage> =
 export const CallSessionModel: Model<ICallSession> =
   mongoose.models.CallSession || mongoose.model<ICallSession>("CallSession", CallSessionSchema);
 
+export const SavedKundliModel: Model<ISavedKundli> =
+  mongoose.models.SavedKundli || mongoose.model<ISavedKundli>("SavedKundli", SavedKundliSchema);
+
 // In-Memory Fallback Store for Local Dev when MongoDB cluster is offline
 class MemoryStore {
   users: Map<string, any> = new Map();
   kundlis: Map<string, any[]> = new Map();
   transactions: Map<string, any> = new Map();
+  kundliProfiles: Map<string, any[]> = new Map();
   chats: any[] = [];
   calls: any[] = [];
 
   constructor() {
-    // Initial user template (uncompleted profile prompting onboarding)
-    this.users.set("default_user", {
-      _id: "default_user",
-      displayName: "",
-      gender: "male",
-      birthDate: "",
-      birthTime: "12:00",
-      birthTimeUnknown: false,
-      birthPlace: "",
-      isProfileComplete: false,
-      freeCredits: 150,
-      paidCredits: 0,
-      aiCredits: 10,
-    });
+    // NOTE: no pre-seeded ghost user — users are created on demand via getUser()
+    // so unauthenticated/fallback requests can never silently share another user's data.
   }
 
   getUser(userId: string) {

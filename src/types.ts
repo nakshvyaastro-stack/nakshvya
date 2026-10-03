@@ -184,8 +184,8 @@ export type OrchestratorTrace = {
   matchedRules: ClassicalRuleCitation[];
   prunedFactsSummary: string[];
   routeDecision: {
-    providerName: "Deterministic Engine" | "Sarvam Synthesizer" | "Gemini Deep Reasoning" | "Cache Layer";
-    pool: "Deterministic" | "Primary Pool (Sarvam)" | "Fallback Pool (Gemini)" | "Semantic Cache";
+    providerName: "Deterministic Engine" | "Sarvam Synthesizer" | "Gemini Deep Reasoning" | "Cache Layer" | "External LLM Provider";
+    pool: "Deterministic" | "Primary Pool (Sarvam)" | "Fallback Pool (Gemini)" | "Semantic Cache" | "External LLM Pool";
     accountSlot: string;
     latencyMs: number;
     creditsCharged: number;

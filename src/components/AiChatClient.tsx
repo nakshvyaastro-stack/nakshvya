@@ -205,10 +205,12 @@ export default function AiChatClient({
               profile: userProfile,
               prunedFacts: payload.prunedChartFacts,
               matchedRules: payload.matchedRules,
-            }, getToken);
-
-            return resData.text || "Namaste. Graha aapke paksh mein hain.";
-          }
+            }, getToken);            // Return the full server payload so the orchestrator can report the
+            // ACTUAL provider (sarvam/gemini/...) in the trace instead of a fixed label.
+            return resData?.text
+              ? { text: resData.text, provider: resData.provider, model: resData.model }
+              : "Namaste. Graha aapke paksh mein hain.";
+            }
         );
 
         const updatedCredits = await AICreditManager.recordTransactionAsync(pipelineResult.trace);
@@ -317,7 +319,7 @@ export default function AiChatClient({
               id="chat-header-wallet-btn"
               type="button"
               onClick={onOpenWallet}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Wallet size={13} className="text-amber-400" />
               <span>{freeCredits} Free | {paidCredits} Paid</span>
@@ -531,13 +533,13 @@ export default function AiChatClient({
 
       {/* ── Quick Questions ───────────────────────────────────────────────────── */}
       {messages.length < 5 && (
-        <div className="shrink-0 p-2 px-4 max-w-4xl mx-auto w-full overflow-x-auto no-scrollbar flex items-center gap-2">
+        <div className="shrink-0 px-4 pb-2 pt-1 max-w-4xl mx-auto w-full overflow-x-auto no-scrollbar flex items-center gap-2">
           {QUICK_QUESTIONS.map((q, idx) => (
             <button
               key={idx}
               type="button"
               onClick={() => handleSendMessage(q)}
-              className="shrink-0 text-xs bg-slate-900 border border-amber-500/30 text-slate-200 hover:border-amber-400 hover:bg-amber-500/20 hover:text-amber-300 px-3 py-1.5 rounded-full transition-all cursor-pointer shadow-2xs"
+              className="shrink-0 min-h-[40px] text-xs bg-slate-900 border border-amber-500/30 text-slate-200 hover:border-amber-400 hover:bg-amber-500/20 hover:text-amber-300 px-3 py-1.5 rounded-full transition-all cursor-pointer shadow-2xs"
             >
               {q}
             </button>

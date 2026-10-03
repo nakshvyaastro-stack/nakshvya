@@ -51,7 +51,7 @@ export default function CounsellorCard({
         <div className="flex items-start gap-3.5">
           {/* Portrait with halo and status ring */}
           <div className="relative shrink-0">
-            <div className="w-[78px] h-[78px] rounded-full overflow-hidden border-2 border-amber-500/30 shadow-inner bg-slate-800">
+            <div className="w-[68px] h-[68px] sm:w-[78px] sm:h-[78px] rounded-full overflow-hidden border-2 border-amber-500/30 shadow-inner bg-slate-800">
               <img
                 src={c.portrait}
                 alt={c.name}

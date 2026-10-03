@@ -22,14 +22,14 @@ export default function CounsellorModal({
   return (
     <div
       id="counsellor-details-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-md"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="counsellor-modal-title"
-        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0b101d] border border-amber-500/30 shadow-2xl p-6 text-slate-100"
+        className="relative w-full max-w-lg max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#0b101d] border-t sm:border border-amber-500/30 shadow-2xl p-6 text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
