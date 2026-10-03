@@ -64,9 +64,9 @@ import { AstrologerProfilePage } from "./components/pages/AstrologerProfilePage"
 import { KundliMatchingPage } from "./components/pages/KundliMatchingPage";
 import { UserProfilePage } from "./components/pages/UserProfilePage";
 import { SEOArticleHubPage } from "./components/pages/SEOArticleHubPage";
-import { PrivacyPolicy } from "./pages/PrivacyPolicy";
-import { TermsOfService } from "./pages/TermsOfService";
-import { RefundPolicy } from "./pages/RefundPolicy";
+import { PrivacyPolicy } from "./screens/PrivacyPolicy";
+import { TermsOfService } from "./screens/TermsOfService";
+import { RefundPolicy } from "./screens/RefundPolicy";
 
 import { useUser, SignedIn, SignedOut, SignInButton } from "@clerk/clerk-react";
 
