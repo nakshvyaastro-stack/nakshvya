@@ -20,6 +20,15 @@ export interface IUser extends Document<string> {
     isActive: boolean;
     expiresAt: Date;
   };
+  aiCredits: number;
+  aiCreditProfile?: {
+    dailyCreditsLimit: number;
+    creditsUsedToday: number;
+    totalTokensSaved: number;
+    deterministicQueriesCount: number;
+    llmQueriesCount: number;
+    expiresAt: Date;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -42,6 +51,15 @@ const UserSchema = new Schema<IUser>(
     activeTrial: {
       isActive: { type: Boolean, default: false },
       expiresAt: { type: Date },
+    },
+    aiCredits: { type: Number, default: 86 },
+    aiCreditProfile: {
+      dailyCreditsLimit: { type: Number, default: 100 },
+      creditsUsedToday: { type: Number, default: 14 },
+      totalTokensSaved: { type: Number, default: 48920 },
+      deterministicQueriesCount: { type: Number, default: 8 },
+      llmQueriesCount: { type: Number, default: 3 },
+      expiresAt: { type: Date, default: () => new Date(Date.now() + 24 * 3600 * 1000) },
     },
   },
   { timestamps: true }

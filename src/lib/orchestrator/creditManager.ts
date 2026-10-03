@@ -101,4 +101,56 @@ export class AICreditManager {
     this.saveProfile(profile);
     return profile;
   }
+
+  public static async syncProfileAsync(): Promise<AICreditProfile> {
+    try {
+      const res = await fetch("/api/user/ai-credits");
+      if (res.ok) {
+        const profile = await res.json();
+        this.saveProfile(profile);
+        return profile;
+      }
+    } catch (e) {
+      console.error("Failed to sync AI credits profile:", e);
+    }
+    return this.getProfile();
+  }
+
+  public static async recordTransactionAsync(trace: OrchestratorTrace): Promise<AICreditProfile> {
+    const optimisticProfile = this.recordTransaction(trace);
+    try {
+      const res = await fetch("/api/user/ai-credits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "deduct", payload: trace }),
+      });
+      if (res.ok) {
+        const serverProfile = await res.json();
+        this.saveProfile(serverProfile);
+        return serverProfile;
+      }
+    } catch (e) {
+      console.error("Failed to sync deduction to server:", e);
+    }
+    return optimisticProfile;
+  }
+
+  public static async rechargeCreditsAsync(amount: number = 100): Promise<AICreditProfile> {
+    const optimisticProfile = this.rechargeCredits(amount);
+    try {
+      const res = await fetch("/api/user/ai-credits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "recharge", payload: { amount } }),
+      });
+      if (res.ok) {
+        const serverProfile = await res.json();
+        this.saveProfile(serverProfile);
+        return serverProfile;
+      }
+    } catch (e) {
+      console.error("Failed to sync recharge to server:", e);
+    }
+    return optimisticProfile;
+  }
 }

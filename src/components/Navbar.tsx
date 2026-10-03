@@ -177,7 +177,11 @@ export default function Navbar({
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 max-w-full">
         {/* Brand Logo & Name: ASTROGURU */}
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Home"
           onClick={() => onNavigate({ page: "landing" })}
+          onKeyDown={(e) => e.key === 'Enter' && onNavigate({ page: "landing" })}
           className="flex items-center gap-2.5 cursor-pointer select-none group shrink-0"
         >
           <div className="w-10 h-10 rounded-full shadow-md overflow-hidden flex-shrink-0 border-2 border-amber-500/40 group-hover:border-amber-300 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.2)]">

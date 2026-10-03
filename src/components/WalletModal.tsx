@@ -15,7 +15,6 @@ interface WalletModalProps {
   claimStreak: number;
   onClose: () => void;
   onRecharge: (amount: number, bonus: number, isTrial?: boolean) => void;
-  userId?: string;
 }
 
 export default function WalletModal({
@@ -24,7 +23,6 @@ export default function WalletModal({
   claimStreak,
   onClose,
   onRecharge,
-  userId = "default_user",
 }: WalletModalProps) {
   const [selectedPack, setSelectedPack] = useState<RechargePack | null>(() => {
     return RECHARGE_PACKS.find((p) => p.popular && !p.isTrial) || RECHARGE_PACKS[1];
@@ -51,7 +49,7 @@ export default function WalletModal({
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}` 
         },
-        body: JSON.stringify({ userId }),
+        body: JSON.stringify({}),
       });
       const data = await res.json();
       if (res.ok) {
@@ -108,7 +106,6 @@ export default function WalletModal({
         body: JSON.stringify({
           amount,
           bonus,
-          userId,
           isTrial,
         }),
       });
@@ -141,7 +138,6 @@ export default function WalletModal({
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
-                userId,
                 amount,
                 bonus,
                 isTrial,
@@ -175,6 +171,12 @@ export default function WalletModal({
         return;
       }
 
+      if (process.env.NODE_ENV === "production") {
+        setErrorMessage("Payment checkout failed to load. Please disable ad blockers and try again.");
+        setLoading(false);
+        return;
+      }
+
       // 3. Resilient development verification flow (simulated when keys absent)
       const verifyRes = await fetch("/api/payments/verify", {
         method: "POST",
@@ -183,7 +185,6 @@ export default function WalletModal({
           razorpayOrderId: orderData.orderId,
           razorpayPaymentId: `pay_${Date.now()}`,
           razorpaySignature: "simulated_valid_signature",
-          userId,
           amount,
           bonus,
           isTrial,
@@ -191,6 +192,11 @@ export default function WalletModal({
       });
 
       const verifyData = await verifyRes.json();
+      
+      if (!verifyRes.ok) {
+        throw new Error(verifyData.error || "Payment verification failed");
+      }
+
       onRecharge(amount, bonus, isTrial);
       setSuccessMessage(verifyData.message || `Recharge of ₹${amount + bonus} Successful!`);
       setTimeout(() => {
@@ -199,12 +205,7 @@ export default function WalletModal({
       }, 1500);
     } catch (err: any) {
       console.error("Payment error:", err);
-      // Fallback credit to maintain positive user experience
-      onRecharge(amount, bonus, isTrial);
-      setSuccessMessage(isTrial ? "Trial pass activated!" : `Recharged ₹${amount + bonus} successfully!`);
-      setTimeout(() => {
-        onClose();
-      }, 1500);
+      setErrorMessage(err.message || "Payment verification failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -221,6 +222,9 @@ export default function WalletModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="wallet-modal-title"
         className="relative w-full max-w-lg rounded-2xl bg-[#0b101d] border border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.15)] p-5 sm:p-6 text-slate-100 my-auto"
         onClick={(e) => e.stopPropagation()}
       >
@@ -240,7 +244,7 @@ export default function WalletModal({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="font-serif text-lg sm:text-xl font-bold text-amber-200">
+              <h2 id="wallet-modal-title" className="font-serif text-lg sm:text-xl font-bold text-amber-200">
                 Astroguru Wallet & Talktime
               </h2>
               <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">
@@ -336,11 +340,14 @@ export default function WalletModal({
               return (
                 <div
                   key={pack.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedPack(pack)}
+                  onKeyDown={(e) => e.key === 'Enter' && setSelectedPack(pack)}
                   className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                     isSelected
                       ? "bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.2)]"
-                      : "bg-slate-900/60 border-slate-800 hover:border-slate-700"
+                      : "bg-slate-900/60 border-slate-800 hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -386,11 +393,14 @@ export default function WalletModal({
             {/* 5-Hour Unlimited Chat Pass */}
             {RECHARGE_PACKS.find((p) => p.isTrial) && (
               <div
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedPack(RECHARGE_PACKS.find((p) => p.isTrial)!)}
-                className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                onKeyDown={(e) => e.key === 'Enter' && setSelectedPack(RECHARGE_PACKS.find((p) => p.isTrial)!)}
+                className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between mt-2 ${
                   selectedPack?.isTrial
                     ? "bg-emerald-500/15 border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                    : "bg-slate-900/60 border-slate-800 hover:border-slate-700"
+                    : "bg-slate-900/60 border-slate-800 hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                 }`}
               >
                 <div className="flex items-center gap-3">

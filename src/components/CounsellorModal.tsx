@@ -26,6 +26,9 @@ export default function CounsellorModal({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="counsellor-modal-title"
         className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0b101d] border border-amber-500/30 shadow-2xl p-6 text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
@@ -47,6 +50,10 @@ export default function CounsellorModal({
                 src={counsellor.portrait}
                 alt={counsellor.name}
                 className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(counsellor.name)}&background=1e293b&color=cbd5e1`;
+                }}
               />
             </div>
             <span
@@ -58,10 +65,15 @@ export default function CounsellorModal({
 
           <div className="flex-1 text-center sm:text-left min-w-0">
             <div className="flex items-center justify-center sm:justify-start gap-1.5">
-              <h2 className="font-display text-2xl font-bold text-slate-100">
+              <h2 id="counsellor-modal-title" className="font-display text-2xl font-bold text-slate-100">
                 {counsellor.name}
               </h2>
               <ShieldCheck size={20} className="text-emerald-400 shrink-0" />
+              {counsellor.isAI && (
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-bold tracking-wider text-slate-300 border border-slate-700">
+                  🤖 AI
+                </span>
+              )}
             </div>
 
             <p className="text-sm italic text-amber-300 font-medium mt-0.5">

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { UserModel, memoryFallbackStore } from "@/src/lib/db/models";
 
@@ -16,10 +17,12 @@ function setCached(id: string, data: any) {
 
 export async function POST(request: NextRequest) {
   try {
+    const { userId: authUserId } = await auth();
+    if (!authUserId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
     await dbConnect();
-    const { userId, displayName, email } = await request.json();
-    if (!userId)
-      return NextResponse.json({ error: "userId required" }, { status: 400 });
+    const { userId: _bodyUserId, displayName, email } = await request.json();
+    const userId = authUserId;
 
     const cached = getCached(userId);
     if (cached) return NextResponse.json({ user: cached, isNew: false, fromCache: true });

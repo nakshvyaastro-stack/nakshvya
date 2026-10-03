@@ -22,13 +22,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    const todayStr = new Date().toISOString().split("T")[0];
+    const now = new Date();
+    const istOffset = 5.5 * 60 * 60 * 1000; // +5:30 in ms
+    const istDate = new Date(now.getTime() + istOffset);
+    const todayStr = istDate.toISOString().split("T")[0];
+
     if (user.lastClaimDate === todayStr) {
       return NextResponse.json({ error: "Already claimed today" }, { status: 400 });
     }
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterday = new Date(now.getTime() + istOffset - 24 * 60 * 60 * 1000);
     const yesterdayStr = yesterday.toISOString().split("T")[0];
 
     if (user.lastClaimDate === yesterdayStr) {

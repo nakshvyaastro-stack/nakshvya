@@ -628,7 +628,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                       Welcome Bonus Active
                     </span>
                     <span className="h-1 w-1 rounded-full bg-amber-500/50" />
-                    <span className="text-xs text-slate-400">₹10 Free Bonus in Wallet</span>
+                    <span className="text-xs text-slate-400">150 Free Starter Credits</span>
                   </div>
                   <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-100 mt-0.5">
                     Consult India&rsquo;s Best Astrologers in Real-Time
@@ -675,7 +675,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                   className="btn-cosmic-teal text-sm px-8 py-3 w-full sm:w-auto flex items-center justify-center gap-2"
                 >
                   <MessageCircle size={18} />
-                  Start Chat (₹5/msg)
+                  Start Chat (25 Credits/msg)
                 </button>
                 <button
                   type="button"
@@ -748,7 +748,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
             </span>
             <div className="text-[11px] truncate">
               <strong className="text-amber-300">शुभ शुरुआत ऑफर:</strong>{" "}
-              <span className="text-slate-200">Recharge ₹49, Get ₹75 Talktime (+50% Bonus)</span>
+              <span className="text-slate-200">Recharge ₹50, Get ₹75 Talktime (+50% Bonus)</span>
             </div>
           </div>
           <button

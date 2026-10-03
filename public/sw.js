@@ -1,10 +1,7 @@
 const CACHE_NAME = 'astroguru-user-v1';
 const STATIC_ASSETS = [
   '/',
-  '/home',
-  '/index.html',
   '/manifest.json',
-  '/src/index.css',
 ];
 
 self.addEventListener('install', (event) => {

@@ -150,18 +150,16 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
           {isClerkConfigured ? (
             <div className="flex flex-col items-center justify-center py-1 px-2">
               <SignedIn>
-                <div className="flex flex-col items-center">
-                  <UserButton afterSignOutUrl="/" />
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ page: "profile" })}
-                    className={`text-xs font-medium transition-colors cursor-pointer mt-0.5 ${
-                      isRouteActive("profile") ? "text-amber-400 font-bold" : "text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    Profile
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: "profile" })}
+                  className={`flex flex-col items-center justify-center py-1 px-2 cursor-pointer transition-colors ${
+                    isRouteActive("profile") ? "text-amber-400 font-bold" : "text-slate-400 hover:text-slate-200"
+                  }`}
+                >
+                  <User size={20} />
+                  <span className="text-xs font-medium mt-0.5">Profile</span>
+                </button>
               </SignedIn>
               <SignedOut>
                 <SignInButton mode="modal">

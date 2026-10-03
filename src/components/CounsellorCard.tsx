@@ -59,7 +59,8 @@ export default function CounsellorCard({
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 onError={(e) => {
                   // Fallback if image fails
-                  (e.target as HTMLElement).style.display = "none";
+                  e.currentTarget.onerror = null; // Prevent infinite loops
+                  e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(c.name)}&background=1e293b&color=cbd5e1`;
                 }}
               />
             </div>
@@ -87,6 +88,11 @@ export default function CounsellorCard({
               <span title="Verified Astrologer" className="inline-flex">
                 <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
               </span>
+              {c.isAI && (
+                <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-slate-300 border border-slate-700">
+                  🤖 AI
+                </span>
+              )}
             </div>
 
             <p className="text-xs text-slate-300 line-clamp-2 mt-0.5 italic leading-relaxed">

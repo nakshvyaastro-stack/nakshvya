@@ -1,0 +1,154 @@
+import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
+import { dbConnect, isDbConnected } from "@/src/lib/db/server";
+import { UserModel, memoryFallbackStore } from "@/src/lib/db/models";
+import { createLogger } from "../../../../src/lib/errorLogger";
+import type { AICreditProfile } from "../../../../src/types";
+
+const log = createLogger("AiCreditsAPI");
+
+export async function GET() {
+  try {
+    let userId: string | null = null;
+    try {
+      const authRes = await auth();
+      userId = authRes.userId;
+    } catch {
+      userId = null;
+    }
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    let isConnected = false;
+    try {
+      await dbConnect();
+      isConnected = isDbConnected();
+    } catch (dbError) {
+      log.warn(dbError, "GET /api/user/ai-credits DB connection failed, using fallback");
+    }
+
+    let user: any;
+    if (isConnected) {
+      user = await UserModel.findById(userId);
+    } else {
+      user = memoryFallbackStore.getUser(userId);
+    }
+
+    if (!user) {
+      // Return defaults if not found
+      return NextResponse.json({
+        planName: "₹10 / 24-Hour Pass",
+        dailyCreditsLimit: 100,
+        creditsRemaining: 86,
+        creditsUsedToday: 14,
+        totalTokensSaved: 48920,
+        deterministicQueriesCount: 8,
+        llmQueriesCount: 3,
+        expiresAt: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+      });
+    }
+
+    const aiCreditProfile: AICreditProfile = {
+      planName: "₹10 / 24-Hour Pass",
+      dailyCreditsLimit: user.aiCreditProfile?.dailyCreditsLimit ?? 100,
+      creditsRemaining: user.aiCredits ?? 86,
+      creditsUsedToday: user.aiCreditProfile?.creditsUsedToday ?? 14,
+      totalTokensSaved: user.aiCreditProfile?.totalTokensSaved ?? 48920,
+      deterministicQueriesCount: user.aiCreditProfile?.deterministicQueriesCount ?? 8,
+      llmQueriesCount: user.aiCreditProfile?.llmQueriesCount ?? 3,
+      expiresAt: user.aiCreditProfile?.expiresAt?.toISOString() ?? new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+    };
+
+    return NextResponse.json(aiCreditProfile);
+  } catch (error) {
+    log.error(error, "GET /api/user/ai-credits");
+    return NextResponse.json({ error: "Failed to fetch AI credits" }, { status: 500 });
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    let userId: string | null = null;
+    try {
+      const authRes = await auth();
+      userId = authRes.userId;
+    } catch {
+      userId = null;
+    }
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const { action, payload } = body;
+    
+    // payload should be OrchestratorTrace for "deduct"
+    // and { amount: number } for "recharge"
+
+    let isConnected = false;
+    try {
+      await dbConnect();
+      isConnected = isDbConnected();
+    } catch (dbError) {
+      log.warn(dbError, "POST /api/user/ai-credits DB connection failed");
+    }
+
+    let user: any;
+    if (isConnected) {
+      user = await UserModel.findById(userId);
+    } else {
+      user = memoryFallbackStore.getUser(userId);
+    }
+
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    if (action === "deduct" && payload) {
+      const trace = payload;
+      const creditsToDeduct = trace.routeDecision?.creditsCharged ?? 0;
+      
+      const prevCredits = user.aiCredits ?? 86;
+      user.aiCredits = Math.max(0, prevCredits - creditsToDeduct);
+      
+      if (!user.aiCreditProfile) user.aiCreditProfile = {};
+      
+      user.aiCreditProfile.creditsUsedToday = (user.aiCreditProfile.creditsUsedToday ?? 14) + creditsToDeduct;
+      user.aiCreditProfile.totalTokensSaved = (user.aiCreditProfile.totalTokensSaved ?? 48920) + Math.max(0, (trace.rawTokensEstimate ?? 0) - (trace.prunedTokensSent ?? 0));
+      
+      if (trace.isDeterministic || trace.routeDecision?.providerName === "Deterministic Engine" || trace.cached) {
+        user.aiCreditProfile.deterministicQueriesCount = (user.aiCreditProfile.deterministicQueriesCount ?? 8) + 1;
+      } else {
+        user.aiCreditProfile.llmQueriesCount = (user.aiCreditProfile.llmQueriesCount ?? 3) + 1;
+      }
+
+    } else if (action === "recharge" && payload?.amount) {
+      const amount = payload.amount;
+      user.aiCredits = (user.aiCredits ?? 86) + amount;
+      if (!user.aiCreditProfile) user.aiCreditProfile = {};
+      user.aiCreditProfile.dailyCreditsLimit = (user.aiCreditProfile.dailyCreditsLimit ?? 100) + amount;
+      user.aiCreditProfile.expiresAt = new Date(Date.now() + 24 * 3600 * 1000);
+    }
+
+    if (isConnected) {
+      await user.save();
+    }
+
+    const updatedProfile: AICreditProfile = {
+      planName: "₹10 / 24-Hour Pass",
+      dailyCreditsLimit: user.aiCreditProfile?.dailyCreditsLimit ?? 100,
+      creditsRemaining: user.aiCredits ?? 86,
+      creditsUsedToday: user.aiCreditProfile?.creditsUsedToday ?? 14,
+      totalTokensSaved: user.aiCreditProfile?.totalTokensSaved ?? 48920,
+      deterministicQueriesCount: user.aiCreditProfile?.deterministicQueriesCount ?? 8,
+      llmQueriesCount: user.aiCreditProfile?.llmQueriesCount ?? 3,
+      expiresAt: user.aiCreditProfile?.expiresAt?.toISOString() ?? new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+    };
+
+    return NextResponse.json(updatedProfile);
+  } catch (error) {
+    log.error(error, "POST /api/user/ai-credits");
+    return NextResponse.json({ error: "Failed to update AI credits" }, { status: 500 });
+  }
+}

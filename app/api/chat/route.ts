@@ -1,12 +1,58 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { UserModel, ChatMessageModel } from "@/src/lib/db/models";
 import { routeLLMRequest } from "@/src/lib/llm/router";
 import { objectToToon, sanitizeLLMReply } from "@/src/lib/llm/toon";
 import { notifyTrafficEvent, notifyCriticalSystemIssue } from "@/src/lib/telegram";
 
+function getClientIP(req: NextRequest): string {
+  return (
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown"
+  );
+}
+
+const rateLimitCache = new Map<string, { count: number; expiresAt: number }>();
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
+
+function checkRateLimit(key: string): boolean {
+  const now = Date.now();
+  const record = rateLimitCache.get(key);
+
+  if (!record || now > record.expiresAt) {
+    rateLimitCache.set(key, { count: 1, expiresAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+
+  if (record.count >= RATE_LIMIT_MAX) {
+    return false;
+  }
+
+  record.count += 1;
+  return true;
+}
+
 export async function POST(req: NextRequest) {
   try {
+    let authUserId: string | null = null;
+    try {
+      const authRes = await auth();
+      authUserId = authRes.userId;
+    } catch {
+      authUserId = null;
+    }
+    if (!authUserId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    
+    const clientIP = getClientIP(req);
+    const limitKey = `${authUserId}:${clientIP}`;
+    if (!checkRateLimit(limitKey)) {
+      return NextResponse.json({ error: "Rate limit exceeded, please wait a moment." }, { status: 429 });
+    }
     const body = await req.json();
     const { messages, counsellor, profile, prunedFacts, matchedRules, isDeterministic, deterministicAnswer, providerHint } = body;
 
@@ -95,7 +141,7 @@ Formatting & Tone Guidelines:
 
     // Save chat message & deduct credits if DB is connected
     try {
-      const userId = body.userId || "default_user";
+      const userId = authUserId;
       await dbConnect();
       if (isDbConnected()) {
         const user = await UserModel.findById(userId);

@@ -1,28 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
-import { TransactionModel } from "@/src/lib/db/models";
+import { TransactionModel, UserModel } from "@/src/lib/db/models";
 import { verifyWebhookSignature } from "@/src/lib/razorpay";
 
 export async function POST(req: NextRequest) {
   const signature = req.headers.get("x-razorpay-signature") || "";
   const rawBody = await req.text();
   const isValid = verifyWebhookSignature(rawBody, signature);
-
-  if (!isValid) {
-    return new NextResponse("Invalid Webhook Signature", { status: 400 });
-  }
+  if (!isValid) return new NextResponse("Invalid Webhook Signature", { status: 400 });
 
   const body = JSON.parse(rawBody);
-  const event = body.event;
-  if (event === "payment.captured") {
+  if (body.event === "payment.captured") {
     const payment = body.payload?.payment?.entity;
-    console.log(`[Razorpay Webhook] Payment captured: ${payment?.id}, Order: ${payment?.order_id}`);
+    if (!payment?.order_id) return NextResponse.json({ status: "ignored" });
+
     await dbConnect();
-    if (payment?.order_id && isDbConnected()) {
-      await TransactionModel.findOneAndUpdate(
-        { razorpayOrderId: payment.order_id },
-        { $set: { status: "paid", razorpayPaymentId: payment.id } }
-      );
+    if (!isDbConnected()) return NextResponse.json({ status: "db_unavailable" });
+
+    // Idempotency: only process once
+    const tx = await TransactionModel.findOneAndUpdate(
+      { razorpayOrderId: payment.order_id, status: { $ne: "paid" } },
+      { $set: { status: "paid", razorpayPaymentId: payment.id } },
+      { returnDocument: "after" }
+    );
+
+    if (!tx) {
+      // Already processed by /verify — skip
+      return NextResponse.json({ status: "already_processed" });
+    }
+
+    // Grant credits only if /verify hasn't already done it
+    if (tx.userId && tx.amount) {
+      const totalCredit = (tx.amount || 0) + (tx.bonusAmount || 0);
+      await UserModel.findByIdAndUpdate(tx.userId, {
+        $inc: { paidCredits: totalCredit },
+      });
+      console.log(`[Webhook] Credited ${totalCredit} to ${tx.userId}`);
     }
   }
 

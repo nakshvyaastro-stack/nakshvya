@@ -65,7 +65,10 @@ export async function createRazorpayOrder(params: {
     "rzp_test_simulated_key";
 
   if (!client) {
-    // Graceful simulation for dev environments when Razorpay keys are not yet provided
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Razorpay not configured. Cannot create live order.");
+    }
+    console.warn("[DEV] Razorpay not configured — simulating order");
     const simulatedOrderId = `order_sim_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     return {
       orderId: simulatedOrderId,
@@ -106,11 +109,14 @@ export function verifyRazorpaySignature(params: {
 }): { isValid: boolean; reason?: string } {
   const key_secret = process.env.RAZORPAY_KEY_SECRET;
 
-  if (!key_secret) {
-    // If running in development without Razorpay keys, allow simulated success for orders prefixed with order_sim_
-    if (params.orderId.startsWith("order_sim_")) {
+  if (params.orderId.startsWith("order_sim_")) {
+    if (process.env.NODE_ENV !== "production") {
       return { isValid: true };
     }
+    return { isValid: false, reason: "Simulated orders not allowed in production" };
+  }
+
+  if (!key_secret) {
     return { isValid: false, reason: "RAZORPAY_KEY_SECRET not configured on server" };
   }
 

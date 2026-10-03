@@ -32,6 +32,7 @@ export type Counsellor = {
   region: "North India" | "South India" | "East India" | "West India" | "Central India" | "Diaspora";
   personaPrompt: string;
   gender?: "male" | "female";
+  isAI?: boolean;
 };
 
 export type UserProfile = {

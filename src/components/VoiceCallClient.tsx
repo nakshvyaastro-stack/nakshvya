@@ -62,7 +62,8 @@ export default function VoiceCallClient({
                 alt={counsellor.name}
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  (e.target as HTMLElement).style.display = "none";
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(counsellor.name)}&background=1e293b&color=cbd5e1`;
                 }}
               />
             </div>
@@ -81,6 +82,11 @@ export default function VoiceCallClient({
           <h2 className="font-display text-2xl font-bold text-slate-100 flex items-center justify-center gap-2">
             {counsellor.name}
             <ShieldCheck size={20} className="text-emerald-400 shrink-0" />
+            {counsellor.isAI && (
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-bold tracking-wider text-slate-300 border border-slate-700">
+                🤖 AI
+              </span>
+            )}
           </h2>
           <p className="text-xs text-slate-400 mt-1 max-w-xs leading-relaxed">
             {counsellor.tagline}

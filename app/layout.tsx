@@ -77,19 +77,7 @@ const jsonLdData = [
     name: "AstroGuru",
     alternateName: "AstroGuru Vedic AI",
     url: "https://astroguru.com",
-    logo: "https://astroguru.com/logo.png",
-    sameAs: [
-      "https://www.facebook.com/astroguru",
-      "https://www.instagram.com/astroguru",
-      "https://twitter.com/astroguru",
-      "https://www.youtube.com/c/astroguru"
-    ],
-    contactPoint: {
-      "@type": "ContactPoint",
-      telephone: "+91-80-6900-8800",
-      contactType: "Customer Support",
-      availableLanguage: ["Hindi", "English", "Tamil", "Telugu", "Marathi", "Bengali"]
-    }
+    logo: "https://astroguru.com/logo.png"
   },
   {
     "@context": "https://schema.org",
@@ -116,12 +104,6 @@ const jsonLdData = [
       price: "0",
       priceCurrency: "INR",
       description: "150 Free Starter Credits with ₹49 recharge options"
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      ratingCount: "12840",
-      bestRating: "5"
     }
   },
   {
@@ -171,7 +153,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
         <meta name="theme-color" content="#070d1a" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         {jsonLdData.map((schema, index) => (
           <script
             key={index}

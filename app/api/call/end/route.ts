@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { CallSessionModel } from "@/src/lib/db/models";
 
 export async function POST(req: NextRequest) {
   try {
+    const { userId: authUserId } = await auth();
+    if (!authUserId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
     const { sessionId, transcript = [] } = await req.json();
     await dbConnect();
     if (sessionId && isDbConnected()) {

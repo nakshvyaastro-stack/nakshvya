@@ -30,7 +30,8 @@
     "strict": false,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "strictNullChecks": true
   },
   "include": [
     "next-env.d.ts",

@@ -7,7 +7,13 @@ import { auth } from "@clerk/nextjs/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId: authUserId } = await auth();
+    let authUserId: string | null = null;
+    try {
+      const authRes = await auth();
+      authUserId = authRes.userId;
+    } catch {
+      authUserId = null;
+    }
     if (!authUserId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

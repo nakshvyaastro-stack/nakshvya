@@ -133,6 +133,11 @@ export default function AiChatClient({
     scrollToBottom();
   }, [messages, isTyping, scrollToBottom]);
 
+  // Sync profile on mount
+  useEffect(() => {
+    AICreditManager.syncProfileAsync().then(setCreditProfile);
+  }, []);
+
   // ── Session timer ───────────────────────────────────────────────────────────
   useEffect(() => {
     const timer = setInterval(() => setSessionDuration((prev) => prev + 1), 1000);
@@ -209,7 +214,7 @@ export default function AiChatClient({
           }
         );
 
-        const updatedCredits = AICreditManager.recordTransaction(pipelineResult.trace);
+        const updatedCredits = await AICreditManager.recordTransactionAsync(pipelineResult.trace);
         setCreditProfile(updatedCredits);
 
         const assistantMessage: ChatMessage = {
@@ -271,7 +276,15 @@ export default function AiChatClient({
 
             <div className="relative">
               <div className="w-10 h-10 rounded-full overflow-hidden border border-amber-500/40 bg-slate-900">
-                <img src={counsellor.portrait} alt={counsellor.name} className="w-full h-full object-cover" />
+                <img
+                  src={counsellor.portrait}
+                  alt={counsellor.name}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(counsellor.name)}&background=1e293b&color=cbd5e1`;
+                  }}
+                />
               </div>
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#070b18]" aria-label="Online" />
             </div>
@@ -282,6 +295,11 @@ export default function AiChatClient({
                   {counsellor.name}
                 </h3>
                 <ShieldCheck size={14} className="text-emerald-400" aria-label="Verified astrologer" />
+                {counsellor.isAI && (
+                  <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-slate-300 border border-slate-700">
+                    🤖 AI
+                  </span>
+                )}
               </div>
               <p className="text-[11px] text-slate-300 flex items-center gap-1.5">
                 <span className="text-emerald-400 font-medium">Online</span>
@@ -353,6 +371,16 @@ export default function AiChatClient({
 
       {/* ── Messages Scroll Area ──────────────────────────────────────────────── */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 max-w-4xl mx-auto w-full">
+
+        {/* AI Disclaimer */}
+        {counsellor.isAI && (
+          <div className="p-3 mb-4 rounded-xl bg-slate-800/50 border border-slate-700 text-xs text-slate-300 flex items-start gap-2 shadow-sm text-center justify-center">
+            <Sparkles size={14} className="text-amber-400 shrink-0 mt-0.5" />
+            <p>
+              <strong>Disclaimer:</strong> You are chatting with an <strong className="text-amber-400">AI Astrologer</strong>, not a human. Predictions are algorithmically generated based on Vedic principles and should not replace professional, legal, or medical advice.
+            </p>
+          </div>
+        )}
 
         {/* Missing profile banner */}
         {(!userProfile.birthDate || !userProfile.isProfileComplete) && (
