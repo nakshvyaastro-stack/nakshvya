@@ -25,7 +25,7 @@ export async function GET() {
       await dbConnect();
       isConnected = isDbConnected();
     } catch (dbError) {
-      log.warn({ err: dbError }, "GET /api/user/ai-credits DB connection failed, using fallback");
+      log.warn("GET /api/user/ai-credits DB connection failed, using fallback", { err: String(dbError) });
     }
 
     let user: any;
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
       await dbConnect();
       isConnected = isDbConnected();
     } catch (dbError) {
-      log.warn(dbError, "POST /api/user/ai-credits DB connection failed");
+      log.warn("POST /api/user/ai-credits DB connection failed", { err: String(dbError) });
     }
 
     let user: any;
