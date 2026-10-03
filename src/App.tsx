@@ -68,7 +68,7 @@ import { PrivacyPolicy } from "./screens/PrivacyPolicy";
 import { TermsOfService } from "./screens/TermsOfService";
 import { RefundPolicy } from "./screens/RefundPolicy";
 
-import { useUser, SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
+import { useUser, Show, SignInButton } from "@clerk/nextjs";
 
 const STORAGE_PROFILE_KEY = "astroguru_user_profile";
 
@@ -485,11 +485,11 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       {/* Hidden Sign-in button for imperative auth triggers */}
       {isClerkConfigured && (
         <div className="hidden">
-          <SignedOut>
+          <Show when="signed-out">
             <SignInButton mode="modal">
               <button id="hidden-sign-in-btn">Sign In</button>
             </SignInButton>
-          </SignedOut>
+          </Show>
         </div>
       )}
 
@@ -571,7 +571,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         {currentRoute.page === "profile" && (
           isClerkConfigured ? (
             <>
-              <SignedIn>
+              <Show when="signed-in">
                 <UserProfilePage
                   initialTab={currentRoute.tab}
                   userProfile={userProfile}
@@ -581,8 +581,8 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                   onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
                   onNavigate={handleNavigate}
                 />
-              </SignedIn>
-              <SignedOut>
+              </Show>
+              <Show when="signed-out">
                 <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 bg-[#0b101d] border border-amber-500/20 rounded-2xl">
                   <div className="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mb-4 border border-amber-500/40">
                     <ShieldCheck size={32} className="text-amber-400" />
@@ -593,7 +593,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                     Sign In
                   </button>
                 </div>
-              </SignedOut>
+              </Show>
             </>
           ) : (
             <UserProfilePage

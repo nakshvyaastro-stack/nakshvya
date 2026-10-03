@@ -12,7 +12,7 @@ import {
   LogIn,
   Key,
 } from "lucide-react";
-import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import type { UserProfile, PageRoute } from "../types";
 import { isProfileFullySet } from "../lib/profileSanitizer";
 
@@ -100,12 +100,12 @@ function ClerkAuthSection({
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2">
-      <SignedIn>
+      <Show when="signed-in">
         <div className="flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-slate-900/80 border border-cyan-500/30">
           <UserButton />
         </div>
-      </SignedIn>
-      <SignedOut>
+      </Show>
+      <Show when="signed-out">
         <div className="flex items-center gap-1.5">
           <SignInButton mode="modal">
             <button
@@ -125,7 +125,7 @@ function ClerkAuthSection({
             </button>
           </SignUpButton>
         </div>
-      </SignedOut>
+      </Show>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { PageRoute } from "../types";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 
 interface BottomNavProps {
   currentRoute: PageRoute;
@@ -149,7 +149,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
 
           {isClerkConfigured ? (
             <div className="flex flex-col items-center justify-center py-1 px-2">
-              <SignedIn>
+              <Show when="signed-in">
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "profile" })}
@@ -160,8 +160,8 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                   <User size={20} />
                   <span className="text-xs font-medium mt-0.5">Profile</span>
                 </button>
-              </SignedIn>
-              <SignedOut>
+              </Show>
+              <Show when="signed-out">
                 <SignInButton mode="modal">
                   <button
                     type="button"
@@ -171,7 +171,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                     <span className="text-xs font-medium mt-0.5">Login</span>
                   </button>
                 </SignInButton>
-              </SignedOut>
+              </Show>
             </div>
           ) : (
             <button
