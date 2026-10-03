@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Wallet, Sparkles, Check, ShieldCheck, Loader2, Zap, Flame, Crown, Clock } from "lucide-react";
 import { RECHARGE_PACKS, RechargePack } from "../lib/razorpay";
-import { useAuth } from "@clerk/clerk-react";
+import { useAuth } from "@clerk/nextjs";
 import { WalletService } from "../services/wallet.service";
 
 declare global {

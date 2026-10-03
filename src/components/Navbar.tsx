@@ -13,7 +13,7 @@ import {
   LogIn,
   Key,
 } from "lucide-react";
-import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton, useUser } from "@clerk/clerk-react";
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton, useUser } from "@clerk/nextjs";
 import type { UserProfile, PageRoute } from "../types";
 import { isProfileFullySet } from "../lib/profileSanitizer";
 
@@ -103,7 +103,7 @@ function ClerkAuthSection({
     <div className="flex items-center gap-1.5 sm:gap-2">
       <SignedIn>
         <div className="flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-slate-900/80 border border-cyan-500/30">
-          <UserButton afterSignOutUrl="/" />
+          <UserButton />
         </div>
       </SignedIn>
       <SignedOut>

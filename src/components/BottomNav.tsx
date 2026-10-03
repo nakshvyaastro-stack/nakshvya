@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { PageRoute } from "../types";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/clerk-react";
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 
 interface BottomNavProps {
   currentRoute: PageRoute;

@@ -68,7 +68,7 @@ import { PrivacyPolicy } from "./screens/PrivacyPolicy";
 import { TermsOfService } from "./screens/TermsOfService";
 import { RefundPolicy } from "./screens/RefundPolicy";
 
-import { useUser, SignedIn, SignedOut, SignInButton } from "@clerk/clerk-react";
+import { useUser, SignedIn, SignedOut, SignInButton } from "@clerk/nextjs";
 
 const STORAGE_PROFILE_KEY = "astroguru_user_profile";
 
