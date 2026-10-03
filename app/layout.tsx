@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://astroguru.com"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || 
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://astroguru.sitekraft.dev")
+  ),
   title: {
     default: "AstroGuru — #1 AI Vedic Astrologer, Free Janam Kundli & Gun Milan",
     template: "%s | AstroGuru",
@@ -31,19 +34,19 @@ export const metadata: Metadata = {
   creator: "AstroGuru",
   publisher: "AstroGuru",
   alternates: {
-    canonical: "https://astroguru.com",
+    canonical: "/",
   },
   openGraph: {
     title: "AstroGuru — Authentic Vedic Astrology AI & Live Consultation",
     description:
       "Instant, private, sub-arcminute accurate Vedic Kundli, Gun Milan & Live Astrologer Chat with 150 Free Starter Credits. No waiting queues, 100% Shastric accuracy.",
-    url: "https://astroguru.com",
+    url: "/",
     siteName: "AstroGuru",
     images: [
       {
-        url: "https://astroguru.com/logo.png",
-        width: 800,
-        height: 600,
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
         alt: "AstroGuru Vedic AI Astrology Platform",
       },
     ],
@@ -55,7 +58,7 @@ export const metadata: Metadata = {
     title: "AstroGuru — #1 AI Vedic Astrologer & Kundli Matching",
     description:
       "Mathematically verified Vedic Kundli calculations, Ashtakoota Gun Milan, and live Shastric guidance.",
-    images: ["https://astroguru.com/logo.png"],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
