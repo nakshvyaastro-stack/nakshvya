@@ -456,7 +456,6 @@ export default function App({ isClerkConfigured = false }: AppProps) {
           />
           {isWalletOpen && (
             <WalletModal
-              userId={clerkUserId || "default"}
               freeCredits={freeCredits}
               paidCredits={paidCredits}
               claimStreak={claimStreak}
@@ -793,7 +792,6 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       {/* Wallet Modal */}
       {isWalletOpen && (
         <WalletModal
-          userId={clerkUserId || "default_user"}
           freeCredits={freeCredits}
           paidCredits={paidCredits}
           claimStreak={claimStreak}

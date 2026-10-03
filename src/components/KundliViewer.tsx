@@ -511,24 +511,24 @@ export default function KundliViewer({
                   </span>
                 </div>
                 <p className="text-slate-200 leading-relaxed">
-                  {kundli.houses[selectedHouse - 1]?.planets.length > 0 ? (
+                  {(kundli.houses[selectedHouse - 1]?.planets?.length ?? 0) > 0 ? (
                     <span>
                       <strong className="text-amber-300">Occupant Grahas: </strong>
-                      {kundli.houses[selectedHouse - 1].planets.join(", ")}.
+                      {kundli.houses[selectedHouse - 1]?.planets?.join(", ")}.
                     </span>
                   ) : (
                     <span>No planet occupies this house directly.</span>
                   )}
-                  {kundli.houses[selectedHouse - 1]?.aspectedBy && kundli.houses[selectedHouse - 1]?.aspectedBy.length > 0 && (
+                  {(kundli.houses[selectedHouse - 1]?.aspectedBy?.length ?? 0) > 0 && (
                     <span className="block mt-1 text-cyan-400">
                       <strong>Aspected by Graha Drishti: </strong>
-                      {kundli.houses[selectedHouse - 1].aspectedBy.join(", ")}.
+                      {kundli.houses[selectedHouse - 1]?.aspectedBy?.join(", ")}.
                     </span>
                   )}
                 </p>
                 {kundli.houses[selectedHouse - 1]?.significations && (
                   <p className="text-slate-300 italic text-[11px] pt-1 border-t border-slate-800">
-                    Significations: {kundli.houses[selectedHouse - 1].significations}
+                    Significations: {kundli.houses[selectedHouse - 1]?.significations}
                   </p>
                 )}
               </div>

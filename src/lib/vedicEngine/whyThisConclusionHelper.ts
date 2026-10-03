@@ -161,7 +161,7 @@ export function generateRuleConclusion(
       sourceBook: rule.sourceText,
       chapter: rule.chapter,
       verse: rule.verse,
-      sanskritSloka: rule.sanskritSloka,
+      sanskritSloka: rule.sanskritSloka || "",
       englishPurport: rule.purport,
       evidenceType: "CLASSICAL_RULE",
     },

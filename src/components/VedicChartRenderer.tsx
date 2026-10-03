@@ -414,8 +414,8 @@ export default function VedicChartRenderer({
                 <div className="flex justify-between">
                   <span className="text-slate-400">Incoming Drishti:</span>
                   <span className="font-bold text-cyan-400">
-                    {kundli.houses[selectedHouse - 1].aspectedBy.length > 0
-                      ? kundli.houses[selectedHouse - 1].aspectedBy.join(", ")
+                    {(kundli.houses[selectedHouse - 1]?.aspectedBy?.length ?? 0) > 0
+                      ? kundli.houses[selectedHouse - 1]?.aspectedBy?.join(", ")
                       : "None"}
                   </span>
                 </div>

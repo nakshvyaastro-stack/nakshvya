@@ -4,7 +4,7 @@ import { ClerkProvider } from "@clerk/clerk-react";
 import App from "./App.tsx";
 import "./index.css";
 
-const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+const clerkPubKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || "";
 const isClerkConfigured = Boolean(
   clerkPubKey && clerkPubKey.trim() !== "" && !clerkPubKey.includes("MY_") && clerkPubKey.startsWith("pk_")
 );
