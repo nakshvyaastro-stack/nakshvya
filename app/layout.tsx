@@ -162,7 +162,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className="overflow-x-hidden w-full max-w-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -171,6 +171,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
         <meta name="theme-color" content="#070d1a" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         {jsonLdData.map((schema, index) => (
           <script
             key={index}
@@ -179,8 +180,8 @@ export default function RootLayout({
           />
         ))}
       </head>
-      <body>
-        <div id="root">{children}</div>
+      <body className="overflow-x-hidden w-full max-w-full">
+        <div id="root" className="overflow-x-hidden w-full max-w-full">{children}</div>
       </body>
     </html>
   );

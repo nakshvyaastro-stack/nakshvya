@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
       const user = await UserModel.findByIdAndUpdate(
         userId,
         { $set: updates },
-        { new: true, upsert: true }
+        { returnDocument: "after", upsert: true }
       );
       return NextResponse.json({ success: true, user });
     }

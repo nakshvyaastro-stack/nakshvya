@@ -2,15 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { UserModel } from "@/src/lib/db/models";
 
+import { auth } from "@clerk/nextjs/server";
+
 export async function POST(req: NextRequest) {
   try {
+    const { userId: authUserId } = await auth();
+    if (!authUserId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const userId = authUserId;
+
     await dbConnect();
     if (!isDbConnected()) {
       return NextResponse.json({ error: "DB down" }, { status: 503 });
-    }
-    const { userId } = await req.json();
-    if (!userId) {
-      return NextResponse.json({ error: "User ID required" }, { status: 400 });
     }
 
     const user = await UserModel.findById(userId);

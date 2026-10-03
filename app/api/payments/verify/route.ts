@@ -3,18 +3,24 @@ import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { TransactionModel, UserModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { verifyRazorpaySignature } from "@/src/lib/razorpay";
 import { notifyPaymentReceived, notifyCriticalSystemIssue } from "@/src/lib/telegram";
+import { auth } from "@clerk/nextjs/server";
 
 export async function POST(req: NextRequest) {
   try {
+    const { userId: authUserId } = await auth();
+    if (!authUserId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const {
       razorpayOrderId,
       razorpayPaymentId,
       razorpaySignature,
-      userId = "default_user",
       amount,
       bonus = 0,
       isTrial = false,
     } = await req.json();
+    const userId = authUserId;
 
     if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
       return NextResponse.json({ error: "Missing verification parameters" }, { status: 400 });
@@ -42,6 +48,11 @@ export async function POST(req: NextRequest) {
     let updatedBalance = 0;
     await dbConnect();
     if (isDbConnected()) {
+      const existingTx = await TransactionModel.findOne({ razorpayOrderId });
+      if (existingTx && existingTx.status === "paid") {
+        return NextResponse.json({ error: "Order already paid" }, { status: 400 });
+      }
+
       await TransactionModel.findOneAndUpdate(
         { razorpayOrderId },
         {
@@ -59,14 +70,14 @@ export async function POST(req: NextRequest) {
         const user = await UserModel.findByIdAndUpdate(
           userId,
           { $set: { "activeTrial.isActive": true, "activeTrial.expiresAt": expiresAt } },
-          { new: true, upsert: true }
+          { returnDocument: "after", upsert: true }
         );
         updatedBalance = user.paidCredits;
       } else {
         const user = await UserModel.findByIdAndUpdate(
           userId,
           { $inc: { paidCredits: totalCredit } },
-          { new: true, upsert: true }
+          { returnDocument: "after", upsert: true }
         );
         updatedBalance = user.paidCredits;
       }

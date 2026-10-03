@@ -64,6 +64,9 @@ import { AstrologerProfilePage } from "./components/pages/AstrologerProfilePage"
 import { KundliMatchingPage } from "./components/pages/KundliMatchingPage";
 import { UserProfilePage } from "./components/pages/UserProfilePage";
 import { SEOArticleHubPage } from "./components/pages/SEOArticleHubPage";
+import { PrivacyPolicy } from "./pages/PrivacyPolicy";
+import { TermsOfService } from "./pages/TermsOfService";
+import { RefundPolicy } from "./pages/RefundPolicy";
 
 import { useUser, SignedIn, SignedOut, SignInButton } from "@clerk/clerk-react";
 
@@ -474,7 +477,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
   }
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#070d1a] text-slate-100 relative">
+    <div className="min-h-[100dvh] flex flex-col bg-[#070d1a] text-slate-100 relative overflow-x-hidden w-full max-w-full">
       {isClerkConfigured && <ClerkDataSyncer onUserLoaded={handleClerkUserLoaded} />}
       <StarCanvas />
       <PWAInstallPrompt />
@@ -726,6 +729,11 @@ export default function App({ isClerkConfigured = false }: AppProps) {
             onOpenOnboarding={() => setIsOnboardingOpen(true)}
           />
         )}
+
+        {/* Legal Pages */}
+        {currentRoute.page === "privacy" && <PrivacyPolicy onNavigate={handleNavigate} />}
+        {currentRoute.page === "terms" && <TermsOfService onNavigate={handleNavigate} />}
+        {currentRoute.page === "refunds" && <RefundPolicy onNavigate={handleNavigate} />}
       </main>
 
       {/* Global Enterprise Footer */}

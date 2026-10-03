@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Wallet, Sparkles, Check, ShieldCheck, Loader2, Zap, Flame, Crown, Clock } from "lucide-react";
 import { RECHARGE_PACKS, RechargePack } from "../lib/razorpay";
+import { useAuth } from "@clerk/clerk-react";
 
 declare global {
   interface Window {
@@ -36,14 +37,20 @@ export default function WalletModal({
   const [claimSuccess, setClaimSuccess] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const { getToken } = useAuth();
+
   const handleClaimStreak = async () => {
     try {
       setClaimLoading(true);
       setErrorMessage(null);
       setClaimSuccess(null);
+      const token = await getToken();
       const res = await fetch("/api/wallet/claim", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}` 
+        },
         body: JSON.stringify({ userId }),
       });
       const data = await res.json();
@@ -91,9 +98,13 @@ export default function WalletModal({
 
     try {
       // 1. Create order on Express/Next backend
+      const token = await getToken();
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}` 
+        },
         body: JSON.stringify({
           amount,
           bonus,
@@ -119,9 +130,13 @@ export default function WalletModal({
           order_id: orderData.orderId,
           handler: async (response: any) => {
             // Verify HMAC signature on backend
+            const token = await getToken();
             const verifyRes = await fetch("/api/payments/verify", {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { 
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+              },
               body: JSON.stringify({
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
@@ -163,7 +178,7 @@ export default function WalletModal({
       // 3. Resilient development verification flow (simulated when keys absent)
       const verifyRes = await fetch("/api/payments/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({
           razorpayOrderId: orderData.orderId,
           razorpayPaymentId: `pay_${Date.now()}`,

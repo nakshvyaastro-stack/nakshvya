@@ -173,8 +173,8 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-amber-500/20 shadow-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-amber-500/20 shadow-xl max-w-full overflow-hidden">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 max-w-full">
         {/* Brand Logo & Name: ASTROGURU */}
         <div
           onClick={() => onNavigate({ page: "landing" })}

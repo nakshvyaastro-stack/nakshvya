@@ -173,6 +173,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
+        <div className="pt-8 pb-4 border-b border-[#3b2d1f]">
+          <p className="text-[10px] text-[#7d6f5e] leading-relaxed text-center max-w-4xl mx-auto uppercase tracking-wide">
+            <strong>Entertainment Disclaimer:</strong> Astrology, Tarot, and related services are provided for entertainment purposes only. The information provided by Astroguru should not be treated as medical, psychological, financial, or legal advice. Users must be 18 years or older. All outcomes are based on individual beliefs and interpretations.
+          </p>
+        </div>
+
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#7d6f5e]">
           <div>
             © 2026 Astroguru Services Private Limited. All rights reserved. Calculations verified via Lahiri Ephemeris.
@@ -187,17 +193,24 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </button>
             <button
               type="button"
-              onClick={() => onNavigate({ page: "landing" })}
+              onClick={() => onNavigate({ page: "privacy" })}
               className="hover:text-white transition-colors"
             >
               Privacy Policy
             </button>
             <button
               type="button"
-              onClick={() => onNavigate({ page: "landing" })}
+              onClick={() => onNavigate({ page: "terms" })}
               className="hover:text-white transition-colors"
             >
               Terms of Service
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: "refunds" })}
+              className="hover:text-white transition-colors"
+            >
+              Refund Policy
             </button>
           </div>
         </div>

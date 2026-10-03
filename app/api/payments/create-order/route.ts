@@ -2,10 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { TransactionModel } from "@/src/lib/db/models";
 import { createRazorpayOrder } from "@/src/lib/razorpay";
+import { auth } from "@clerk/nextjs/server";
 
 export async function POST(req: NextRequest) {
   try {
-    const { amount, userId = "default_user", bonus = 0, isTrial = false } = await req.json();
+    const { userId: authUserId } = await auth();
+    if (!authUserId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { amount, bonus = 0, isTrial = false } = await req.json();
+    const userId = authUserId;
 
     if (!amount || amount < 10) {
       return NextResponse.json({ error: "Invalid recharge amount" }, { status: 400 });

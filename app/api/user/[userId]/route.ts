@@ -66,7 +66,7 @@ export async function POST(
       const user = await UserModel.findByIdAndUpdate(
         userId,
         { $set: updates },
-        { new: true, upsert: true }
+        { returnDocument: "after", upsert: true }
       );
       cache.delete(userId);
       return NextResponse.json({ success: true, user });

@@ -224,7 +224,10 @@ export type PageRoute =
   | { page: "wallet" }
   | { page: "profile"; tab?: "details" | "charts" | "history" | "ledger" }
   | { page: "blogs"; slug?: string }
-  | { page: "support" };
+  | { page: "support" }
+  | { page: "privacy" }
+  | { page: "terms" }
+  | { page: "refunds" };
 
 // Gun Milan (36 Gunas Ashta Koota) Types
 export type GunaKoota = {
