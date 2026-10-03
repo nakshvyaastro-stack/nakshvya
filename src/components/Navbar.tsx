@@ -120,16 +120,16 @@ function ClerkAuthSection({
           <SignInButton mode="modal">
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 text-amber-200 border border-amber-500/30 hover:border-amber-400 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 text-amber-200 border border-amber-500/30 hover:border-amber-400 text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer"
             >
-              <LogIn size={13} className="text-amber-400" />
+              <LogIn size={13} className="text-amber-400 hidden sm:inline-block" />
               <span>Log In</span>
             </button>
           </SignInButton>
           <SignUpButton mode="modal">
             <button
               type="button"
-              className="hidden md:inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-xs font-bold shadow-md shadow-amber-500/25 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-[11px] sm:text-xs font-bold shadow-md shadow-amber-500/25 transition-all cursor-pointer"
             >
               <span>Sign Up</span>
             </button>

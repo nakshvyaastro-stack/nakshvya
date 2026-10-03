@@ -1,6 +1,7 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { X, Calendar, Clock, MapPin, User, Sparkles, Check, Compass } from "lucide-react";
 import type { UserProfile } from "../types";
+import LocationAutocomplete from "./LocationAutocomplete";
 
 interface OnboardingModalProps {
   initialProfile: UserProfile;
@@ -58,6 +59,8 @@ export default function OnboardingModal({
     initialProfile.birthTimeUnknown || false
   );
   const [birthPlace, setBirthPlace] = useState(cleanPlace);
+  const [lat, setLat] = useState<number | undefined>(initialProfile.lat);
+  const [lng, setLng] = useState<number | undefined>(initialProfile.lng);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   // Lock background body scrolling when modal is open
@@ -94,6 +97,8 @@ export default function OnboardingModal({
       birthTime: birthTimeUnknown ? "12:00" : birthTime,
       birthTimeUnknown,
       birthPlace: birthPlace.trim() || "New Delhi, India",
+      lat,
+      lng,
       isProfileComplete: true,
     });
     onClose();
@@ -264,15 +269,19 @@ export default function OnboardingModal({
             <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
               Birth Place <span className="text-cyan-400 text-[10px] lowercase tracking-normal">(exact map coordinates fetched)</span>
             </label>
-            <div className="relative mb-2">
-              <input
-                type="text"
+            <div className="mb-2">
+              <LocationAutocomplete
                 value={birthPlace}
-                onChange={(e) => setBirthPlace(e.target.value)}
+                onChange={(val, lat, lng) => {
+                  setBirthPlace(val);
+                  if (lat !== undefined && lng !== undefined) {
+                    setLat(lat);
+                    setLng(lng);
+                  }
+                }}
                 placeholder="e.g. Varanasi, UP, India"
-                className="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-4 py-2.5 sm:py-3 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 focus:outline-none transition-all min-h-[44px]"
+                className="w-full"
               />
-              <MapPin size={17} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             </div>
 
             {/* Quick Popular City Chips */}

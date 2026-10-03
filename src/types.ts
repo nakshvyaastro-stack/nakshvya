@@ -43,6 +43,8 @@ export type UserProfile = {
   birthTime: string; // HH:mm
   birthTimeUnknown: boolean;
   birthPlace: string;
+  lat?: number;
+  lng?: number;
   /** True when displayName, birthDate, birthTime, and birthPlace are all set */
   isProfileComplete?: boolean;
 };
