@@ -46,6 +46,8 @@ import {
   CHAT_MESSAGES_PER_PACK,
   TTS_AUTO_PLAY_MAX_CHARS,
 } from "../lib/constants";
+import { useAuth } from "@clerk/nextjs";
+import { ChatService } from "../services/chat.service";
 
 const log = createLogger("AiChatClient");
 
@@ -87,6 +89,8 @@ export default function AiChatClient({
   onOpenOrchestrator,
   onOpenOnboarding,
 }: AiChatClientProps) {
+  const { getToken } = useAuth();
+  
   // ── Messages state ──────────────────────────────────────────────────────────
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
@@ -186,31 +190,24 @@ export default function AiChatClient({
               content: m.content,
             }));
 
-            const res = await fetch("/api/chat", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                userId: userProfile.id || "default_user",
-                messages: payloadMessages,
-                counsellor: {
-                  slug: counsellor.slug,
-                  name: counsellor.name,
-                  specialties: counsellor.specialties,
-                  languages: counsellor.languages,
-                  experienceYears: counsellor.experienceYears,
-                  hometown: counsellor.hometown,
-                  personaPrompt: counsellor.personaPrompt,
-                  signature: counsellor.signature,
-                },
-                profile: userProfile,
-                prunedFacts: payload.prunedChartFacts,
-                matchedRules: payload.matchedRules,
-              }),
-            });
+            const resData = await ChatService.sendMessage({
+              messages: payloadMessages,
+              counsellor: {
+                slug: counsellor.slug,
+                name: counsellor.name,
+                specialties: counsellor.specialties,
+                languages: counsellor.languages,
+                experienceYears: counsellor.experienceYears,
+                hometown: counsellor.hometown,
+                personaPrompt: counsellor.personaPrompt,
+                signature: counsellor.signature,
+              },
+              profile: userProfile,
+              prunedFacts: payload.prunedChartFacts,
+              matchedRules: payload.matchedRules,
+            }, getToken);
 
-            if (!res.ok) throw new Error(`Chat API ${res.status}: ${res.statusText}`);
-            const data = await res.json();
-            return data.text || "Namaste. Graha aapke paksh mein hain.";
+            return resData.text || "Namaste. Graha aapke paksh mein hain.";
           }
         );
 

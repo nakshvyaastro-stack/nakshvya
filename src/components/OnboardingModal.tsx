@@ -262,7 +262,7 @@ export default function OnboardingModal({
           {/* Birth Place */}
           <div>
             <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
-              Birth Place (City, State) <span className="text-slate-500 text-[10px] lowercase">(defaults to New Delhi)</span>
+              Birth Place <span className="text-cyan-400 text-[10px] lowercase tracking-normal">(exact map coordinates fetched)</span>
             </label>
             <div className="relative mb-2">
               <input

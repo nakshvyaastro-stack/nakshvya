@@ -10,6 +10,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import type { UserProfile } from "../types";
 import { SESSION_STALE_MS, INITIAL_FREE_CREDITS } from "../lib/constants";
+import { useAuth } from "@clerk/nextjs";
+import { UserService } from "../services/user.service";
 
 // ─── localStorage keys ────────────────────────────────────────────────────────
 const LS_SESSION_KEY = "ag_session_v2";      // { userId, freeCredits, paidCredits, claimStreak, activeTrial, profile }
@@ -69,6 +71,7 @@ function saveSession(s: SessionData) {
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 export function useUserSession() {
+  const { getToken } = useAuth();
   const [session, setSessionState] = useState<SessionData>(loadSession);
   const [isSyncing, setIsSyncing] = useState(false);
   const syncingRef = useRef(false); // prevent duplicate concurrent syncs
@@ -98,15 +101,7 @@ export function useUserSession() {
     setIsSyncing(true);
 
     try {
-      const res = await fetch("/api/user/sync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include", // send/receive session cookie
-        body: JSON.stringify({ userId, displayName: fullName }),
-      });
-
-      if (!res.ok) throw new Error(`Sync failed: ${res.status}`);
-      const data = await res.json();
+      const data = await UserService.syncProfile({ userId, displayName: fullName }, getToken);
       const user = data.user;
 
       if (user) {

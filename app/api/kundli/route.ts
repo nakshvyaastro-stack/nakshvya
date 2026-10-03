@@ -57,11 +57,32 @@ export async function POST(request: NextRequest) {
     const { hour, minute } = parseTimeString(tob);
 
     const cityKey = (pob || "Delhi").toLowerCase().trim();
-    const matchedCoords =
-      Object.entries(CITY_COORDINATES).find(([k]) => cityKey.includes(k))?.[1] || {
-        lat: 28.6139,
-        lon: 77.209,
-      };
+    let matchedCoords =
+      Object.entries(CITY_COORDINATES).find(([k]) => cityKey.includes(k))?.[1];
+
+    if (!matchedCoords && pob) {
+      // Fallback to free Geocoding (Nominatim) for precision
+      try {
+        const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(pob)}&format=json&limit=1`, {
+          headers: {
+            "User-Agent": "Astroguru-Vedic-App/1.0"
+          }
+        });
+        const geoData = await geoRes.json();
+        if (geoData && geoData.length > 0) {
+          matchedCoords = {
+            lat: parseFloat(geoData[0].lat),
+            lon: parseFloat(geoData[0].lon),
+          };
+        }
+      } catch (e) {
+        console.warn("[Geocoding] Nominatim failed for", pob);
+      }
+    }
+
+    if (!matchedCoords) {
+      matchedCoords = { lat: 28.6139, lon: 77.209 }; // Default to Delhi
+    }
 
     const chartV1 = calculateVedicChartV1({
       name,

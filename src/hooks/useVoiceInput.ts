@@ -9,6 +9,7 @@
 
 import { useState, useRef, useCallback } from "react";
 import { createLogger } from "../lib/errorLogger";
+import { ChatService } from "../services/chat.service";
 
 const log = createLogger("useVoiceInput");
 
@@ -67,11 +68,10 @@ export function useVoiceInput({
           const formData = new FormData();
           formData.append("audio", audioBlob, "voice_input.webm");
 
-          const res = await fetch("/api/stt", { method: "POST", body: formData });
+          const resData = await ChatService.transcribeAudio(audioBlob);
 
-          if (res.ok) {
-            const data = await res.json();
-            if (data.transcript) onTranscript(data.transcript);
+          if (resData && resData.transcript) {
+            onTranscript(resData.transcript);
           }
         } catch (err) {
           log.warn("Sarvam STT failed — falling through to browser fallback", { err: String(err) });

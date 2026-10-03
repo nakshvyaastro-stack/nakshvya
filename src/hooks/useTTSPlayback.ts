@@ -9,6 +9,7 @@ import { useState, useRef, useCallback } from "react";
 import { createLogger } from "../lib/errorLogger";
 import { TTS_FALLBACK_SPEECH_RATE } from "../lib/constants";
 import type { Counsellor } from "../types";
+import { ChatService } from "../services/chat.service";
 
 const log = createLogger("useTTSPlayback");
 
@@ -83,21 +84,11 @@ export function useTTSPlayback({
       const speakerVoice = counsellorGender === "female" ? "ritu" : "ratan";
 
       try {
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text,
-            speaker: speakerVoice,
-            languageCode: "hi-IN",
-          }),
-        });
+        const resData = await ChatService.synthesizeSpeech(text, speakerVoice, "hi-IN");
 
-        if (res.ok) {
-          const data = await res.json();
-          if (data.audioBase64) {
-            const audio = new Audio(`data:audio/wav;base64,${data.audioBase64}`);
-            currentAudioRef.current = audio;
+        if (resData && resData.audioBase64) {
+          const audio = new Audio(`data:audio/wav;base64,${resData.audioBase64}`);
+          currentAudioRef.current = audio;
 
             audio.onended = () => {
               setSpeechActiveId(null);
@@ -116,7 +107,6 @@ export function useTTSPlayback({
                 err: String(playErr),
               });
             }
-          }
         }
       } catch (err) {
         log.warn("Sarvam TTS API failed — using browser fallback", { err: String(err) });

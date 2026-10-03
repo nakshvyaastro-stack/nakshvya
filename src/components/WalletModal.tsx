@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { X, Wallet, Sparkles, Check, ShieldCheck, Loader2, Zap, Flame, Crown, Clock } from "lucide-react";
 import { RECHARGE_PACKS, RechargePack } from "../lib/razorpay";
 import { useAuth } from "@clerk/clerk-react";
+import { WalletService } from "../services/wallet.service";
 
 declare global {
   interface Window {
@@ -42,24 +43,11 @@ export default function WalletModal({
       setClaimLoading(true);
       setErrorMessage(null);
       setClaimSuccess(null);
-      const token = await getToken();
-      const res = await fetch("/api/wallet/claim", {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}` 
-        },
-        body: JSON.stringify({}),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setClaimSuccess(`Claimed ${data.added} Free Credits! Streak: ${data.streak} days`);
-        onRecharge(0, data.added, false);
-      } else {
-        setErrorMessage(data.error || "Failed to claim");
-      }
-    } catch {
-      setErrorMessage("Network error during claim");
+      const data = await WalletService.claimStreak(getToken);
+      setClaimSuccess(`Claimed ${data.added} Free Credits! Streak: ${data.streak} days`);
+      onRecharge(0, data.added, false);
+    } catch (err: any) {
+      setErrorMessage(err.message || "Failed to claim bonus");
     } finally {
       setClaimLoading(false);
     }
@@ -96,25 +84,7 @@ export default function WalletModal({
 
     try {
       // 1. Create order on Express/Next backend
-      const token = await getToken();
-      const orderRes = await fetch("/api/payments/create-order", {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}` 
-        },
-        body: JSON.stringify({
-          amount,
-          bonus,
-          isTrial,
-        }),
-      });
-
-      if (!orderRes.ok) {
-        throw new Error("Unable to initialize payment order");
-      }
-
-      const orderData = await orderRes.json();
+      const orderData = await WalletService.createOrder(amount, bonus, isTrial, getToken);
 
       // 2. If Razorpay Key is configured and script loaded, open standard modal
       if (window.Razorpay && orderData.keyId && !orderData.isSimulated) {
@@ -127,24 +97,15 @@ export default function WalletModal({
           order_id: orderData.orderId,
           handler: async (response: any) => {
             // Verify HMAC signature on backend
-            const token = await getToken();
-            const verifyRes = await fetch("/api/payments/verify", {
-              method: "POST",
-              headers: { 
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
-              },
-              body: JSON.stringify({
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-                amount,
-                bonus,
-                isTrial,
-              }),
-            });
+            const verifyData = await WalletService.verifyPayment({
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature,
+              amount,
+              bonus,
+              isTrial,
+            }, getToken);
 
-            const verifyData = await verifyRes.json();
             if (verifyData.success) {
               onRecharge(amount, bonus, isTrial);
               setSuccessMessage(verifyData.message || `Recharged ₹${amount + bonus} Successfully!`);
@@ -178,22 +139,16 @@ export default function WalletModal({
       }
 
       // 3. Resilient development verification flow (simulated when keys absent)
-      const verifyRes = await fetch("/api/payments/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
-        body: JSON.stringify({
-          razorpayOrderId: orderData.orderId,
-          razorpayPaymentId: `pay_${Date.now()}`,
-          razorpaySignature: "simulated_valid_signature",
-          amount,
-          bonus,
-          isTrial,
-        }),
-      });
+      const verifyData = await WalletService.verifyPayment({
+        razorpayOrderId: orderData.orderId,
+        razorpayPaymentId: `pay_${Date.now()}`,
+        razorpaySignature: "simulated_valid_signature",
+        amount,
+        bonus,
+        isTrial,
+      }, getToken);
 
-      const verifyData = await verifyRes.json();
-      
-      if (!verifyRes.ok) {
+      if (!verifyData.success) {
         throw new Error(verifyData.error || "Payment verification failed");
       }
 
@@ -218,14 +173,14 @@ export default function WalletModal({
   return (
     <div
       id="wallet-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="wallet-modal-title"
-        className="relative w-full max-w-lg rounded-2xl bg-[#0b101d] border border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.15)] p-5 sm:p-6 text-slate-100 my-auto"
+        className="relative w-full max-w-lg rounded-2xl bg-[#0b101d] border border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.15)] p-4 sm:p-6 text-slate-100 my-auto max-h-[95vh] overflow-y-auto flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -333,7 +288,7 @@ export default function WalletModal({
 
         {/* Grand Slam Packages Grid */}
         {!isCustomMode ? (
-          <div className="space-y-2 mb-4 max-h-60 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 pr-1">
             {RECHARGE_PACKS.filter((p) => !p.isTrial).map((pack) => {
               const isSelected = selectedPack?.id === pack.id;
               const totalBenefit = pack.amount + pack.bonus;

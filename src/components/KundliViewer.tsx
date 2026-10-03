@@ -25,6 +25,7 @@ import {
 import type { UserProfile, KundliData, WhyThisConclusionData } from "../types";
 import WhyThisConclusionModal from "./WhyThisConclusionModal";
 import VedicChartRenderer from "./VedicChartRenderer";
+import { KundliService } from "../services/kundli.service";
 import {
   generatePlanetConclusion,
   generateLagnaConclusion,
@@ -60,17 +61,12 @@ export default function KundliViewer({
       }
       setLoading(true);
       try {
-        const res = await fetch("/api/kundli", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: userProfile.displayName || "Seeker",
-            dob: userProfile.birthDate,
-            tob: userProfile.birthTime || "12:00 PM",
-            pob: userProfile.birthPlace || "India",
-          }),
+        const data = await KundliService.fetchKundli({
+          name: userProfile.displayName || "Seeker",
+          dob: userProfile.birthDate,
+          time: userProfile.birthTime || "12:00",
+          place: userProfile.birthPlace || "India",
         });
-        const data = await res.json();
         setKundli(data);
       } catch (err) {
         console.error("Failed to fetch kundli:", err);
@@ -85,8 +81,7 @@ export default function KundliViewer({
   const loadGoldenReport = async () => {
     setGoldenLoading(true);
     try {
-      const res = await fetch("/api/golden-test");
-      const data = await res.json();
+      const data = await KundliService.fetchGoldenTest();
       setGoldenReport(data);
     } catch (e) {
       console.error(e);
