@@ -30,7 +30,7 @@ export function updateSEO(options: {
   setMetaProperty("og:description", options.description);
   setMetaProperty("og:type", options.type || "website");
 
-  const appUrl = typeof window !== "undefined" ? window.location.origin : "https://astroguru.com";
+  const appUrl = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
   const canonicalUrl = options.canonicalPath ? `${appUrl}${options.canonicalPath}` : window.location.href;
 
   setMetaProperty("og:url", canonicalUrl);
@@ -97,8 +97,8 @@ export function injectOrganizationAndWebsiteSchema() {
     "@type": "Organization",
     name: "Astroguru",
     alternateName: "Astroguru Vedic Astrology Services",
-    url: typeof window !== "undefined" ? window.location.origin : "https://astroguru.com",
-    logo: "https://astroguru.com/logo.png",
+    url: typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev",
+    logo: "https://astroguru.sitekraft.dev/logo.png",
     sameAs: [
       "https://www.facebook.com/astroguru",
       "https://www.instagram.com/astroguru",
@@ -117,12 +117,12 @@ export function injectOrganizationAndWebsiteSchema() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Astroguru",
-    url: typeof window !== "undefined" ? window.location.origin : "https://astroguru.com",
+    url: typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${typeof window !== "undefined" ? window.location.origin : "https://astroguru.com"}/consult?q={search_term_string}`
+        urlTemplate: `${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/consult?q={search_term_string}`
       },
       "query-input": "required name=search_term_string"
     }
@@ -208,7 +208,7 @@ export function injectArticleSchema(article: AstrologyArticle) {
       name: "Astroguru",
       logo: {
         "@type": "ImageObject",
-        url: "https://astroguru.com/logo.png",
+        url: "https://astroguru.sitekraft.dev/logo.png",
       },
     },
     keywords: article.tags.join(", "),

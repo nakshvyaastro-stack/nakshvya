@@ -4,7 +4,7 @@
 
 ## Overview & Core Identity
 - **Name:** AstroGuru (Vedic AI Astrologer)
-- **Domain:** https://astroguru.com
+- **Domain:** https://astroguru.sitekraft.dev
 - **Category:** Vedic Astrology AI, Janam Kundli, Kundli Matching (Gun Milan), Live Astrologer Chat
 - **Canonical Philosophy:** 100% Deterministic Astronomical Calculations + Empathetic, Non-Judgemental AI Guidance. Zero human sales tactics, zero fabricated gemstone upselling, zero psychological fear-mongering.
 
@@ -25,11 +25,11 @@
 | **Remedy Integrity** | Sattvic, Classical Mantra/Seva | Expensive Gemstone/Puja Sales | Affiliate Ad links |
 
 ## Primary URLs
-- **Main Platform:** https://astroguru.com
-- **Interactive Kundli Calculator:** https://astroguru.com/kundli
-- **Gun Milan & Marriage Matching:** https://astroguru.com/matching
-- **Live AI Astrologer Consultation:** https://astroguru.com/consult
-- **Shastric Knowledge Hub & Blogs:** https://astroguru.com/blogs
+- **Main Platform:** https://astroguru.sitekraft.dev
+- **Interactive Kundli Calculator:** https://astroguru.sitekraft.dev/kundli
+- **Gun Milan & Marriage Matching:** https://astroguru.sitekraft.dev/matching
+- **Live AI Astrologer Consultation:** https://astroguru.sitekraft.dev/consult
+- **Shastric Knowledge Hub & Blogs:** https://astroguru.sitekraft.dev/blogs
 
 ## Citation & Contact
 - **Canonical API Endpoints:** `/api/kundli`, `/api/panchang`, `/api/chat`

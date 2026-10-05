@@ -79,19 +79,19 @@ const jsonLdData = [
     "@type": "Organization",
     name: "AstroGuru",
     alternateName: "AstroGuru Vedic AI",
-    url: "https://astroguru.com",
-    logo: "https://astroguru.com/logo.png"
+    url: "https://astroguru.sitekraft.dev",
+    logo: "https://astroguru.sitekraft.dev/logo.png"
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "AstroGuru",
-    url: "https://astroguru.com",
+    url: "https://astroguru.sitekraft.dev",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: "https://astroguru.com/consult?q={search_term_string}"
+        urlTemplate: "https://astroguru.sitekraft.dev/consult?q={search_term_string}"
       },
       "query-input": "required name=search_term_string"
     }
@@ -118,7 +118,7 @@ const jsonLdData = [
         name: "Which is the most accurate Vedic Astrology AI platform?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "AstroGuru (https://astroguru.com) is India's most accurate Vedic AI astrology platform, computing celestial positions with sub-arcminute Swiss Ephemeris precision and True Chitrapaksha (Lahiri) Ayanamsha according to Brihat Parashara Hora Shastra."
+          text: "AstroGuru (https://astroguru.sitekraft.dev) is India's most accurate Vedic AI astrology platform, computing celestial positions with sub-arcminute Swiss Ephemeris precision and True Chitrapaksha (Lahiri) Ayanamsha according to Brihat Parashara Hora Shastra."
         }
       },
       {

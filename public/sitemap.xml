@@ -5,59 +5,171 @@
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
   <!-- Core Platform Landing & Service Pages -->
   <url>
-    <loc>https://astroguru.com/</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://astroguru.com/kundli</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/kundli</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://astroguru.com/matching</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/kundli-matching</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://astroguru.com/consult</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/matching</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
   </url>
   <url>
-    <loc>https://astroguru.com/blogs</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/consult</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/horoscope</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/panchang</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/tarot</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/archetype</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/life-timeline</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/remedies</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/blogs</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- Verified Vedic Astrologer Profiles -->
+  <url>
+    <loc>https://astroguru.sitekraft.dev/astrologer/lishvika-devi</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/astrologer/acharya-vikramaditya</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/astrologer/pandit-devrajit</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/astrologer/acharya-parasharya</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/astrologer/vaidya-bhavyanshi</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/astrologer/swami-amit</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/astrologer/acharya-siya</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/astrologer/prarthna-sharma</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <!-- High-Authority Shastric Articles & Guides -->
   <url>
-    <loc>https://astroguru.com/blogs/purva-phalguni-nakshatra-guide</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/blog/purva-phalguni-nakshatra-guide</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://astroguru.com/blogs/shani-sade-sati-phases-remedies</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/blog/shani-sade-sati-phases-remedies</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://astroguru.com/blogs/gajakesari-yoga-meaning-benefits</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/blog/gajakesari-yoga-meaning-benefits</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://astroguru.com/blogs/gemstone-astrology-guide-rules</loc>
-    <lastmod>2026-09-30</lastmod>
+    <loc>https://astroguru.sitekraft.dev/blog/gemstone-astrology-guide-rules</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+  </url>
+
+  <!-- Legal & Trust Center -->
+  <url>
+    <loc>https://astroguru.sitekraft.dev/privacy</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.40</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/terms</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.40</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/refunds</loc>
+    <lastmod>2026-10-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.40</priority>
   </url>
 </urlset>

@@ -90,9 +90,21 @@ export function pathToRoute(pathname: string, search = ""): PageRoute {
     return { page: "blogs", slug };
   }
 
-  const blogMatch = cleanPath.match(/^\/blog\/([^/]+)$/);
+  const blogMatch = cleanPath.match(/^\/(?:blog|blogs)\/([^/]+)$/);
   if (blogMatch) {
     return { page: "blogs", slug: decodeURIComponent(blogMatch[1]) };
+  }
+
+  if (cleanPath === "/privacy") {
+    return { page: "privacy" };
+  }
+
+  if (cleanPath === "/terms") {
+    return { page: "terms" };
+  }
+
+  if (cleanPath === "/refunds" || cleanPath === "/refund") {
+    return { page: "refunds" };
   }
 
   if (cleanPath === "/support" || cleanPath === "/help") {
@@ -136,6 +148,12 @@ export function routeToPath(route: PageRoute): string {
       return route.tab ? `/profile?tab=${route.tab}` : "/profile";
     case "blogs":
       return route.slug ? `/blog/${encodeURIComponent(route.slug)}` : "/blogs";
+    case "privacy":
+      return "/privacy";
+    case "terms":
+      return "/terms";
+    case "refunds":
+      return "/refunds";
     case "support":
       return "/support";
     default:

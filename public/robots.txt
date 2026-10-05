@@ -5,10 +5,22 @@
 User-agent: *
 Allow: /
 Allow: /kundli
+Allow: /kundli-matching
 Allow: /matching
 Allow: /consult
+Allow: /horoscope
+Allow: /panchang
+Allow: /tarot
+Allow: /archetype
+Allow: /life-timeline
+Allow: /remedies
 Allow: /blogs
 Allow: /blogs/*
+Allow: /blog/*
+Allow: /astrologer/*
+Allow: /privacy
+Allow: /terms
+Allow: /refunds
 Allow: /llms.txt
 Allow: /llms-full.txt
 Disallow: /api/admin/
@@ -44,4 +56,4 @@ User-agent: Meta-ExternalAgent
 Allow: /
 
 # Sitemaps and AI Documentation
-Sitemap: https://astroguru.com/sitemap.xml
+Sitemap: https://astroguru.sitekraft.dev/sitemap.xml
