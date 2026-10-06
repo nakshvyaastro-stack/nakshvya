@@ -31,6 +31,7 @@ import {
   generateLagnaConclusion,
   generateDashaConclusion,
 } from "../lib/vedicEngine/whyThisConclusionHelper";
+import { CosmicFlexModal } from "./viralCards/CosmicFlexModal";
 
 interface KundliViewerProps {
   userProfile: UserProfile;
@@ -52,6 +53,7 @@ export default function KundliViewer({
   const [selectedConclusion, setSelectedConclusion] = useState<WhyThisConclusionData | null>(null);
   const [goldenReport, setGoldenReport] = useState<any | null>(null);
   const [goldenLoading, setGoldenLoading] = useState(false);
+  const [isCosmicFlexOpen, setIsCosmicFlexOpen] = useState(false);
 
   useEffect(() => {
     async function fetchKundli() {
@@ -226,6 +228,16 @@ export default function KundliViewer({
               Load Golden Fixture-001
             </button>
           )}
+
+          <button
+            id="btn-cosmic-flex"
+            type="button"
+            onClick={() => setIsCosmicFlexOpen(true)}
+            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/25 cursor-pointer transition-all active:scale-95"
+          >
+            <Sparkles size={14} className="fill-slate-950" />
+            <span>Cosmic Flex Card ✨</span>
+          </button>
 
           <button
             id="btn-edit-kundli-details"
@@ -926,6 +938,15 @@ export default function KundliViewer({
         data={selectedConclusion}
         onClose={() => setSelectedConclusion(null)}
       />
+
+      {/* 9:16 Insta Story Cosmic Flex Modal */}
+      {kundli && (
+        <CosmicFlexModal
+          isOpen={isCosmicFlexOpen}
+          onClose={() => setIsCosmicFlexOpen(false)}
+          kundli={kundli}
+        />
+      )}
     </div>
   );
 }

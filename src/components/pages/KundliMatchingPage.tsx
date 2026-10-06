@@ -15,17 +15,37 @@ import {
   ArrowRight,
   Flame,
   HelpCircle,
+  Heart,
+  MessageCircle,
+  Share2,
+  Wand2,
+  Lock,
 } from "lucide-react";
 import type { PageRoute, GunMilanResult, UserProfile } from "../../types";
 import { calculateGunMilan } from "../../lib/vedicEngine/gunMilanEngine";
 import { updateSEO } from "../../lib/seo";
+import { CoupleVibeModal } from "../viralCards/CoupleVibeModal";
+import { PartnerInviteModal } from "../viralCards/PartnerInviteModal";
+import { AvatarSelectorModal } from "../viralCards/AvatarSelectorModal";
+import { getAvatarById, type CosmicAvatar } from "../../data/cosmicAvatars";
 
 interface KundliMatchingPageProps {
   onNavigate: (route: PageRoute) => void;
   userProfile?: UserProfile;
+  freeCredits?: number;
+  paidCredits?: number;
+  onDeductCredits?: (amount: number) => boolean;
+  onOpenWallet?: () => void;
 }
 
-export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNavigate, userProfile }) => {
+export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
+  onNavigate,
+  userProfile,
+  freeCredits = 150,
+  paidCredits = 0,
+  onDeductCredits,
+  onOpenWallet,
+}) => {
   const [boyName, setBoyName] = useState("");
   const [boyDob, setBoyDob] = useState("");
   const [boyTob, setBoyTob] = useState("12:00");
@@ -39,6 +59,14 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
   const [result, setResult] = useState<GunMilanResult | null>(null);
   const [isCalculated, setIsCalculated] = useState(false);
   const [expandedKootaIndex, setExpandedKootaIndex] = useState<number | null>(null);
+
+  // Viral Feature States
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [isCoupleCardOpen, setIsCoupleCardOpen] = useState(false);
+  const [invitedBy, setInvitedBy] = useState<string | null>(null);
+  const [boyAvatarId, setBoyAvatarId] = useState<string>("cosmic-maverick");
+  const [girlAvatarId, setGirlAvatarId] = useState<string>("star-empress");
+  const [pickingAvatarFor, setPickingAvatarFor] = useState<"boy" | "girl" | null>(null);
 
   useEffect(() => {
     updateSEO({
@@ -57,8 +85,36 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
       ],
     });
 
-    // If user has complete profile, prefill accordingly
-    if (userProfile && userProfile.birthDate) {
+    // Handle viral invite parameters from URL
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const inviter = params.get("inviter");
+      const dob = params.get("dob");
+      const tob = params.get("tob") || "12:00";
+      const pob = params.get("pob") || "India";
+      const gender = params.get("gender") || "male";
+      const avatar = params.get("avatar") || "cosmic-maverick";
+
+      if (inviter && dob) {
+        setInvitedBy(inviter);
+        if (gender === "female") {
+          setGirlName(inviter);
+          setGirlDob(dob);
+          setGirlTob(tob);
+          setGirlPob(pob);
+          setGirlAvatarId(avatar);
+        } else {
+          setBoyName(inviter);
+          setBoyDob(dob);
+          setBoyTob(tob);
+          setBoyPob(pob);
+          setBoyAvatarId(avatar);
+        }
+      }
+    }
+
+    // Prefill from user profile if not arrived via invite
+    if (userProfile && userProfile.birthDate && !window.location.search.includes("inviter=")) {
       if (userProfile.gender === "female") {
         setGirlName(userProfile.displayName || "Self");
         setGirlDob(userProfile.birthDate);
@@ -101,6 +157,29 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
       alert("कृपया दोनों (वर एवं वधू) की जन्मतिथि अवश्य दर्ज करें।");
       return;
     }
+
+    // Quota Management: 1st Match is 100% Free! 2nd match onwards requires 50 credits or Vivah Pass
+    const savedCount = Number(localStorage.getItem("astroguru_matching_count") || "0");
+    if (savedCount >= 1) {
+      const hasEnough = (freeCredits + paidCredits) >= 50;
+      if (!hasEnough) {
+        const proceed = confirm(
+          "आप पहले से 1 निःशुल्क गुण मिलान कर चुके हैं।\nअगले मिलान के लिए 50 क्रेडिट्स या ₹49 विवाह पास (7 दिन अनलिमिटेड मिलान) आवश्यक है। क्या आप वॉलेट देखना चाहते हैं?"
+        );
+        if (proceed && onOpenWallet) {
+          onOpenWallet();
+        }
+        return;
+      }
+
+      // Deduct credits
+      if (onDeductCredits) {
+        onDeductCredits(50);
+      }
+    }
+
+    localStorage.setItem("astroguru_matching_count", String(savedCount + 1));
+
     const res = calculateGunMilan(
       { name: boyName.trim() || "Groom (वर)", dob: boyDob, tob: boyTob || "12:00", pob: boyPob },
       { name: girlName.trim() || "Bride (वधू)", dob: girlDob, tob: girlTob || "12:00", pob: girlPob }
@@ -128,15 +207,42 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
+        {/* Viral Partner Invite Welcome Banner */}
+        {invitedBy && (
+          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-pink-950/60 via-purple-950/50 to-slate-900 border border-pink-500/40 shadow-xl flex items-center justify-between gap-4 animate-in slide-in-from-top duration-300">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-2xl shadow-md shrink-0">
+                💌
+              </div>
+              <div>
+                <span className="text-[11px] font-bold text-pink-300 uppercase tracking-wider">
+                  Secret Vibe Check Invite Active
+                </span>
+                <h3 className="font-serif font-bold text-sm sm:text-base text-white">
+                  ✨ {invitedBy} invited you to check your couple compatibility!
+                </h3>
+                <p className="text-xs text-slate-300">
+                  Their birth details are pre-filled below. Enter your birth details and pick your avatar to reveal your 36-Guna story card!
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* INPUT FORMS: Boy and Girl */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           {/* Groom's Details */}
           <div className="bg-slate-900/90 p-5 rounded-2xl border border-blue-500/30 shadow-xl relative">
             <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-800">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold text-sm">
-                  ♂
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setPickingAvatarFor("boy")}
+                  className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold text-base hover:scale-105 transition-transform cursor-pointer"
+                  title="Change Avatar"
+                >
+                  {getAvatarById(boyAvatarId).emoji}
+                </button>
                 <h2 className="font-serif font-bold text-sm sm:text-base text-slate-100">
                   Groom&rsquo;s Details (वर का विवरण)
                 </h2>
@@ -212,9 +318,14 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
           <div className="bg-slate-900/90 p-5 rounded-2xl border border-pink-500/30 shadow-xl relative">
             <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-800">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-400 border border-pink-500/30 flex items-center justify-center font-bold text-sm">
-                  ♀
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setPickingAvatarFor("girl")}
+                  className="w-8 h-8 rounded-lg bg-pink-500/20 text-pink-400 border border-pink-500/30 flex items-center justify-center font-bold text-base hover:scale-105 transition-transform cursor-pointer"
+                  title="Change Avatar"
+                >
+                  {getAvatarById(girlAvatarId).emoji}
+                </button>
                 <h2 className="font-serif font-bold text-sm sm:text-base text-slate-100">
                   Bride&rsquo;s Details (वधू का विवरण)
                 </h2>
@@ -284,10 +395,20 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
                 </div>
               </div>
             </div>
+
+            {/* VIRAL HOOK: Don't know partner's birth time? Send WhatsApp Invite */}
+            <button
+              type="button"
+              onClick={() => setIsInviteModalOpen(true)}
+              className="mt-3.5 w-full py-2.5 px-3 rounded-xl bg-pink-500/10 border border-pink-500/30 hover:bg-pink-500/20 text-pink-300 font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+            >
+              <Heart size={13} className="text-pink-400 fill-pink-400/30" />
+              <span>Don&rsquo;t know birth time? Send WhatsApp Secret Invite 💌</span>
+            </button>
           </div>
         </div>
 
-        {/* Action Button */}
+        {/* Action Button & Quota Info */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
           <div className="text-xs text-slate-400 flex items-center gap-1.5">
             <Sparkles size={14} className="text-amber-400 shrink-0" />
@@ -307,6 +428,35 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
         {/* RESULTS SECTION */}
         {result && (
           <div className="space-y-6 pt-4 animate-in fade-in duration-300">
+            {/* VIRAL BANNER: 9:16 Insta Story Card Generator */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-pink-950/70 via-purple-950/50 to-[#0d152a] border border-pink-500/40 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-2xl shadow-lg shadow-pink-500/30 shrink-0">
+                  💖
+                </div>
+                <div>
+                  <span className="text-[11px] font-bold text-pink-300 uppercase tracking-wider">
+                    Instant Social Story Card
+                  </span>
+                  <h3 className="font-serif font-bold text-base text-white">
+                    9:16 Couple Vibe Check Card (Insta / WhatsApp)
+                  </h3>
+                  <p className="text-xs text-slate-300">
+                    Dual avatars, banter rating, wealth multiplier & silent treatment roast ready for story!
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsCoupleCardOpen(true)}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+              >
+                <Sparkles size={14} />
+                <span>Open Story Card ✨</span>
+              </button>
+            </div>
+
             {/* Score Overview Card */}
             <div className="bg-slate-900/90 rounded-2xl border border-amber-500/30 p-5 sm:p-7 shadow-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
@@ -368,6 +518,35 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
               </p>
             </div>
 
+            {/* HIGH CONVERTING DOSHA RELIEF CARD (Hope + Relief Paywall Trigger) */}
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-950/40 via-red-950/30 to-slate-900 border border-amber-500/40 shadow-xl space-y-3">
+              <div className="flex items-center gap-2.5 text-amber-300 font-bold text-sm">
+                <ShieldAlert size={18} className="text-amber-400" />
+                <span>महर्षि पराशर शास्त्रीय परिहार (Classical Dosha Cancellation Rules)</span>
+              </div>
+              <p className="text-xs text-slate-200 leading-relaxed">
+                यदि आपकी कुंडली में नाड़ी या भकूट अथवा मांगलिक दोष आया है, तो महर्षि पराशर के बृहत्पाराशर होरा शास्त्र के 9 शास्त्रीय अपवादों (Bhanga Rules) के अनुसार कई बार दोष स्वतः निष्प्रभावी हो जाता है।
+              </p>
+              <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: "consult", category: "marriage" })}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer transition-all active:scale-95"
+                >
+                  <MessageCircle size={14} />
+                  <span>आचार्य पराशर्य से लाइव परिहार पूछें (Consult Live)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCoupleCardOpen(true)}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 flex items-center justify-center gap-2 cursor-pointer transition-all"
+                >
+                  <Sparkles size={14} className="text-pink-400" />
+                  <span>Duo Story Card देखें</span>
+                </button>
+              </div>
+            </div>
+
             {/* Mobile View: Ashta Koota Cards */}
             <div className="md:hidden space-y-2.5">
               <h3 className="font-serif text-base font-bold text-amber-200 flex items-center justify-between px-1">
@@ -399,10 +578,10 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
                         <span
                           className={`font-bold px-2 py-0.5 rounded-md text-xs border ${
                             k.obtainedPoints === k.maxPoints
-                              ? "bg-emerald-950 text-emerald-300 border-emerald-500/40"
-                              : k.obtainedPoints > 0
-                              ? "bg-amber-950 text-amber-300 border-amber-500/40"
-                              : "bg-rose-950 text-rose-300 border-rose-500/40"
+                              ? "bg-emerald-950/80 text-emerald-400 border-emerald-500/40"
+                              : k.obtainedPoints === 0
+                              ? "bg-red-950/80 text-red-400 border-red-500/40"
+                              : "bg-amber-950/80 text-amber-300 border-amber-500/40"
                           }`}
                         >
                           {k.obtainedPoints} / {k.maxPoints}
@@ -411,20 +590,10 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
                       </div>
                     </div>
 
-                    {/* Progress Bar */}
-                    <div className="w-full bg-slate-800 h-1.5 rounded-full mt-2.5 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          percent === 100 ? "bg-emerald-400" : percent > 0 ? "bg-amber-400" : "bg-rose-500"
-                        }`}
-                        style={{ width: `${percent}%` }}
-                      />
-                    </div>
-
                     {isExpanded && (
-                      <div className="mt-2.5 pt-2.5 border-t border-slate-800 text-[11px] text-slate-300 space-y-1">
-                        <div><strong className="text-slate-200">जीवन क्षेत्र (Area):</strong> {k.meaning}</div>
-                        <div><strong className="text-slate-200">शास्त्र फल:</strong> {k.obtainedPoints === k.maxPoints ? "पूर्ण अनुकूलता (उत्तम फल)" : k.obtainedPoints > 0 ? "मध्यम प्रभाव" : "प्रतिकूल (शास्त्रीय उपाय अनुशंसित)"}</div>
+                      <div className="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-300 leading-relaxed space-y-1">
+                        <div><strong className="text-amber-400">महत्व:</strong> {k.meaning}</div>
+                        <div><strong className="text-slate-400">सामंजस्य दर:</strong> {percent}%</div>
                       </div>
                     )}
                   </div>
@@ -432,87 +601,88 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
               })}
             </div>
 
-            {/* Desktop View: Ashta Koota Table */}
-            <div className="hidden md:block bg-slate-900/90 rounded-2xl border border-slate-800 p-6 shadow-sm">
-              <h3 className="font-serif text-base font-bold text-amber-200 mb-4 flex items-center justify-between">
-                <span>अष्टकूट 36 गुण शास्त्रीय सारिणी</span>
-                <span className="text-xs font-normal text-slate-400">Classical Parashari System</span>
-              </h3>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left">
-                  <thead>
-                    <tr className="border-b border-slate-800 text-slate-400">
-                      <th className="py-2.5 px-3">कूट (Koota)</th>
-                      <th className="py-2.5 px-3">जीवन क्षेत्र (Significance)</th>
-                      <th className="py-2.5 px-3 text-center">अधिकतम</th>
-                      <th className="py-2.5 px-3 text-center">प्राप्तांक</th>
-                      <th className="py-2.5 px-3">शास्त्रीय फलादेश</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/80">
-                    {result.kootas.map((k, idx) => (
-                      <tr key={idx} className="hover:bg-slate-800/40 transition-colors">
-                        <td className="py-3 px-3 font-bold text-slate-100">
-                          {idx + 1}. {k.name}
-                        </td>
-                        <td className="py-3 px-3 text-slate-300 max-w-xs">{k.meaning}</td>
-                        <td className="py-3 px-3 text-center font-semibold text-slate-400">{k.maxPoints}</td>
-                        <td className="py-3 px-3 text-center">
-                          <span
-                            className={`font-bold px-2 py-0.5 rounded-md border ${
-                              k.obtainedPoints === k.maxPoints
-                                ? "bg-emerald-950 text-emerald-300 border-emerald-500/40"
-                                : k.obtainedPoints > 0
-                                ? "bg-amber-950 text-amber-300 border-amber-500/40"
-                                : "bg-rose-950 text-rose-300 border-rose-500/40"
-                            }`}
-                          >
-                            {k.obtainedPoints}
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 text-slate-300">{k.description}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr className="border-t-2 border-slate-700 font-bold">
-                      <td colSpan={2} className="py-3 px-3 text-slate-100">
-                        कुल अष्टकूट योग (Total Score)
-                      </td>
-                      <td className="py-3 px-3 text-center text-slate-400">36</td>
-                      <td className="py-3 px-3 text-center text-base text-amber-300">
-                        {result.totalScore}
-                      </td>
-                      <td className="py-3 px-3 text-xs text-amber-400 font-semibold">
-                        {result.recommendation}
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
+            {/* Desktop View: Full Ashta Koota Matrix Table */}
+            <div className="hidden md:block bg-slate-900/90 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+              <div className="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <h3 className="font-serif font-bold text-base text-amber-200">
+                  अष्टकूट 36 गुण शास्त्रीय तालिका (Ashta Koota Matrix)
+                </h3>
+                <span className="text-xs text-slate-400">
+                  36 में से प्राप्त अंक: <strong className="text-amber-300 font-mono text-sm">{result.totalScore}</strong>
+                </span>
               </div>
+
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-800">
+                  <tr>
+                    <th className="py-3 px-4">क्रम (No.)</th>
+                    <th className="py-3 px-4">कूट (Koota)</th>
+                    <th className="py-3 px-4">क्षेत्र (Dimension)</th>
+                    <th className="py-3 px-4">परिणाम (Description)</th>
+                    <th className="py-3 px-4 text-center">अधिकतम (Max)</th>
+                    <th className="py-3 px-4 text-center">प्राप्त (Obtained)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800 text-slate-200">
+                  {result.kootas.map((k, i) => (
+                    <tr key={i} className="hover:bg-slate-800/40 transition-colors">
+                      <td className="py-3 px-4 text-slate-400 font-mono">{i + 1}</td>
+                      <td className="py-3 px-4 font-bold text-slate-100">{k.name}</td>
+                      <td className="py-3 px-4 text-slate-300">{k.meaning}</td>
+                      <td className="py-3 px-4 text-slate-300">{k.description}</td>
+                      <td className="py-3 px-4 text-center font-mono text-slate-400">{k.maxPoints}</td>
+                      <td className="py-3 px-4 text-center font-bold font-mono">
+                        <span
+                          className={`px-2 py-0.5 rounded-md ${
+                            k.obtainedPoints === k.maxPoints
+                              ? "bg-emerald-950/80 text-emerald-300 border border-emerald-500/30"
+                              : k.obtainedPoints === 0
+                              ? "bg-red-950/80 text-red-300 border border-red-500/30"
+                              : "bg-amber-950/80 text-amber-300 border border-amber-500/30"
+                          }`}
+                        >
+                          {k.obtainedPoints}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
             {/* Manglik Dosha Analysis Card */}
-            <div className="bg-slate-900/90 rounded-2xl border border-amber-500/30 p-5 sm:p-6 shadow-sm">
+            <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-5 sm:p-6 shadow-xl">
               <div className="flex items-center gap-2 mb-3">
-                <ShieldCheck size={20} className="text-amber-400" />
-                <h3 className="font-serif text-base font-bold text-amber-200">
-                  मांगलिक दोष विश्लेषण (Manglik Dosha Audit)
+                <Flame size={18} className="text-orange-400" />
+                <h3 className="font-serif font-bold text-base text-amber-200">
+                  मांगलिक दोष विश्लेषण (Kuja Dosha Evaluation)
                 </h3>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4 text-xs">
-                <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-                  <span className="text-slate-400 block mb-1">{result.boyDetails.name}:</span>
-                  <span className={`font-bold text-sm ${result.manglikAnalysis.boyManglik ? "text-rose-400" : "text-emerald-400"}`}>
-                    {result.manglikAnalysis.boyManglik ? "⚠ मांगलिक दोष उपस्थित" : "✓ मांगलिक दोष मुक्त (Clean)"}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs">
+                <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                  <span className="text-slate-300">वर (Groom) मांगलिक स्थिति:</span>
+                  <span
+                    className={`font-bold px-2 py-0.5 rounded-md ${
+                      result.manglikAnalysis.boyManglik
+                        ? "bg-red-950/80 text-red-300 border border-red-500/30"
+                        : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/30"
+                    }`}
+                  >
+                    {result.manglikAnalysis.boyManglik ? "मांगलिक (Manglik)" : "अमांगलिक (Non-Manglik)"}
                   </span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-                  <span className="text-slate-400 block mb-1">{result.girlDetails.name}:</span>
-                  <span className={`font-bold text-sm ${result.manglikAnalysis.girlManglik ? "text-rose-400" : "text-emerald-400"}`}>
-                    {result.manglikAnalysis.girlManglik ? "⚠ मांगलिक दोष उपस्थित" : "✓ मांगलिक दोष मुक्त (Clean)"}
+
+                <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+                  <span className="text-slate-300">वधू (Bride) मांगलिक स्थिति:</span>
+                  <span
+                    className={`font-bold px-2 py-0.5 rounded-md ${
+                      result.manglikAnalysis.girlManglik
+                        ? "bg-red-950/80 text-red-300 border border-red-500/30"
+                        : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/30"
+                    }`}
+                  >
+                    {result.manglikAnalysis.girlManglik ? "मांगलिक (Manglik)" : "अमांगलिक (Non-Manglik)"}
                   </span>
                 </div>
               </div>
@@ -557,6 +727,42 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({ onNaviga
           </div>
         )}
       </div>
+
+      {/* MODALS */}
+
+      {/* 1. Partner Invite Modal */}
+      <PartnerInviteModal
+        isOpen={isInviteModalOpen}
+        onClose={() => setIsInviteModalOpen(false)}
+        inviterName={boyName || girlName || "Your Partner"}
+        inviterDob={boyDob || girlDob || "1998-05-15"}
+        inviterTob={boyTob || girlTob || "12:00"}
+        inviterPob={boyPob || girlPob || "New Delhi, India"}
+        inviterGender={boyDob ? "male" : "female"}
+      />
+
+      {/* 2. 9:16 Couple Vibe Modal */}
+      {result && (
+        <CoupleVibeModal
+          isOpen={isCoupleCardOpen}
+          onClose={() => setIsCoupleCardOpen(false)}
+          result={result}
+          initialBoyAvatarId={boyAvatarId}
+          initialGirlAvatarId={girlAvatarId}
+        />
+      )}
+
+      {/* 3. Avatar Picker Modal */}
+      <AvatarSelectorModal
+        isOpen={pickingAvatarFor !== null}
+        onClose={() => setPickingAvatarFor(null)}
+        selectedAvatarId={pickingAvatarFor === "boy" ? boyAvatarId : girlAvatarId}
+        onSelectAvatar={(av: CosmicAvatar) => {
+          if (pickingAvatarFor === "boy") setBoyAvatarId(av.id);
+          else setGirlAvatarId(av.id);
+        }}
+        title={`Choose ${pickingAvatarFor === "boy" ? "Groom" : "Bride"}'s Avatar`}
+      />
     </div>
   );
 };

@@ -12,6 +12,8 @@ export interface RechargePack {
 }
 
 export const RECHARGE_PACKS: RechargePack[] = [
+  { id: "pack_vivah_49", amount: 49, bonus: 50, label: "💍 Vivah Milan Pass (7-Day Special)", popular: true, tag: "🔥 MARRIAGE SPECIAL" },
+  { id: "pack_kundli_49", amount: 49, bonus: 50, label: "📜 25-Page Maha-Kundli & PDF Pass", popular: false, tag: "⭐ HIGH VALUE" },
   { id: "pack_50", amount: 50, bonus: 25, label: "Shubh Aarambh (Starter)", popular: false, tag: "+50% EXTRA" },
   { id: "pack_100", amount: 100, bonus: 50, label: "Graha Shanti (Value)", popular: true, tag: "🔥 MOST POPULAR" },
   { id: "pack_200", amount: 200, bonus: 120, label: "Rajayoga (Super)", popular: false, tag: "+60% BONUS" },

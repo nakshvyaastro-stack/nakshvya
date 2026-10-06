@@ -564,7 +564,23 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
         {/* 3. KUNDLI MATCHING (GUN MILAN 36 GUNAS) */}
         {currentRoute.page === "kundli-matching" && (
-          <KundliMatchingPage onNavigate={handleNavigate} userProfile={userProfile} />
+          <KundliMatchingPage
+            onNavigate={handleNavigate}
+            userProfile={userProfile}
+            freeCredits={freeCredits}
+            paidCredits={paidCredits}
+            onDeductCredits={(amount) => {
+              if (freeCredits >= amount) {
+                setFreeCredits((prev) => Math.max(0, prev - amount));
+                return true;
+              } else if (paidCredits >= amount) {
+                setPaidCredits((prev) => Math.max(0, prev - amount));
+                return true;
+              }
+              return false;
+            }}
+            onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
+          />
         )}
 
         {/* 4. USER PROFILE & SAVED KUNDLIS */}
