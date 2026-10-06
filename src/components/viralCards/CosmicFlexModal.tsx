@@ -1,15 +1,15 @@
 import React, { useState } from "react";
-import { X, Sparkles, Download, Share2, MessageCircle, RefreshCw, Wand2, Camera } from "lucide-react";
+import { X, Sparkles, Download, Share2, RefreshCw, Wand2 } from "lucide-react";
 import type { KundliData } from "../../types";
 import { generateKundliCosmicFlex, type KundliCosmicFlexData } from "../../lib/viralCards/cardInsightsEngine";
 import {
   generateKundliFlexCanvas,
-  shareCardImageWithCaption,
-  shareToInstagramStory,
+  exportAndShareCard,
   canvasToBlob,
   downloadBlob,
 } from "../../lib/viralCards/canvasExporter";
 import { AvatarSelectorModal } from "./AvatarSelectorModal";
+import { UniversalShareModal } from "./UniversalShareModal";
 import type { CosmicAvatar } from "../../data/cosmicAvatars";
 
 interface CosmicFlexModalProps {
@@ -24,6 +24,10 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
   const [isExporting, setIsExporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  // Universal Share Destination Picker Modal
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [fallbackBlob, setFallbackBlob] = useState<Blob | null>(null);
+
   if (!isOpen) return null;
 
   const flexData: KundliCosmicFlexData = generateKundliCosmicFlex(kundli, selectedAvatarId);
@@ -37,44 +41,29 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
     `🚀 *Karmic Peak:* ${flexData.karmicPeakEra}\n\n` +
     `✨ Calculate your free Cosmic Flex here: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli`;
 
-  // 1. Google Pay / CRED Style: Shares actual image file + caption directly via native share
-  const handleShareCardImage = async () => {
+  // Universal 1-Tap Share: Mobile native sheet with Instagram, WhatsApp, Snap with actual image; or instant destination drawer
+  const handleUniversalShare = async () => {
     setIsExporting(true);
-    setStatusMessage("Generating high-res card image...");
-    try {
-      const canvas = await generateKundliFlexCanvas(flexData);
-      const result = await shareCardImageWithCaption(
-        canvas,
-        `${kundli.name.replace(/\s+/g, "_")}_Cosmic_Flex.png`,
-        `${flexData.userName}'s Cosmic Flex Card`,
-        getViralCaption(),
-        true
-      );
-      setStatusMessage(result.message);
-      setTimeout(() => setStatusMessage(null), 4500);
-    } catch (e) {
-      console.error(e);
-      setStatusMessage("Export failed. Please try again.");
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  // 2. Strava / Spotify Style: 9:16 vertical Instagram Story sharing
-  const handleShareInstaStory = async () => {
-    setIsExporting(true);
-    setStatusMessage("Preparing 9:16 Insta Story...");
+    setStatusMessage("Generating 9:16 high-res story card...");
     try {
       const canvas = await generateKundliFlexCanvas(flexData);
       const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
-      const result = await shareToInstagramStory(
+      const { sharedNative, blob } = await exportAndShareCard({
         canvas,
-        `${kundli.name.replace(/\s+/g, "_")}_Insta_Story.png`,
-        `${flexData.userName}'s Cosmic Flex Story`,
-        `${origin}/kundli`
-      );
-      setStatusMessage(result.message);
-      setTimeout(() => setStatusMessage(null), 4500);
+        filename: `${kundli.name.replace(/\s+/g, "_")}_Cosmic_Flex.png`,
+        title: `${flexData.userName}'s Cosmic Flex Card`,
+        captionText: getViralCaption(),
+        shareUrl: `${origin}/kundli`,
+        onFallback: (b) => {
+          setFallbackBlob(b);
+          setIsShareModalOpen(true);
+        },
+      });
+
+      if (sharedNative) {
+        setStatusMessage("Card image shared! 🚀");
+        setTimeout(() => setStatusMessage(null), 3500);
+      }
     } catch (e) {
       console.error(e);
       setStatusMessage("Export failed. Please try again.");
@@ -83,7 +72,7 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
     }
   };
 
-  // 3. Direct Download
+  // Direct PNG Download
   const handleDownload = async () => {
     setIsExporting(true);
     setStatusMessage("Downloading 1080x1920 HD Story...");
@@ -231,45 +220,31 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
           </div>
         )}
 
-        {/* Action Buttons Suite */}
-        <div className="mt-4 space-y-2.5">
-          {/* Main Action: Google Pay / CRED style Card Image Sharing */}
+        {/* Uncluttered Action Bar: ONE Universal Share Button + Download Button */}
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <button
             type="button"
-            onClick={handleShareCardImage}
+            onClick={handleUniversalShare}
             disabled={isExporting}
-            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50"
+            className="sm:col-span-2 w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 hover:from-amber-600 hover:to-purple-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25 cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50"
           >
             {isExporting ? (
               <RefreshCw size={17} className="animate-spin" />
             ) : (
-              <MessageCircle size={18} className="text-slate-950 fill-slate-950/20" />
+              <Share2 size={17} />
             )}
-            <span>📲 Share Card Image (WhatsApp & Chats)</span>
+            <span>📲 Share Card (Insta, WhatsApp, Snap)</span>
           </button>
 
-          {/* Secondary Row: Instagram Story & Direct Download */}
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={handleShareInstaStory}
-              disabled={isExporting}
-              className="py-3 px-3 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-90 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-purple-500/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
-            >
-              <Camera size={15} />
-              <span>📸 Insta Story</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownload}
-              disabled={isExporting}
-              className="py-3 px-3 rounded-xl bg-slate-800/90 border border-slate-700 hover:bg-slate-700/80 text-amber-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
-            >
-              <Download size={15} />
-              <span>💾 Download HD</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={isExporting}
+            className="w-full py-3.5 px-3 rounded-xl bg-slate-800/90 border border-slate-700 hover:bg-slate-700/80 text-amber-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+          >
+            <Download size={15} />
+            <span>💾 Save HD</span>
+          </button>
         </div>
       </div>
 
@@ -280,6 +255,17 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
         selectedAvatarId={selectedAvatarId}
         onSelectAvatar={(av: CosmicAvatar) => setSelectedAvatarId(av.id)}
         title="Choose Your Cosmic Avatar"
+      />
+
+      {/* Universal Destination Picker Modal (Opens on desktop / fallback with 1-tap options) */}
+      <UniversalShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        imageBlob={fallbackBlob}
+        filename={`${kundli.name.replace(/\s+/g, "_")}_Cosmic_Flex.png`}
+        title={`${flexData.userName}'s Cosmic Flex Card`}
+        captionText={getViralCaption()}
+        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli`}
       />
     </div>
   );

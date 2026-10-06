@@ -1,14 +1,14 @@
 import React, { useState } from "react";
-import { Sparkles, MessageCircle, Download, Sun, RefreshCw, Camera } from "lucide-react";
+import { Sparkles, Download, Share2, Sun, RefreshCw } from "lucide-react";
 import type { UserProfile } from "../../types";
 import {
   roundRect,
   wrapText,
-  shareCardImageWithCaption,
-  shareToInstagramStory,
+  exportAndShareCard,
   canvasToBlob,
   downloadBlob,
 } from "../../lib/viralCards/canvasExporter";
+import { UniversalShareModal } from "./UniversalShareModal";
 
 interface DailyCosmicCoffeeWidgetProps {
   userProfile?: UserProfile;
@@ -17,6 +17,10 @@ interface DailyCosmicCoffeeWidgetProps {
 export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = ({ userProfile }) => {
   const [isExporting, setIsExporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  // Universal Share Destination Picker Modal
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [fallbackBlob, setFallbackBlob] = useState<Blob | null>(null);
 
   const today = new Date();
   const dayName = today.toLocaleDateString("en-IN", { weekday: "long" });
@@ -212,44 +216,29 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
     `⏳ *Power Hour:* ${current.luckyHour}\n\n` +
     `✨ Get your daily cosmic card at: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}`;
 
-  // 1. Google Pay / CRED style Card Image Sharing
-  const handleShareCardImage = async () => {
+  // Universal 1-Tap Share: Native mobile share sheet or destination picker modal
+  const handleUniversalShare = async () => {
     setIsExporting(true);
     setStatusMessage("Generating high-res transit card...");
     try {
-      const canvas = buildDailyCanvas(false);
-      const result = await shareCardImageWithCaption(
-        canvas,
-        `AstroGuru_Daily_Cosmic_${dayName}.png`,
-        `Daily Cosmic Transit • ${dateStr}`,
-        getViralCaption(),
-        true
-      );
-      setStatusMessage(result.message);
-      setTimeout(() => setStatusMessage(null), 4500);
-    } catch (e) {
-      console.error(e);
-      setStatusMessage("Export failed. Please try again.");
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  // 2. Strava / Spotify style Instagram Story Sharing (9:16)
-  const handleShareInstaStory = async () => {
-    setIsExporting(true);
-    setStatusMessage("Rendering 9:16 Insta Story...");
-    try {
-      const canvas = buildDailyCanvas(true);
+      const canvas = buildDailyCanvas(true); // 9:16 vertical card for story
       const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
-      const result = await shareToInstagramStory(
+      const { sharedNative, blob } = await exportAndShareCard({
         canvas,
-        `AstroGuru_Daily_Cosmic_${dayName}_Story.png`,
-        `Daily Cosmic Transit Story`,
-        origin
-      );
-      setStatusMessage(result.message);
-      setTimeout(() => setStatusMessage(null), 4500);
+        filename: `AstroGuru_Daily_Cosmic_${dayName}_Story.png`,
+        title: `Daily Cosmic Transit • ${dateStr}`,
+        captionText: getViralCaption(),
+        shareUrl: origin,
+        onFallback: (b) => {
+          setFallbackBlob(b);
+          setIsShareModalOpen(true);
+        },
+      });
+
+      if (sharedNative) {
+        setStatusMessage("Transit Card shared! 🚀");
+        setTimeout(() => setStatusMessage(null), 3500);
+      }
     } catch (e) {
       console.error(e);
       setStatusMessage("Export failed. Please try again.");
@@ -258,7 +247,7 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
     }
   };
 
-  // 3. Direct Download
+  // Direct PNG Download
   const handleDownloadStatusCard = async () => {
     setIsExporting(true);
     setStatusMessage("Downloading HD transit card...");
@@ -334,39 +323,40 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
           <span>Power Hour: <strong className="text-amber-300">{current.luckyHour}</strong></span>
         </div>
 
-        {/* Action Buttons Suite */}
-        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+        {/* Action Buttons: Unified Share + Download */}
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             type="button"
-            onClick={handleShareCardImage}
+            onClick={handleUniversalShare}
             disabled={isExporting}
-            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#25D366]/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 hover:from-emerald-600 hover:to-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
-            {isExporting ? <RefreshCw size={14} className="animate-spin" /> : <MessageCircle size={14} />}
-            <span>Share Card (WhatsApp)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleShareInstaStory}
-            disabled={isExporting}
-            className="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-purple-500/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
-          >
-            <Camera size={13} />
-            <span>📸 Insta Story</span>
+            {isExporting ? <RefreshCw size={14} className="animate-spin" /> : <Share2 size={14} />}
+            <span>📲 Share Transit Card (Insta, WhatsApp, Snap)</span>
           </button>
 
           <button
             type="button"
             onClick={handleDownloadStatusCard}
             disabled={isExporting}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
             <Download size={13} />
             <span>Save HD</span>
           </button>
         </div>
       </div>
+
+      {/* Universal Destination Picker Modal */}
+      <UniversalShareModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        imageBlob={fallbackBlob}
+        filename={`AstroGuru_Daily_Cosmic_${dayName}_Story.png`}
+        title={`Daily Cosmic Transit • ${dateStr}`}
+        captionText={getViralCaption()}
+        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}`}
+      />
     </div>
   );
 };

@@ -531,10 +531,10 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
               <button
                 type="button"
                 onClick={() => setIsCoupleCardOpen(true)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-bold text-xs shadow-md shadow-pink-500/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-pink-500/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
               >
-                <Sparkles size={14} />
-                <span>Open Story Card ✨</span>
+                <Sparkles size={15} />
+                <span>Share 9:16 Story Card ✨</span>
               </button>
             </div>
 
@@ -554,7 +554,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                     <span className="text-xl text-slate-400 font-medium">/ 36 गुण</span>
                   </div>
 
-                  <div className="mt-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-2.5">
                     <span
                       className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold border ${
                         result.totalScore >= 28
@@ -567,6 +567,15 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                       <Sparkles size={12} />
                       {result.recommendation} (विवाह हेतु न्यूनतम 18 गुण आवश्यक)
                     </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsCoupleCardOpen(true)}
+                      className="px-3.5 py-1 rounded-full bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-500/40 hover:bg-pink-500/30 text-pink-300 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                    >
+                      <Sparkles size={12} className="text-pink-400" />
+                      <span>📲 Share Duo Card</span>
+                    </button>
                   </div>
                 </div>
 

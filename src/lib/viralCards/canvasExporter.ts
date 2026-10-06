@@ -466,63 +466,43 @@ export interface ShareCardResult {
   message: string;
 }
 
-export async function shareCardImageWithCaption(
-  canvas: HTMLCanvasElement,
-  filename: string,
-  title: string,
-  captionText: string,
-  openWhatsAppOnFallback = false
-): Promise<ShareCardResult> {
-  try {
-    const blob = await canvasToBlob(canvas);
-    const file = new File([blob], filename, { type: "image/png" });
+export async function exportAndShareCard(params: {
+  canvas: HTMLCanvasElement;
+  filename: string;
+  title: string;
+  captionText: string;
+  shareUrl?: string;
+  onFallback?: (blob: Blob) => void;
+}): Promise<{ sharedNative: boolean; blob: Blob }> {
+  const blob = await canvasToBlob(params.canvas);
+  const file = new File([blob], params.filename, { type: "image/png" });
 
-    // Level 2 Web Share API (Mobile Safari, Mobile Chrome on Android/iOS)
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          title,
-          text: captionText,
-          files: [file],
-        });
-        return {
-          status: "shared_native",
-          message: "Card image & caption sent successfully! 🚀",
-        };
-      } catch (shareErr: any) {
-        if (shareErr.name === "AbortError") {
-          return { status: "cancelled", message: "Share cancelled." };
-        }
-      }
-    }
-
-    // Desktop or Unsupported Web Share Fallback:
-    // 1. Auto-download PNG image
-    downloadBlob(blob, filename);
-
-    // 2. Copy viral text & link to clipboard
+  // 1. Mobile Native Share Sheet (Level 2 Web Share with image files)
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
-      if (navigator.clipboard) {
-        await navigator.clipboard.writeText(captionText);
+      await navigator.share({
+        title: params.title,
+        text: params.captionText,
+        files: [file],
+      });
+      return { sharedNative: true, blob };
+    } catch (err: any) {
+      if (err.name === "AbortError") {
+        return { sharedNative: false, blob };
       }
-    } catch {}
-
-    // 3. Open WhatsApp Web if requested
-    if (openWhatsAppOnFallback) {
-      window.open(`https://wa.me/?text=${encodeURIComponent(captionText)}`, "_blank");
     }
-
-    return {
-      status: "downloaded_clipboard_copied",
-      message: "📸 Card image downloaded & caption copied! Attach image in chat to share ✨",
-    };
-  } catch (err: any) {
-    console.error("shareCardImage error:", err);
-    return {
-      status: "error",
-      message: "Failed to share card. Please try downloading directly.",
-    };
   }
+
+  // 2. Fallback for Desktop & Unsupported Browsers:
+  // Auto-download high-res image to device
+  downloadBlob(blob, params.filename);
+
+  // Trigger fallback destination picker modal
+  if (params.onFallback) {
+    params.onFallback(blob);
+  }
+
+  return { sharedNative: false, blob };
 }
 
 export async function shareToInstagramStory(

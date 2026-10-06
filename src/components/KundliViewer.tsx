@@ -269,6 +269,36 @@ export default function KundliViewer({
         </div>
       ) : kundli ? (
         <>
+          {/* VIRAL BANNER: 9:16 Insta Story Cosmic Flex Card Generator */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/70 via-purple-950/50 to-[#0b1328] border border-amber-500/40 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/30 shrink-0">
+                👑
+              </div>
+              <div>
+                <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">
+                  9:16 Story Card • Instagram, WhatsApp & Snapchat Ready
+                </span>
+                <h3 className="font-serif font-bold text-base sm:text-lg text-white">
+                  Share Your 5-Pointer Cosmic Flex Story Card
+                </h3>
+                <p className="text-xs text-slate-300">
+                  Archetype, Dhana Yoga wealth score, Aura Rizz & Brutal Red Flag crafted into an aesthetic HD story card.
+                </p>
+              </div>
+            </div>
+
+            <button
+              id="btn-open-cosmic-flex-banner"
+              type="button"
+              onClick={() => setIsCosmicFlexOpen(true)}
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:from-amber-600 hover:to-rose-700 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+            >
+              <Sparkles size={16} className="fill-slate-950" />
+              <span>Share 9:16 Story Card ✨</span>
+            </button>
+          </div>
+
           {/* Primary Planetary Signs Matrix with "Why this conclusion?" button on each! */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* Lagna Box */}
