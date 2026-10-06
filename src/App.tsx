@@ -41,6 +41,7 @@ import CounsellorModal from "./components/CounsellorModal";
 import AiChatClient from "./components/AiChatClient";
 import VoiceCallClient from "./components/VoiceCallClient";
 import KundliViewer from "./components/KundliViewer";
+import { KundliAuthGatekeeper } from "./components/KundliAuthGatekeeper";
 import HoroscopePanchang from "./components/HoroscopePanchang";
 import TarotReader from "./components/TarotReader";
 import WalletModal from "./components/WalletModal";
@@ -86,17 +87,29 @@ interface AppProps {
   isClerkConfigured?: boolean;
 }
 
-function ClerkDataSyncer({ onUserLoaded }: { onUserLoaded: (userId: string, fullName: string) => void }) {
+function ClerkDataSyncer({
+  onUserLoaded,
+  onAuthStateChange,
+}: {
+  onUserLoaded: (userId: string, fullName: string) => void;
+  onAuthStateChange?: (isSignedIn: boolean) => void;
+}) {
   const { isLoaded, isSignedIn, user } = useUser();
   useEffect(() => {
-    if (isLoaded && isSignedIn && user) {
-      onUserLoaded(user.id, user.fullName || "");
+    if (isLoaded) {
+      onAuthStateChange?.(Boolean(isSignedIn));
+      if (isSignedIn && user) {
+        onUserLoaded(user.id, user.fullName || "");
+      }
     }
-  }, [isLoaded, isSignedIn, user, onUserLoaded]);
+  }, [isLoaded, isSignedIn, user, onUserLoaded, onAuthStateChange]);
   return null;
 }
 
 export default function App({ isClerkConfigured = false }: AppProps) {
+  // Clerk Auth state tracking
+  const [clerkIsSignedIn, setClerkIsSignedIn] = useState(false);
+
   // Routing State
   const [currentRoute, setCurrentRoute] = useState<PageRoute>(() => getCurrentRoute());
 
@@ -185,8 +198,39 @@ export default function App({ isClerkConfigured = false }: AppProps) {
     return merged;
   }, [localProfile, sessionProfile]);
 
+  const isUserAuthenticated = isClerkConfigured
+    ? (clerkIsSignedIn || Boolean(clerkUserId))
+    : true;
+
+  const requireAuth = (callback: () => void) => {
+    if (isClerkConfigured && !isUserAuthenticated) {
+      triggerAuthSignIn();
+      return;
+    }
+    callback();
+  };
+
+  const PROTECTED_PAGES: PageRoute["page"][] = ["kundli", "kundli-matching", "profile", "wallet"];
+
   const handleNavigate = (route: PageRoute) => {
-    const chartPages = ["kundli", "archetype", "life-timeline", "remedies"];
+    if (PROTECTED_PAGES.includes(route.page)) {
+      requireAuth(() => {
+        const chartPages = ["kundli", "archetype", "life-timeline", "remedies"];
+        if (chartPages.includes(route.page) && !isProfileFullySet(userProfile)) {
+          const isDismissed =
+            typeof window !== "undefined" &&
+            sessionStorage.getItem("astroguru_onboarding_dismissed") === "true";
+          if (!isDismissed) {
+            setIsOnboardingOpen(true);
+          }
+        }
+        setCurrentRoute(route);
+        navigateTo(route);
+      });
+      return;
+    }
+
+    const chartPages = ["archetype", "life-timeline", "remedies"];
     if (chartPages.includes(route.page) && !isProfileFullySet(userProfile)) {
       const isDismissed =
         typeof window !== "undefined" &&
@@ -197,15 +241,6 @@ export default function App({ isClerkConfigured = false }: AppProps) {
     }
     setCurrentRoute(route);
     navigateTo(route);
-  };
-
-  const requireAuth = (callback: () => void) => {
-    if (isClerkConfigured && !clerkUserId) {
-      const btn = document.getElementById("hidden-sign-in-btn");
-      if (btn) btn.click();
-      return;
-    }
-    callback();
   };
 
   // Clerk syncer callback — uses the hook to sync
@@ -478,7 +513,12 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[#070d1a] text-slate-100 relative overflow-x-hidden w-full max-w-full">
-      {isClerkConfigured && <ClerkDataSyncer onUserLoaded={handleClerkUserLoaded} />}
+      {isClerkConfigured && (
+        <ClerkDataSyncer
+          onUserLoaded={handleClerkUserLoaded}
+          onAuthStateChange={setClerkIsSignedIn}
+        />
+      )}
       <StarCanvas />
       <PWAInstallPrompt />
 
@@ -496,20 +536,14 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       {/* Top Header Navbar */}
       <Navbar
         currentRoute={currentRoute}
-        onNavigate={(route) => {
-          if (route.page === "profile") {
-            requireAuth(() => handleNavigate(route));
-          } else {
-            handleNavigate(route);
-          }
-        }}
+        onNavigate={handleNavigate}
         freeCredits={freeCredits}
         paidCredits={paidCredits}
         userProfile={userProfile}
         onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
         onOpenProfile={() => requireAuth(() => handleNavigate({ page: "profile" }))}
         onOpenOrchestrator={() => setIsOrchestratorOpen(true)}
-        onOpenOnboarding={() => setIsOnboardingOpen(true)}
+        onOpenOnboarding={() => requireAuth(() => setIsOnboardingOpen(true))}
         aiCredits={creditProfile.creditsRemaining}
         isClerkConfigured={isClerkConfigured}
       />
@@ -564,23 +598,54 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
         {/* 3. KUNDLI MATCHING (GUN MILAN 36 GUNAS) */}
         {currentRoute.page === "kundli-matching" && (
-          <KundliMatchingPage
-            onNavigate={handleNavigate}
-            userProfile={userProfile}
-            freeCredits={freeCredits}
-            paidCredits={paidCredits}
-            onDeductCredits={(amount) => {
-              if (freeCredits >= amount) {
-                setFreeCredits((prev) => Math.max(0, prev - amount));
-                return true;
-              } else if (paidCredits >= amount) {
-                setPaidCredits((prev) => Math.max(0, prev - amount));
-                return true;
-              }
-              return false;
-            }}
-            onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
-          />
+          isClerkConfigured ? (
+            <>
+              <Show when="signed-in">
+                <KundliMatchingPage
+                  onNavigate={handleNavigate}
+                  userProfile={userProfile}
+                  freeCredits={freeCredits}
+                  paidCredits={paidCredits}
+                  onDeductCredits={(amount) => {
+                    if (freeCredits >= amount) {
+                      setFreeCredits((prev) => Math.max(0, prev - amount));
+                      return true;
+                    } else if (paidCredits >= amount) {
+                      setPaidCredits((prev) => Math.max(0, prev - amount));
+                      return true;
+                    }
+                    return false;
+                  }}
+                  onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
+                />
+              </Show>
+              <Show when="signed-out">
+                <KundliAuthGatekeeper
+                  type="matching"
+                  onNavigate={handleNavigate}
+                  onSignIn={triggerAuthSignIn}
+                />
+              </Show>
+            </>
+          ) : (
+            <KundliMatchingPage
+              onNavigate={handleNavigate}
+              userProfile={userProfile}
+              freeCredits={freeCredits}
+              paidCredits={paidCredits}
+              onDeductCredits={(amount) => {
+                if (freeCredits >= amount) {
+                  setFreeCredits((prev) => Math.max(0, prev - amount));
+                  return true;
+                } else if (paidCredits >= amount) {
+                  setPaidCredits((prev) => Math.max(0, prev - amount));
+                  return true;
+                }
+                return false;
+              }}
+              onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
+            />
+          )
         )}
 
         {/* 4. USER PROFILE & SAVED KUNDLIS */}
@@ -708,12 +773,32 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
         {/* 7. JANAM KUNDLI VIEWER (/kundli) */}
         {currentRoute.page === "kundli" && (
-          <KundliViewer
-            userProfile={userProfile}
-            onEditProfile={() => setIsOnboardingOpen(true)}
-            onConsultChart={() => handleNavigate({ page: "consult" })}
-            onLoadGoldenFixture={handleLoadGoldenFixture}
-          />
+          isClerkConfigured ? (
+            <>
+              <Show when="signed-in">
+                <KundliViewer
+                  userProfile={userProfile}
+                  onEditProfile={() => setIsOnboardingOpen(true)}
+                  onConsultChart={() => handleNavigate({ page: "consult" })}
+                  onLoadGoldenFixture={handleLoadGoldenFixture}
+                />
+              </Show>
+              <Show when="signed-out">
+                <KundliAuthGatekeeper
+                  type="kundli"
+                  onNavigate={handleNavigate}
+                  onSignIn={triggerAuthSignIn}
+                />
+              </Show>
+            </>
+          ) : (
+            <KundliViewer
+              userProfile={userProfile}
+              onEditProfile={() => setIsOnboardingOpen(true)}
+              onConsultChart={() => handleNavigate({ page: "consult" })}
+              onLoadGoldenFixture={handleLoadGoldenFixture}
+            />
+          )
         )}
 
         {/* 8. HOROSCOPE & PANCHANG (/horoscope) */}
@@ -780,13 +865,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       {/* Mobile Bottom Navigation */}
       <BottomNav 
         currentRoute={currentRoute} 
-        onNavigate={(route) => {
-          if (route.page === "profile") {
-            requireAuth(() => handleNavigate(route));
-          } else {
-            handleNavigate(route);
-          }
-        }} 
+        onNavigate={handleNavigate} 
         isClerkConfigured={isClerkConfigured} 
       />
 
