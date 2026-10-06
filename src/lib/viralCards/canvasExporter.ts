@@ -5,7 +5,7 @@ import type { KundliCosmicFlexData, CoupleVibeCheckData } from "./cardInsightsEn
  * Zero third-party dependencies, works offline and instantly in any browser.
  */
 
-function roundRect(
+export function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -26,7 +26,7 @@ function roundRect(
   ctx.closePath();
 }
 
-function wrapText(
+export function wrapText(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
@@ -271,7 +271,13 @@ export async function generateCoupleVibeCanvas(data: CoupleVibeCheckData): Promi
   ctx.textAlign = "center";
   ctx.fillStyle = "#f472b6";
   ctx.font = "bold 26px sans-serif";
-  ctx.fillText("✦ ASTROGURU • 36-GUNA COUPLE VIBE CHECK ✦", width / 2, 120);
+  const headerBadge =
+    data.mode === "crush"
+      ? "✦ ASTROGURU • CRUSH VIBE RADAR ✦"
+      : data.mode === "bff"
+      ? "✦ ASTROGURU • BFF SOULMATE METER ✦"
+      : "✦ ASTROGURU • 36-GUNA COUPLE VIBE CHECK ✦";
+  ctx.fillText(headerBadge, width / 2, 120);
 
   // 5. Duo Avatars (Boy & Girl Facing each other with a heart in middle)
   const avatarY = 240;
@@ -345,37 +351,42 @@ export async function generateCoupleVibeCanvas(data: CoupleVibeCheckData): Promi
 
   const coupleCards = [
     {
-      title: `🔥 PASSION & BANTER: ${data.chemistryScore}%`,
-      highlight: "Electric Chemistry",
+      title: `${data.chemistryTitle.toUpperCase()}: ${data.chemistryScore}%`,
+      highlight: data.mode === "bff" ? "Unmatched Banter" : "Electric Chemistry",
       body: data.chemistryInsight,
       borderColor: "rgba(236, 72, 153, 0.4)",
       bgGrad: ["rgba(131, 24, 67, 0.5)", "rgba(15, 23, 42, 0.7)"],
     },
     {
-      title: "💸 JOINT WEALTH MULTIPLIER",
-      highlight: "Power Couple Karma",
+      title: data.wealthMultiplierTitle.toUpperCase(),
+      highlight: data.mode === "bff" ? "Chaos Synergy" : "Power Couple Karma",
       body: data.wealthMultiplier,
       borderColor: "rgba(16, 185, 129, 0.4)",
       bgGrad: ["rgba(6, 78, 59, 0.5)", "rgba(15, 23, 42, 0.7)"],
     },
     {
-      title: "🚩 WHO BREAKS THE SILENT TREATMENT?",
-      highlight: "Ego vs Love Dynamic",
+      title: data.silentTreatmentTitle.toUpperCase(),
+      highlight: data.mode === "bff" ? "BFF Dynamic" : "Ego vs Love Dynamic",
       body: data.silentTreatmentRoast,
       borderColor: "rgba(245, 158, 11, 0.4)",
       bgGrad: ["rgba(120, 53, 15, 0.5)", "rgba(15, 23, 42, 0.7)"],
     },
     {
-      title: "🧘 KARMIC GREEN FLAG",
-      highlight: "Dev Gana Alignment",
+      title: data.karmicGreenFlagTitle.toUpperCase(),
+      highlight: "Cosmic Bond",
       body: data.karmicGreenFlag,
       borderColor: "rgba(56, 189, 248, 0.4)",
       bgGrad: ["rgba(12, 74, 110, 0.5)", "rgba(15, 23, 42, 0.7)"],
     },
     {
-      title: `💍 WEDDING PROBABILITY: ${data.weddingProbability}%`,
+      title: `${data.weddingProbabilityTitle.toUpperCase()}: ${data.weddingProbability}%`,
       highlight: "Stars Locked In",
-      body: "Classical Shastra calculations confirm rare high-harmony marital resonance.",
+      body:
+        data.mode === "bff"
+          ? "Unshakable lifelong friendship guaranteed by Graha Maitri alignments."
+          : data.mode === "crush"
+          ? "Cosmic chemistry points strongly towards soulmate potential."
+          : "Classical Shastra calculations confirm rare high-harmony marital resonance.",
       borderColor: "rgba(168, 85, 247, 0.45)",
       bgGrad: ["rgba(88, 28, 135, 0.5)", "rgba(15, 23, 42, 0.7)"],
     },
@@ -415,7 +426,13 @@ export async function generateCoupleVibeCanvas(data: CoupleVibeCheckData): Promi
   ctx.textAlign = "center";
   ctx.fillStyle = "#f472b6";
   ctx.font = "bold 26px sans-serif";
-  ctx.fillText("✨ Check Your Couple Vibe Free at", width / 2, height - 120);
+  const watermarkPrefix =
+    data.mode === "bff"
+      ? "✨ Test Your Bestie Bond Free at"
+      : data.mode === "crush"
+      ? "✨ Check Your Crush Vibe Free at"
+      : "✨ Check Your Couple Vibe Free at";
+  ctx.fillText(watermarkPrefix, width / 2, height - 120);
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 32px sans-serif";

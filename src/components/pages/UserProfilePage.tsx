@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { PageRoute, UserProfile, SavedKundli, PastSessionLog } from "../../types";
 import { updateSEO } from "../../lib/seo";
+import { CosmicHolographicCard } from "../viralCards/CosmicHolographicCard";
 
 interface UserProfilePageProps {
   initialTab?: "details" | "charts" | "history" | "ledger";
@@ -225,6 +226,14 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
 
       {/* Main Tabs Container */}
       <div className="max-w-4xl mx-auto px-4 py-8">
+        {/* 3D Holographic VIP Identity Pass */}
+        <div className="mb-8">
+          <CosmicHolographicCard
+            userProfile={userProfile}
+            onFlexOnStory={() => onNavigate({ page: "kundli" })}
+          />
+        </div>
+
         {/* Navigation Tabs */}
         <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-6 overflow-x-auto no-scrollbar">
           <button

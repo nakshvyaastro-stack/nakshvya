@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Compass,
   Sparkles,
@@ -9,8 +9,12 @@ import {
   TrendingUp,
   User,
   ChevronRight,
+  Gift,
+  Heart,
 } from 'lucide-react';
 import type { PageRoute, UserProfile } from '../../types';
+import { DailyCosmicCoffeeWidget } from '../viralCards/DailyCosmicCoffeeWidget';
+import { GiftCreditsModal } from '../viralCards/GiftCreditsModal';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute) => void;
@@ -19,6 +23,19 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onOpenOnboarding }) => {
+  const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
+  const [giftSender, setGiftSender] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const giftFrom = params.get('giftFrom');
+      if (giftFrom) {
+        setGiftSender(giftFrom);
+      }
+    }
+  }, []);
+
   const userName = userProfile.displayName ? userProfile.displayName.split(' ')[0] : 'Seeker';
 
   // Dynamic daily alignment message based on day of week & birth date status
@@ -38,6 +55,34 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 py-8 text-slate-100">
+      {/* Recipient Gift Welcome Toast */}
+      {giftSender && (
+        <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-teal-950/60 to-slate-900 border border-emerald-500/50 shadow-xl flex items-center justify-between gap-4 animate-in slide-in-from-top">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-2xl shadow-md shrink-0">
+              🎁
+            </div>
+            <div>
+              <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">
+                Gift Credits Claimed!
+              </span>
+              <h3 className="font-serif font-bold text-sm sm:text-base text-white">
+                ✨ {giftSender} gifted you 100 Free Vedic Credits!
+              </h3>
+              <p className="text-xs text-slate-300">
+                Your complimentary credits are active in your account. Use them for your complete Janam Kundli, 36-Guna matching, or AI consultations.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setGiftSender(null)}
+            className="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Welcome Banner */}
       <div className="card-cosmic p-6 sm:p-8 mb-8 relative overflow-hidden bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-950 border-amber-500/30 shadow-xl">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
@@ -64,6 +109,40 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
             </button>
           </div>
         </div>
+      </div>
+
+      {/* VIRAL HABIT LOOP: Daily Cosmic Coffee WhatsApp Status Widget */}
+      <div className="mb-8">
+        <DailyCosmicCoffeeWidget userProfile={userProfile} />
+      </div>
+
+      {/* VIRAL ALTRUISTIC GIFT LOOP: Gift 100 Credits CTA Banner */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/50 via-slate-900 to-purple-950/40 border border-amber-500/30 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/25 shrink-0">
+            🎁
+          </div>
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-0.5">
+              <Sparkles size={11} />
+              <span>Free Credit Gift Loop</span>
+            </div>
+            <h3 className="font-serif font-bold text-sm sm:text-base text-white">
+              Gift 100 Free Vedic Credits to a Friend
+            </h3>
+            <p className="text-xs text-slate-300">
+              Send a free consultation via WhatsApp. When your friend claims it, you receive <strong>+50 Bonus Credits</strong> automatically!
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsGiftModalOpen(true)}
+          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
+        >
+          <Gift size={14} />
+          <span>Gift 100 Credits 🎁</span>
+        </button>
       </div>
 
       {/* Main Grid: Core Services */}
@@ -191,6 +270,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           </button>
         </div>
       </div>
+
+      {/* Gift Credits Modal */}
+      <GiftCreditsModal
+        isOpen={isGiftModalOpen}
+        onClose={() => setIsGiftModalOpen(false)}
+        userProfile={userProfile}
+      />
     </div>
   );
 };

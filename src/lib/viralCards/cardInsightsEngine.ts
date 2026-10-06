@@ -16,6 +16,7 @@ export interface KundliCosmicFlexData {
 }
 
 export interface CoupleVibeCheckData {
+  mode: "vivah" | "crush" | "bff";
   boyName: string;
   girlName: string;
   boyAvatar: CosmicAvatar;
@@ -25,10 +26,15 @@ export interface CoupleVibeCheckData {
   cosmicVerdict: string;
   verdictSubtitle: string;
   chemistryScore: number;
+  chemistryTitle: string;
   chemistryInsight: string;
+  wealthMultiplierTitle: string;
   wealthMultiplier: string;
+  silentTreatmentTitle: string;
   silentTreatmentRoast: string;
+  karmicGreenFlagTitle: string;
   karmicGreenFlag: string;
+  weddingProbabilityTitle: string;
   weddingProbability: number;
 }
 
@@ -173,7 +179,8 @@ export function generateKundliCosmicFlex(
 export function generateCoupleVibeCheck(
   result: GunMilanResult,
   boyAvatarId?: string,
-  girlAvatarId?: string
+  girlAvatarId?: string,
+  mode: "vivah" | "crush" | "bff" = "vivah"
 ): CoupleVibeCheckData {
   const boyAvatar = getAvatarById(boyAvatarId || "cosmic-maverick");
   const girlAvatar = getAvatarById(girlAvatarId || "star-empress");
@@ -182,44 +189,123 @@ export function generateCoupleVibeCheck(
   let cosmicVerdict = "Soulmate Energy (Top 2% Matches in Vedic Shastra)";
   let verdictSubtitle = "Made in the stars. Classical Parashari alignments confirm profound karmic resonance.";
   let chemistryScore = 96;
+  let chemistryTitle = "🔥 1. Passion & Chemistry";
   let chemistryInsight = "Electric Yoni Harmony: Non-stop playful banter, zero awkward silences, magnetic physical draw.";
+  let wealthMultiplierTitle = "💸 2. Joint Wealth Multiplier";
   let wealthMultiplier = "Power Couple Alert: Together, your joint wealth karma triples. Financial compounding is unlocked.";
+  let silentTreatmentTitle = "🚩 3. Who Breaks the Silent Treatment?";
   let silentTreatmentRoast = "Both possess strong royal pride: 15 minutes of dramatic silence before one sends an Instagram reel to break the ice.";
+  let karmicGreenFlagTitle = "🧘 4. Karmic Green Flag";
   let karmicGreenFlag = "Dev Gana & Graha Maitri: Zero betrayal energy. Pure mutual loyalty and shared long-term life vision.";
+  let weddingProbabilityTitle = "💍 5. Wedding Probability";
   let weddingProbability = 98.6;
 
-  if (score >= 28) {
-    cosmicVerdict = "Soulmate Energy (Top 2% Vedic Match)";
-    verdictSubtitle = "Rab Ne Bana Di Jodi. Astrological alignments show a rare once-in-a-lifetime karmic bond.";
-    chemistryScore = 98;
-    chemistryInsight = "Electric Yoni Koota: Flirty energy never dies down. You tease each other like high-school sweethearts.";
-    wealthMultiplier = "Dhana Multiplier: Together, money stays and multiplies 3x faster than individually.";
-    silentTreatmentRoast = "Ego clashes last exactly until one person gets hungry. Food & memes solve 100% of fights.";
-    karmicGreenFlag = "Highest Spiritual Harmony: You elevate each other's career, mental peace, and social standing.";
-    weddingProbability = 99.2;
-  } else if (score >= 20) {
-    cosmicVerdict = "Dynamic Power Couple (High Chemistry)";
-    verdictSubtitle = "Opposites Attract with High Passion. Strong foundation with healthy spicy debates.";
-    chemistryScore = 92;
-    chemistryInsight = "Magnetic Tension: Different vibes that complement each other like fire and night skies.";
-    wealthMultiplier = "Solid Prosperity: One partner creates grand visions, the other executes grounded financial systems.";
-    silentTreatmentRoast = "Whoever gets stubborn first has to buy dinner. The stubbornness is real but so is the devotion.";
-    karmicGreenFlag = "Emotional Anchoring: When the world outside gets overwhelming, this partnership is a safe haven.";
-    weddingProbability = 91.5;
+  if (mode === "crush") {
+    chemistryTitle = "🔥 1. Butterflies & Flirt Radar";
+    wealthMultiplierTitle = "✨ 2. Situationship vs Soulmate";
+    silentTreatmentTitle = "📱 3. Who Sends The First Text?";
+    karmicGreenFlagTitle = "🟢 4. Secret Cosmic Green Flag";
+    weddingProbabilityTitle = "💖 5. Dating-to-Soulmate Odds";
+
+    if (score >= 28) {
+      cosmicVerdict = "Instant Soulmate Attraction (Top 2% Match)";
+      verdictSubtitle = "Cosmic magnet at full pull. The universe definitely did not make you two cross paths by accident.";
+      chemistryScore = 99;
+      chemistryInsight = "Electric Butterflies: Zero awkward silences. 4-hour late-night calls will feel like 10 minutes.";
+      wealthMultiplier = "Soulmate Bound: Skip the situationship games; astrological placements favor serious mutual devotion.";
+      silentTreatmentRoast = "Both refresh each other's story within 60 seconds. One accidental emoji reaction will spark a whole saga.";
+      karmicGreenFlag = "Pure Authenticity: You can be your raw, weirdest self without the fear of being judged.";
+      weddingProbability = 98.4;
+    } else if (score >= 20) {
+      cosmicVerdict = "Dangerously Spicy Chemistry";
+      verdictSubtitle = "High magnetic tension. Flirty banter keeps both minds constantly guessing.";
+      chemistryScore = 93;
+      chemistryInsight = "Addictive Banter: Playful teasing and constant eye contact. Neither person wants to show vulnerability first.";
+      wealthMultiplier = "Magnetic Potential: High spark with exciting unpredictability. Clear intentions turn this into gold.";
+      silentTreatmentRoast = "Intense ego battle: Both typing... then deleting for 10 minutes straight. Stalking from burner accounts.";
+      karmicGreenFlag = "Protective Instinct: Secretly fiercely defensive of each other even before making things official.";
+      weddingProbability = 89.2;
+    } else {
+      cosmicVerdict = "High-Drama Magnetic Attraction";
+      verdictSubtitle = "Opposites collide with intense sparks. Emotional rollercoaster with high passion.";
+      chemistryScore = 87;
+      chemistryInsight = "Unpredictable Voltage: Can argue over Spotify playlists for an hour then laugh it off over late-night chai.";
+      wealthMultiplier = "Spicy Dynamic: Intense chemistry that demands patience and emotional maturity to stabilize.";
+      silentTreatmentRoast = "Left on delivered for 4 hours just for the plot. Neither wants to admit they checked the chat 20 times.";
+      karmicGreenFlag = "Mirror Growth: Forces both souls to mature and stop playing hard-to-get games.";
+      weddingProbability = 81.6;
+    }
+  } else if (mode === "bff") {
+    chemistryTitle = "⚡ 1. Chaos & Banter Quotient";
+    wealthMultiplierTitle = "🏎️ 2. Crime Partner Multiplier";
+    silentTreatmentTitle = "🍕 3. How Fights Get Resolved";
+    karmicGreenFlagTitle = "🛡️ 4. Ride-or-Die Loyalty";
+    weddingProbabilityTitle = "🏆 5. 3 AM Bail-Out Reliability";
+
+    if (score >= 28) {
+      cosmicVerdict = "Immortal Ride-or-Die Duo";
+      verdictSubtitle = "Cosmic twin souls. Together your chaotic energy can conquer the world or get banned from a cafe.";
+      chemistryScore = 99;
+      chemistryInsight = "Telepathic Connection: You look across the room, make eye contact, and instantly burst out laughing.";
+      wealthMultiplier = "Unstoppable Force: Start a business or plan a trip together; joint luck multiplies 4x.";
+      silentTreatmentRoast = "Send an absurd reel without context after 15 minutes of silence. Fight officially erased from history.";
+      karmicGreenFlag = "Ironclad Loyalty: Will defend you with pure rage even when you made questionable life choices.";
+      weddingProbability = 99.8; // friendship reliability
+    } else if (score >= 20) {
+      cosmicVerdict = "Dynamic Partners in Crime";
+      verdictSubtitle = "Chaotic synergy with unmatched comedy. One has bad ideas, the other brings the camera.";
+      chemistryScore = 94;
+      chemistryInsight = "High-Voltage Banter: Constant roasting with zero feelings hurt. 100% unfiltered realness.";
+      wealthMultiplier = "Complementary Chaos: One spends recklessly, the other calculates the splitwise tab down to the rupee.";
+      silentTreatmentRoast = "Order swiggy to their doorstep or threaten to leak 2018 middle school photos. Immediate truce.";
+      karmicGreenFlag = "Safe Haven: You can vent for 2 hours straight and they will listen without judging.";
+      weddingProbability = 92.4;
+    } else {
+      cosmicVerdict = "Spicy Frenemies With Deep Bond";
+      verdictSubtitle = "Frequent debates but undeniable loyalty when real trouble strikes.";
+      chemistryScore = 86;
+      chemistryInsight = "Opposite Personalities: Total clashing tastes in movies & music, yet an unbreakable weird bond.";
+      wealthMultiplier = "Balanced Reality Check: Call each other out on bad decisions with zero corporate sugarcoating.";
+      silentTreatmentRoast = "Dramatic silence until someone needs advice on their dating life. Truce instantly formed.";
+      karmicGreenFlag = "Crisis Reliability: Might not text back for 3 days, but will show up in 15 minutes if you are in trouble.";
+      weddingProbability = 85.0;
+    }
   } else {
-    cosmicVerdict = "High-Intensity Karmic Bond (Spicy & Growth-Oriented)";
-    verdictSubtitle = "Intense Passion with Growth Lessons. Shastric remedies smooth out the edge.";
-    chemistryScore = 88;
-    chemistryInsight = "Addictive Chemistry: You can't stand being apart, even when you argue about trivial stuff.";
-    wealthMultiplier = "Ambitious Duo: High financial potential once you establish clear communication boundaries.";
-    silentTreatmentRoast = "Drama levels: Bollywood blockbuster. Both secretly wait for the other to text first.";
-    karmicGreenFlag = "Deep Karmic Teaching: This relationship forces both souls to level up maturity and patience.";
-    weddingProbability = 82.4;
+    // Vivah mode (standard)
+    if (score >= 28) {
+      cosmicVerdict = "Soulmate Energy (Top 2% Vedic Match)";
+      verdictSubtitle = "Rab Ne Bana Di Jodi. Astrological alignments show a rare once-in-a-lifetime karmic bond.";
+      chemistryScore = 98;
+      chemistryInsight = "Electric Yoni Koota: Flirty energy never dies down. You tease each other like high-school sweethearts.";
+      wealthMultiplier = "Dhana Multiplier: Together, money stays and multiplies 3x faster than individually.";
+      silentTreatmentRoast = "Ego clashes last exactly until one person gets hungry. Food & memes solve 100% of fights.";
+      karmicGreenFlag = "Highest Spiritual Harmony: You elevate each other's career, mental peace, and social standing.";
+      weddingProbability = 99.2;
+    } else if (score >= 20) {
+      cosmicVerdict = "Dynamic Power Couple (High Chemistry)";
+      verdictSubtitle = "Opposites Attract with High Passion. Strong foundation with healthy spicy debates.";
+      chemistryScore = 92;
+      chemistryInsight = "Magnetic Tension: Different vibes that complement each other like fire and night skies.";
+      wealthMultiplier = "Solid Prosperity: One partner creates grand visions, the other executes grounded financial systems.";
+      silentTreatmentRoast = "Whoever gets stubborn first has to buy dinner. The stubbornness is real but so is the devotion.";
+      karmicGreenFlag = "Emotional Anchoring: When the world outside gets overwhelming, this partnership is a safe haven.";
+      weddingProbability = 91.5;
+    } else {
+      cosmicVerdict = "High-Intensity Karmic Bond (Spicy & Growth-Oriented)";
+      verdictSubtitle = "Intense Passion with Growth Lessons. Shastric remedies smooth out the edge.";
+      chemistryScore = 88;
+      chemistryInsight = "Addictive Chemistry: You can't stand being apart, even when you argue about trivial stuff.";
+      wealthMultiplier = "Ambitious Duo: High financial potential once you establish clear communication boundaries.";
+      silentTreatmentRoast = "Drama levels: Bollywood blockbuster. Both secretly wait for the other to text first.";
+      karmicGreenFlag = "Deep Karmic Teaching: This relationship forces both souls to level up maturity and patience.";
+      weddingProbability = 82.4;
+    }
   }
 
   return {
-    boyName: result.boyDetails.name || "Groom",
-    girlName: result.girlDetails.name || "Bride",
+    mode,
+    boyName: result.boyDetails.name || (mode === "bff" ? "You" : "Groom"),
+    girlName: result.girlDetails.name || (mode === "crush" ? "Crush" : mode === "bff" ? "Bestie" : "Bride"),
     boyAvatar,
     girlAvatar,
     totalScore: score,
@@ -227,10 +313,15 @@ export function generateCoupleVibeCheck(
     cosmicVerdict,
     verdictSubtitle,
     chemistryScore,
+    chemistryTitle,
     chemistryInsight,
+    wealthMultiplierTitle,
     wealthMultiplier,
+    silentTreatmentTitle,
     silentTreatmentRoast,
+    karmicGreenFlagTitle,
     karmicGreenFlag,
+    weddingProbabilityTitle,
     weddingProbability,
   };
 }

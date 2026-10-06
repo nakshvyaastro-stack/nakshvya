@@ -61,6 +61,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
   const [expandedKootaIndex, setExpandedKootaIndex] = useState<number | null>(null);
 
   // Viral Feature States
+  const [matchingMode, setMatchingMode] = useState<"vivah" | "crush" | "bff">("vivah");
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [isCoupleCardOpen, setIsCoupleCardOpen] = useState(false);
   const [invitedBy, setInvitedBy] = useState<string | null>(null);
@@ -94,6 +95,11 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
       const pob = params.get("pob") || "India";
       const gender = params.get("gender") || "male";
       const avatar = params.get("avatar") || "cosmic-maverick";
+      const modeParam = params.get("mode");
+
+      if (modeParam === "crush" || modeParam === "bff" || modeParam === "vivah") {
+        setMatchingMode(modeParam);
+      }
 
       if (inviter && dob) {
         setInvitedBy(inviter);
@@ -195,18 +201,69 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-500/40 text-pink-300 text-xs font-bold uppercase tracking-wider mb-3">
             <HeartHandshake size={14} className="text-pink-400" />
-            <span>अष्टकूट वैदिक गुण मिलान (36 Gunas)</span>
+            <span>
+              {matchingMode === "crush"
+                ? "Crush Vibe Radar (Insta & WhatsApp)"
+                : matchingMode === "bff"
+                ? "BFF Soulmate Meter (Bestie Chemistry)"
+                : "अष्टकूट वैदिक गुण मिलान (36 Gunas)"}
+            </span>
           </div>
           <h1 className="font-serif text-2xl sm:text-4xl font-bold text-amber-200 mb-2">
-            Kundli Matching for Marriage
+            {matchingMode === "crush"
+              ? "Crush Vibe Check & Compatibility Radar"
+              : matchingMode === "bff"
+              ? "BFF Soulmate & Besties Synergy Meter"
+              : "Kundli Matching for Marriage"}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            वैदिक ज्योतिष के महर्षि पराशर सिद्धांत के अनुसार चंद्र नक्षत्र आधारित 36 गुणों (वर्ण, वश्य, तारा, योनि, ग्रह मैत्री, गण, भकूट, नाड़ी) एवं मांगलिक दोष का सटीक विश्लेषण।
+            {matchingMode === "crush"
+              ? "Discover if your crush is secretly your cosmic soulmate! Check situationship odds, butterflies score, and who breaks the ice first."
+              : matchingMode === "bff"
+              ? "Are you and your bestie cosmically aligned chaos partners? Calculate ride-or-die loyalty, banter quotient, and bail-out reliability."
+              : "वैदिक ज्योतिष के महर्षि पराशर सिद्धांत के अनुसार चंद्र नक्षत्र आधारित 36 गुणों (वर्ण, वश्य, तारा, योनि, ग्रह मैत्री, गण, भकूट, नाड़ी) एवं मांगलिक दोष का सटीक विश्लेषण।"}
           </p>
         </div>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
+        {/* Mode Selector Tabs */}
+        <div className="flex items-center justify-center gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-pink-500/30 max-w-md mx-auto shadow-lg">
+          <button
+            type="button"
+            onClick={() => setMatchingMode("vivah")}
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              matchingMode === "vivah"
+                ? "bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-md font-extrabold"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <span>💍 Vivah Match</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMatchingMode("crush")}
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              matchingMode === "crush"
+                ? "bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md font-extrabold"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <span>💖 Crush Vibe</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMatchingMode("bff")}
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              matchingMode === "bff"
+                ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md font-extrabold"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            <span>🤝 BFF Meter</span>
+          </button>
+        </div>
+
         {/* Viral Partner Invite Welcome Banner */}
         {invitedBy && (
           <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-pink-950/60 via-purple-950/50 to-slate-900 border border-pink-500/40 shadow-xl flex items-center justify-between gap-4 animate-in slide-in-from-top duration-300">
@@ -231,7 +288,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
 
         {/* INPUT FORMS: Boy and Girl */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-          {/* Groom's Details */}
+          {/* Groom's / User's Details */}
           <div className="bg-slate-900/90 p-5 rounded-2xl border border-blue-500/30 shadow-xl relative">
             <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-slate-800">
               <div className="flex items-center gap-2">
@@ -244,7 +301,11 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                   {getAvatarById(boyAvatarId).emoji}
                 </button>
                 <h2 className="font-serif font-bold text-sm sm:text-base text-slate-100">
-                  Groom&rsquo;s Details (वर का विवरण)
+                  {matchingMode === "crush"
+                    ? "Your Details (आपकी जन्मतिथि)"
+                    : matchingMode === "bff"
+                    ? "Your Details (आपकी जन्मतिथि)"
+                    : "Groom's Details (वर का विवरण)"}
                 </h2>
               </div>
 
@@ -271,7 +332,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                     value={boyName}
                     onChange={(e) => setBoyName(e.target.value)}
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 focus:border-amber-400 focus:ring-1 focus:ring-amber-500/30 outline-none"
-                    placeholder="उदा. राहुल शर्मा"
+                    placeholder={matchingMode === "crush" || matchingMode === "bff" ? "Your Name" : "उदा. राहुल शर्मा"}
                   />
                 </div>
               </div>
@@ -327,7 +388,11 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                   {getAvatarById(girlAvatarId).emoji}
                 </button>
                 <h2 className="font-serif font-bold text-sm sm:text-base text-slate-100">
-                  Bride&rsquo;s Details (वधू का विवरण)
+                  {matchingMode === "crush"
+                    ? "Crush's Details (क्रश का विवरण)"
+                    : matchingMode === "bff"
+                    ? "Bestie's Details (दोस्त का विवरण)"
+                    : "Bride's Details (वधू का विवरण)"}
                 </h2>
               </div>
 
@@ -354,7 +419,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                     value={girlName}
                     onChange={(e) => setGirlName(e.target.value)}
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-100 placeholder-slate-500 focus:border-amber-400 focus:ring-1 focus:ring-amber-500/30 outline-none"
-                    placeholder="उदा. प्रिया वर्मा"
+                    placeholder={matchingMode === "crush" ? "Crush's Name" : matchingMode === "bff" ? "Bestie's Name" : "उदा. प्रिया वर्मा"}
                   />
                 </div>
               </div>
@@ -403,7 +468,13 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
               className="mt-3.5 w-full py-2.5 px-3 rounded-xl bg-pink-500/10 border border-pink-500/30 hover:bg-pink-500/20 text-pink-300 font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
             >
               <Heart size={13} className="text-pink-400 fill-pink-400/30" />
-              <span>Don&rsquo;t know birth time? Send WhatsApp Secret Invite 💌</span>
+              <span>
+                {matchingMode === "crush"
+                  ? "Don't know crush's birth time? Send Secret WhatsApp Invite 💌"
+                  : matchingMode === "bff"
+                  ? "Ask bestie for their birth time on WhatsApp 💌"
+                  : "Don't know birth time? Send WhatsApp Secret Invite 💌"}
+              </span>
             </button>
           </div>
         </div>
@@ -421,7 +492,13 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
             className="w-full sm:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 border border-amber-400/40 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98"
           >
             <Sparkles size={16} />
-            <span>36 गुणों का मिलान करें (Match 36 Gunas)</span>
+            <span>
+              {matchingMode === "crush"
+                ? "💖 Check Crush Vibe Radar"
+                : matchingMode === "bff"
+                ? "🤝 Test BFF Soulmate Meter"
+                : "36 गुणों का मिलान करें (Match 36 Gunas)"}
+            </span>
           </button>
         </div>
 
@@ -439,7 +516,11 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                     Instant Social Story Card
                   </span>
                   <h3 className="font-serif font-bold text-base text-white">
-                    9:16 Couple Vibe Check Card (Insta / WhatsApp)
+                    {matchingMode === "crush"
+                      ? "9:16 Crush Vibe Radar Card (Insta / WhatsApp)"
+                      : matchingMode === "bff"
+                      ? "9:16 BFF Soulmate Meter Card (Insta / WhatsApp)"
+                      : "9:16 Couple Vibe Check Card (Insta / WhatsApp)"}
                   </h3>
                   <p className="text-xs text-slate-300">
                     Dual avatars, banter rating, wealth multiplier & silent treatment roast ready for story!
@@ -734,11 +815,12 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
       <PartnerInviteModal
         isOpen={isInviteModalOpen}
         onClose={() => setIsInviteModalOpen(false)}
-        inviterName={boyName || girlName || "Your Partner"}
+        inviterName={boyName || girlName || (matchingMode === "bff" ? "Your Bestie" : matchingMode === "crush" ? "Your Secret Admirer" : "Your Partner")}
         inviterDob={boyDob || girlDob || "1998-05-15"}
         inviterTob={boyTob || girlTob || "12:00"}
         inviterPob={boyPob || girlPob || "New Delhi, India"}
         inviterGender={boyDob ? "male" : "female"}
+        mode={matchingMode}
       />
 
       {/* 2. 9:16 Couple Vibe Modal */}
@@ -749,6 +831,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
           result={result}
           initialBoyAvatarId={boyAvatarId}
           initialGirlAvatarId={girlAvatarId}
+          mode={matchingMode}
         />
       )}
 
@@ -761,7 +844,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
           if (pickingAvatarFor === "boy") setBoyAvatarId(av.id);
           else setGirlAvatarId(av.id);
         }}
-        title={`Choose ${pickingAvatarFor === "boy" ? "Groom" : "Bride"}'s Avatar`}
+        title={`Choose ${pickingAvatarFor === "boy" ? (matchingMode === "bff" ? "Your" : matchingMode === "crush" ? "Your" : "Groom") : (matchingMode === "bff" ? "Bestie" : matchingMode === "crush" ? "Crush" : "Bride")}'s Avatar`}
       />
     </div>
   );

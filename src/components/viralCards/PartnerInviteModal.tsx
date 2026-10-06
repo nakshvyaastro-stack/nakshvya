@@ -11,6 +11,7 @@ interface PartnerInviteModalProps {
   inviterTob?: string;
   inviterPob?: string;
   inviterGender?: "male" | "female";
+  mode?: "vivah" | "crush" | "bff";
 }
 
 export const PartnerInviteModal: React.FC<PartnerInviteModalProps> = ({
@@ -21,6 +22,7 @@ export const PartnerInviteModal: React.FC<PartnerInviteModalProps> = ({
   inviterTob = "12:00",
   inviterPob = "India",
   inviterGender = "male",
+  mode = "vivah",
 }) => {
   const [avatar, setAvatar] = useState<CosmicAvatar>(() =>
     getAvatarById(inviterGender === "female" ? "star-empress" : "cosmic-maverick")
@@ -41,6 +43,7 @@ export const PartnerInviteModal: React.FC<PartnerInviteModalProps> = ({
     pob: inviterPob,
     gender: inviterGender,
     avatar: avatar.id,
+    mode,
   });
   const inviteUrl = `${origin}/kundli-matching?${queryParams.toString()}`;
 

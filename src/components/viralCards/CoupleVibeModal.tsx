@@ -12,6 +12,7 @@ interface CoupleVibeModalProps {
   result: GunMilanResult;
   initialBoyAvatarId?: string;
   initialGirlAvatarId?: string;
+  mode?: "vivah" | "crush" | "bff";
 }
 
 export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
@@ -20,6 +21,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
   result,
   initialBoyAvatarId = "cosmic-maverick",
   initialGirlAvatarId = "star-empress",
+  mode = "vivah",
 }) => {
   const [boyAvatarId, setBoyAvatarId] = useState(initialBoyAvatarId);
   const [girlAvatarId, setGirlAvatarId] = useState(initialGirlAvatarId);
@@ -29,18 +31,20 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
 
   if (!isOpen) return null;
 
-  const vibeData: CoupleVibeCheckData = generateCoupleVibeCheck(result, boyAvatarId, girlAvatarId);
+  const vibeData: CoupleVibeCheckData = generateCoupleVibeCheck(result, boyAvatarId, girlAvatarId, mode);
+
+  const modeTitle = mode === "crush" ? "Crush Vibe Radar" : mode === "bff" ? "BFF Soulmate Meter" : "Couple Vibe Check";
 
   const handleDownload = async () => {
     setIsExporting(true);
-    setStatusMessage("Generating 1080x1920 HD Couple Story...");
+    setStatusMessage(`Generating 1080x1920 HD ${modeTitle} Story...`);
     try {
       const canvas = await generateCoupleVibeCanvas(vibeData);
       await shareOrDownloadCanvas(
         canvas,
-        `${vibeData.boyName}_and_${vibeData.girlName}_Couple_Vibe.png`,
-        `${vibeData.boyName} & ${vibeData.girlName}'s Couple Vibe Check`,
-        `Check out our 36-Guna Couple Vibe on AstroGuru! 💖✨ ${window.location.origin}`
+        `${vibeData.boyName}_and_${vibeData.girlName}_${mode}_Vibe.png`,
+        `${vibeData.boyName} & ${vibeData.girlName}'s ${modeTitle}`,
+        `Check out our ${modeTitle} on AstroGuru! 💖✨ ${window.location.origin}`
       );
       setStatusMessage("Saved! Ready for Insta Story / WhatsApp ✨");
       setTimeout(() => setStatusMessage(null), 3000);
@@ -53,13 +57,13 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
   };
 
   const handleShareWhatsApp = () => {
-    const text = `❤️ *${vibeData.boyName.toUpperCase()} & ${vibeData.girlName.toUpperCase()} — COUPLE VIBE CHECK* ❤️\n\n` +
+    const text = `❤️ *${vibeData.boyName.toUpperCase()} & ${vibeData.girlName.toUpperCase()} — ${modeTitle.toUpperCase()}* ❤️\n\n` +
       `💫 *Score:* ${vibeData.totalScore}/36 Gunas (${vibeData.cosmicVerdict})\n` +
-      `🔥 *Chemistry:* ${vibeData.chemistryScore}% (Electric Banter)\n` +
-      `💸 *Joint Wealth:* ${vibeData.wealthMultiplier}\n` +
-      `🚩 *Silent Treatment:* ${vibeData.silentTreatmentRoast}\n` +
-      `💍 *Wedding Probability:* ${vibeData.weddingProbability}%\n\n` +
-      `✨ Test your couple compatibility here: ${window.location.origin}/kundli-matching`;
+      `🔥 *${vibeData.chemistryTitle.replace(/^[^\w]+/, '')}:* ${vibeData.chemistryScore}%\n` +
+      `✨ *${vibeData.wealthMultiplierTitle.replace(/^[^\w]+/, '')}:* ${vibeData.wealthMultiplier}\n` +
+      `🚩 *${vibeData.silentTreatmentTitle.replace(/^[^\w]+/, '')}:* ${vibeData.silentTreatmentRoast}\n` +
+      `🏆 *${vibeData.weddingProbabilityTitle.replace(/^[^\w]+/, '')}:* ${vibeData.weddingProbability}%\n\n` +
+      `✨ Test your cosmic chemistry free here: ${window.location.origin}/kundli-matching`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   };
 
@@ -78,7 +82,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
         <div className="flex items-center justify-between gap-2 mb-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-500/40 text-pink-300 text-xs font-bold uppercase tracking-wider">
             <Sparkles size={13} />
-            <span>9:16 Couple Story Card</span>
+            <span>9:16 {modeTitle} Card</span>
           </div>
           <span className="text-[11px] text-slate-400">Tap avatar to change</span>
         </div>
@@ -89,7 +93,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
 
           {/* Header */}
           <div className="text-[11px] font-bold text-pink-400/90 tracking-widest uppercase">
-            ✦ Astroguru • 36-Guna Couple Vibe Check ✦
+            ✦ Astroguru • {modeTitle.toUpperCase()} ✦
           </div>
 
           {/* Duo Avatars */}
@@ -144,12 +148,12 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
             “{vibeData.cosmicVerdict}”
           </div>
 
-          {/* 5 Couple Vibe Pointers */}
+          {/* 5 Dynamic Vibe Pointers */}
           <div className="space-y-2 text-left">
             {/* 1. Passion & Chemistry */}
             <div className="p-2.5 rounded-xl bg-slate-900/80 border border-pink-500/30">
               <div className="text-[10px] font-bold text-pink-400 uppercase tracking-wider flex items-center justify-between">
-                <span>🔥 1. Passion & Chemistry</span>
+                <span>{vibeData.chemistryTitle}</span>
                 <span className="font-mono text-xs">{vibeData.chemistryScore}%</span>
               </div>
               <p className="text-[11px] text-slate-200 mt-0.5 leading-relaxed">
@@ -157,10 +161,10 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
               </p>
             </div>
 
-            {/* 2. Joint Wealth */}
+            {/* 2. Joint Wealth / Multiplier */}
             <div className="p-2.5 rounded-xl bg-slate-900/80 border border-emerald-500/30">
               <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
-                💸 2. Joint Wealth Multiplier
+                {vibeData.wealthMultiplierTitle}
               </div>
               <p className="text-[11px] text-slate-200 mt-0.5 leading-relaxed">
                 {vibeData.wealthMultiplier}
@@ -170,7 +174,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
             {/* 3. Silent Treatment Roast */}
             <div className="p-2.5 rounded-xl bg-slate-900/80 border border-amber-500/30">
               <div className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
-                🚩 3. Who Breaks the Silent Treatment?
+                {vibeData.silentTreatmentTitle}
               </div>
               <p className="text-[11px] text-slate-200 mt-0.5 leading-relaxed">
                 {vibeData.silentTreatmentRoast}
@@ -180,28 +184,32 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
             {/* 4. Karmic Green Flag */}
             <div className="p-2.5 rounded-xl bg-slate-900/80 border border-cyan-500/30">
               <div className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">
-                🧘 4. Karmic Green Flag
+                {vibeData.karmicGreenFlagTitle}
               </div>
               <p className="text-[11px] text-slate-200 mt-0.5 leading-relaxed">
                 {vibeData.karmicGreenFlag}
               </p>
             </div>
 
-            {/* 5. Wedding Probability */}
+            {/* 5. Wedding / Soulmate Probability */}
             <div className="p-2.5 rounded-xl bg-slate-900/80 border border-purple-500/35">
               <div className="text-[10px] font-bold text-purple-400 uppercase tracking-wider flex items-center justify-between">
-                <span>💍 5. Wedding Probability</span>
+                <span>{vibeData.weddingProbabilityTitle}</span>
                 <span className="font-mono text-xs">{vibeData.weddingProbability}%</span>
               </div>
               <p className="text-[11px] text-slate-200 mt-0.5 leading-relaxed">
-                Classical Shastra confirms rare high-harmony marital resonance.
+                {mode === "bff"
+                  ? "Unshakable lifelong friendship guaranteed by Graha Maitri alignments."
+                  : mode === "crush"
+                  ? "Cosmic chemistry points strongly towards soulmate potential."
+                  : "Classical Shastra calculations confirm rare high-harmony marital resonance."}
               </p>
             </div>
           </div>
 
           {/* Footer Watermark */}
           <div className="pt-1 text-[11px] text-slate-400">
-            ✨ Test your couple compatibility free at <br />
+            ✨ {mode === "bff" ? "Test your bestie bond free at" : mode === "crush" ? "Test your crush vibe free at" : "Test your couple compatibility free at"} <br />
             <strong className="text-pink-300">astroguru.sitekraft.dev</strong>
           </div>
         </div>
