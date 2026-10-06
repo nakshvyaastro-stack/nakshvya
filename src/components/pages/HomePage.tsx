@@ -54,7 +54,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
   }, []);
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-4 py-8 text-slate-100">
+    <div className="w-full max-w-6xl mx-auto px-4 pt-6 pb-28 sm:pb-12 text-slate-100">
       {/* Recipient Gift Welcome Toast */}
       {giftSender && (
         <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-teal-950/60 to-slate-900 border border-emerald-500/50 shadow-xl flex items-center justify-between gap-4 animate-in slide-in-from-top">

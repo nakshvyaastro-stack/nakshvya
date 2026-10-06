@@ -178,7 +178,7 @@ export default function KundliViewer({
   }
 
   return (
-    <div id="kundli-viewer-page" className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+    <div id="kundli-viewer-page" className="max-w-5xl mx-auto p-4 sm:p-6 pb-28 sm:pb-16 space-y-6">
       {/* Top Banner with Profile summary & Edit button */}
       <div className="card-paper p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-amber-500/30">
         <div>
@@ -589,8 +589,8 @@ export default function KundliViewer({
                 </span>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto pb-2">
+                <table className="w-full min-w-[620px] text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-800 text-amber-300 bg-slate-900/90">
                       <th className="py-2.5 px-3 font-bold">Graha (Planet)</th>
@@ -694,8 +694,8 @@ export default function KundliViewer({
               </div>
 
               {/* Dasha Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto pb-2">
+                <table className="w-full min-w-[560px] text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-800 text-amber-300 bg-slate-900/90">
                       <th className="py-2 px-3 font-bold">Mahadasha Lord</th>

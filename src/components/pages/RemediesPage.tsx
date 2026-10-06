@@ -55,7 +55,7 @@ export const RemediesPage: React.FC<RemediesPageProps> = ({ userProfile, onNavig
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-8 text-slate-100">
+    <div className="w-full max-w-4xl mx-auto px-4 pt-6 pb-28 sm:pb-12 text-slate-100">
       <div className="text-center max-w-xl mx-auto mb-8">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-semibold uppercase tracking-wider mb-3">
           <Flame className="w-3.5 h-3.5 fill-orange-400" />

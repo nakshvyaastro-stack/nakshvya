@@ -88,7 +88,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const featuredAstrologers = SEED_COUNSELLORS.slice(0, 4);
 
   return (
-    <div className="w-full text-slate-100 pb-20">
+    <div className="w-full text-slate-100 pb-28 sm:pb-20">
       {/* 1. HERO SECTION */}
       <section className="relative pt-12 pb-20 px-4 overflow-hidden border-b border-cyan-500/20">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12">

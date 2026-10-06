@@ -1,9 +1,10 @@
-import React, { useState, useRef } from "react";
-import { Sparkles, Download, Share2, ShieldCheck, CreditCard, Wand2, RefreshCw } from "lucide-react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
+import { Sparkles, Download, Share2, ShieldCheck, Wand2, RefreshCw, Lock, ArrowRight, CheckCircle2 } from "lucide-react";
 import type { UserProfile } from "../../types";
 import { AvatarSelectorModal } from "./AvatarSelectorModal";
 import { UniversalShareModal } from "./UniversalShareModal";
 import { getAvatarById, type CosmicAvatar } from "../../data/cosmicAvatars";
+import { calculateVipPassData, type VipCardData } from "../../lib/viralCards/vipCardEngine";
 import {
   roundRect,
   exportAndShareCard,
@@ -14,11 +15,13 @@ import {
 interface CosmicHolographicCardProps {
   userProfile: UserProfile;
   onFlexOnStory?: () => void;
+  onCompleteProfile?: () => void;
 }
 
 export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
   userProfile,
   onFlexOnStory,
+  onCompleteProfile,
 }) => {
   const [avatar, setAvatar] = useState<CosmicAvatar>(() =>
     getAvatarById(userProfile.gender === "female" ? "star-empress" : "star-emperor")
@@ -26,6 +29,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
   const [isAvatarSelectorOpen, setIsAvatarSelectorOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [tiltStyle, setTiltStyle] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   // Universal Share Destination Picker Modal
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -33,22 +37,34 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const displayName = (userProfile.displayName || "Astro Seeker").toUpperCase();
-  const lagna = userProfile.birthDate ? "SIMHA (LEO)" : "VEDIC SOVEREIGN";
-  const nakshatra = userProfile.birthDate ? "PURVA PHALGUNI" : "ROHINI NAKSHATRA";
-  const serialNo = "AG-" + Math.abs(displayName.split("").reduce((acc, char) => acc + char.charCodeAt(0), 1000)).toString().padStart(4, "0") + "-VIP";
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const touchQuery = window.matchMedia("(pointer: coarse)");
+      setIsTouchDevice(touchQuery.matches || "ontouchstart" in window);
+      const listener = (e: MediaQueryListEvent) => setIsTouchDevice(e.matches);
+      touchQuery.addEventListener("change", listener);
+      return () => touchQuery.removeEventListener("change", listener);
+    }
+  }, []);
 
-  // Mouse tilt interaction (CRED / Apple Card style 3D perspective)
+  // Compute authentic Vedic calculations from Swiss Ephemeris
+  const vipData: VipCardData = useMemo(() => {
+    return calculateVipPassData(userProfile);
+  }, [userProfile]);
+
+  const { isReady, displayName, serialNo, lagna, nakshatra, meters } = vipData;
+
+  // CRED / Apple Card style 3D perspective mouse tilt (disabled on touch devices to ensure smooth scrolling)
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (isTouchDevice || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rotateX = ((y - centerY) / centerY) * -12;
-    const rotateY = ((x - centerX) / centerX) * 12;
+    const rotateX = ((y - centerY) / centerY) * -10;
+    const rotateY = ((x - centerX) / centerX) * 10;
     const glareX = (x / rect.width) * 100;
     const glareY = (y / rect.height) * 100;
 
@@ -151,14 +167,8 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     ctx.font = "20px sans-serif";
     ctx.fillText(`Lagna: ${lagna}   |   Nakshatra: ${nakshatra}`, 230, 385);
 
-    // 6. VIP Metrics Bar
+    // 6. VIP Metrics Bar (Calculated Real Values)
     const meterY = 460;
-    const meters = [
-      { label: "WEALTH KARMA", val: "96%", desc: "Dhana Yoga Active", color: "#10b981" },
-      { label: "AURA RIZZ", val: "94%", desc: "Magnetic Main Character", color: "#ec4899" },
-      { label: "CHANAKYA WIT", val: "98%", desc: "Strategic Empire Mindset", color: "#f59e0b" },
-    ];
-
     meters.forEach((m, idx) => {
       const mx = 80 + idx * 350;
       ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
@@ -195,17 +205,36 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     return canvas;
   };
 
-  const getViralCaption = () =>
-    `👑 *MY VEDIC COSMIC VIP PASS* 👑\n\n` +
-    `👤 *Name:* ${displayName}\n` +
-    `✨ *Archetype:* ${avatar.title} (${avatar.tagline})\n` +
-    `💰 *Wealth Karma:* 96% (Dhana Yoga Active)\n` +
-    `🔥 *Aura Rizz:* 94% (Magnetic Main Character)\n` +
-    `🧠 *Chanakya Wit:* 98% (Strategic Empire Mind)\n\n` +
-    `✦ Get your holographic Cosmic ID card free on AstroGuru: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/profile`;
+  const getViralCaption = () => {
+    if (!isReady) {
+      return (
+        `👑 *VEDIC COSMIC VIP PASS* 👑\n\n` +
+        `👤 *Name:* ${displayName}\n` +
+        `✨ Generate your authentic holographic Vedic VIP Identity Pass free on AstroGuru: ` +
+        `${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/profile`
+      );
+    }
+    return (
+      `👑 *MY VEDIC COSMIC VIP PASS* 👑\n\n` +
+      `👤 *Name:* ${displayName}\n` +
+      `✨ *Archetype:* ${avatar.title} (${avatar.tagline})\n` +
+      `🪐 *Lagna:* ${lagna}\n` +
+      `🌙 *Nakshatra:* ${nakshatra}\n` +
+      `💰 *Wealth Karma:* ${meters[0].val} (${meters[0].desc})\n` +
+      `🔥 *Aura Rizz:* ${meters[1].val} (${meters[1].desc})\n` +
+      `🧠 *Chanakya Wit:* ${meters[2].val} (${meters[2].desc})\n\n` +
+      `✦ Get your holographic Cosmic ID card free on AstroGuru: ${
+        typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"
+      }/profile`
+    );
+  };
 
   // Universal 1-Tap Share: Mobile native sheet or destination picker modal
   const handleUniversalShare = async () => {
+    if (!isReady) {
+      if (onCompleteProfile) onCompleteProfile();
+      return;
+    }
     setIsExporting(true);
     try {
       const canvas = buildVipCanvas();
@@ -229,6 +258,10 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
   };
 
   const handleDownloadCard = async () => {
+    if (!isReady) {
+      if (onCompleteProfile) onCompleteProfile();
+      return;
+    }
     setIsExporting(true);
     try {
       const canvas = buildVipCanvas();
@@ -240,22 +273,23 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
   };
 
   return (
-    <div className="w-full my-6 select-none">
-      <div className="flex items-center justify-between gap-3 mb-3 px-1">
+    <div className="w-full my-4 sm:my-6 select-none">
+      {/* Header bar */}
+      <div className="flex items-center justify-between gap-2 mb-3 px-1">
         <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-            Holographic Cosmic VIP Identity Pass
+          <span className={`w-2.5 h-2.5 rounded-full ${isReady ? "bg-amber-400 animate-ping" : "bg-cyan-400"}`} />
+          <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-300">
+            {isReady ? "Holographic Cosmic VIP Identity Pass" : "Cosmic Identity Pass (Birth Details Needed)"}
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => setIsAvatarSelectorOpen(true)}
-          className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 hover:border-amber-500/50 text-slate-200 flex items-center gap-1.5 cursor-pointer transition-all"
+          className="text-xs px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700 hover:border-amber-500/50 text-slate-200 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 active:scale-95"
         >
           <Wand2 size={12} className="text-amber-400" />
-          <span>Switch Avatar</span>
+          <span className="text-[11px] sm:text-xs">Switch Avatar</span>
         </button>
       </div>
 
@@ -269,15 +303,17 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           style={{
-            transform: `rotateX(${tiltStyle.rotateX}deg) rotateY(${tiltStyle.rotateY}deg)`,
-            transition: "transform 0.15s ease-out",
+            transform: isTouchDevice
+              ? "none"
+              : `rotateX(${tiltStyle.rotateX}deg) rotateY(${tiltStyle.rotateY}deg)`,
+            transition: isTouchDevice ? "none" : "transform 0.15s ease-out",
           }}
-          className="relative w-full aspect-[1.6/1] sm:aspect-[1.8/1] rounded-3xl bg-gradient-to-br from-[#070b16] via-[#131b33] to-[#080d1a] border-2 border-amber-500/50 p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_40px_rgba(245,158,11,0.2)] overflow-hidden cursor-pointer"
+          className="relative w-full min-h-[290px] sm:min-h-[300px] rounded-3xl bg-gradient-to-br from-[#070b16] via-[#131b33] to-[#080d1a] border-2 border-amber-500/50 p-4 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_40px_rgba(245,158,11,0.2)] overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-[0_20px_60px_rgba(245,158,11,0.25)]"
         >
           {/* Dynamic Metallic Holographic Glare Overlay */}
           <div
             style={{
-              background: `radial-gradient(circle at ${tiltStyle.glareX}% ${tiltStyle.glareY}%, rgba(255,255,255,0.25) 0%, rgba(245,158,11,0.12) 30%, transparent 65%)`,
+              background: `radial-gradient(circle at ${tiltStyle.glareX}% ${tiltStyle.glareY}%, rgba(255,255,255,0.2) 0%, rgba(245,158,11,0.12) 30%, transparent 65%)`,
             }}
             className="absolute inset-0 pointer-events-none"
           />
@@ -286,99 +322,143 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
 
           {/* Card Top Row: Chip & Brand Watermark */}
-          <div className="flex items-center justify-between relative z-10">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between relative z-10 gap-2">
+            <div className="flex items-center gap-2.5">
               {/* EMV Chip Style Graphic */}
-              <div className="w-11 h-8 rounded-lg bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 border border-amber-200 shadow-inner flex items-center justify-center p-1">
+              <div className="w-9 h-7 sm:w-11 sm:h-8 rounded-lg bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 border border-amber-200 shadow-inner flex items-center justify-center p-0.5 sm:p-1 shrink-0">
                 <div className="w-full h-full border border-amber-800/40 rounded flex flex-col justify-between">
                   <div className="h-0.5 bg-amber-800/40 w-full" />
                   <div className="h-0.5 bg-amber-800/40 w-full" />
                 </div>
               </div>
-              <span className="text-[10px] font-bold tracking-widest text-amber-400 uppercase">
+              <span className="text-[9px] sm:text-[11px] font-bold tracking-widest text-amber-400 uppercase truncate">
                 ✦ Astroguru Sovereign ✦
               </span>
             </div>
 
-            <div className="text-[10px] font-mono tracking-widest text-slate-400">
+            <div className="text-[9px] sm:text-[11px] font-mono tracking-widest text-slate-400 shrink-0">
               {serialNo}
             </div>
           </div>
 
           {/* Card Middle: User Persona & Celestial Avatar */}
-          <div className="flex items-center gap-4 sm:gap-5 mt-4 sm:mt-6 relative z-10">
+          <div className="flex items-center gap-3.5 sm:gap-5 my-3 sm:my-4 relative z-10">
             {/* Avatar Halo */}
-            <div className="relative">
-              <div className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br ${avatar.gradient} p-0.5 shadow-xl`}>
-                <div className="w-full h-full rounded-2xl bg-slate-950/80 backdrop-blur-sm flex items-center justify-center text-3xl sm:text-4xl">
+            <div className="relative shrink-0">
+              <div className={`w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br ${avatar.gradient} p-0.5 shadow-xl`}>
+                <div className="w-full h-full rounded-2xl bg-slate-950/80 backdrop-blur-sm flex items-center justify-center text-2xl sm:text-4xl">
                   {avatar.emoji}
                 </div>
               </div>
-              <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-500 border border-slate-950 flex items-center justify-center text-[10px] text-black font-bold">
-                ✓
+              <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border border-slate-950 flex items-center justify-center text-[10px] font-bold ${
+                isReady ? "bg-amber-500 text-black" : "bg-slate-700 text-slate-300"
+              }`}>
+                {isReady ? "✓" : "!"}
               </div>
             </div>
 
-            <div>
-              <div className="text-sm sm:text-lg font-serif font-bold text-white tracking-wide">
+            <div className="min-w-0 flex-1">
+              <div className="text-base sm:text-xl font-serif font-bold text-white tracking-wide truncate">
                 {displayName}
               </div>
-              <div className="text-xs text-amber-400 font-medium">
+              <div className="text-xs sm:text-sm text-amber-400 font-medium truncate">
                 {avatar.title} • {avatar.tagline}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
-                Lagna: <strong className="text-slate-200">{lagna}</strong> • Nakshatra:{" "}
-                <strong className="text-slate-200">{nakshatra}</strong>
+              <div className="text-[10px] sm:text-xs text-slate-300 mt-0.5 flex flex-wrap gap-x-2">
+                <span>
+                  Lagna: <strong className={isReady ? "text-amber-300" : "text-slate-400"}>{lagna}</strong>
+                </span>
+                <span>•</span>
+                <span>
+                  Nakshatra: <strong className={isReady ? "text-amber-300" : "text-slate-400"}>{nakshatra}</strong>
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Card Bottom: 3 Shastric Power Indicators */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4 sm:mt-6 pt-3 border-t border-slate-800/80 relative z-10 text-center sm:text-left">
-            <div className="p-1.5 sm:p-2 rounded-xl bg-slate-900/60 border border-emerald-500/30">
-              <div className="text-[9px] sm:text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
-                Wealth Karma
+          {/* Card Bottom: 3 Shastric Power Indicators (Authentic Real Values) */}
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-3 pt-2.5 sm:pt-3 border-t border-slate-800/80 relative z-10 text-center sm:text-left">
+            {meters.map((m) => (
+              <div
+                key={m.label}
+                className="p-1.5 sm:p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/60 overflow-hidden"
+              >
+                <div
+                  style={{ color: m.color }}
+                  className="text-[8px] sm:text-[10px] font-bold uppercase tracking-wider truncate"
+                >
+                  {m.label}
+                </div>
+                <div className="font-mono font-bold text-xs sm:text-base text-white mt-0.5">
+                  {m.val}
+                </div>
+                <div className="text-[8px] sm:text-[10px] text-slate-400 truncate hidden xs:block">
+                  {m.desc}
+                </div>
               </div>
-              <div className="font-mono font-bold text-sm sm:text-base text-white">96%</div>
-            </div>
-
-            <div className="p-1.5 sm:p-2 rounded-xl bg-slate-900/60 border border-pink-500/30">
-              <div className="text-[9px] sm:text-[10px] font-bold text-pink-400 uppercase tracking-wider">
-                Aura Rizz
-              </div>
-              <div className="font-mono font-bold text-sm sm:text-base text-white">94%</div>
-            </div>
-
-            <div className="p-1.5 sm:p-2 rounded-xl bg-slate-900/60 border border-amber-500/30">
-              <div className="text-[9px] sm:text-[10px] font-bold text-amber-400 uppercase tracking-wider">
-                Chanakya Wit
-              </div>
-              <div className="font-mono font-bold text-sm sm:text-base text-white">98%</div>
-            </div>
+            ))}
           </div>
+
+          {/* Locked Overlay / Prompt Banner when Birth Details Missing */}
+          {!isReady && (
+            <div className="absolute inset-x-2 bottom-2 z-20 p-2.5 sm:p-3 rounded-2xl bg-slate-950/95 border border-amber-500/50 backdrop-blur-md flex items-center justify-between gap-2 shadow-2xl">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                  <Lock size={15} />
+                </div>
+                <div className="text-left min-w-0">
+                  <span className="text-[11px] font-bold text-amber-300 block truncate">
+                    Set Birth Details to Cast Authentic VIP Pass
+                  </span>
+                  <span className="text-[9px] text-slate-400 block truncate">
+                    Calculate true Swiss Ephemeris Lagna, Moon Nakshatra &amp; Karma
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={onCompleteProfile}
+                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs flex items-center gap-1 shadow-md shrink-0 cursor-pointer transition-all active:scale-95"
+              >
+                <span>Enter Details</span>
+                <ArrowRight size={12} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Uncluttered Action Bar: ONE Universal Share Button + Download Button */}
+      {/* Action Bar */}
       <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <button
           type="button"
-          onClick={handleUniversalShare}
+          onClick={isReady ? handleUniversalShare : onCompleteProfile}
           disabled={isExporting}
-          className="sm:col-span-2 w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:from-amber-600 hover:to-rose-700 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50"
+          className="sm:col-span-2 w-full min-h-[48px] py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:from-amber-600 hover:to-rose-700 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50"
         >
-          {isExporting ? <RefreshCw size={15} className="animate-spin" /> : <Share2 size={15} />}
-          <span>📲 Share VIP Card (Insta, WhatsApp, Snap)</span>
+          {isExporting ? (
+            <RefreshCw size={16} className="animate-spin" />
+          ) : isReady ? (
+            <Share2 size={16} />
+          ) : (
+            <Lock size={16} />
+          )}
+          <span>
+            {isReady
+              ? "📲 Share Real VIP Card (Insta Story, WhatsApp, Snap)"
+              : "✦ Enter Birth Details to Reveal & Share VIP Card ✦"}
+          </span>
         </button>
 
         <button
           type="button"
-          onClick={handleDownloadCard}
+          onClick={isReady ? handleDownloadCard : onCompleteProfile}
           disabled={isExporting}
-          className="w-full py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+          className="w-full min-h-[48px] py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
         >
-          <Download size={14} />
-          <span>Save VIP Card</span>
+          {isReady ? <Download size={15} /> : <ArrowRight size={15} />}
+          <span>{isReady ? "Save VIP Card" : "Complete Profile"}</span>
         </button>
       </div>
 

@@ -49,22 +49,8 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
   const [birthPlace, setBirthPlace] = useState(userProfile.birthPlace || "");
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  // Saved Kundlis — loaded from /api/user/kundli-profiles (seed data only as fallback)
-  const FALLBACK_SAVED_KUNDLIS: SavedKundli[] = [
-    {
-      id: "chart_1",
-      relation: "Self",
-      name: userProfile.displayName || "Astro Seeker",
-      gender: userProfile.gender || "male",
-      dob: userProfile.birthDate || "1998-05-15",
-      tob: userProfile.birthTime || "14:30",
-      pob: userProfile.birthPlace || "New Delhi, India",
-      moonSign: "Simha",
-      lagna: "Kanya",
-      savedAt: "2026-02-10",
-    },
-  ];
-  const [savedKundlis, setSavedKundlis] = useState<SavedKundli[]>(FALLBACK_SAVED_KUNDLIS);
+  // Saved Kundlis — loaded from /api/user/kundli-profiles
+  const [savedKundlis, setSavedKundlis] = useState<SavedKundli[]>([]);
   const [savedKundlisFromDb, setSavedKundlisFromDb] = useState(false);
 
   // Past Sessions — loaded from /api/user/sessions (real calls + chat activity)
@@ -183,7 +169,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
   };
 
   return (
-    <div className="w-full min-h-screen text-slate-100 pb-16">
+    <div className="w-full min-h-screen text-slate-100 pb-32 sm:pb-20">
       {/* Header */}
       <div className="bg-gradient-to-b from-cyan-950/40 via-slate-900/60 to-transparent border-b border-cyan-500/20 py-8 px-4">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -201,7 +187,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 shadow-lg flex items-center justify-between gap-4 w-full sm:w-auto">
+          <div className="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 w-full sm:w-auto">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-xl bg-cyan-950/60 border border-cyan-500/40 text-cyan-400">
                 <Wallet size={20} />
@@ -216,7 +202,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             </div>
             <button
               onClick={onOpenWallet}
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-600 text-white text-xs font-bold hover:from-orange-600 hover:to-amber-700 transition-all shadow-xs cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-600 text-white text-xs font-bold hover:from-orange-600 hover:to-amber-700 transition-all shadow-xs cursor-pointer text-center"
             >
               Add Funds
             </button>
@@ -231,6 +217,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
           <CosmicHolographicCard
             userProfile={userProfile}
             onFlexOnStory={() => onNavigate({ page: "kundli" })}
+            onCompleteProfile={() => setActiveTab("details")}
           />
         </div>
 
@@ -374,11 +361,11 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
                 />
               </div>
 
-              <div className="pt-4 flex items-center justify-between">
+              <div className="pt-4 flex flex-col-reverse sm:flex-row gap-3 sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "kundli" })}
-                  className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center justify-center sm:justify-start gap-1 py-2 cursor-pointer"
                 >
                   <span>Open Kundli with these details</span>
                   <ExternalLink size={13} />
@@ -386,7 +373,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-xs rounded-xl shadow-md transition-all active:scale-98 cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-xs rounded-xl shadow-md transition-all active:scale-95 cursor-pointer text-center"
                 >
                   Save Profile
                 </button>
@@ -409,51 +396,75 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {savedKundlis.map((k) => (
-                <div
-                  key={k.id}
-                  className="card-cosmic p-5 flex flex-col justify-between"
+            {savedKundlis.length === 0 ? (
+              <div className="card-cosmic p-6 sm:p-8 text-center space-y-4 border border-slate-800">
+                <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
+                  <Sparkles size={24} />
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-base sm:text-lg text-white">
+                    No Saved Charts Yet
+                  </h3>
+                  <p className="text-xs text-slate-400 max-w-md mx-auto mt-1 leading-relaxed">
+                    Once you save charts for yourself, family members, or friends in the Kundli section, they will appear here for instant 1-tap switching during consultations.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: "kundli" })}
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-95"
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] uppercase tracking-wider font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30 px-2 py-0.5 rounded-md">
-                        {k.relation}
-                      </span>
-                      <span className="text-xs text-slate-400">Saved {k.savedAt}</span>
+                  <Plus size={14} />
+                  <span>Generate Your Janam Kundli</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {savedKundlis.map((k) => (
+                  <div
+                    key={k.id}
+                    className="card-cosmic p-5 flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[10px] uppercase tracking-wider font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30 px-2 py-0.5 rounded-md">
+                          {k.relation}
+                        </span>
+                        <span className="text-xs text-slate-400">Saved {k.savedAt}</span>
+                      </div>
+
+                      <h3 className="font-bold text-base text-white mb-1">{k.name}</h3>
+                      <div className="text-xs text-slate-400 space-y-0.5 mb-3">
+                        <div>DOB: {k.dob} at {k.tob}</div>
+                        <div>POB: {k.pob}</div>
+                        {k.moonSign && <div>Moon Sign: {k.moonSign} • Lagna: {k.lagna}</div>}
+                      </div>
                     </div>
 
-                    <h3 className="font-bold text-base text-white mb-1">{k.name}</h3>
-                    <div className="text-xs text-slate-400 space-y-0.5 mb-3">
-                      <div>DOB: {k.dob} at {k.tob}</div>
-                      <div>POB: {k.pob}</div>
-                      {k.moonSign && <div>Moon Sign: {k.moonSign} • Lagna: {k.lagna}</div>}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate({ page: "kundli" })}
-                      className="flex-1 py-2 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/40 text-cyan-300 font-semibold text-xs rounded-xl transition-all text-center cursor-pointer"
-                    >
-                      View Kundli
-                    </button>
-                    {savedKundlisFromDb && (
+                    <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
                       <button
                         type="button"
-                        onClick={() => handleDeleteSavedKundli(k.id)}
-                        aria-label={`Delete saved kundli for ${k.name}`}
-                        title="Delete this saved kundli"
-                        className="min-h-[40px] min-w-[40px] p-2 rounded-xl border border-rose-500/30 bg-rose-950/40 text-rose-400 hover:bg-rose-900/50 hover:text-rose-300 transition-all cursor-pointer flex items-center justify-center"
+                        onClick={() => onNavigate({ page: "kundli" })}
+                        className="flex-1 py-2 bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/40 text-cyan-300 font-semibold text-xs rounded-xl transition-all text-center cursor-pointer"
                       >
-                        <Trash2 size={14} />
+                        View Kundli
                       </button>
-                    )}
+                      {savedKundlisFromDb && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSavedKundli(k.id)}
+                          aria-label={`Delete saved kundli for ${k.name}`}
+                          title="Delete this saved kundli"
+                          className="min-h-[40px] min-w-[40px] p-2 rounded-xl border border-rose-500/30 bg-rose-950/40 text-rose-400 hover:bg-rose-900/50 hover:text-rose-300 transition-all cursor-pointer flex items-center justify-center"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 

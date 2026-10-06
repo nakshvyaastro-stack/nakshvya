@@ -53,11 +53,11 @@ const log = createLogger("AiChatClient");
 
 // ─── Quick suggestion chips shown for first few messages ─────────────────────
 const QUICK_QUESTIONS = [
-  "Purva Phalguni kya hota hai?",
-  "Career kaisa rahega?",
-  "Manglik dosha hai kya?",
-  "Sade Sati kya hoti hai?",
-  "Meri lagna kya hai?",
+  "Meri Kundli me sabse shubh Rajyoga kaunsa hai?",
+  "Career me breakthrough kab milega?",
+  "Manglik dosha ya Sade Sati ka prabhav hai kya?",
+  "Meri Lagna aur Rashi ke anusaar shubh ratna kaunsa hai?",
+  "Mera aane wala dasha samay kaisa rahega?",
 ];
 
 // ─── Props ────────────────────────────────────────────────────────────────────

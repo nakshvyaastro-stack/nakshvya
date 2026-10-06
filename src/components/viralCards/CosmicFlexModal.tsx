@@ -32,14 +32,18 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
 
   const flexData: KundliCosmicFlexData = generateKundliCosmicFlex(kundli, selectedAvatarId);
 
-  const getViralCaption = () =>
-    `🌌 *${flexData.userName.toUpperCase()}'S COSMIC FLEX CARD* 🌌\n\n` +
-    `👑 *Archetype:* ${flexData.archetypeTitle}\n` +
-    `💰 *Wealth Destiny:* ${flexData.wealthScore}/100 (Dhana Yoga Active)\n` +
-    `🔥 *Aura Rizz:* ${flexData.auraRizz}\n` +
-    `🚩 *Toxic Red Flag:* ${flexData.toxicRedFlag}\n` +
-    `🚀 *Karmic Peak:* ${flexData.karmicPeakEra}\n\n` +
-    `✨ Calculate your free Cosmic Flex here: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli`;
+  const getViralCaption = () => {
+    const wealthTag = flexData.wealthScore >= 96 ? "Maha Dhana Yoga" : flexData.wealthScore >= 92 ? "Lakshmi Yoga" : "Dhana Yoga Active";
+    return (
+      `🌌 *${flexData.userName.toUpperCase()}'S COSMIC FLEX CARD* 🌌\n\n` +
+      `👑 *Archetype:* ${flexData.archetypeTitle}\n` +
+      `💰 *Wealth Destiny:* ${flexData.wealthScore}/100 (${wealthTag})\n` +
+      `🔥 *Aura Rizz:* ${flexData.auraRizz}\n` +
+      `🚩 *Toxic Red Flag:* ${flexData.toxicRedFlag}\n` +
+      `🚀 *Karmic Peak:* ${flexData.karmicPeakEra}\n\n` +
+      `✨ Calculate your free Cosmic Flex here: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli`
+    );
+  };
 
   // Universal 1-Tap Share: Mobile native sheet with Instagram, WhatsApp, Snap with actual image; or instant destination drawer
   const handleUniversalShare = async () => {
@@ -92,11 +96,11 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-[#070d1a] border border-amber-500/40 rounded-3xl p-5 sm:p-6 shadow-[0_0_60px_rgba(245,158,11,0.25)] text-slate-100 max-h-[95vh] overflow-y-auto">
+      <div className="relative w-full max-w-md bg-[#070d1a] border border-amber-500/40 rounded-3xl p-4 sm:p-6 shadow-[0_0_60px_rgba(245,158,11,0.25)] text-slate-100 max-h-[90dvh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-slate-900/90 border border-slate-700 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white transition-all cursor-pointer"
+          className="absolute top-4 right-4 z-20 w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-slate-900/90 border border-slate-700 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white transition-all cursor-pointer"
         >
           <X size={18} />
         </button>

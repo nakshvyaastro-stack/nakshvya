@@ -49,7 +49,7 @@ export default function OrchestratorHUD({
   const [cacheStats, setCacheStats] = useState(astrologyCache.getStats());
 
   // Sandbox state
-  const [sandboxQuery, setSandboxQuery] = useState("Purva Phalguni kya hota hai?");
+  const [sandboxQuery, setSandboxQuery] = useState("Mera career aur dasha samay kaisa rahega?");
   const [sandboxRunning, setSandboxRunning] = useState(false);
   const [sandboxResult, setSandboxResult] = useState<{ text: string; trace: OrchestratorTrace } | null>(null);
 

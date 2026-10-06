@@ -148,7 +148,7 @@ export async function generateKundliFlexCanvas(data: KundliCosmicFlexData): Prom
     },
     {
       title: `💰 WEALTH DESTINY: ${data.wealthScore}/100`,
-      highlight: "Dhana Yoga Active",
+      highlight: data.wealthScore >= 96 ? "Maha Dhana Yoga" : data.wealthScore >= 92 ? "Lakshmi Yoga Active" : "Dhana Yoga Active",
       body: data.wealthVerdict,
       borderColor: "rgba(16, 185, 129, 0.4)",
       bgGrad: ["rgba(6, 78, 59, 0.5)", "rgba(15, 23, 42, 0.7)"],

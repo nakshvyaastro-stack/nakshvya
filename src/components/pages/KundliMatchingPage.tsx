@@ -825,9 +825,9 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
         isOpen={isInviteModalOpen}
         onClose={() => setIsInviteModalOpen(false)}
         inviterName={boyName || girlName || (matchingMode === "bff" ? "Your Bestie" : matchingMode === "crush" ? "Your Secret Admirer" : "Your Partner")}
-        inviterDob={boyDob || girlDob || "1998-05-15"}
+        inviterDob={boyDob || girlDob || ""}
         inviterTob={boyTob || girlTob || "12:00"}
-        inviterPob={boyPob || girlPob || "New Delhi, India"}
+        inviterPob={boyPob || girlPob || ""}
         inviterGender={boyDob ? "male" : "female"}
         mode={matchingMode}
       />
