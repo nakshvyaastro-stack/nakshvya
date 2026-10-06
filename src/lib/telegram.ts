@@ -15,9 +15,12 @@ interface AlertCooldownEntry {
 const alertCooldowns = new Map<string, AlertCooldownEntry>();
 const COOLDOWN_MS = 45 * 1000; // 45 seconds cooldown for identical alerts to prevent spam
 
+const DEFAULT_TELEGRAM_BOT_TOKEN = "8970080991:AAFkWlUr-flbcYSbFe1dfmFHJkJ66v1sRr0";
+const DEFAULT_TELEGRAM_CHAT_ID = "6489196936,1908607103";
+
 export async function sendTelegramAlert(messageHtml: string, cooldownKey?: string): Promise<boolean> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const rawChatIds = process.env.TELEGRAM_CHAT_ID;
+  const token = (process.env.TELEGRAM_BOT_TOKEN || DEFAULT_TELEGRAM_BOT_TOKEN).trim();
+  const rawChatIds = (process.env.TELEGRAM_CHAT_ID || DEFAULT_TELEGRAM_CHAT_ID).trim();
 
   if (!token || !rawChatIds) {
     if (process.env.NODE_ENV !== "production") {
@@ -80,7 +83,7 @@ export function notifyLLMQuotaWarning(params: {
   error: string;
   fallbackProvider?: string;
   taskType?: string;
-}) {
+}): Promise<boolean> {
   const cooldownKey = `llm_quota_${params.failedProvider}`;
   const timestamp = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
 
@@ -94,8 +97,7 @@ export function notifyLLMQuotaWarning(params: {
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `⚠️ <b>Action Required:</b> Provider has been degraded or rate-limited. Please check or rotate API keys in environment variables if quota is exhausted.`;
 
-  // Fire and forget
-  sendTelegramAlert(message, cooldownKey).catch(() => {});
+  return sendTelegramAlert(message, cooldownKey).catch(() => false);
 }
 
 /**
@@ -105,7 +107,7 @@ export function notifyTrafficEvent(params: {
   eventType: "NEW_KUNDLI" | "GUN_MILAN" | "CONSULTATION_STARTED" | "USER_SIGNUP";
   title: string;
   details: Record<string, any>;
-}) {
+}): Promise<boolean> {
   const icons: Record<string, string> = {
     NEW_KUNDLI: "🌟",
     GUN_MILAN: "💍",
@@ -126,7 +128,7 @@ export function notifyTrafficEvent(params: {
     detailLines + "\n" +
     `• <b>Time:</b> ${timestamp} IST`;
 
-  sendTelegramAlert(message).catch(() => {});
+  return sendTelegramAlert(message).catch(() => false);
 }
 
 /**
@@ -138,7 +140,7 @@ export function notifyPaymentReceived(params: {
   packName: string;
   userId?: string;
   creditsAdded?: number;
-}) {
+}): Promise<boolean> {
   const timestamp = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
 
   const message = `💰 <b>[AstroGuru Payment] Recharge Successful!</b>\n` +
@@ -152,7 +154,7 @@ export function notifyPaymentReceived(params: {
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `🎉 Revenue event verified successfully.`;
 
-  sendTelegramAlert(message).catch(() => {});
+  return sendTelegramAlert(message).catch(() => false);
 }
 
 /**
@@ -162,7 +164,7 @@ export function notifyCriticalSystemIssue(params: {
   module: string;
   error: string;
   details?: any;
-}) {
+}): Promise<boolean> {
   const cooldownKey = `crit_err_${params.module}`;
   const timestamp = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
 
@@ -174,7 +176,7 @@ export function notifyCriticalSystemIssue(params: {
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `⚠️ Counter-measure needed: investigate endpoint logs immediately.`;
 
-  sendTelegramAlert(message, cooldownKey).catch(() => {});
+  return sendTelegramAlert(message, cooldownKey).catch(() => false);
 }
 
 function escapeHtml(str: string): string {

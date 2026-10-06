@@ -3,6 +3,12 @@
  * Full support for sending messages, inline keyboard markup, editing messages, and managing webhooks.
  */
 
+const DEFAULT_TELEGRAM_BOT_TOKEN = "8970080991:AAFkWlUr-flbcYSbFe1dfmFHJkJ66v1sRr0";
+
+export function getBotToken(): string {
+  return (process.env.TELEGRAM_BOT_TOKEN || DEFAULT_TELEGRAM_BOT_TOKEN).trim();
+}
+
 export interface InlineKeyboardButton {
   text: string;
   callback_data?: string;
@@ -22,7 +28,7 @@ export async function sendTelegramMessage(
   text: string,
   options: SendMessageOptions = {}
 ): Promise<{ ok: boolean; result?: any; error?: string }> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = getBotToken();
   if (!token) return { ok: false, error: "TELEGRAM_BOT_TOKEN not configured" };
 
   try {
@@ -58,7 +64,7 @@ export async function editTelegramMessage(
   text: string,
   options: SendMessageOptions = {}
 ): Promise<{ ok: boolean; result?: any; error?: string }> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = getBotToken();
   if (!token) return { ok: false, error: "TELEGRAM_BOT_TOKEN not configured" };
 
   try {
@@ -93,7 +99,7 @@ export async function answerCallbackQuery(
   callbackQueryId: string,
   text?: string
 ): Promise<boolean> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = getBotToken();
   if (!token) return false;
 
   try {
@@ -116,7 +122,7 @@ export async function setTelegramWebhook(
   webhookUrl: string,
   secretToken?: string
 ): Promise<{ ok: boolean; description?: string }> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = getBotToken();
   if (!token) return { ok: false, description: "No bot token" };
 
   try {
@@ -140,7 +146,7 @@ export async function setTelegramWebhook(
 }
 
 export async function getTelegramWebhookInfo(): Promise<any> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const token = getBotToken();
   if (!token) return null;
 
   try {

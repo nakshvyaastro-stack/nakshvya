@@ -14,8 +14,10 @@ import type { LLMProviderId } from "../llm/types";
  */
 
 // Helper to check if a Telegram user is authorized
+const DEFAULT_ADMIN_CHAT_IDS = "6489196936,1908607103";
+
 export function isAuthorizedAdmin(chatId: string | number): boolean {
-  const allowed = process.env.TELEGRAM_CHAT_ID || "";
+  const allowed = process.env.TELEGRAM_CHAT_ID || DEFAULT_ADMIN_CHAT_IDS;
   const adminIds = allowed.split(",").map((s) => s.trim()).filter(Boolean);
   return adminIds.includes(String(chatId));
 }
@@ -165,11 +167,12 @@ export async function getUsersList(query?: string): Promise<string> {
   let users: any[] = [];
   if (query && query.trim()) {
     const q = query.trim();
+    const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     users = await UserModel.find({
       $or: [
         { _id: q },
-        { displayName: { $regex: q, $options: "i" } },
-        { phoneNumber: { $regex: q, $options: "i" } },
+        { displayName: { $regex: safeQ, $options: "i" } },
+        { phoneNumber: { $regex: safeQ, $options: "i" } },
       ],
     })
       .limit(8)

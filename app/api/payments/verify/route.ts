@@ -101,13 +101,13 @@ export async function POST(req: NextRequest) {
     }
 
     // 7. Dispatch Telegram Payment Alert with authentic DB values
-    notifyPaymentReceived({
+    await notifyPaymentReceived({
       orderId: razorpayOrderId,
       amount: verifiedAmount,
       packName: isTrial ? "5-Hour Free Chat Pass" : `₹${verifiedAmount} Recharge (+₹${verifiedBonus} Bonus)`,
       userId: authUserId,
       creditsAdded: totalCredit,
-    });
+    }).catch(() => {});
 
     if (isTrial) {
       return NextResponse.json({

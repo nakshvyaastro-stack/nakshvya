@@ -50,10 +50,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const birthDate = new Date(dob);
-    const day = birthDate.getDate() || 15;
-    const month = birthDate.getMonth() + 1;
-    const year = birthDate.getFullYear() || 1998;
+    let year = 1998;
+    let month = 5;
+    let day = 15;
+    if (typeof dob === "string" && dob.includes("-")) {
+      const parts = dob.split("-").map((p) => parseInt(p, 10));
+      if (parts.length === 3) {
+        year = parts[0] || 1998;
+        month = parts[1] || 5;
+        day = parts[2] || 15;
+      }
+    } else {
+      const birthDate = new Date(dob);
+      day = birthDate.getDate() || 15;
+      month = birthDate.getMonth() + 1;
+      year = birthDate.getFullYear() || 1998;
+    }
     const { hour, minute } = parseTimeString(tob);
 
     const cityKey = (pob || "Delhi").toLowerCase().trim();
@@ -144,7 +156,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Dispatch Telegram Traffic Alert
-    notifyTrafficEvent({
+    await notifyTrafficEvent({
       eventType: "NEW_KUNDLI",
       title: "New Janam Kundli Generated",
       details: {
@@ -155,7 +167,7 @@ export async function POST(request: NextRequest) {
         dasha: `${chartV1.dasha.currentMahadasha} Mahadasha`,
         birthPlace: pob || "India",
       },
-    });
+    }).catch(() => {});
 
     return NextResponse.json({
       name,

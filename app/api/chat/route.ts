@@ -198,7 +198,7 @@ Formatting & Tone Guidelines:
     }
 
     // Dispatch Telegram Traffic Alert
-    notifyTrafficEvent({
+    await notifyTrafficEvent({
       eventType: "CONSULTATION_STARTED",
       title: `Consultation with ${counsellorName}`,
       details: {
@@ -208,7 +208,7 @@ Formatting & Tone Guidelines:
         provider,
         question: messages[messages.length - 1]?.content?.slice(0, 90) || "Astrology query",
       },
-    });
+    }).catch(() => {});
 
     return NextResponse.json({
       text: replyText,
@@ -217,10 +217,10 @@ Formatting & Tone Guidelines:
     });
   } catch (error: any) {
     console.error("Chat API error:", error);
-    notifyCriticalSystemIssue({
+    await notifyCriticalSystemIssue({
       module: "Chat API (/api/chat)",
       error: error.message || String(error),
-    });
+    }).catch(() => {});
     return NextResponse.json(
       {
         error: "Unable to reach astrologer",
