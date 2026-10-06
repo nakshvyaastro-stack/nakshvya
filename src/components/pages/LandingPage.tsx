@@ -304,7 +304,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <img
               src="/logo.png"
               alt="AstroGuru AI"
-              className="w-32 h-32 rounded-3xl object-cover shadow-[0_0_30px_rgba(34,211,238,0.2)] border-2 border-cyan-500/50"
+              className="w-32 h-32 rounded-full object-cover shadow-[0_0_35px_rgba(245,158,11,0.3)] border-2 border-amber-500/50 hover:scale-105 transition-transform shrink-0"
             />
             <div className="flex-1 text-center md:text-left">
               <h3 className="font-bold text-2xl text-white mb-2">AstroGuru AI</h3>

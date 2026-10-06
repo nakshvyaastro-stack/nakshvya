@@ -172,19 +172,21 @@ export default function Navbar({
           onKeyDown={(e) => e.key === "Enter" && onNavigate({ page: "landing" })}
           className="flex items-center gap-2 cursor-pointer select-none group shrink-0"
         >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full shadow-md overflow-hidden flex-shrink-0 border-2 border-amber-500/40 group-hover:border-amber-300 transition-colors shadow-[0_0_15px_rgba(245,158,11,0.2)]">
-            <img src="/logo.png" alt="AstroGuru Logo" className="w-full h-full object-cover" />
+          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex-shrink-0 p-0.5 bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 shadow-[0_0_18px_rgba(245,158,11,0.35)] group-hover:shadow-[0_0_25px_rgba(245,158,11,0.55)] group-hover:scale-105 transition-all">
+            <div className="w-full h-full rounded-full overflow-hidden bg-[#070b18]">
+              <img src="/logo.png" alt="AstroGuru Logo" className="w-full h-full object-cover" />
+            </div>
           </div>
           {/* Tailwind v4 has no `xs` breakpoint — use an arbitrary 400px variant so the brand shows on ≥400px screens */}
           <div className="hidden min-[400px]:block">
             <div className="flex items-center gap-1.5">
-              <span className="font-sacred text-base sm:text-lg font-bold tracking-wider text-white">
+              <span className="font-serif text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-white via-amber-200 to-amber-400 bg-clip-text text-transparent">
                 ASTROGURU
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#f59e0b]" />
             </div>
             <span className="text-[10px] text-amber-300/80 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
-              Vedic Guidance & Living Counsel
+              Vedic AI &amp; Cosmic Counsel
             </span>
           </div>
         </div>

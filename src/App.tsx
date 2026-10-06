@@ -678,7 +678,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
             {/* AstroGuru AI Unified Interface */}
             <div className="bg-[#0b101d] border border-amber-500/30 rounded-2xl p-8 text-center mt-6 shadow-xl text-slate-100">
-              <img src="/logo.png" alt="AstroGuru AI" className="w-24 h-24 mx-auto mb-6 rounded-full border-2 border-amber-400 shadow-md shadow-amber-500/20" />
+              <img src="/logo.png" alt="AstroGuru AI" className="w-24 h-24 mx-auto mb-6 rounded-full border-2 border-amber-400/80 shadow-[0_0_25px_rgba(245,158,11,0.3)] object-cover" />
               <h2 className="font-display text-2xl font-bold text-slate-100 mb-2">AstroGuru AI</h2>
               <p className="text-sm text-slate-300 max-w-lg mx-auto mb-8">
                 Your personal, omniscient Vedic astrologer. Get instant answers to your life's deepest questions through chat or voice call.

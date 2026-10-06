@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 128">
+  <defs>
+    <!-- Deep Cosmic Obsidian Background for Emblem -->
+    <radialGradient id="logoBgGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0e1733" />
+      <stop offset="70%" stop-color="#060915" />
+      <stop offset="100%" stop-color="#02040a" />
+    </radialGradient>
+
+    <!-- 24K Imperial Gold Linear Gradient -->
+    <linearGradient id="logoGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff5c0" />
+      <stop offset="25%" stop-color="#fde047" />
+      <stop offset="65%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+
+    <!-- Deep Bronze Gold for Shadows -->
+    <linearGradient id="logoGoldDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="50%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+
+    <!-- Bindu Solar Core Glow -->
+    <radialGradient id="logoBindu" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="30%" stop-color="#fef08a" />
+      <stop offset="70%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#b45309" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Text Gold Gradient -->
+    <linearGradient id="textGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="40%" stop-color="#fef08a" />
+      <stop offset="75%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
+    <filter id="logoShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.8" />
+    </filter>
+  </defs>
+
+  <!-- EMBLEM GROUP (Left 128x128 area) -->
+  <g transform="translate(4, 0)">
+    <!-- Circular Outer Medallion -->
+    <circle cx="64" cy="64" r="58" fill="url(#logoBgGrad)" stroke="url(#logoGold)" stroke-width="2.5" />
+    <circle cx="64" cy="64" r="54" fill="none" stroke="url(#logoGoldDark)" stroke-width="0.75" stroke-dasharray="1.5 2" />
+    <circle cx="64" cy="64" r="51" fill="none" stroke="url(#logoGold)" stroke-width="0.5" opacity="0.6" />
+
+    <!-- 12 Zodiac / Bhava Celestial Dots -->
+    <g fill="url(#logoGold)" opacity="0.85">
+      <circle cx="64" cy="13" r="1.3" />
+      <circle cx="89.5" cy="19.8" r="1" />
+      <circle cx="108.2" cy="38.5" r="1" />
+      <circle cx="115" cy="64" r="1.3" />
+      <circle cx="108.2" cy="89.5" r="1" />
+      <circle cx="89.5" cy="108.2" r="1" />
+      <circle cx="64" cy="115" r="1.3" />
+      <circle cx="38.5" cy="108.2" r="1" />
+      <circle cx="19.8" cy="89.5" r="1" />
+      <circle cx="13" cy="64" r="1.3" />
+      <circle cx="19.8" cy="38.5" r="1" />
+      <circle cx="38.5" cy="19.8" r="1" />
+    </g>
+
+    <!-- Navagraha Orbit Ellipses -->
+    <ellipse cx="64" cy="64" rx="42" ry="16" fill="none" stroke="url(#logoGold)" stroke-width="0.6" opacity="0.35" transform="rotate(-30 64 64)" />
+    <ellipse cx="64" cy="64" rx="42" ry="16" fill="none" stroke="url(#logoGold)" stroke-width="0.6" opacity="0.35" transform="rotate(30 64 64)" />
+    <circle cx="95" cy="46" r="1.2" fill="#38bdf8" />
+    <circle cx="33" cy="82" r="1.2" fill="#f43f5e" />
+
+    <!-- Secondary 8 Rays -->
+    <g filter="url(#logoShadow)">
+      <polygon points="64,64 71,47 75,34" fill="url(#logoGold)" />
+      <polygon points="64,64 75,34 67,45" fill="url(#logoGoldDark)" />
+      <polygon points="64,64 81,57 94,53" fill="url(#logoGold)" />
+      <polygon points="64,64 94,53 83,61" fill="url(#logoGoldDark)" />
+      <polygon points="64,64 83,67 94,75" fill="url(#logoGold)" />
+      <polygon points="64,64 94,75 81,71" fill="url(#logoGoldDark)" />
+      <polygon points="64,64 67,81 75,94" fill="url(#logoGold)" />
+      <polygon points="64,64 75,94 71,83" fill="url(#logoGoldDark)" />
+      <polygon points="64,64 61,83 53,94" fill="url(#logoGold)" />
+      <polygon points="64,64 53,94 57,81" fill="url(#logoGoldDark)" />
+      <polygon points="64,64 47,71 34,75" fill="url(#logoGold)" />
+      <polygon points="64,64 34,75 45,67" fill="url(#logoGoldDark)" />
+      <polygon points="64,64 45,61 34,53" fill="url(#logoGold)" />
+      <polygon points="64,64 34,53 47,57" fill="url(#logoGoldDark)" />
+      <polygon points="64,64 57,47 53,34" fill="url(#logoGold)" />
+      <polygon points="64,64 53,34 61,45" fill="url(#logoGoldDark)" />
+    </g>
+
+    <!-- Primary 8 Surya Rays with 3D Gold Faceting -->
+    <g filter="url(#logoShadow)">
+      <!-- North -->
+      <polygon points="64,64 64,18 60,40" fill="url(#logoGold)" />
+      <polygon points="64,64 64,18 68,40" fill="url(#logoGoldDark)" />
+      <!-- NE -->
+      <polygon points="64,64 96.5,31.5 84,44" fill="url(#logoGold)" />
+      <polygon points="64,64 96.5,31.5 89,39" fill="url(#logoGoldDark)" />
+      <!-- East -->
+      <polygon points="64,64 110,64 88,60" fill="url(#logoGold)" />
+      <polygon points="64,64 110,64 88,68" fill="url(#logoGoldDark)" />
+      <!-- SE -->
+      <polygon points="64,64 96.5,96.5 89,89" fill="url(#logoGold)" />
+      <polygon points="64,64 96.5,96.5 84,84" fill="url(#logoGoldDark)" />
+      <!-- South -->
+      <polygon points="64,64 64,110 68,88" fill="url(#logoGold)" />
+      <polygon points="64,64 64,110 60,88" fill="url(#logoGoldDark)" />
+      <!-- SW -->
+      <polygon points="64,64 31.5,96.5 44,84" fill="url(#logoGold)" />
+      <polygon points="64,64 31.5,96.5 39,89" fill="url(#logoGoldDark)" />
+      <!-- West -->
+      <polygon points="64,64 18,64 40,68" fill="url(#logoGold)" />
+      <polygon points="64,64 18,64 40,60" fill="url(#logoGoldDark)" />
+      <!-- NW -->
+      <polygon points="64,64 31.5,31.5 39,39" fill="url(#logoGold)" />
+      <polygon points="64,64 31.5,31.5 44,44" fill="url(#logoGoldDark)" />
+    </g>
+
+    <!-- Central Dial Ring -->
+    <circle cx="64" cy="64" r="21" fill="#070c1d" stroke="url(#logoGold)" stroke-width="1.6" />
+    <circle cx="64" cy="64" r="18" fill="none" stroke="url(#logoGoldDark)" stroke-width="0.8" />
+
+    <!-- Sacred Sri Yantra Interlocking Diamond Facets -->
+    <g stroke="url(#logoGold)" stroke-width="0.8" fill="none" opacity="0.9">
+      <polygon points="64,48 76,69 52,69" />
+      <polygon points="64,80 76,59 52,59" />
+      <polygon points="64,57 71,64 64,71 57,64" stroke="url(#logoGold)" stroke-width="1.2" fill="rgba(245, 158, 11, 0.25)" />
+    </g>
+
+    <!-- Central Glowing Surya Bindu -->
+    <circle cx="64" cy="64" r="7" fill="url(#logoBindu)" />
+    <circle cx="64" cy="64" r="2.2" fill="#ffffff" />
+    <path d="M 64 59.5 L 64.7 63.3 L 68.5 64 L 64.7 64.7 L 64 68.5 L 63.3 64.7 L 59.5 64 L 63.3 63.3 Z" fill="#ffffff" />
+  </g>
+
+  <!-- LUXURY BRAND TYPOGRAPHY -->
+  <g transform="translate(144, 0)">
+    <!-- Primary Brand Wordmark: ASTROGURU -->
+    <text x="0" y="67" font-family="'Cinzel', 'Playfair Display', 'Cinzel Decorative', 'Times New Roman', Georgia, serif" font-size="40" font-weight="800" letter-spacing="5" fill="url(#textGold)" filter="url(#logoShadow)">
+      ASTROGURU
+    </text>
+
+    <!-- Pulsating Cosmic Diamond Accent -->
+    <polygon points="348,53 351,46 354,53 361,56 354,59 351,66 348,59 341,56" fill="url(#logoGold)" opacity="0.95" />
+
+    <!-- Premium Subtitle / Tagline -->
+    <text x="2" y="93" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" letter-spacing="4.5" fill="#f59e0b" opacity="0.95">
+      VEDIC AI &amp; CELESTIAL COUNSEL
+    </text>
+
+    <!-- Subtle Shastric Authenticity Line -->
+    <line x1="2" y1="103" x2="330" y2="103" stroke="url(#logoGoldDark)" stroke-width="1" opacity="0.4" />
+    <circle cx="166" cy="103" r="1.5" fill="url(#logoGold)" />
+  </g>
+</svg>
