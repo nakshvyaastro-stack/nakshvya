@@ -1,7 +1,14 @@
 import React, { useState } from "react";
-import { Sparkles, MessageCircle, Download, Share2, Sun, Moon, Flame, RefreshCw } from "lucide-react";
+import { Sparkles, MessageCircle, Download, Sun, RefreshCw, Camera } from "lucide-react";
 import type { UserProfile } from "../../types";
-import { roundRect, wrapText } from "../../lib/viralCards/canvasExporter";
+import {
+  roundRect,
+  wrapText,
+  shareCardImageWithCaption,
+  shareToInstagramStory,
+  canvasToBlob,
+  downloadBlob,
+} from "../../lib/viralCards/canvasExporter";
 
 interface DailyCosmicCoffeeWidgetProps {
   userProfile?: UserProfile;
@@ -9,6 +16,7 @@ interface DailyCosmicCoffeeWidgetProps {
 
 export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = ({ userProfile }) => {
   const [isExporting, setIsExporting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const today = new Date();
   const dayName = today.toLocaleDateString("en-IN", { weekday: "long" });
@@ -92,127 +100,177 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
 
   const current = dailyData[dayName] || dailyData["Thursday"];
 
-  const handleShareWhatsAppStatus = () => {
-    const text = `☀️ *TODAY'S COSMIC VIBE (${dateStr.toUpperCase()})* ☀️\n\n` +
-      `⚡ *Energy Rating:* ${current.energy}% (${current.title})\n` +
-      `🟢 *Green Flag:* ${current.greenFlag}\n` +
-      `🔴 *Red Flag:* ${current.redFlag}\n` +
-      `💎 *Lucky Color:* ${current.luckyColor}\n` +
-      `⏳ *Power Hour:* ${current.luckyHour}\n\n` +
-      `✨ Get your daily cosmic card at: ${window.location.origin}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+  const buildDailyCanvas = (isVerticalStory: boolean = false): HTMLCanvasElement => {
+    const width = 1080;
+    const height = isVerticalStory ? 1920 : 1080;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas context unavailable");
+
+    // Dark Cosmic Gradient
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, "#080d1a");
+    grad.addColorStop(0.5, "#121b33");
+    grad.addColorStop(1, "#070b16");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Radial Glow
+    const rad = ctx.createRadialGradient(width / 2, 280, 40, width / 2, 280, 460);
+    rad.addColorStop(0, "rgba(245, 158, 11, 0.22)");
+    rad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Gold Border Frame
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
+    ctx.lineWidth = 3;
+    roundRect(ctx, 40, 40, width - 80, height - 80, 28);
+    ctx.stroke();
+
+    // Top Header
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText(`✦ ASTROGURU • DAILY COSMIC COFFEE (${dateStr.toUpperCase()}) ✦`, width / 2, 110);
+
+    // Energy Metric
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 56px serif";
+    ctx.fillText(`${current.energy}% COSMIC ENERGY`, width / 2, 210);
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(current.title.toUpperCase(), width / 2, 260);
+
+    // Green Flag Box
+    const greenFlagY = isVerticalStory ? 400 : 320;
+    const boxHeight = isVerticalStory ? 240 : 190;
+    ctx.fillStyle = "rgba(6, 78, 59, 0.55)";
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.4)";
+    ctx.lineWidth = 2;
+    roundRect(ctx, 80, greenFlagY, width - 160, boxHeight, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#34d399";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("🟢 GREEN FLAG OF THE DAY", 110, greenFlagY + 45);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "26px sans-serif";
+    wrapText(ctx, current.greenFlag, 110, greenFlagY + 95, width - 220, 36);
+
+    // Red Flag Box
+    const redFlagY = isVerticalStory ? 690 : 540;
+    ctx.fillStyle = "rgba(127, 29, 29, 0.55)";
+    ctx.strokeStyle = "rgba(239, 68, 68, 0.45)";
+    ctx.lineWidth = 2;
+    roundRect(ctx, 80, redFlagY, width - 160, boxHeight, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f87171";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("🔴 RED FLAG OF THE DAY", 110, redFlagY + 45);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "26px sans-serif";
+    wrapText(ctx, current.redFlag, 110, redFlagY + 95, width - 220, 36);
+
+    // Lucky Details Bar
+    const luckyY = isVerticalStory ? 980 : 760;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+    ctx.strokeStyle = "rgba(245, 158, 11, 0.3)";
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, 80, luckyY, width - 160, 130, 20);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText(`LUCKY COLOR: ${current.luckyColor.toUpperCase()}   •   POWER HOUR: ${current.luckyHour}`, width / 2, luckyY + 75);
+
+    // Watermark
+    ctx.fillStyle = "#f59e0b";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText("astroguru.sitekraft.dev", width / 2, height - 75);
+
+    return canvas;
   };
 
-  const handleDownloadStatusCard = () => {
+  const getViralCaption = () =>
+    `☀️ *TODAY'S COSMIC VIBE (${dateStr.toUpperCase()})* ☀️\n\n` +
+    `⚡ *Energy Rating:* ${current.energy}% (${current.title})\n` +
+    `🟢 *Green Flag:* ${current.greenFlag}\n` +
+    `🔴 *Red Flag:* ${current.redFlag}\n` +
+    `💎 *Lucky Color:* ${current.luckyColor}\n` +
+    `⏳ *Power Hour:* ${current.luckyHour}\n\n` +
+    `✨ Get your daily cosmic card at: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}`;
+
+  // 1. Google Pay / CRED style Card Image Sharing
+  const handleShareCardImage = async () => {
     setIsExporting(true);
+    setStatusMessage("Generating high-res transit card...");
     try {
-      const width = 1080;
-      const height = 1080;
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+      const canvas = buildDailyCanvas(false);
+      const result = await shareCardImageWithCaption(
+        canvas,
+        `AstroGuru_Daily_Cosmic_${dayName}.png`,
+        `Daily Cosmic Transit • ${dateStr}`,
+        getViralCaption(),
+        true
+      );
+      setStatusMessage(result.message);
+      setTimeout(() => setStatusMessage(null), 4500);
+    } catch (e) {
+      console.error(e);
+      setStatusMessage("Export failed. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
-      // Dark Cosmic Gradient
-      const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, "#080d1a");
-      grad.addColorStop(0.5, "#121b33");
-      grad.addColorStop(1, "#070b16");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
+  // 2. Strava / Spotify style Instagram Story Sharing (9:16)
+  const handleShareInstaStory = async () => {
+    setIsExporting(true);
+    setStatusMessage("Rendering 9:16 Insta Story...");
+    try {
+      const canvas = buildDailyCanvas(true);
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+      const result = await shareToInstagramStory(
+        canvas,
+        `AstroGuru_Daily_Cosmic_${dayName}_Story.png`,
+        `Daily Cosmic Transit Story`,
+        origin
+      );
+      setStatusMessage(result.message);
+      setTimeout(() => setStatusMessage(null), 4500);
+    } catch (e) {
+      console.error(e);
+      setStatusMessage("Export failed. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
-      // Radial Glow
-      const rad = ctx.createRadialGradient(width / 2, 250, 40, width / 2, 250, 400);
-      rad.addColorStop(0, "rgba(245, 158, 11, 0.22)");
-      rad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = rad;
-      ctx.fillRect(0, 0, width, height);
-
-      // Gold Border Frame
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
-      ctx.lineWidth = 3;
-      roundRect(ctx, 40, 40, width - 80, height - 80, 28);
-      ctx.stroke();
-
-      // Top Header
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#f59e0b";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText(`✦ ASTROGURU • DAILY COSMIC COFFEE (${dateStr.toUpperCase()}) ✦`, width / 2, 110);
-
-      // Energy Metric
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 56px serif";
-      ctx.fillText(`${current.energy}% COSMIC ENERGY`, width / 2, 210);
-
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText(current.title.toUpperCase(), width / 2, 260);
-
-      // Green Flag Box
-      ctx.fillStyle = "rgba(6, 78, 59, 0.55)";
-      ctx.strokeStyle = "rgba(16, 185, 129, 0.4)";
-      ctx.lineWidth = 2;
-      roundRect(ctx, 80, 320, width - 160, 190, 20);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#34d399";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText("🟢 GREEN FLAG OF THE DAY", 110, 365);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "26px sans-serif";
-      wrapText(ctx, current.greenFlag, 110, 415, width - 220, 34);
-
-      // Red Flag Box
-      ctx.fillStyle = "rgba(127, 29, 29, 0.55)";
-      ctx.strokeStyle = "rgba(239, 68, 68, 0.45)";
-      ctx.lineWidth = 2;
-      roundRect(ctx, 80, 540, width - 160, 190, 20);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#f87171";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText("🔴 RED FLAG OF THE DAY", 110, 585);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "26px sans-serif";
-      wrapText(ctx, current.redFlag, 110, 635, width - 220, 34);
-
-      // Lucky Details Bar
-      ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.3)";
-      ctx.lineWidth = 1.5;
-      roundRect(ctx, 80, 760, width - 160, 130, 20);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText(`LUCKY COLOR: ${current.luckyColor.toUpperCase()}   •   POWER HOUR: ${current.luckyHour}`, width / 2, 835);
-
-      // Watermark
-      ctx.fillStyle = "#f59e0b";
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillText("astroguru.sitekraft.dev", width / 2, height - 75);
-
-      // Download
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `AstroGuru_Daily_Cosmic_${dayName}.png`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, "image/png");
+  // 3. Direct Download
+  const handleDownloadStatusCard = async () => {
+    setIsExporting(true);
+    setStatusMessage("Downloading HD transit card...");
+    try {
+      const canvas = buildDailyCanvas(false);
+      const blob = await canvasToBlob(canvas);
+      downloadBlob(blob, `AstroGuru_Daily_Cosmic_${dayName}.png`);
+      setStatusMessage("Transit card saved to photos/downloads! ✨");
+      setTimeout(() => setStatusMessage(null), 3500);
+    } catch (e) {
+      console.error(e);
+      setStatusMessage("Download failed. Please try again.");
     } finally {
       setIsExporting(false);
     }
@@ -261,6 +319,13 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
         </div>
       </div>
 
+      {/* Status Feedback Toast */}
+      {statusMessage && (
+        <div className="my-2 p-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs text-center font-bold animate-in fade-in">
+          {statusMessage}
+        </div>
+      )}
+
       {/* Lucky Metadata & Sharing Bar */}
       <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-3 text-slate-300 flex-wrap">
@@ -269,25 +334,36 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
           <span>Power Hour: <strong className="text-amber-300">{current.luckyHour}</strong></span>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        {/* Action Buttons Suite */}
+        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
           <button
             type="button"
-            onClick={handleDownloadStatusCard}
+            onClick={handleShareCardImage}
             disabled={isExporting}
-            className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#25D366]/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
-            <Download size={13} />
-            <span>Save Card</span>
+            {isExporting ? <RefreshCw size={14} className="animate-spin" /> : <MessageCircle size={14} />}
+            <span>Share Card (WhatsApp)</span>
           </button>
 
           <button
             type="button"
-            onClick={handleShareWhatsAppStatus}
-            className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-[#25D366]/20 cursor-pointer transition-all active:scale-95"
+            onClick={handleShareInstaStory}
+            disabled={isExporting}
+            className="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-90 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-purple-500/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
-            <MessageCircle size={14} />
-            <span>Post to WhatsApp Status</span>
+            <Camera size={13} />
+            <span>📸 Insta Story</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadStatusCard}
+            disabled={isExporting}
+            className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+          >
+            <Download size={13} />
+            <span>Save HD</span>
           </button>
         </div>
       </div>

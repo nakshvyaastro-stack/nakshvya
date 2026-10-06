@@ -57,7 +57,19 @@ export const PartnerInviteModal: React.FC<PartnerInviteModalProps> = ({
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const handleSendWhatsApp = () => {
+  const handleSendWhatsApp = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "Vedic Compatibility Vibe Check",
+          text: messageText,
+          url: inviteUrl,
+        });
+        return;
+      } catch (err: any) {
+        if (err.name === "AbortError") return;
+      }
+    }
     window.open(`https://wa.me/?text=${encodeURIComponent(messageText)}`, "_blank");
   };
 

@@ -6,7 +6,7 @@ const ADMIN_USER_IDS = (process.env.ADMIN_CLERK_USER_IDS || "").split(",").filte
 
 export async function GET() {
   const { userId } = await auth();
-  if (!userId || (ADMIN_USER_IDS.length > 0 && !ADMIN_USER_IDS.includes(userId))) {
+  if (!userId || ADMIN_USER_IDS.length === 0 || !ADMIN_USER_IDS.includes(userId)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   return NextResponse.json({ status: "ok", states: quotaManager.getAllStates() });

@@ -1,8 +1,14 @@
 import React, { useState } from "react";
-import { X, Sparkles, Download, MessageCircle, RefreshCw, Wand2 } from "lucide-react";
+import { X, Sparkles, Download, MessageCircle, RefreshCw, Wand2, Camera } from "lucide-react";
 import type { GunMilanResult } from "../../types";
 import { generateCoupleVibeCheck, type CoupleVibeCheckData } from "../../lib/viralCards/cardInsightsEngine";
-import { generateCoupleVibeCanvas, shareOrDownloadCanvas } from "../../lib/viralCards/canvasExporter";
+import {
+  generateCoupleVibeCanvas,
+  shareCardImageWithCaption,
+  shareToInstagramStory,
+  canvasToBlob,
+  downloadBlob,
+} from "../../lib/viralCards/canvasExporter";
 import { AvatarSelectorModal } from "./AvatarSelectorModal";
 import type { CosmicAvatar } from "../../data/cosmicAvatars";
 
@@ -35,19 +41,30 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
 
   const modeTitle = mode === "crush" ? "Crush Vibe Radar" : mode === "bff" ? "BFF Soulmate Meter" : "Couple Vibe Check";
 
-  const handleDownload = async () => {
+  const getViralCaption = () =>
+    `❤️ *${vibeData.boyName.toUpperCase()} & ${vibeData.girlName.toUpperCase()} — ${modeTitle.toUpperCase()}* ❤️\n\n` +
+    `💫 *Score:* ${vibeData.totalScore}/36 Gunas (${vibeData.cosmicVerdict})\n` +
+    `🔥 *${vibeData.chemistryTitle.replace(/^[^\w]+/, "")}:* ${vibeData.chemistryScore}%\n` +
+    `✨ *${vibeData.wealthMultiplierTitle.replace(/^[^\w]+/, "")}:* ${vibeData.wealthMultiplier}\n` +
+    `🚩 *${vibeData.silentTreatmentTitle.replace(/^[^\w]+/, "")}:* ${vibeData.silentTreatmentRoast}\n` +
+    `🏆 *${vibeData.weddingProbabilityTitle.replace(/^[^\w]+/, "")}:* ${vibeData.weddingProbability}%\n\n` +
+    `✨ Test your cosmic chemistry free here: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli-matching`;
+
+  // 1. Google Pay / CRED Style: Image file + caption sharing
+  const handleShareCardImage = async () => {
     setIsExporting(true);
-    setStatusMessage(`Generating 1080x1920 HD ${modeTitle} Story...`);
+    setStatusMessage(`Generating high-res ${modeTitle} card...`);
     try {
       const canvas = await generateCoupleVibeCanvas(vibeData);
-      await shareOrDownloadCanvas(
+      const result = await shareCardImageWithCaption(
         canvas,
         `${vibeData.boyName}_and_${vibeData.girlName}_${mode}_Vibe.png`,
         `${vibeData.boyName} & ${vibeData.girlName}'s ${modeTitle}`,
-        `Check out our ${modeTitle} on AstroGuru! 💖✨ ${window.location.origin}`
+        getViralCaption(),
+        true
       );
-      setStatusMessage("Saved! Ready for Insta Story / WhatsApp ✨");
-      setTimeout(() => setStatusMessage(null), 3000);
+      setStatusMessage(result.message);
+      setTimeout(() => setStatusMessage(null), 4500);
     } catch (e) {
       console.error(e);
       setStatusMessage("Export failed. Please try again.");
@@ -56,15 +73,45 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
     }
   };
 
-  const handleShareWhatsApp = () => {
-    const text = `❤️ *${vibeData.boyName.toUpperCase()} & ${vibeData.girlName.toUpperCase()} — ${modeTitle.toUpperCase()}* ❤️\n\n` +
-      `💫 *Score:* ${vibeData.totalScore}/36 Gunas (${vibeData.cosmicVerdict})\n` +
-      `🔥 *${vibeData.chemistryTitle.replace(/^[^\w]+/, '')}:* ${vibeData.chemistryScore}%\n` +
-      `✨ *${vibeData.wealthMultiplierTitle.replace(/^[^\w]+/, '')}:* ${vibeData.wealthMultiplier}\n` +
-      `🚩 *${vibeData.silentTreatmentTitle.replace(/^[^\w]+/, '')}:* ${vibeData.silentTreatmentRoast}\n` +
-      `🏆 *${vibeData.weddingProbabilityTitle.replace(/^[^\w]+/, '')}:* ${vibeData.weddingProbability}%\n\n` +
-      `✨ Test your cosmic chemistry free here: ${window.location.origin}/kundli-matching`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+  // 2. Strava / Spotify Style: 9:16 Instagram Story sharing
+  const handleShareInstaStory = async () => {
+    setIsExporting(true);
+    setStatusMessage("Preparing 9:16 Insta Story...");
+    try {
+      const canvas = await generateCoupleVibeCanvas(vibeData);
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+      const result = await shareToInstagramStory(
+        canvas,
+        `${vibeData.boyName}_and_${vibeData.girlName}_Insta_Story.png`,
+        `${vibeData.boyName} & ${vibeData.girlName}'s ${modeTitle}`,
+        `${origin}/kundli-matching`
+      );
+      setStatusMessage(result.message);
+      setTimeout(() => setStatusMessage(null), 4500);
+    } catch (e) {
+      console.error(e);
+      setStatusMessage("Export failed. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // 3. Direct Download
+  const handleDownload = async () => {
+    setIsExporting(true);
+    setStatusMessage(`Downloading 1080x1920 HD ${modeTitle} Story...`);
+    try {
+      const canvas = await generateCoupleVibeCanvas(vibeData);
+      const blob = await canvasToBlob(canvas);
+      downloadBlob(blob, `${vibeData.boyName}_and_${vibeData.girlName}_${mode}_Vibe.png`);
+      setStatusMessage("Card image saved to photos/downloads! ✨");
+      setTimeout(() => setStatusMessage(null), 3500);
+    } catch (e) {
+      console.error(e);
+      setStatusMessage("Export failed. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   return (
@@ -221,26 +268,45 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
+        {/* Action Buttons Suite */}
+        <div className="mt-4 space-y-2.5">
+          {/* Main Action: Google Pay / CRED style Card Image Sharing */}
           <button
             type="button"
-            onClick={handleDownload}
+            onClick={handleShareCardImage}
             disabled={isExporting}
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-pink-500/25 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 cursor-pointer transition-all active:scale-[0.98] disabled:opacity-50"
           >
-            {isExporting ? <RefreshCw size={16} className="animate-spin" /> : <Download size={16} />}
-            <span>Download HD Story</span>
+            {isExporting ? (
+              <RefreshCw size={17} className="animate-spin" />
+            ) : (
+              <MessageCircle size={18} className="text-slate-950 fill-slate-950/20" />
+            )}
+            <span>📲 Share Duo Card Image (WhatsApp & Chats)</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleShareWhatsApp}
-            className="w-full py-3 px-4 rounded-xl bg-[#25D366]/20 border border-[#25D366]/50 hover:bg-[#25D366]/30 text-emerald-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
-          >
-            <MessageCircle size={16} className="text-[#25D366]" />
-            <span>Send to Partner</span>
-          </button>
+          {/* Secondary Row: Instagram Story & Direct Download */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleShareInstaStory}
+              disabled={isExporting}
+              className="py-3 px-3 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-90 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-purple-500/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            >
+              <Camera size={15} />
+              <span>📸 Insta Story</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={isExporting}
+              className="py-3 px-3 rounded-xl bg-slate-800/90 border border-pink-500/30 hover:bg-slate-700/80 text-pink-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            >
+              <Download size={15} />
+              <span>💾 Download HD</span>
+            </button>
+          </div>
         </div>
       </div>
 

@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
         razorpayOrderId: orderData.orderId,
         amount,
         bonusAmount: bonus,
+        isTrial: Boolean(isTrial),
         status: "created",
         currency: orderData.currency,
       });

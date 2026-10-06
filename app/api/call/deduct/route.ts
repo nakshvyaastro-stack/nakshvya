@@ -64,9 +64,10 @@ export async function POST(req: NextRequest) {
       remainingBalance = user.paidCredits;
 
       if (sessionId) {
-        await CallSessionModel.findByIdAndUpdate(sessionId, {
-          $inc: { durationSeconds: 60, totalDeducted: perMinuteCost },
-        });
+        await CallSessionModel.findOneAndUpdate(
+          { _id: sessionId, userId: authUserId },
+          { $inc: { durationSeconds: 60, totalDeducted: perMinuteCost } }
+        );
       }
     } else {
       const user = memoryFallbackStore.getUser(userId);

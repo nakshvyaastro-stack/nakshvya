@@ -124,8 +124,16 @@ export async function POST(req: Request) {
       }
 
     } else if (action === "recharge" && payload?.amount) {
-      const amount = payload.amount;
-      user.aiCredits = (user.aiCredits ?? 86) + amount;
+      const amount = Number(payload.amount) || 100;
+      const passCost = 10;
+      if ((user.paidCredits || 0) < passCost) {
+        return NextResponse.json(
+          { error: "Insufficient wallet balance (₹10 required). Please recharge your wallet first." },
+          { status: 402 }
+        );
+      }
+      user.paidCredits = Math.max(0, (user.paidCredits || 0) - passCost);
+      user.aiCredits = (user.aiCredits ?? 100) + amount;
       if (!user.aiCreditProfile) user.aiCreditProfile = {};
       user.aiCreditProfile.dailyCreditsLimit = (user.aiCreditProfile.dailyCreditsLimit ?? 100) + amount;
       user.aiCreditProfile.expiresAt = new Date(Date.now() + 24 * 3600 * 1000);

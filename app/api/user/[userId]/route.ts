@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { UserModel, memoryFallbackStore } from "@/src/lib/db/models";
 
@@ -13,6 +14,16 @@ function setCached(id: string, data: any) {
   cache.set(id, { data, at: Date.now() });
 }
 
+const ALLOWED_FIELDS = [
+  "displayName",
+  "phoneNumber",
+  "gender",
+  "birthDate",
+  "birthTime",
+  "birthTimeUnknown",
+  "birthPlace",
+] as const;
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ userId: string }> }
@@ -20,6 +31,15 @@ export async function GET(
   const { userId } = await params;
 
   try {
+    const { userId: authUserId } = await auth();
+    if (!authUserId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    // Prevent IDOR: Users can only query their own profile
+    if (authUserId !== userId) {
+      return NextResponse.json({ error: "Forbidden: Cannot view another user's profile" }, { status: 403 });
+    }
+
     await dbConnect();
 
     const cached = getCached(userId);
@@ -49,9 +69,7 @@ export async function GET(
     return NextResponse.json({ user, isDatabaseConnected: false, fromCache: false });
   } catch (err: any) {
     console.error("User fetch error:", err);
-    // Never fall back to a shared ghost user — create/return the requested user's own record
-    const user = memoryFallbackStore.getUser(userId);
-    return NextResponse.json({ user, isDatabaseConnected: false });
+    return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
 
@@ -60,14 +78,42 @@ export async function POST(
   { params }: { params: Promise<{ userId: string }> }
 ) {
   try {
-    await dbConnect();
+    const { userId: authUserId } = await auth();
+    if (!authUserId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { userId } = await params;
-    const updates = await request.json();
+
+    // Prevent IDOR: Enforce identity match
+    if (authUserId !== userId) {
+      return NextResponse.json({ error: "Forbidden: Cannot edit another user's profile" }, { status: 403 });
+    }
+
+    await dbConnect();
+    const rawUpdates = await request.json();
+
+    // Whitelist editable fields
+    const sanitizedUpdates: Record<string, any> = {};
+    for (const key of ALLOWED_FIELDS) {
+      if (key in rawUpdates && rawUpdates[key] !== undefined) {
+        sanitizedUpdates[key] = rawUpdates[key];
+      }
+    }
+
+    if (sanitizedUpdates.gender && !["male", "female", "other"].includes(sanitizedUpdates.gender)) {
+      sanitizedUpdates.gender = "other";
+    }
+
+    const isComplete = Boolean(sanitizedUpdates.birthDate && sanitizedUpdates.birthPlace);
+    if (isComplete) {
+      sanitizedUpdates.isProfileComplete = true;
+    }
 
     if (isDbConnected()) {
       const user = await UserModel.findByIdAndUpdate(
         userId,
-        { $set: updates },
+        { $set: sanitizedUpdates },
         { returnDocument: "after", upsert: true }
       );
       cache.delete(userId);
@@ -75,7 +121,7 @@ export async function POST(
     }
 
     const user = memoryFallbackStore.getUser(userId);
-    Object.assign(user, updates);
+    Object.assign(user, sanitizedUpdates);
     cache.delete(userId);
     return NextResponse.json({ success: true, user });
   } catch (err: any) {

@@ -461,6 +461,120 @@ export function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+export interface ShareCardResult {
+  status: "shared_native" | "downloaded_clipboard_copied" | "cancelled" | "error";
+  message: string;
+}
+
+export async function shareCardImageWithCaption(
+  canvas: HTMLCanvasElement,
+  filename: string,
+  title: string,
+  captionText: string,
+  openWhatsAppOnFallback = false
+): Promise<ShareCardResult> {
+  try {
+    const blob = await canvasToBlob(canvas);
+    const file = new File([blob], filename, { type: "image/png" });
+
+    // Level 2 Web Share API (Mobile Safari, Mobile Chrome on Android/iOS)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title,
+          text: captionText,
+          files: [file],
+        });
+        return {
+          status: "shared_native",
+          message: "Card image & caption sent successfully! 🚀",
+        };
+      } catch (shareErr: any) {
+        if (shareErr.name === "AbortError") {
+          return { status: "cancelled", message: "Share cancelled." };
+        }
+      }
+    }
+
+    // Desktop or Unsupported Web Share Fallback:
+    // 1. Auto-download PNG image
+    downloadBlob(blob, filename);
+
+    // 2. Copy viral text & link to clipboard
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(captionText);
+      }
+    } catch {}
+
+    // 3. Open WhatsApp Web if requested
+    if (openWhatsAppOnFallback) {
+      window.open(`https://wa.me/?text=${encodeURIComponent(captionText)}`, "_blank");
+    }
+
+    return {
+      status: "downloaded_clipboard_copied",
+      message: "📸 Card image downloaded & caption copied! Attach image in chat to share ✨",
+    };
+  } catch (err: any) {
+    console.error("shareCardImage error:", err);
+    return {
+      status: "error",
+      message: "Failed to share card. Please try downloading directly.",
+    };
+  }
+}
+
+export async function shareToInstagramStory(
+  canvas: HTMLCanvasElement,
+  filename: string,
+  title: string = "Cosmic Flex Story",
+  storyLink: string = "https://astroguru.sitekraft.dev"
+): Promise<ShareCardResult> {
+  try {
+    const blob = await canvasToBlob(canvas);
+    const file = new File([blob], filename, { type: "image/png" });
+
+    // On mobile devices, native share sheet lets user pick Instagram Stories directly
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          title,
+          text: `My Vedic Horoscope on AstroGuru 🌌 Check yours: ${storyLink}`,
+          files: [file],
+        });
+        return {
+          status: "shared_native",
+          message: "Select Instagram Stories from the share sheet! 📸✨",
+        };
+      } catch (shareErr: any) {
+        if (shareErr.name === "AbortError") {
+          return { status: "cancelled", message: "Share cancelled." };
+        }
+      }
+    }
+
+    // Desktop / Fallback:
+    downloadBlob(blob, filename);
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(storyLink);
+      }
+    } catch {}
+
+    return {
+      status: "downloaded_clipboard_copied",
+      message: "📸 9:16 Story Card saved to photos & link copied! Add to your Instagram Story ✨",
+    };
+  } catch (err: any) {
+    console.error("shareToInstagramStory error:", err);
+    return {
+      status: "error",
+      message: "Could not export story card.",
+    };
+  }
+}
+
 export async function shareOrDownloadCanvas(
   canvas: HTMLCanvasElement,
   filename: string,

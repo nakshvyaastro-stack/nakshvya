@@ -11,13 +11,16 @@ export async function POST(req: NextRequest) {
     const { sessionId, transcript = [] } = await req.json();
     await dbConnect();
     if (sessionId && isDbConnected()) {
-      await CallSessionModel.findByIdAndUpdate(sessionId, {
-        $set: {
-          endTime: new Date(),
-          status: "completed",
-          transcript,
-        },
-      });
+      await CallSessionModel.findOneAndUpdate(
+        { _id: sessionId, userId: authUserId },
+        {
+          $set: {
+            endTime: new Date(),
+            status: "completed",
+            transcript,
+          },
+        }
+      );
     }
     return NextResponse.json({ success: true });
   } catch (err: any) {

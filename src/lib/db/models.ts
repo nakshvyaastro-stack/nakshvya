@@ -102,6 +102,7 @@ export interface ITransaction extends Document {
   razorpaySignature?: string;
   amount: number;
   bonusAmount: number;
+  isTrial?: boolean;
   status: "created" | "paid" | "failed";
   paymentMethod?: string;
   currency: string;
@@ -117,6 +118,7 @@ const TransactionSchema = new Schema<ITransaction>(
     razorpaySignature: { type: String },
     amount: { type: Number, required: true },
     bonusAmount: { type: Number, default: 0 },
+    isTrial: { type: Boolean, default: false },
     status: { type: String, enum: ["created", "paid", "failed"], default: "created" },
     paymentMethod: { type: String, default: "UPI/Card/Netbanking" },
     currency: { type: String, default: "INR" },
