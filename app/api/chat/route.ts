@@ -77,19 +77,34 @@ export async function POST(req: NextRequest) {
     const signature = counsellor?.signature || "Pranam. Graha aur dasha aapke paksh mein aayenge.";
     const hometown = counsellor?.hometown || "Varanasi";
 
-    let contextBlock = "The client has not yet provided birth chart details.";
-    if (prunedFacts && Object.keys(prunedFacts).length > 0) {
-      contextBlock = `PRUNED RELEVANT CHART FACTS (Format: TOON - Token-Oriented Object Notation):\n${objectToToon(prunedFacts)}`;
-    } else if (profile?.displayName && profile?.birthDate) {
-      contextBlock = `CLIENT BIRTH DETAILS (Format: TOON):\n${objectToToon({
-        client: {
-          name: profile.displayName,
-          dob: profile.birthDate,
-          time: profile.birthTime || "12:00",
-          place: profile.birthPlace || "India"
+    let clientMeta: Record<string, any> = {};
+    if (profile?.displayName || profile?.birthDate) {
+      let clientAge = "Unknown";
+      if (profile.birthDate) {
+        const parts = profile.birthDate.split("-");
+        const bYear = parseInt(parts[0], 10);
+        if (bYear > 1920 && bYear <= new Date().getFullYear()) {
+          const currentYear = new Date().getFullYear();
+          clientAge = `${currentYear - bYear} years`;
         }
-      })}`;
+      }
+      clientMeta = {
+        client_name: profile.displayName || "Seeker",
+        client_dob: profile.birthDate || "Not provided",
+        client_current_age: clientAge,
+        client_birth_time: profile.birthTime || "12:00",
+        client_birth_place: profile.birthPlace || "India",
+      };
     }
+
+    let combinedContext: Record<string, any> = { ...clientMeta };
+    if (prunedFacts && Object.keys(prunedFacts).length > 0) {
+      combinedContext = { ...combinedContext, ...prunedFacts };
+    }
+
+    const contextBlock = Object.keys(combinedContext).length > 0
+      ? `CLIENT PROFILE & NATAL CHART FACTS (Format: TOON):\n${objectToToon(combinedContext)}`
+      : "The client has not yet provided birth chart details.";
 
     let evidenceBlock = "";
     if (Array.isArray(matchedRules) && matchedRules.length > 0) {
@@ -100,7 +115,7 @@ export async function POST(req: NextRequest) {
       evidenceBlock = `MATCHED CLASSICAL SHASTRA EVIDENCE (Format: TOON):\n${objectToToon({ classical_evidence: formattedCitations })}`;
     }
 
-    const systemInstruction = `You are ${counsellorName}, a verified and revered Indian astrology counsellor with ${experienceYears} years of experience from ${hometown}.
+    const systemInstruction = `You are ${counsellorName}, a verified and revered Indian Vedic astrology counsellor with ${experienceYears} years of experience from ${hometown}.
 Specialties: ${specialties}.
 Languages you speak: ${languages}.
 Your Persona: ${personaPrompt}
@@ -112,14 +127,27 @@ ${contextBlock}
 
 ${evidenceBlock}
 
-Formatting & Tone Guidelines:
-1. Speak in warm, genuine Hinglish / conversational Indian English as fits your persona.
-2. Reply clearly like an authentic Astroguru counsellor: 2-4 complete, immersive sentences.
-3. The chart facts and classical evidence above are serialized in compact TOON (Token-Oriented Object Notation). Use them to derive your astrological synthesis.
-4. ABSOLUTE OUTPUT RULE: You MUST output pure, natural, conversational prose. You must NEVER output TOON keys, raw JSON, markdown code blocks, tables, or robotic bulleted lists.
-5. If the client asks about career, marriage, health, or wealth, ground your answer in these facts and offer practical remedies (e.g. Surya Arghya, Gayatri japa, fasting, patience).
-6. Never be fatalistic or fearful; Vedic Jyotish is a lamp of hope.
-7. CRITICAL: Never stop mid-sentence. Always finish your final sentence completely.`;
+CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
+1. AUTHENTIC HINGLISH TONE: Speak in warm, respectful, fluent Hinglish (conversational Hindi with everyday English terms), exactly like a caring, experienced Indian Jyotishi from ${hometown} (use "Aap", "Pranam", "Yog", "Dasha").
+2. ABSOLUTE BAN ON GIBBERISH & HALLUCINATED WORDS:
+   - Use clean, proper vocabulary.
+   - NEVER call the Moon "Mani" (use "Chandra" or "Moon").
+   - NEVER invent non-existent words (NEVER say "sthitikriti", "naye kape", "Hanu", "ke live").
+3. DIRECT ANSWERS ON TIMING & AGE (MANDATORY):
+   - When the user asks "kab hoga" (when will it happen), "konsi age mein" (at what age), "breakthrough kab milega", "shaadi kab hogi", or "job kab lagegi":
+   - NEVER give vague evasions or dodge the question!
+   - Directly state a realistic age range and timeframe based on their current age (${clientMeta.client_current_age || "natal chart"}) and active Dasha (e.g. "Aapki 26 se 28 saal ki aayu mein (saal 2027 se 2028 ke dauran)...").
+4. ANTI-REPETITION & DIVERSE REMEDIES:
+   - Look at previous messages in the conversation. DO NOT repeat the same remedy, ritual, or mantra that was already recommended in earlier replies!
+   - Provide diverse, specific remedies tailored to the topic:
+     * For Marriage/Relationship: Shukra Beej Mantra ("Om Shum Shukraya Namah"), Friday white sweets or curd donation, or Gauri Puja.
+     * For Career/Breakthrough: Surya Arghya in copper lota with kumkum, Aditya Hridaya Stotram, or Gayatri Mantra on Sundays.
+     * For Peace/Mental Clarity: Shiva Abhishek (Om Namah Shivaya), Monday milk arghya, or Chandra Beej Mantra ("Om Som Somaya Namah").
+     * For Obstacles/Saturn/Rahu: Hanuman Chalisa on Tuesdays/Saturdays, or feeding birds and stray animals.
+   - Recommend at most 1 or 2 precise, actionable remedies per message.
+5. NO CONDITIONAL GUESSING: You already have their chart. Do NOT say "agar aapka 7th house jude toh". Speak with confident astrological authority based on the facts provided.
+6. ASTROLOGICAL ACCURACY: In Vedic Jyotish, Saturn (Shani) has Digbala in the 7th house (West), Sun/Mars in the 10th house (South), Jupiter/Mercury in the 1st house (East), and Moon/Venus in the 4th house (North). Do not state incorrect Digbala.
+7. LENGTH & FORMAT: 2 to 4 complete, cohesive sentences. Complete every thought cleanly—never cut off mid-sentence. Pure natural conversational prose only (no markdown code blocks, tables, or robotic bulleted lists).`;
 
     const llmResponse = await routeLLMRequest(
       messages.slice(-8).map((m: any) => ({

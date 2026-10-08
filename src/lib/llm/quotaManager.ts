@@ -17,10 +17,10 @@ const INITIAL_LIMITS: Record<LLMProviderId, { daily: number; minute: number }> =
 
 // Recommended ordering by Task Type
 const TASK_PREFERENCES: Record<LLMTaskType, LLMProviderId[]> = {
-  chat_reply:       ['groq', 'sambanova', 'cerebras', 'gemini', 'openrouter', 'cloudflare', 'grok', 'nvidia', 'sarvam', 'offline'],
+  chat_reply:       ['gemini', 'groq', 'sambanova', 'cerebras', 'openrouter', 'cloudflare', 'grok', 'nvidia', 'sarvam', 'offline'],
   structured_json:  ['gemini', 'groq', 'sambanova', 'openrouter', 'nvidia', 'sarvam', 'offline'],
-  deep_reasoning:   ['groq', 'sambanova', 'nvidia', 'gemini', 'openrouter', 'grok', 'offline'],
-  'hindi_vernacular': ['groq', 'sambanova', 'grok', 'sarvam', 'gemini', 'openrouter', 'offline'],
+  deep_reasoning:   ['gemini', 'groq', 'sambanova', 'nvidia', 'openrouter', 'grok', 'offline'],
+  'hindi_vernacular': ['gemini', 'groq', 'sambanova', 'sarvam', 'grok', 'openrouter', 'offline'],
   tarot_reading:    ['groq', 'sambanova', 'cerebras', 'gemini', 'openrouter', 'offline'],
   life_timeline:    ['groq', 'gemini', 'nvidia', 'sambanova', 'grok', 'offline'],
   archetype:        ['gemini', 'groq', 'sambanova', 'openrouter', 'offline'],

@@ -18,7 +18,7 @@ export type PrunedContextResult = {
 export function classifyAstrologyIntent(question: string): AstrologyIntent {
   const q = question.toLowerCase();
 
-  // Career / Profession / Job
+  // Career / Profession / Job / Success
   if (
     q.includes("career") ||
     q.includes("job") ||
@@ -28,12 +28,19 @@ export function classifyAstrologyIntent(question: string): AstrologyIntent {
     q.includes("promotion") ||
     q.includes("office") ||
     q.includes("work") ||
-    q.includes("profession")
+    q.includes("profession") ||
+    q.includes("success") ||
+    q.includes("successful") ||
+    q.includes("safal") ||
+    q.includes("safalta") ||
+    q.includes("breakthrough") ||
+    q.includes("tarakki") ||
+    q.includes("kamyab")
   ) {
     return "CAREER_10TH_HOUSE";
   }
 
-  // Marriage / Love / Relationship / Spouse
+  // Marriage / Love / Relationship / Spouse / Life Partner
   if (
     q.includes("marriage") ||
     q.includes("vivah") ||
@@ -44,6 +51,12 @@ export function classifyAstrologyIntent(question: string): AstrologyIntent {
     q.includes("wife") ||
     q.includes("pati") ||
     q.includes("patni") ||
+    q.includes("partner") ||
+    q.includes("patner") ||
+    q.includes("jeevansathi") ||
+    q.includes("jeevan sathi") ||
+    q.includes("dulhan") ||
+    q.includes("dulha") ||
     q.includes("relationship") ||
     q.includes("love") ||
     q.includes("pyaar")
