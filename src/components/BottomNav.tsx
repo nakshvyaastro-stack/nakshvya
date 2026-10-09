@@ -11,6 +11,7 @@ import {
   HeartHandshake,
   Compass,
   X,
+  MessageSquare,
 } from "lucide-react";
 import type { PageRoute } from "../types";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
@@ -35,8 +36,8 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
     <>
       {/* Mobile Explore Quick Drawer */}
       {isExploreOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/70 backdrop-blur-sm lg:hidden animate-fade-in">
-          <div className="bg-[#0b101d] border-t border-amber-500/30 rounded-t-3xl p-5 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/75 backdrop-blur-sm lg:hidden animate-fade-in">
+          <div className="bg-[#0b101d] border-t border-white/10 rounded-t-3xl p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-amber-400" />
@@ -51,10 +52,26 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
+              <button
+                onClick={() => handleQuickNav({ page: "profile", tab: "history" })}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 active:scale-95 transition-all"
+              >
+                <MessageSquare className="w-6 h-6 mb-1 text-cyan-400" />
+                <span className="text-xs font-bold">Chats</span>
+              </button>
+
+              <button
+                onClick={() => handleQuickNav({ page: "kundli-matching" })}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-pink-500/10 border border-pink-500/30 text-pink-300 hover:bg-pink-500/20 active:scale-95 transition-all"
+              >
+                <HeartHandshake className="w-6 h-6 mb-1 text-pink-400" />
+                <span className="text-xs font-bold">Gun Milan</span>
+              </button>
+
               <button
                 onClick={() => handleQuickNav({ page: "horoscope" })}
-                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 active:scale-95 transition-all"
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-500/10 border border-white/10 text-amber-300 hover:bg-amber-500/20 active:scale-95 transition-all"
               >
                 <Sun className="w-6 h-6 mb-1 text-amber-400" />
                 <span className="text-xs font-bold">Panchang</span>
@@ -78,9 +95,9 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
 
               <button
                 onClick={() => handleQuickNav({ page: "archetype" })}
-                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 active:scale-95 transition-all"
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-300 hover:bg-blue-500/20 active:scale-95 transition-all"
               >
-                <Compass className="w-6 h-6 mb-1 text-cyan-400" />
+                <Compass className="w-6 h-6 mb-1 text-blue-400" />
                 <span className="text-xs font-bold">Archetype</span>
               </button>
 
@@ -91,21 +108,13 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 <TrendingUp className="w-6 h-6 mb-1 text-emerald-400" />
                 <span className="text-xs font-bold">Timeline</span>
               </button>
-
-              <button
-                onClick={() => handleQuickNav({ page: "kundli-matching" })}
-                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-pink-500/10 border border-pink-500/30 text-pink-300 hover:bg-pink-500/20 active:scale-95 transition-all"
-              >
-                <HeartHandshake className="w-6 h-6 mb-1 text-pink-400" />
-                <span className="text-xs font-bold">Gun Milan</span>
-              </button>
             </div>
           </div>
         </div>
       )}
 
       {/* Main Bottom Nav Bar */}
-      <nav className="fixed bottom-0 left-0 w-full z-40 bg-[#070d1a]/95 backdrop-blur-md border-t border-amber-500/20 shadow-[0_-4px_20px_rgba(0,0,0,0.5)] lg:hidden" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)' }}>
+      <nav className="fixed bottom-0 left-0 w-full z-40 bg-[#070d1a]/95 backdrop-blur-md border-t border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.5)] lg:hidden" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)' }}>
         <div className="flex items-center justify-around px-1 py-2">
           <button
             onClick={() => onNavigate({ page: "landing" })}

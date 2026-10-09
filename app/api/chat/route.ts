@@ -208,9 +208,28 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
           await user.save();
         }
 
+        const effectiveCounsellorSlug = counsellor?.slug || counsellor?.id || "acharya";
+
+        // Save seeker's latest user query
+        const latestUserMsg = Array.isArray(messages)
+          ? messages.filter((m: any) => m.role === "user").slice(-1)[0]
+          : null;
+        if (latestUserMsg?.content) {
+          await ChatMessageModel.create({
+            userId,
+            counsellorSlug: effectiveCounsellorSlug,
+            role: "user",
+            content: latestUserMsg.content,
+            provider,
+            tokensUsed: 0,
+            creditsCharged: 0,
+          }).catch((err: any) => console.warn("[MongoDB] User chat log notice:", err.message));
+        }
+
+        // Save astrologer assistant response
         await ChatMessageModel.create({
           userId,
-          counsellorSlug: counsellor?.id || "acharya",
+          counsellorSlug: effectiveCounsellorSlug,
           role: "assistant",
           content: replyText,
           provider,

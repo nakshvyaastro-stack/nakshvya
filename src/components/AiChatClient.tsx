@@ -29,7 +29,9 @@ import {
   Layers,
   CheckCircle2,
   Coins,
-  Calculator
+  Calculator,
+  PanelLeft,
+  Plus
 } from "lucide-react";
 import type { Counsellor, UserProfile, ChatMessage, KundliData, OrchestratorTrace, WhyThisConclusionData } from "../types";
 import { executeOrchestratorPipeline } from "../lib/orchestrator/orchestrator";
@@ -40,6 +42,9 @@ import { useVoiceInput } from "../hooks/useVoiceInput";
 import { useTTSPlayback } from "../hooks/useTTSPlayback";
 import { ChatInputBar } from "./chat/ChatInputBar";
 import { PaymentPromptModal } from "./chat/PaymentPromptModal";
+import { ChatHistorySidebar } from "./chat/ChatHistorySidebar";
+import { ChatSessionStore, type ChatSessionSummary } from "../lib/chatSessionStore";
+import { SEED_COUNSELLORS } from "../data/counsellors";
 import { createLogger } from "../lib/errorLogger";
 import {
   CHAT_FREE_MESSAGE_QUOTA,
@@ -73,6 +78,7 @@ interface AiChatClientProps {
   onOpenWallet: () => void;
   onOpenOrchestrator: (trace?: OrchestratorTrace) => void;
   onOpenOnboarding?: () => void;
+  onSwitchCounsellor?: (counsellor: Counsellor) => void;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -88,18 +94,41 @@ export default function AiChatClient({
   onOpenWallet,
   onOpenOrchestrator,
   onOpenOnboarding,
+  onSwitchCounsellor,
 }: AiChatClientProps) {
-  const { getToken } = useAuth();
-  
+  const { getToken, userId: authUserId } = useAuth();
+  const userId = authUserId || userProfile.id || "guest";
+
+  // ── ChatGPT-Style History Sidebar state ──────────────────────────────────────
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
+    if (typeof window !== "undefined") {
+      return window.innerWidth >= 1024;
+    }
+    return false;
+  });
+
+  const [sessions, setSessions] = useState<ChatSessionSummary[]>(() => {
+    return ChatSessionStore.getAllSessions(userId);
+  });
+
+  const [currentSessionId, setCurrentSessionId] = useState<string>(() => {
+    const list = ChatSessionStore.getAllSessions(userId);
+    const match = list.find((s) => s.counsellorSlug === counsellor.slug);
+    if (match) return match.id;
+    const created = ChatSessionStore.createSession(counsellor, userProfile, userId);
+    return created.session.id;
+  });
+
   // ── Messages state ──────────────────────────────────────────────────────────
-  const [messages, setMessages] = useState<ChatMessage[]>(() => [
-    {
-      id: "welcome-1",
-      role: "assistant",
-      content: `Pranam ${userProfile.displayName ? userProfile.displayName.split(" ")[0] : "ji"}! Main ${counsellor.name} hoon. ${counsellor.signature} Aapke man mein vivah, career, ya graha dosha ko lekar jo bhi prashna hai, be-jhijhak poochein.`,
-      timestamp: Date.now(),
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const list = ChatSessionStore.getAllSessions(userId);
+    const match = list.find((s) => s.counsellorSlug === counsellor.slug);
+    if (match) {
+      const saved = ChatSessionStore.getSessionMessages(match.id);
+      if (saved.length > 0) return saved;
+    }
+    return [ChatSessionStore.createWelcomeMessage(counsellor, userProfile)];
+  });
 
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -116,6 +145,104 @@ export default function AiChatClient({
   const [showPaymentPrompt, setShowPaymentPrompt] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Sync session when counsellor changes
+  useEffect(() => {
+    const list = ChatSessionStore.getAllSessions(userId);
+    setSessions(list);
+    const match = list.find((s) => s.counsellorSlug === counsellor.slug);
+    if (match) {
+      setCurrentSessionId(match.id);
+      const saved = ChatSessionStore.getSessionMessages(match.id);
+      setMessages(
+        saved.length > 0
+          ? saved
+          : [ChatSessionStore.createWelcomeMessage(counsellor, userProfile)]
+      );
+    } else {
+      const created = ChatSessionStore.createSession(counsellor, userProfile, userId);
+      setCurrentSessionId(created.session.id);
+      setMessages(created.initialMessages);
+      setSessions(ChatSessionStore.getAllSessions(userId));
+    }
+    setUserMessageCount(0);
+  }, [counsellor.slug, userId]);
+
+  // ── Session actions (ChatGPT style) ──────────────────────────────────────────
+  const handleNewChat = useCallback(() => {
+    const created = ChatSessionStore.createSession(counsellor, userProfile, userId);
+    setCurrentSessionId(created.session.id);
+    setMessages(created.initialMessages);
+    setSessions(ChatSessionStore.getAllSessions(userId));
+    setUserMessageCount(0);
+    setSessionDuration(0);
+  }, [counsellor, userProfile, userId]);
+
+  const handleSelectSession = useCallback(
+    (sessionId: string) => {
+      if (sessionId === currentSessionId) return;
+
+      const targetSession = sessions.find((s) => s.id === sessionId);
+      if (!targetSession) return;
+
+      if (targetSession.counsellorSlug !== counsellor.slug) {
+        const targetCounsellor = SEED_COUNSELLORS.find(
+          (c) => c.slug === targetSession.counsellorSlug
+        );
+        if (targetCounsellor && onSwitchCounsellor) {
+          onSwitchCounsellor(targetCounsellor);
+          return;
+        }
+      }
+
+      const loaded = ChatSessionStore.getSessionMessages(sessionId);
+      setCurrentSessionId(sessionId);
+      setMessages(
+        loaded.length > 0
+          ? loaded
+          : [ChatSessionStore.createWelcomeMessage(counsellor, userProfile)]
+      );
+      setUserMessageCount(0);
+    },
+    [currentSessionId, sessions, counsellor, userProfile, onSwitchCounsellor]
+  );
+
+  const handleDeleteSession = useCallback(
+    (sessionId: string) => {
+      ChatSessionStore.deleteSession(sessionId, userId);
+      const updatedList = ChatSessionStore.getAllSessions(userId);
+      setSessions(updatedList);
+
+      if (sessionId === currentSessionId) {
+        const nextMatch = updatedList.find((s) => s.counsellorSlug === counsellor.slug);
+        if (nextMatch) {
+          setCurrentSessionId(nextMatch.id);
+          const msgs = ChatSessionStore.getSessionMessages(nextMatch.id);
+          setMessages(
+            msgs.length > 0
+              ? msgs
+              : [ChatSessionStore.createWelcomeMessage(counsellor, userProfile)]
+          );
+        } else {
+          const created = ChatSessionStore.createSession(counsellor, userProfile, userId);
+          setCurrentSessionId(created.session.id);
+          setMessages(created.initialMessages);
+          setSessions(ChatSessionStore.getAllSessions(userId));
+        }
+        setUserMessageCount(0);
+        setSessionDuration(0);
+      }
+    },
+    [currentSessionId, userId, counsellor, userProfile]
+  );
+
+  const handleRenameSession = useCallback(
+    (sessionId: string, newTitle: string) => {
+      ChatSessionStore.renameSession(sessionId, newTitle, userId);
+      setSessions(ChatSessionStore.getAllSessions(userId));
+    },
+    [userId]
+  );
 
   // ── Voice input (Sarvam STT + browser fallback) ─────────────────────────────
   const { isListening, isTranscribing, toggleVoiceInput } = useVoiceInput({
@@ -173,10 +300,15 @@ export default function AiChatClient({
         timestamp: Date.now(),
       };
 
-      setMessages((prev) => [...prev, userMessage]);
+      const updatedAfterUser = [...messages, userMessage];
+      setMessages(updatedAfterUser);
       setInput("");
       setIsTyping(true);
       setUserMessageCount((prev) => prev + 1);
+
+      // Persist user query to session store immediately
+      ChatSessionStore.saveSession(currentSessionId, updatedAfterUser, counsellor, userId);
+      setSessions(ChatSessionStore.getAllSessions(userId));
 
       try {
         const pipelineResult = await executeOrchestratorPipeline(
@@ -185,7 +317,7 @@ export default function AiChatClient({
           userProfile,
           kundli,
           async (payload) => {
-            const payloadMessages = [...messages, userMessage].map((m) => ({
+            const payloadMessages = updatedAfterUser.map((m) => ({
               role: m.role,
               content: m.content,
             }));
@@ -205,12 +337,11 @@ export default function AiChatClient({
               profile: userProfile,
               prunedFacts: payload.prunedChartFacts,
               matchedRules: payload.matchedRules,
-            }, getToken);            // Return the full server payload so the orchestrator can report the
-            // ACTUAL provider (sarvam/gemini/...) in the trace instead of a fixed label.
+            }, getToken);
             return resData?.text
               ? { text: resData.text, provider: resData.provider, model: resData.model }
               : "Namaste. Graha aapke paksh mein hain.";
-            }
+          }
         );
 
         const updatedCredits = await AICreditManager.recordTransactionAsync(pipelineResult.trace);
@@ -224,7 +355,10 @@ export default function AiChatClient({
           trace: pipelineResult.trace,
         };
 
-        setMessages((prev) => [...prev, assistantMessage]);
+        const updatedAfterAssistant = [...updatedAfterUser, assistantMessage];
+        setMessages(updatedAfterAssistant);
+        ChatSessionStore.saveSession(currentSessionId, updatedAfterAssistant, counsellor, userId);
+        setSessions(ChatSessionStore.getAllSessions(userId));
 
         // Auto-play TTS for short responses only
         if (pipelineResult.replyText.length < TTS_AUTO_PLAY_MAX_CHARS) {
@@ -232,20 +366,21 @@ export default function AiChatClient({
         }
       } catch (err) {
         log.error(err, "handleSendMessage", { counsellorSlug: counsellor.slug });
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `error-${Date.now()}`,
-            role: "assistant",
-            content: "Kshama karein, sampark mein thoda vilamb hua. Kripya apna prashna punah poochein.",
-            timestamp: Date.now(),
-          },
-        ]);
+        const errorMsg: ChatMessage = {
+          id: `error-${Date.now()}`,
+          role: "assistant",
+          content: "Kshama karein, sampark mein thoda vilamb hua. Kripya apna prashna punah poochein.",
+          timestamp: Date.now(),
+        };
+        const updatedAfterError = [...updatedAfterUser, errorMsg];
+        setMessages(updatedAfterError);
+        ChatSessionStore.saveSession(currentSessionId, updatedAfterError, counsellor, userId);
+        setSessions(ChatSessionStore.getAllSessions(userId));
       } finally {
         setIsTyping(false);
       }
     },
-    [input, isTyping, userMessageCount, messageQuota, messages, counsellor, userProfile, kundli, onDeductChat, togglePlayAudio]
+    [input, isTyping, userMessageCount, messageQuota, messages, counsellor, userProfile, kundli, onDeductChat, togglePlayAudio, currentSessionId, userId]
   );
 
   const formatTimer = (seconds: number) => {
@@ -256,22 +391,71 @@ export default function AiChatClient({
 
   // ─── Render ──────────────────────────────────────────────────────────────────
   return (
-    <div id="ai-chat-view" className="relative flex flex-col h-full bg-[#060913] text-slate-100">
+    <div id="ai-chat-root" className="flex h-full w-full overflow-hidden bg-[#060913]">
+      {/* ── ChatGPT-Style History Sidebar ──────────────────────────────────── */}
+      <ChatHistorySidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        sessions={sessions}
+        activeSessionId={currentSessionId}
+        currentCounsellorSlug={counsellor.slug}
+        currentCounsellorName={counsellor.name}
+        onSelectSession={handleSelectSession}
+        onNewChat={handleNewChat}
+        onDeleteSession={handleDeleteSession}
+        onRenameSession={handleRenameSession}
+        freeCredits={freeCredits}
+        paidCredits={paidCredits}
+        onOpenWallet={onOpenWallet}
+      />
 
-      {/* ── Header ────────────────────────────────────────────────────────────── */}
-      <header className="shrink-0 bg-[#070b18]/95 backdrop-blur-md border-b border-amber-500/30 p-3 px-4 shadow-md z-10">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button
-              id="btn-chat-back"
-              type="button"
-              onClick={onBack}
-              className="p-1.5 rounded-full hover:bg-slate-800 text-slate-200 transition-colors cursor-pointer"
-              title="Back to Astrologers"
-              aria-label="Go back to astrologers list"
-            >
-              <ArrowLeft size={18} />
-            </button>
+      {/* ── Main Chat Conversation View ──────────────────────────────────────── */}
+      <div id="ai-chat-view" className="relative flex flex-col flex-1 h-full min-w-0 bg-[#060913] text-slate-100">
+
+        {/* ── Header ────────────────────────────────────────────────────────────── */}
+        <header className="shrink-0 bg-[#070b18]/95 backdrop-blur-md border-b border-amber-500/30 p-3 px-4 shadow-md z-10">
+          <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              {/* Sidebar toggle button (ChatGPT style) */}
+              <button
+                id="btn-chat-sidebar-toggle"
+                type="button"
+                onClick={() => setIsSidebarOpen((prev) => !prev)}
+                className={`p-1.5 sm:p-2 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 ${
+                  isSidebarOpen
+                    ? "bg-amber-500/20 border-amber-500/50 text-amber-300"
+                    : "bg-slate-900/90 border-slate-700/80 hover:border-amber-500/40 text-slate-300 hover:text-white"
+                }`}
+                title={isSidebarOpen ? "Hide history sidebar" : "Consultation History (ChatGPT style)"}
+                aria-label="Toggle consultation history"
+              >
+                <PanelLeft size={17} />
+                <span className="hidden lg:inline text-xs font-medium">History</span>
+              </button>
+
+              {/* Quick "+ New Chat" button */}
+              <button
+                id="btn-quick-new-chat"
+                type="button"
+                onClick={handleNewChat}
+                className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-amber-500/40 text-slate-300 hover:text-amber-300 text-xs font-medium transition-all cursor-pointer flex items-center gap-1"
+                title="Start fresh consultation (+ New Chat)"
+                aria-label="Start new consultation"
+              >
+                <Plus size={15} className="text-amber-400" />
+                <span className="hidden sm:inline">New Chat</span>
+              </button>
+
+              <button
+                id="btn-chat-back"
+                type="button"
+                onClick={onBack}
+                className="p-1.5 rounded-full hover:bg-slate-800 text-slate-200 transition-colors cursor-pointer"
+                title="Back to Astrologers"
+                aria-label="Go back to astrologers list"
+              >
+                <ArrowLeft size={18} />
+              </button>
 
             <div className="relative">
               <div className="w-10 h-10 rounded-full overflow-hidden border border-amber-500/40 bg-slate-900">
@@ -288,19 +472,19 @@ export default function AiChatClient({
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#070b18]" aria-label="Online" />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1">
-                <h3 className="font-display font-bold text-sm text-slate-100 leading-tight">
+                <h3 className="font-display font-bold text-xs sm:text-sm text-slate-100 leading-tight truncate max-w-[85px] sm:max-w-none">
                   {counsellor.name}
                 </h3>
-                <ShieldCheck size={14} className="text-emerald-400" aria-label="Verified astrologer" />
+                <ShieldCheck size={13} className="text-emerald-400 shrink-0" aria-label="Verified astrologer" />
                 {counsellor.isAI && (
-                  <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-slate-300 border border-slate-700">
+                  <span className="hidden xs:inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-slate-300 border border-slate-700 shrink-0">
                     🤖 AI
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-300 flex items-center gap-1.5">
+              <p className="text-[10px] sm:text-[11px] text-slate-300 flex items-center gap-1.5">
                 <span className="text-emerald-400 font-medium">Online</span>
                 <span>•</span>
                 <span>₹{counsellor.pricePerMin}/min</span>
@@ -309,8 +493,8 @@ export default function AiChatClient({
           </div>
 
           {/* Right Header Controls */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
               <Clock size={12} className="text-amber-400" />
               <span>{formatTimer(sessionDuration)}</span>
             </div>
@@ -319,10 +503,11 @@ export default function AiChatClient({
               id="chat-header-wallet-btn"
               type="button"
               onClick={onOpenWallet}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Wallet size={13} className="text-amber-400" />
-              <span>{freeCredits} Free | {paidCredits} Paid</span>
+              <Wallet size={12} className="text-amber-400 shrink-0" />
+              <span className="hidden sm:inline">{freeCredits} Free | {paidCredits} Paid</span>
+              <span className="sm:hidden font-mono font-bold">₹{paidCredits}</span>
             </button>
 
             <button
@@ -583,6 +768,7 @@ export default function AiChatClient({
           onBack={onBack}
         />
       )}
+      </div>
     </div>
   );
 }

@@ -16,9 +16,12 @@ import {
   History,
   CheckCircle2,
 } from "lucide-react";
-import type { PageRoute, UserProfile, SavedKundli, PastSessionLog } from "../../types";
+import type { PageRoute, UserProfile, SavedKundli, PastSessionLog, Counsellor } from "../../types";
 import { updateSEO } from "../../lib/seo";
 import { CosmicHolographicCard } from "../viralCards/CosmicHolographicCard";
+import { ChatSessionStore, type ChatSessionSummary } from "../../lib/chatSessionStore";
+import { SEED_COUNSELLORS } from "../../data/counsellors";
+import { useLanguage } from "../../lib/languageContext";
 
 interface UserProfilePageProps {
   initialTab?: "details" | "charts" | "history" | "ledger";
@@ -28,6 +31,7 @@ interface UserProfilePageProps {
   onUpdateProfile: (profile: UserProfile) => void;
   onOpenWallet: () => void;
   onNavigate: (route: PageRoute) => void;
+  onStartChat?: (counsellor: Counsellor) => void;
 }
 
 export const UserProfilePage: React.FC<UserProfilePageProps> = ({
@@ -38,6 +42,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
   onUpdateProfile,
   onOpenWallet,
   onNavigate,
+  onStartChat,
 }) => {
   const [activeTab, setActiveTab] = useState<"details" | "charts" | "history" | "ledger">(initialTab);
 
@@ -68,6 +73,32 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
     bonus: string;
   };
   const [ledgerHistory, setLedgerHistory] = useState<LedgerRow[]>([]);
+
+  const { t } = useLanguage();
+  const userId = userProfile.id || "guest";
+  const [chatSessions, setChatSessions] = useState<ChatSessionSummary[]>(() => {
+    return ChatSessionStore.getAllSessions(userId);
+  });
+
+  useEffect(() => {
+    if (activeTab === "history") {
+      setChatSessions(ChatSessionStore.getAllSessions(userId));
+    }
+  }, [activeTab, userId]);
+
+  const handleDeleteChatSession = (sessionId: string) => {
+    ChatSessionStore.deleteSession(sessionId, userId);
+    setChatSessions(ChatSessionStore.getAllSessions(userId));
+  };
+
+  const handleResumeChat = (sess: ChatSessionSummary) => {
+    const counsellor = SEED_COUNSELLORS.find((c) => c.slug === sess.counsellorSlug) || SEED_COUNSELLORS[0];
+    if (onStartChat) {
+      onStartChat(counsellor);
+    } else {
+      onNavigate({ page: "consult" });
+    }
+  };
 
   useEffect(() => {
     updateSEO({
@@ -211,9 +242,9 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
       </div>
 
       {/* Main Tabs Container */}
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
         {/* 3D Holographic VIP Identity Pass */}
-        <div className="mb-8">
+        <div>
           <CosmicHolographicCard
             userProfile={userProfile}
             onFlexOnStory={() => onNavigate({ page: "kundli" })}
@@ -222,18 +253,18 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-6 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 border-b border-white/10 pb-3 mb-6 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("details")}
             className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeTab === "details"
-                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
-                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+                ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md"
+                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-white/10"
             }`}
           >
             <User size={14} />
-            <span>Birth Profile</span>
+            <span>{t("Birth Profile", "जन्म विवरण")}</span>
           </button>
 
           <button
@@ -241,12 +272,12 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             onClick={() => setActiveTab("charts")}
             className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeTab === "charts"
-                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
-                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+                ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md"
+                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-white/10"
             }`}
           >
             <Sparkles size={14} />
-            <span>Saved Family Kundlis ({savedKundlis.length})</span>
+            <span>{t("Saved Kundlis", "कुंडलियां")} ({savedKundlis.length})</span>
           </button>
 
           <button
@@ -254,12 +285,12 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             onClick={() => setActiveTab("history")}
             className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeTab === "history"
-                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
-                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+                ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md"
+                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-white/10"
             }`}
           >
             <History size={14} />
-            <span>Session History ({pastSessions.length})</span>
+            <span>{t("Chat & Call History", "परामर्श इतिहास")} ({chatSessions.length + pastSessions.length})</span>
           </button>
 
           <button
@@ -267,12 +298,12 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             onClick={() => setActiveTab("ledger")}
             className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
               activeTab === "ledger"
-                ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-xs border border-orange-400/40"
-                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800"
+                ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold shadow-md"
+                : "bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-white/10"
             }`}
           >
             <CreditCard size={14} />
-            <span>Transaction Ledger</span>
+            <span>{t("Ledger", "बहीखाता")}</span>
           </button>
         </div>
 
@@ -470,54 +501,174 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
 
         {/* TAB 3: SESSION HISTORY */}
         {activeTab === "history" && (
-          <div className="card-cosmic p-6 sm:p-8">
-            <h2 className="font-display font-bold text-xl text-white mb-4">
-              Past Consultation History
-            </h2>
-
-            <div className="divide-y divide-slate-800">
-              {pastSessions.length === 0 && (
-                <p className="py-10 text-center text-xs text-slate-500">
-                  Abhi tak koi consultation record nahi hui. Pehla prashna poochein — yahan aapki real chat/call history dikhegi.
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display font-bold text-xl text-white">
+                  {t("Consultation & Chat History", "परामर्श एवं चैट इतिहास")}
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  {t(
+                    "Resume any past AI consultation or view completed voice call summaries.",
+                    "अपनी पिछली सभी चैट व कॉल परामर्श देखें और जब चाहें वहीं से बात जारी रखें।"
+                  )}
                 </p>
-              )}
-              {pastSessions.map((sess) => (
-                <div key={sess.id} className="py-4 flex items-center justify-between gap-4 first:pt-0 last:pb-0">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={sess.counsellorPortrait}
-                      alt={sess.counsellorName}
-                      referrerPolicy="no-referrer"
-                      className="w-12 h-12 rounded-xl object-cover border border-cyan-500/30"
-                    />
-                    <div>
-                      <h4 className="font-bold text-xs sm:text-sm text-white">
-                        {sess.counsellorName}
-                      </h4>
-                      <div className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
-                        <span className="flex items-center gap-1 font-semibold text-orange-400">
-                          {sess.type === "call" ? <Phone size={12} /> : <MessageSquare size={12} />}
-                          {sess.type.toUpperCase()}
-                        </span>
-                        <span>•</span>
-                        <span>{sess.date}</span>
-                        <span>•</span>
-                        <span>{sess.durationMinutes} mins</span>
+              </div>
+            </div>
+
+            {/* AI CHAT SESSIONS */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-cyan-300 uppercase tracking-wider">
+                <MessageSquare size={14} className="text-cyan-400" />
+                <span>{t("AI Chat Consultations", "एआई चैट परामर्श")} ({chatSessions.length})</span>
+              </div>
+
+              {chatSessions.length === 0 && pastSessions.length === 0 ? (
+                <div className="card-cosmic p-8 sm:p-10 text-center space-y-4 border border-white/10">
+                  <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mx-auto">
+                    <MessageSquare size={24} />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-bold text-base sm:text-lg text-white">
+                      {t("No Past Consultations Found", "अभी तक कोई चैट परामर्श नहीं")}
+                    </h3>
+                    <p className="text-xs text-slate-400 max-w-md mx-auto mt-1 leading-relaxed">
+                      {t(
+                        "Start your first session with an AI astrologer on Vivah, Career, or Graha Dosha. Your entire conversation history will be safely preserved here.",
+                        "विवाह, करियर या ग्रह दोष पर ज्योतिषी से पहला प्रश्न पूछें। आपका पूरा परामर्श इतिहास यहाँ सुरक्षित रहेगा।"
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onStartChat ? onStartChat(SEED_COUNSELLORS[0]) : onNavigate({ page: "consult" })}
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-xs shadow-md transition-all cursor-pointer inline-flex items-center gap-2 active:scale-95"
+                  >
+                    <Sparkles size={14} />
+                    <span>{t("Start Free Chat with Pandit Radheshyam", "पंडित राधेश्याम से निःशुल्क चैट शुरू करें")}</span>
+                  </button>
+                </div>
+              ) : chatSessions.length === 0 ? (
+                <p className="p-4 text-xs text-slate-500 bg-slate-900/60 rounded-xl border border-white/5">
+                  {t("No AI chat threads yet.", "अभी तक कोई चैट थ्रेड नहीं है।")}
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-3">
+                  {chatSessions.map((sess) => (
+                    <div
+                      key={sess.id}
+                      className="p-4 sm:p-5 rounded-2xl bg-slate-900/90 border border-white/10 hover:border-cyan-500/30 transition-all shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                    >
+                      <div className="flex items-start sm:items-center gap-3.5">
+                        <img
+                          src={sess.counsellorPortrait}
+                          alt={sess.counsellorName}
+                          referrerPolicy="no-referrer"
+                          className="w-12 h-12 rounded-xl object-cover border border-cyan-500/30 shrink-0"
+                        />
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="font-bold text-sm sm:text-base text-white">
+                              {sess.title || "Vedic Consultation"}
+                            </h4>
+                            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/30">
+                              {sess.counsellorName}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-400 line-clamp-1 max-w-lg">
+                            {sess.preview || "No messages yet"}
+                          </p>
+                          <div className="text-[11px] text-slate-500 flex items-center gap-2">
+                            <span>
+                              {new Date(sess.updatedAt).toLocaleDateString("en-IN", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </span>
+                            <span>•</span>
+                            <span>{sess.messageCount} messages</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleResumeChat(sess)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer active:scale-95"
+                        >
+                          <MessageSquare size={13} />
+                          <span>{t("Resume Chat", "चैट जारी रखें")}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteChatSession(sess.id)}
+                          title="Delete this chat history"
+                          className="p-2 rounded-xl border border-rose-500/30 bg-rose-950/40 text-rose-400 hover:bg-rose-900/50 hover:text-rose-300 transition-all cursor-pointer"
+                        >
+                          <Trash2 size={14} />
+                        </button>
                       </div>
                     </div>
-                  </div>
-
-                  <div className="text-right">
-                    <span className="font-bold text-sm text-white">
-                      ₹{sess.amountCharged}
-                    </span>
-                    <span className="block text-[10px] text-emerald-400 font-medium">
-                      Completed
-                    </span>
-                  </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
+
+            {/* VOICE CALLS SECTION */}
+            {pastSessions.length > 0 && (
+              <div className="card-cosmic p-6 sm:p-8 space-y-4">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-300 uppercase tracking-wider">
+                  <Phone size={14} className="text-amber-400" />
+                  <span>{t("Voice Call Records", "ऑडियो कॉल विवरण")} ({pastSessions.length})</span>
+                </div>
+
+                <div className="divide-y divide-slate-800">
+                  {pastSessions.map((sess) => (
+                    <div
+                      key={sess.id}
+                      className="py-4 flex items-center justify-between gap-4 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={sess.counsellorPortrait}
+                          alt={sess.counsellorName}
+                          referrerPolicy="no-referrer"
+                          className="w-12 h-12 rounded-xl object-cover border border-cyan-500/30"
+                        />
+                        <div>
+                          <h4 className="font-bold text-xs sm:text-sm text-white">
+                            {sess.counsellorName}
+                          </h4>
+                          <div className="text-xs text-slate-400 flex items-center gap-2 mt-0.5">
+                            <span className="flex items-center gap-1 font-semibold text-amber-400">
+                              <Phone size={12} />
+                              <span>CALL</span>
+                            </span>
+                            <span>•</span>
+                            <span>{sess.date}</span>
+                            <span>•</span>
+                            <span>{sess.durationMinutes} mins</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <span className="font-bold text-sm text-white">
+                          ₹{sess.amountCharged}
+                        </span>
+                        <span className="block text-[10px] text-emerald-400 font-medium">
+                          Completed
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

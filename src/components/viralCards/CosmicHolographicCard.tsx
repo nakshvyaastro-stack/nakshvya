@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import { Sparkles, Download, Share2, ShieldCheck, Wand2, RefreshCw, Lock, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Sparkles, Download, Share2, ShieldCheck, Wand2, RefreshCw, Lock, ArrowRight, CheckCircle2, Camera, X } from "lucide-react";
 import type { UserProfile } from "../../types";
 import { AvatarSelectorModal } from "./AvatarSelectorModal";
 import { UniversalShareModal } from "./UniversalShareModal";
@@ -31,11 +31,67 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
   const [tiltStyle, setTiltStyle] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
+  // Custom User Photo for VIP Card
+  const [customPhoto, setCustomPhoto] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("astroguru_vip_custom_photo") || null;
+    }
+    return null;
+  });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // Universal Share Destination Picker Modal
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [fallbackBlob, setFallbackBlob] = useState<Blob | null>(null);
 
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Please select a valid image file (JPG, PNG, WebP).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const result = reader.result as string;
+      setCustomPhoto(result);
+      try {
+        localStorage.setItem("astroguru_vip_custom_photo", result);
+      } catch {
+        // Quota exceeded if image is huge
+      }
+
+      // Automatically back up to Cloudinary
+      try {
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file: result, folder: "astroguru_vip_passes" }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.url) {
+            setCustomPhoto(data.url);
+            try {
+              localStorage.setItem("astroguru_vip_custom_photo", data.url);
+            } catch {}
+          }
+        }
+      } catch (err) {
+        console.warn("Cloudinary photo upload fallback to local preview:", err);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemovePhoto = () => {
+    setCustomPhoto(null);
+    try {
+      localStorage.removeItem("astroguru_vip_custom_photo");
+    } catch {}
+  };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -75,7 +131,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     setTiltStyle({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
   };
 
-  const buildVipCanvas = (): HTMLCanvasElement => {
+  const buildVipCanvas = async (): Promise<HTMLCanvasElement> => {
     const width = 1200;
     const height = 750;
     const canvas = document.createElement("canvas");
@@ -138,7 +194,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     ctx.lineTo(125, 225);
     ctx.stroke();
 
-    // 5. User Avatar & Details
+    // 5. User Avatar / Photo & Details
     const avX = 140;
     const avY = 320;
     ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
@@ -149,9 +205,41 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     ctx.fill();
     ctx.stroke();
 
-    ctx.textAlign = "center";
-    ctx.font = "52px sans-serif";
-    ctx.fillText(avatar.emoji, avX, avY + 18);
+    if (customPhoto) {
+      try {
+        const img = new Image();
+        img.src = customPhoto;
+        if (img.complete && img.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(avX, avY, 53, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(img, avX - 53, avY - 53, 106, 106);
+          ctx.restore();
+        } else {
+          await new Promise<void>((resolve) => {
+            img.onload = () => {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(avX, avY, 53, 0, Math.PI * 2);
+              ctx.clip();
+              ctx.drawImage(img, avX - 53, avY - 53, 106, 106);
+              ctx.restore();
+              resolve();
+            };
+            img.onerror = () => resolve();
+          });
+        }
+      } catch {
+        ctx.textAlign = "center";
+        ctx.font = "52px sans-serif";
+        ctx.fillText(avatar.emoji, avX, avY + 18);
+      }
+    } else {
+      ctx.textAlign = "center";
+      ctx.font = "52px sans-serif";
+      ctx.fillText(avatar.emoji, avX, avY + 18);
+    }
 
     // Name & Title
     ctx.textAlign = "left";
@@ -237,7 +325,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     }
     setIsExporting(true);
     try {
-      const canvas = buildVipCanvas();
+      const canvas = await buildVipCanvas();
       const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
       await exportAndShareCard({
         canvas,
@@ -264,7 +352,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     }
     setIsExporting(true);
     try {
-      const canvas = buildVipCanvas();
+      const canvas = await buildVipCanvas();
       const blob = await canvasToBlob(canvas);
       downloadBlob(blob, `${displayName.replace(/\s+/g, "_")}_Vedic_Cosmic_Card.png`);
     } finally {
@@ -274,6 +362,15 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
 
   return (
     <div className="w-full my-4 sm:my-6 select-none">
+      {/* Hidden File Input for Custom User Photo */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handlePhotoUpload}
+        className="hidden"
+      />
+
       {/* Header bar */}
       <div className="flex items-center justify-between gap-2 mb-3 px-1">
         <div className="flex items-center gap-2">
@@ -283,14 +380,38 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsAvatarSelectorOpen(true)}
-          className="text-xs px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700 hover:border-amber-500/50 text-slate-200 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 active:scale-95"
-        >
-          <Wand2 size={12} className="text-amber-400" />
-          <span className="text-[11px] sm:text-xs">Switch Avatar</span>
-        </button>
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Custom Photo Upload Button */}
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="text-xs px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700 hover:border-amber-500/50 text-slate-200 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 active:scale-95"
+            title="Upload your personal picture on VIP Card"
+          >
+            <Camera size={12} className="text-amber-400" />
+            <span className="text-[11px] sm:text-xs">{customPhoto ? "Change Photo" : "Add Photo"}</span>
+          </button>
+
+          {customPhoto && (
+            <button
+              type="button"
+              onClick={handleRemovePhoto}
+              className="text-xs p-1.5 rounded-full bg-slate-800/90 border border-slate-700 hover:border-red-500/50 text-slate-400 hover:text-red-400 cursor-pointer transition-all shrink-0 active:scale-95"
+              title="Remove photo & use celestial avatar"
+            >
+              <X size={12} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsAvatarSelectorOpen(true)}
+            className="text-xs px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700 hover:border-amber-500/50 text-slate-200 flex items-center gap-1.5 cursor-pointer transition-all shrink-0 active:scale-95"
+          >
+            <Wand2 size={12} className="text-amber-400" />
+            <span className="text-[11px] sm:text-xs">Avatar</span>
+          </button>
+        </div>
       </div>
 
       {/* 3D Holographic Card Container */}
@@ -341,19 +462,31 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
             </div>
           </div>
 
-          {/* Card Middle: User Persona & Celestial Avatar */}
+          {/* Card Middle: User Persona & Celestial Avatar / Custom Photo */}
           <div className="flex items-center gap-3.5 sm:gap-5 my-3 sm:my-4 relative z-10">
             {/* Avatar Halo */}
-            <div className="relative shrink-0">
-              <div className={`w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br ${avatar.gradient} p-0.5 shadow-xl`}>
-                <div className="w-full h-full rounded-2xl bg-slate-950/80 backdrop-blur-sm flex items-center justify-center text-2xl sm:text-4xl">
-                  {avatar.emoji}
-                </div>
+            <div
+              className="relative shrink-0 cursor-pointer group"
+              onClick={() => fileInputRef.current?.click()}
+              title="Click to upload your photo or change avatar"
+            >
+              <div className={`w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br ${avatar.gradient} p-0.5 shadow-xl overflow-hidden`}>
+                {customPhoto ? (
+                  <img
+                    src={customPhoto}
+                    alt={displayName}
+                    className="w-full h-full rounded-[14px] sm:rounded-[18px] object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-2xl bg-slate-950/80 backdrop-blur-sm flex items-center justify-center text-2xl sm:text-4xl">
+                    {avatar.emoji}
+                  </div>
+                )}
               </div>
               <div className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border border-slate-950 flex items-center justify-center text-[10px] font-bold ${
                 isReady ? "bg-amber-500 text-black" : "bg-slate-700 text-slate-300"
               }`}>
-                {isReady ? "✓" : "!"}
+                {customPhoto ? "📷" : isReady ? "✓" : "!"}
               </div>
             </div>
 

@@ -259,7 +259,7 @@ export async function addPaidCredits(
   const user = await UserModel.findByIdAndUpdate(
     userId.trim(),
     { $inc: { paidCredits: amount } },
-    { returnDocument: "after" }
+    { new: true }
   );
 
   if (!user) {
@@ -317,7 +317,7 @@ export async function grantTrialPass(
   const user = await UserModel.findByIdAndUpdate(
     userId.trim(),
     { $set: { "activeTrial.isActive": true, "activeTrial.expiresAt": expiresAt } },
-    { returnDocument: "after" }
+    { new: true }
   );
 
   if (!user) {

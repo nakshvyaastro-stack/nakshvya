@@ -3,17 +3,6 @@ import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { UserModel, memoryFallbackStore } from "@/src/lib/db/models";
 
-const cache = new Map<string, { data: any; at: number }>();
-const TTL = 5 * 60 * 1000;
-
-function getCached(id: string) {
-  const e = cache.get(id);
-  return e && Date.now() - e.at < TTL ? e.data : null;
-}
-function setCached(id: string, data: any) {
-  cache.set(id, { data, at: Date.now() });
-}
-
 const ALLOWED_FIELDS = [
   "displayName",
   "phoneNumber",
@@ -42,10 +31,6 @@ export async function GET(
 
     await dbConnect();
 
-    const cached = getCached(userId);
-    if (cached)
-      return NextResponse.json({ user: cached, isDatabaseConnected: true, fromCache: true });
-
     if (isDbConnected()) {
       let user = await UserModel.findById(userId);
       if (!user) {
@@ -59,13 +44,10 @@ export async function GET(
           paidCredits: 0,
         });
       }
-      const userObj = user.toObject();
-      setCached(userId, userObj);
-      return NextResponse.json({ user: userObj, isDatabaseConnected: true, fromCache: false });
+      return NextResponse.json({ user: user.toObject(), isDatabaseConnected: true, fromCache: false });
     }
 
     const user = memoryFallbackStore.getUser(userId);
-    setCached(userId, user);
     return NextResponse.json({ user, isDatabaseConnected: false, fromCache: false });
   } catch (err: any) {
     console.error("User fetch error:", err);
@@ -114,17 +96,18 @@ export async function POST(
       const user = await UserModel.findByIdAndUpdate(
         userId,
         { $set: sanitizedUpdates },
-        { returnDocument: "after", upsert: true }
+        { new: true, upsert: true }
       );
-      cache.delete(userId);
       return NextResponse.json({ success: true, user });
     }
 
     const user = memoryFallbackStore.getUser(userId);
     Object.assign(user, sanitizedUpdates);
-    cache.delete(userId);
     return NextResponse.json({ success: true, user });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
+
+export const PATCH = POST;
+

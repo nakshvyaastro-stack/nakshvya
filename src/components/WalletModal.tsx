@@ -172,156 +172,159 @@ export default function WalletModal({
   const activeBonus = isCustomMode ? 0 : (selectedPack?.bonus || 0);
   const activeIsTrial = !isCustomMode && Boolean(selectedPack?.isTrial);
 
+  const talktimePacks = RECHARGE_PACKS.filter(
+    (p) => !p.isTrial && !p.id.startsWith("pack_vivah") && !p.id.startsWith("pack_kundli")
+  );
+  const specialPasses = RECHARGE_PACKS.filter(
+    (p) => p.isTrial || p.id.startsWith("pack_vivah") || p.id.startsWith("pack_kundli")
+  );
+
   return (
     <div
       id="wallet-modal"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md overflow-hidden animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="wallet-modal-title"
-        className="relative w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-[#0b101d] border-t sm:border border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.15)] p-4 sm:p-6 text-slate-100 my-auto sm:my-auto flex flex-col" style={{ maxHeight: 'min(96dvh, 700px)', overflowY: 'auto' }}
+        className="relative w-full max-w-xl max-h-[92dvh] sm:max-h-[88vh] rounded-t-3xl sm:rounded-2xl bg-[#080d1a] border-t sm:border border-amber-500/40 shadow-[0_0_50px_rgba(245,158,11,0.2)] text-slate-100 flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
-          aria-label="Close"
-        >
-          <X size={20} />
-        </button>
-
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/40 text-amber-400">
-            <Wallet size={22} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 id="wallet-modal-title" className="font-serif text-lg sm:text-xl font-bold text-amber-200">
-                Astroguru Wallet & Talktime
-              </h2>
-              <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">
-                100% SECURE
-              </span>
+        {/* Fixed Header */}
+        <div className="shrink-0 p-4 sm:p-5 pb-3 border-b border-amber-500/20 bg-[#080d1a]/95 backdrop-blur-md flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/40 text-amber-400 shrink-0">
+              <Wallet size={20} />
             </div>
-            <p className="text-xs text-slate-300">
-              Instant recharge for Live Astrology Calls & Chat Readings
-            </p>
-          </div>
-        </div>
-
-        {/* Current Balance Display */}
-        <div className="grid grid-cols-2 gap-2.5 mb-4">
-          <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col justify-center">
-            <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Free Credits</span>
-            <div className="text-xl sm:text-2xl font-serif font-bold text-slate-100 mt-0.5">
-              {freeCredits.toFixed(0)} <span className="text-xs font-normal text-slate-400">pts</span>
-            </div>
-            <span className="text-[10px] text-emerald-400">Auto-used first for chats</span>
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 flex flex-col justify-center">
-            <span className="text-[11px] text-amber-300/80 font-semibold uppercase tracking-wider">Paid Talktime</span>
-            <div className="text-xl sm:text-2xl font-serif font-bold text-amber-300 mt-0.5">
-              ₹{paidCredits.toFixed(0)}
-            </div>
-            <span className="text-[10px] text-amber-400/90">Valid for Live Calls & Chats</span>
-          </div>
-        </div>
-
-        {/* Daily Streak Bonus Bar */}
-        <div className="mb-4 p-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-500/30 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sparkles size={16} className="text-amber-400 shrink-0" />
-            <div>
-              <div className="text-xs font-bold text-slate-100">
-                Daily Login Bonus • <span className="text-amber-400">Day {claimStreak}</span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 id="wallet-modal-title" className="font-serif text-base sm:text-lg font-bold text-amber-200 leading-tight">
+                  Astroguru Wallet & Talktime
+                </h2>
+                <span className="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shrink-0">
+                  100% SECURE
+                </span>
               </div>
-              <div className="text-[10px] text-slate-300">Claim free daily credits (Day 7 bonus: +20)</div>
+              <p className="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">
+                Instant recharge for Live Astrologer Calls & Chat Readings
+              </p>
             </div>
           </div>
-          <button
-            onClick={handleClaimStreak}
-            disabled={claimLoading}
-            className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition-all shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
-          >
-            {claimLoading ? "Claiming..." : "Claim Bonus"}
-          </button>
-        </div>
 
-        {claimSuccess && (
-          <div className="mb-3 p-2 rounded-xl bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 text-xs font-bold text-center">
-            {claimSuccess}
-          </div>
-        )}
-
-        {errorMessage && (
-          <div className="mb-3 p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs font-bold text-rose-300 flex items-center gap-2">
-            <X size={15} />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        {successMessage && (
-          <div className="mb-3 p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-xs font-bold text-emerald-300 flex items-center gap-2">
-            <Check size={15} />
-            <span>{successMessage}</span>
-          </div>
-        )}
-
-        {/* Section Title */}
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1">
-            <Flame size={14} className="text-orange-400" />
-            Special Talktime Packages (Extra Bonus)
-          </span>
           <button
             type="button"
-            onClick={() => setIsCustomMode(!isCustomMode)}
-            className="text-[11px] text-amber-400 hover:underline font-semibold cursor-pointer"
+            onClick={onClose}
+            className="p-1.5 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
+            aria-label="Close"
           >
-            {isCustomMode ? "Choose Pack" : "Custom Amount"}
+            <X size={18} />
           </button>
         </div>
 
-        {/* Grand Slam Packages Grid */}
-        {!isCustomMode ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 pr-1">
-            {RECHARGE_PACKS.filter((p) => !p.isTrial).map((pack) => {
-              const isSelected = selectedPack?.id === pack.id;
-              const totalBenefit = pack.amount + pack.bonus;
-              return (
-                <div
-                  key={pack.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelectedPack(pack)}
-                  onKeyDown={(e) => e.key === 'Enter' && setSelectedPack(pack)}
-                  className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
-                    isSelected
-                      ? "bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.2)]"
-                      : "bg-slate-900/60 border-slate-800 hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 no-scrollbar">
+          {/* Current Balance Overview */}
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+              <div>
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Free Credits</span>
+                <span className="text-base sm:text-lg font-bold font-serif text-slate-100">{freeCredits.toFixed(0)} <span className="text-[10px] font-normal text-slate-400">pts</span></span>
+              </div>
+              <span className="text-[9px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Auto-used</span>
+            </div>
+
+            <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 flex items-center justify-between">
+              <div>
+                <span className="text-[10px] text-amber-300/80 font-bold uppercase tracking-wider block">Paid Talktime</span>
+                <span className="text-base sm:text-lg font-bold font-serif text-amber-300">₹{paidCredits.toFixed(0)}</span>
+              </div>
+              <span className="text-[9px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">Never Expires</span>
+            </div>
+          </div>
+
+          {/* Daily Streak Bonus Bar */}
+          <div className="p-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-500/30 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Sparkles size={15} className="text-amber-400 shrink-0" />
+              <div className="truncate">
+                <span className="text-xs font-bold text-slate-100">
+                  Daily Login Bonus • <span className="text-amber-400">Day {claimStreak}</span>
+                </span>
+                <span className="text-[10px] text-slate-400 block truncate">Claim free daily credits (Day 7 bonus: +20)</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleClaimStreak}
+              disabled={claimLoading}
+              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition-all shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
+            >
+              {claimLoading ? "Claiming..." : "Claim Bonus"}
+            </button>
+          </div>
+
+          {claimSuccess && (
+            <div className="p-2 rounded-xl bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 text-xs font-bold text-center">
+              {claimSuccess}
+            </div>
+          )}
+
+          {errorMessage && (
+            <div className="p-2.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-xs font-bold text-rose-300 flex items-center gap-2">
+              <X size={15} className="shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          {successMessage && (
+            <div className="p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-xs font-bold text-emerald-300 flex items-center gap-2">
+              <Check size={15} className="shrink-0" />
+              <span>{successMessage}</span>
+            </div>
+          )}
+
+          {/* Section Header & Mode Toggle */}
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+              <Flame size={14} className="text-orange-400 shrink-0" />
+              <span>{isCustomMode ? "Custom Amount" : "Recommended Talktime Packages"}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsCustomMode(!isCustomMode)}
+              className="text-xs text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline"
+            >
+              {isCustomMode ? "Browse Packages" : "Enter Custom Amount"}
+            </button>
+          </div>
+
+          {!isCustomMode ? (
+            <div className="space-y-4">
+              {/* Talktime Packages Tile Grid (Clean, Equal Height, Zero Text Breaking) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
+                {talktimePacks.map((pack) => {
+                  const isSelected = selectedPack?.id === pack.id;
+                  const totalBenefit = pack.amount + pack.bonus;
+                  return (
                     <div
-                      className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                        isSelected ? "border-amber-400 bg-amber-400 text-slate-950" : "border-slate-600"
+                      key={pack.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setSelectedPack(pack)}
+                      onKeyDown={(e) => e.key === "Enter" && setSelectedPack(pack)}
+                      className={`relative p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between select-none ${
+                        isSelected
+                          ? "bg-amber-500/15 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.25)] ring-1 ring-amber-400/50"
+                          : "bg-slate-900/70 border-slate-800 hover:border-slate-700 hover:bg-slate-900"
                       }`}
                     >
-                      {isSelected && <Check size={12} strokeWidth={3} />}
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-slate-100">{pack.label}</span>
-                        {pack.tag && (
+                      {/* Top Row: Tag badge and Radio check */}
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        {pack.tag ? (
                           <span
-                            className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border truncate ${
                               pack.popular
                                 ? "bg-orange-500/20 text-orange-300 border-orange-500/40"
                                 : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
@@ -329,107 +332,153 @@ export default function WalletModal({
                           >
                             {pack.tag}
                           </span>
+                        ) : (
+                          <span />
+                        )}
+                        <div
+                          className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center ${
+                            isSelected ? "border-amber-400 bg-amber-400 text-slate-950" : "border-slate-600"
+                          }`}
+                        >
+                          {isSelected && <Check size={10} strokeWidth={3} />}
+                        </div>
+                      </div>
+
+                      {/* Main Talktime Big Display */}
+                      <div className="my-1">
+                        <div className="text-lg sm:text-xl font-bold font-serif text-amber-300 leading-tight">
+                          ₹{totalBenefit}
+                        </div>
+                        <div className="text-[10px] text-amber-400/90 font-medium">Talktime Value</div>
+                        <div className="text-[11px] font-semibold text-slate-200 mt-1 truncate" title={pack.label}>
+                          {pack.label}
+                        </div>
+                      </div>
+
+                      {/* Cost breakdown */}
+                      <div className="pt-2 mt-1 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+                        <span className="text-slate-400">
+                          Pay <strong className="text-slate-100">₹{pack.amount}</strong>
+                        </span>
+                        {pack.bonus > 0 && (
+                          <span className="text-emerald-400 font-bold text-[10px]">
+                            +₹{pack.bonus} Free
+                          </span>
                         )}
                       </div>
-                      <div className="text-xs text-slate-300 mt-0.5">
-                        Get <strong className="text-amber-300">₹{totalBenefit}</strong> Talktime ({pack.bonus > 0 ? `₹${pack.amount} + ₹${pack.bonus} Free Bonus` : `₹${pack.amount}`})
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Special Consultation & Kundli Passes */}
+              <div className="space-y-2 pt-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-300/90 flex items-center gap-1.5">
+                  <Sparkles size={13} className="text-amber-400" />
+                  <span>Special Passes & Features</span>
+                </span>
+
+                <div className="space-y-2">
+                  {specialPasses.map((pass) => {
+                    const isSelected = selectedPack?.id === pass.id;
+                    return (
+                      <div
+                        key={pass.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setSelectedPack(pass)}
+                        onKeyDown={(e) => e.key === "Enter" && setSelectedPack(pass)}
+                        className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 select-none ${
+                          isSelected
+                            ? "bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.2)] ring-1 ring-amber-400/50"
+                            : "bg-slate-900/70 border-slate-800 hover:border-slate-700 hover:bg-slate-900"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`w-5 h-5 rounded-full border shrink-0 flex items-center justify-center ${
+                              isSelected ? "border-amber-400 bg-amber-400 text-slate-950" : "border-slate-600"
+                            }`}
+                          >
+                            {isSelected && <Check size={11} strokeWidth={3} />}
+                          </div>
+
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold text-xs sm:text-sm text-slate-100 truncate">
+                                {pass.label}
+                              </span>
+                              {pass.tag && (
+                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
+                                  {pass.tag}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                              {pass.isTrial
+                                ? "Ask unlimited questions to any astrologer for 5 continuous hours"
+                                : pass.id.includes("vivah")
+                                ? "Full 36-Guna matching + Mangal Dosha check for 7 days"
+                                : "Complete 25-page Maha-Kundli with Dasha analysis & PDF"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <div className="text-base font-serif font-bold text-amber-300">₹{pass.amount}</div>
+                          {pass.bonus > 0 && (
+                            <span className="text-[10px] text-emerald-400 font-semibold block">₹{pass.amount + pass.bonus} Value</span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <div className="text-base font-serif font-bold text-amber-300">₹{pack.amount}</div>
-                    {pack.bonus > 0 && (
-                      <div className="text-[10px] text-emerald-400 font-semibold">Save {Math.round((pack.bonus / totalBenefit) * 100)}%</div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* 5-Hour Unlimited Chat Pass */}
-            {RECHARGE_PACKS.find((p) => p.isTrial) && (
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => setSelectedPack(RECHARGE_PACKS.find((p) => p.isTrial)!)}
-                onKeyDown={(e) => e.key === 'Enter' && setSelectedPack(RECHARGE_PACKS.find((p) => p.isTrial)!)}
-                className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between mt-2 ${
-                  selectedPack?.isTrial
-                    ? "bg-emerald-500/15 border-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                    : "bg-slate-900/60 border-slate-800 hover:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                      selectedPack?.isTrial ? "border-emerald-400 bg-emerald-400 text-slate-950" : "border-slate-600"
-                    }`}
-                  >
-                    {selectedPack?.isTrial && <Check size={12} strokeWidth={3} />}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-slate-100 flex items-center gap-1">
-                        <Clock size={14} className="text-emerald-400" /> 5-Hour Unlimited Chat Pass
-                      </span>
-                      <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                        UNLIMITED
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-300 mt-0.5">
-                      Ask unlimited questions to any astrologer for 5 continuous hours
-                    </div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-base font-serif font-bold text-emerald-300">₹50</div>
+                    );
+                  })}
                 </div>
               </div>
-            )}
-          </div>
-        ) : (
-          <div className="mb-4 p-4 rounded-xl bg-slate-900/80 border border-slate-800">
-            <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-2">
-              Enter Custom Recharge Amount (Min ₹10, Step ₹5)
-            </label>
-            <div className="flex gap-2">
-              <span className="p-3 rounded-xl border border-slate-700 bg-slate-950 text-lg font-serif font-bold text-amber-400">
-                ₹
-              </span>
-              <input
-                type="number"
-                min="10"
-                step="5"
-                value={customAmount}
-                onChange={(e) => setCustomAmount(Number(e.target.value))}
-                className="flex-1 p-3 rounded-xl border border-slate-700 bg-slate-950 text-lg font-serif font-bold text-slate-100 placeholder-slate-500 focus:border-amber-400 outline-none"
-                placeholder="Enter amount (e.g. 150)"
-              />
             </div>
-            <div className="flex gap-2 mt-3">
-              {[50, 100, 250, 500].map((amt) => (
-                <button
-                  key={amt}
-                  type="button"
-                  onClick={() => setCustomAmount(amt)}
-                  className="flex-1 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold transition-colors cursor-pointer"
-                >
-                  ₹{amt}
-                </button>
-              ))}
+          ) : (
+            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-3">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
+                Enter Custom Recharge Amount (Min ₹10, Step ₹5)
+              </label>
+              <div className="flex gap-2">
+                <span className="p-3 rounded-xl border border-slate-700 bg-slate-950 text-lg font-serif font-bold text-amber-400">
+                  ₹
+                </span>
+                <input
+                  type="number"
+                  min="10"
+                  step="5"
+                  value={customAmount || ""}
+                  onChange={(e) => setCustomAmount(Number(e.target.value) || 0)}
+                  className="flex-1 p-3 rounded-xl border border-slate-700 bg-slate-950 text-lg font-serif font-bold text-slate-100 placeholder-slate-500 focus:border-amber-400 outline-none"
+                  placeholder="Enter amount (e.g. 150)"
+                />
+              </div>
+              <div className="flex gap-2 pt-1">
+                {[50, 100, 250, 500].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => setCustomAmount(amt)}
+                    className="flex-1 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-semibold transition-colors cursor-pointer"
+                  >
+                    ₹{amt}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Action Button */}
-        <div className="pt-2 border-t border-slate-800/80">
+        {/* Fixed Bottom Footer with Payment CTA */}
+        <div className="shrink-0 p-3.5 sm:p-4 bg-[#060913] border-t border-amber-500/20">
           <button
             id="btn-confirm-recharge"
             type="button"
             onClick={() => handlePay(activeAmount, activeBonus, activeIsTrial)}
             disabled={loading}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 border border-amber-400/40 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition-all active:scale-98"
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 border border-amber-400/40 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 transition-all active:scale-[0.99]"
           >
             {loading ? (
               <>
@@ -448,15 +497,15 @@ export default function WalletModal({
             )}
           </button>
 
-          <div className="flex items-center justify-center gap-3 text-[11px] text-slate-400 text-center mt-2.5">
+          <div className="flex items-center justify-center gap-2 sm:gap-3 text-[10px] text-slate-400 text-center mt-2.5 flex-wrap">
             <span className="flex items-center gap-1">
-              <ShieldCheck size={13} className="text-emerald-400" />
-              UPI, Cards & NetBanking
+              <ShieldCheck size={12} className="text-emerald-400" />
+              100% Secure Checkout
             </span>
             <span>•</span>
-            <span>Instant Credit</span>
+            <span>UPI, Cards & NetBanking</span>
             <span>•</span>
-            <span>Unused Balance Never Expires</span>
+            <span>Instant Credit</span>
           </div>
         </div>
       </div>

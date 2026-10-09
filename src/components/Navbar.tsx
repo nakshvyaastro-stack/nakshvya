@@ -11,10 +11,13 @@ import {
   BookOpen,
   LogIn,
   Key,
+  Globe,
+  MessageSquare,
 } from "lucide-react";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import type { UserProfile, PageRoute } from "../types";
 import { isProfileFullySet } from "../lib/profileSanitizer";
+import { useLanguage } from "../lib/languageContext";
 
 interface NavbarProps {
   currentRoute: PageRoute;
@@ -143,25 +146,27 @@ export default function Navbar({
   aiCredits = 86,
   isClerkConfigured = false,
 }: NavbarProps) {
+  const { language, toggleLanguage, t } = useLanguage();
+
   const navItems: {
     id: string;
     label: string;
     route: PageRoute;
     icon: React.ComponentType<{ size?: number; className?: string }>;
   }[] = [
-    { id: "home", label: "Home", route: { page: "landing" }, icon: Sparkles },
-    { id: "consult", label: "Consult", route: { page: "consult" }, icon: Phone },
-    { id: "kundli", label: "Kundli", route: { page: "kundli" }, icon: ScrollText },
-    { id: "matching", label: "36 Gunas", route: { page: "kundli-matching" }, icon: HeartHandshake },
-    { id: "horoscope", label: "Horoscope", route: { page: "horoscope" }, icon: Sun },
-    { id: "tarot", label: "Tarot", route: { page: "tarot" }, icon: Compass },
-    { id: "blogs", label: "Articles", route: { page: "blogs" }, icon: BookOpen },
+    { id: "home", label: t("Home", "होम"), route: { page: "landing" }, icon: Sparkles },
+    { id: "consult", label: t("Consult", "परामर्श"), route: { page: "consult" }, icon: Phone },
+    { id: "kundli", label: t("Kundli", "कुंडली"), route: { page: "kundli" }, icon: ScrollText },
+    { id: "matching", label: t("36 Gunas", "36 गुण"), route: { page: "kundli-matching" }, icon: HeartHandshake },
+    { id: "horoscope", label: t("Horoscope", "राशिफल"), route: { page: "horoscope" }, icon: Sun },
+    { id: "tarot", label: t("Tarot", "टैरो"), route: { page: "tarot" }, icon: Compass },
+    { id: "blogs", label: t("Articles", "लेख"), route: { page: "blogs" }, icon: BookOpen },
   ];
 
   const isRouteActive = (route: PageRoute) => currentRoute.page === route.page;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-amber-500/20 shadow-xl overflow-hidden">
+    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-white/10 shadow-xl overflow-hidden">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo */}
         <div
@@ -172,7 +177,7 @@ export default function Navbar({
           onKeyDown={(e) => e.key === "Enter" && onNavigate({ page: "landing" })}
           className="flex items-center gap-2 cursor-pointer select-none group shrink-0"
         >
-          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex-shrink-0 p-0.5 bg-gradient-to-br from-amber-400 via-orange-500 to-amber-700 shadow-[0_0_18px_rgba(245,158,11,0.35)] group-hover:shadow-[0_0_25px_rgba(245,158,11,0.55)] group-hover:scale-105 transition-all">
+          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex-shrink-0 p-0.5 bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 shadow-[0_0_16px_rgba(245,158,11,0.25)] group-hover:shadow-[0_0_22px_rgba(245,158,11,0.45)] group-hover:scale-105 transition-all">
             <div className="w-full h-full rounded-full overflow-hidden bg-[#070b18]">
               <img src="/logo.png" alt="AstroGuru Logo" className="w-full h-full object-cover" />
             </div>
@@ -180,19 +185,19 @@ export default function Navbar({
           {/* Tailwind v4 has no `xs` breakpoint — use an arbitrary 400px variant so the brand shows on ≥400px screens */}
           <div className="hidden min-[400px]:block">
             <div className="flex items-center gap-1.5">
-              <span className="font-serif text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-white via-amber-200 to-amber-400 bg-clip-text text-transparent">
+              <span className="font-serif text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
                 ASTROGURU
               </span>
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#f59e0b]" />
             </div>
-            <span className="text-[10px] text-amber-300/80 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
+            <span className="text-[10px] text-slate-400 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
               Vedic AI &amp; Cosmic Counsel
             </span>
           </div>
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/90 p-1 rounded-full border border-amber-500/20 shadow-inner overflow-x-auto no-scrollbar">
+        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/80 p-1 rounded-full border border-white/10 shadow-inner overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item.route);
@@ -204,11 +209,11 @@ export default function Navbar({
                 onClick={() => onNavigate(item.route)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   active
-                    ? "bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 text-slate-950 font-bold shadow-md shadow-amber-500/20 border border-amber-300/40"
-                    : "text-slate-300 hover:text-amber-200 hover:bg-slate-800/80"
+                    ? "bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 text-slate-950 font-bold shadow-md shadow-amber-500/15 border border-amber-300/40"
+                    : "text-slate-300 hover:text-white hover:bg-slate-800/60"
                 }`}
               >
-                <Icon size={13} className={active ? "text-slate-950" : "text-amber-400/80"} />
+                <Icon size={13} className={active ? "text-slate-950" : "text-slate-400"} />
                 <span>{item.label}</span>
               </button>
             );
@@ -217,17 +222,49 @@ export default function Navbar({
 
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Language Switcher Button */}
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            aria-label={`Current language: ${language === "en" ? "English" : "Hindi"}. Click to toggle.`}
+            className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-200 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+            title="Switch Language / भाषा बदलें"
+          >
+            <Globe size={13} className="text-cyan-400" />
+            <span className="font-semibold text-[11px] sm:text-xs">
+              {language === "en" ? "EN" : "हिंदी"}
+            </span>
+          </button>
+
+          {/* Quick Chat History Link */}
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: "profile", tab: "history" })}
+            aria-label="Past Chat Consultations"
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
+              currentRoute.page === "profile" && currentRoute.tab === "history"
+                ? "bg-cyan-950/80 border-cyan-400 text-cyan-300 shadow-xs"
+                : "bg-slate-900/80 border-white/10 hover:border-cyan-500/40 text-slate-300 hover:text-white"
+            }`}
+            title={t("Chat History", "चैट इतिहास")}
+          >
+            <MessageSquare size={13} className="text-cyan-400" />
+            <span className="hidden sm:inline text-[11px] sm:text-xs font-medium">
+              {t("Chats", "चैट")}
+            </span>
+          </button>
+
           {/* Setup Kundli — hidden on mobile to save space */}
           {onOpenOnboarding && !isProfileFullySet(userProfile) && (
             <button
               id="nav-setup-birth-details"
               type="button"
               onClick={onOpenOnboarding}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/50 hover:border-amber-300 text-xs font-bold text-amber-200 shadow-xs animate-pulse transition-all cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 border border-amber-500/30 hover:border-amber-400 text-xs font-bold text-amber-200 shadow-xs transition-all cursor-pointer"
               title="Set your birth details for accurate Kundli"
             >
               <Sparkles size={13} className="text-amber-400" />
-              <span>Setup Kundli</span>
+              <span>{t("Setup Kundli", "कुंडली विवरण")}</span>
             </button>
           )}
 
@@ -241,15 +278,15 @@ export default function Navbar({
             onClick={onOpenProfile}
             aria-label="My profile"
             className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
-              currentRoute.page === "profile"
-                ? "bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold border-amber-300 shadow-md"
-                : "bg-slate-900/80 border-slate-800 hover:border-amber-500/40 text-slate-200"
+              currentRoute.page === "profile" && currentRoute.tab !== "history"
+                ? "bg-slate-800 text-white font-bold border-white/20 shadow-xs"
+                : "bg-slate-900/80 border-white/10 hover:border-white/20 text-slate-300 hover:text-white"
             }`}
             title="My Account & Saved Charts"
           >
-            <User size={14} className={currentRoute.page === "profile" ? "text-slate-950" : "text-amber-400"} />
+            <User size={14} className="text-slate-400" />
             <span className="truncate max-w-[72px]">
-              {userProfile.displayName ? userProfile.displayName.split(" ")[0] : "Profile"}
+              {userProfile.displayName ? userProfile.displayName.split(" ")[0] : t("Profile", "प्रोफाइल")}
             </span>
           </button>
 
@@ -259,12 +296,12 @@ export default function Navbar({
             type="button"
             onClick={onOpenWallet}
             aria-label={`Wallet: ${freeCredits} free credits, ${paidCredits} paid credits`}
-            className="flex items-center gap-1.5 pl-2.5 pr-2 py-1.5 rounded-full bg-slate-900/90 border border-amber-500/30 hover:border-amber-400/70 shadow-xs transition-all cursor-pointer group"
+            className="flex items-center gap-1.5 pl-2.5 pr-2 py-1.5 rounded-full bg-slate-900/90 border border-white/15 hover:border-amber-400/50 shadow-xs transition-all cursor-pointer group"
           >
             <Wallet size={14} className="text-amber-400 group-hover:scale-110 transition-transform shrink-0" />
             <div className="hidden sm:flex flex-col items-start leading-none">
               <span className="text-[10px] font-bold text-amber-300">F:{freeCredits.toFixed(0)}</span>
-              <span className="text-[10px] font-bold text-orange-400">P:{paidCredits.toFixed(0)}</span>
+              <span className="text-[10px] font-bold text-amber-400">P:{paidCredits.toFixed(0)}</span>
             </div>
             <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-[11px] font-bold flex items-center justify-center shadow-xs shrink-0">
               +

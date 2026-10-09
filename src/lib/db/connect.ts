@@ -70,3 +70,5 @@ export async function connectToDatabase(): Promise<{ isConnected: boolean; isFal
     return { isConnected: false, isFallback: true };
   }
 }
+
+export { dbConnect, isDbConnected } from "./server";

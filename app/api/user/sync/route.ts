@@ -3,29 +3,15 @@ import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { UserModel, memoryFallbackStore } from "@/src/lib/db/models";
 
-// Simple in-memory cache (per-function, resets on cold start)
-const cache = new Map<string, { data: any; at: number }>();
-const TTL = 5 * 60 * 1000;
-
-function getCached(id: string) {
-  const e = cache.get(id);
-  return e && Date.now() - e.at < TTL ? e.data : null;
-}
-function setCached(id: string, data: any) {
-  cache.set(id, { data, at: Date.now() });
-}
-
 export async function POST(request: NextRequest) {
   try {
     const { userId: authUserId } = await auth();
     if (!authUserId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     await dbConnect();
-    const { userId: _bodyUserId, displayName, email } = await request.json();
+    const body = await request.json().catch(() => ({}));
+    const { displayName } = body;
     const userId = authUserId;
-
-    const cached = getCached(userId);
-    if (cached) return NextResponse.json({ user: cached, isNew: false, fromCache: true });
 
     if (isDbConnected()) {
       let user = await UserModel.findById(userId);
@@ -50,14 +36,13 @@ export async function POST(request: NextRequest) {
         user.displayName = displayName;
         await user.save();
       }
-      const userObj = user.toObject();
-      setCached(userId, userObj);
-      return NextResponse.json({ user: userObj, isNew, fromCache: false });
+      return NextResponse.json({ user: user.toObject(), isNew, fromCache: false });
     }
 
     const user = memoryFallbackStore.getUser(userId);
-    if (displayName) user.displayName = displayName;
-    setCached(userId, user);
+    if (displayName && (!user.displayName || user.displayName === "Astro Seeker")) {
+      user.displayName = displayName;
+    }
     return NextResponse.json({ user, isNew: false, fromCache: false });
   } catch (err: any) {
     console.error("[sync] error:", err);

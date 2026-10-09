@@ -88,14 +88,14 @@ export async function POST(req: NextRequest) {
       const user = await UserModel.findByIdAndUpdate(
         authUserId,
         { $set: { "activeTrial.isActive": true, "activeTrial.expiresAt": expiresAt } },
-        { returnDocument: "after", upsert: true }
+        { new: true, upsert: true }
       );
       updatedBalance = user?.paidCredits || 0;
     } else {
       const user = await UserModel.findByIdAndUpdate(
         authUserId,
         { $inc: { paidCredits: totalCredit } },
-        { returnDocument: "after", upsert: true }
+        { new: true, upsert: true }
       );
       updatedBalance = user?.paidCredits || 0;
     }

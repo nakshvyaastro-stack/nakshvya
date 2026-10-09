@@ -1,8 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { calculateVedicChartV1 } from "@/src/lib/vedicEngine/calculationEngine";
 import { KundliRecordModel } from "@/src/lib/db/models";
 import { notifyTrafficEvent, notifyCriticalSystemIssue } from "@/src/lib/telegram";
+
+export async function GET() {
+  try {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    await dbConnect();
+    if (isDbConnected()) {
+      const records = await KundliRecordModel.find({ userId })
+        .sort({ createdAt: -1 })
+        .limit(20)
+        .lean();
+      return NextResponse.json({ records, success: true });
+    }
+    return NextResponse.json({ records: [], success: true });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
 
 // City coordinates database for India & major locations
 const CITY_COORDINATES: Record<string, { lat: number; lon: number }> = {
@@ -38,10 +58,19 @@ function parseTimeString(timeStr?: string): { hour: number; minute: number } {
 
 export async function POST(request: NextRequest) {
   try {
+    let authUserId: string | null = null;
+    try {
+      const authRes = await auth();
+      authUserId = authRes.userId;
+    } catch {}
+
     await dbConnect();
 
     const body = await request.json();
-    const { name, dob, tob, pob, userId } = body;
+    const { name, dob } = body;
+    const tob = body.tob || body.time || body.birthTime || "12:00 PM";
+    const pob = body.pob || body.place || body.birthPlace || "New Delhi, India";
+    const finalUserId = authUserId || body.userId || "default_user";
 
     if (!name || !dob) {
       return NextResponse.json(
@@ -143,7 +172,7 @@ export async function POST(request: NextRequest) {
     // Non-blocking DB persistence
     if (isDbConnected()) {
       KundliRecordModel.create({
-        userId: userId || "default_user",
+        userId: finalUserId,
         name,
         dob,
         tob: tob || "12:00 PM",

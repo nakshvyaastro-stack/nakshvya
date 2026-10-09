@@ -302,10 +302,24 @@ export function generateCoupleVibeCheck(
     }
   }
 
+  const rawBoy = (result.boyDetails.name || "").trim();
+  const rawGirl = (result.girlDetails.name || "").trim();
+
+  const isDefaultGroom = !rawBoy || rawBoy.toLowerCase().includes("groom") || rawBoy.includes("वर");
+  const isDefaultBride = !rawGirl || rawGirl.toLowerCase().includes("bride") || rawGirl.includes("वधू");
+
+  const resolvedBoyName = isDefaultGroom
+    ? (mode === "crush" || mode === "bff" ? "You" : "Groom")
+    : rawBoy;
+
+  const resolvedGirlName = isDefaultBride
+    ? (mode === "crush" ? "Crush" : mode === "bff" ? "Bestie" : "Bride")
+    : rawGirl;
+
   return {
     mode,
-    boyName: result.boyDetails.name || (mode === "bff" ? "You" : "Groom"),
-    girlName: result.girlDetails.name || (mode === "crush" ? "Crush" : mode === "bff" ? "Bestie" : "Bride"),
+    boyName: resolvedBoyName,
+    girlName: resolvedGirlName,
     boyAvatar,
     girlAvatar,
     totalScore: score,

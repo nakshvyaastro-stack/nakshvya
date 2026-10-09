@@ -13,6 +13,24 @@ const ALLOWED_FIELDS = [
   "birthPlace",
 ] as const;
 
+export async function GET() {
+  try {
+    const { userId } = await auth();
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+    await dbConnect();
+    if (isDbConnected()) {
+      const user = await UserModel.findById(userId);
+      return NextResponse.json({ success: true, user });
+    }
+
+    const user = memoryFallbackStore.getUser(userId);
+    return NextResponse.json({ success: true, user });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { userId: authUserId } = await auth();
@@ -43,7 +61,7 @@ export async function POST(req: NextRequest) {
       const user = await UserModel.findByIdAndUpdate(
         userId,
         { $set: sanitizedUpdates },
-        { returnDocument: "after", upsert: true }
+        { new: true, upsert: true }
       );
       return NextResponse.json({ success: true, user });
     }
@@ -55,3 +73,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
+
+export const PATCH = POST;
+

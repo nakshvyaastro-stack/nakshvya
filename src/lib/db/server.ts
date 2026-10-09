@@ -4,17 +4,24 @@
  */
 import mongoose from "mongoose";
 
-declare global {
-  // eslint-disable-next-line no-var
-  var _mongooseConn: typeof mongoose | null | undefined;
+interface MongooseCache {
+  conn: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
 }
 
-let isConnected = false;
+declare global {
+  // eslint-disable-next-line no-var
+  var _mongooseCache: MongooseCache | undefined;
+}
+
+let cached: MongooseCache = global._mongooseCache || { conn: null, promise: null };
+if (!global._mongooseCache) {
+  global._mongooseCache = cached;
+}
 
 export async function dbConnect(): Promise<void> {
-  if (isConnected) return;
-  if (global._mongooseConn) {
-    isConnected = true;
+  // Fast-path: Already fully connected
+  if (mongoose.connection.readyState === 1) {
     return;
   }
 
@@ -24,16 +31,29 @@ export async function dbConnect(): Promise<void> {
     return;
   }
 
+  if (!cached.promise) {
+    cached.promise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 5000,
+        bufferCommands: true,
+        maxPoolSize: 10,
+      })
+      .then((m) => {
+        cached.conn = m;
+        console.log("[MongoDB] Connected successfully (pool ready)");
+        return m;
+      })
+      .catch((err) => {
+        cached.promise = null; // Reset so next invocation can retry
+        console.warn("[MongoDB] Connection attempt failed:", err.message);
+        throw err;
+      });
+  }
+
   try {
-    const conn = await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 5000,
-      bufferCommands: true,
-    });
-    global._mongooseConn = conn;
-    isConnected = true;
-    console.log("[MongoDB] Connected successfully");
-  } catch (err: any) {
-    console.warn("[MongoDB] Connection failed:", err.message);
+    await cached.promise;
+  } catch (_err) {
+    // In-memory fallback will handle operations gracefully
   }
 }
 

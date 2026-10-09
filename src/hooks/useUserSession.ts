@@ -107,7 +107,35 @@ export function useUserSession() {
       if (user) {
         const hasValidDob = !isDummyBirthDate(user.birthDate);
         const hasValidPlace = user.birthPlace && user.birthPlace !== "India" && user.birthPlace !== "New Delhi, India";
-        const isComplete = Boolean(user.isProfileComplete || (hasValidDob && hasValidPlace));
+
+        // Resilience: If DB does not have valid DOB/Place yet, check local storage before clearing
+        let fallbackDob = "";
+        let fallbackPlace = "";
+        let fallbackTime = "12:00";
+        try {
+          const legacy = JSON.parse(localStorage.getItem(LS_PROFILE_KEY) || "{}");
+          if (!hasValidDob && legacy.birthDate && !isDummyBirthDate(legacy.birthDate)) {
+            fallbackDob = legacy.birthDate;
+          }
+          if (!hasValidPlace && legacy.birthPlace && legacy.birthPlace !== "India") {
+            fallbackPlace = legacy.birthPlace;
+          }
+          if (legacy.birthTime) fallbackTime = legacy.birthTime;
+        } catch {}
+
+        const finalDob = hasValidDob ? user.birthDate : fallbackDob;
+        const finalPlace = hasValidPlace ? user.birthPlace : fallbackPlace;
+        const finalTime = user.birthTime || fallbackTime;
+        const isComplete = Boolean(user.isProfileComplete || (finalDob && finalPlace));
+
+        // If local had valid data that DB was missing, automatically sync it back to DB
+        if ((!hasValidDob && fallbackDob) || (!hasValidPlace && fallbackPlace)) {
+          UserService.updateProfile({
+            birthDate: finalDob,
+            birthPlace: finalPlace,
+            birthTime: finalTime,
+          }, getToken).catch(() => {});
+        }
 
         const cleanDisplayName = !isDummyDisplayName(user.displayName)
           ? user.displayName
@@ -125,10 +153,10 @@ export function useUserSession() {
           profile: {
             id: userId,
             displayName: cleanDisplayName,
-            birthDate: hasValidDob ? user.birthDate : "",
-            birthTime: user.birthTime || "12:00",
+            birthDate: finalDob,
+            birthTime: finalTime,
             birthTimeUnknown: user.birthTimeUnknown ?? false,
-            birthPlace: hasValidPlace ? user.birthPlace : "",
+            birthPlace: finalPlace,
             gender: user.gender || "male",
             isProfileComplete: isComplete,
           },
@@ -148,7 +176,7 @@ export function useUserSession() {
       syncingRef.current = false;
       setIsSyncing(false);
     }
-  }, [session.userId, session.lastSynced, session.freeCredits]);
+  }, [session.userId, session.lastSynced, session.freeCredits, getToken]);
 
   // ─── Credit mutators (optimistic updates → persist) ──────────────────────
   const setFreeCredits = useCallback((val: number | ((prev: number) => number)) => {
@@ -173,7 +201,7 @@ export function useUserSession() {
     setSessionState(prev => ({ ...prev, activeTrial: trial }));
   }, []);
 
-  const updateProfile = useCallback((profile: Partial<UserProfile>) => {
+  const updateProfile = useCallback(async (profile: Partial<UserProfile>) => {
     setSessionState(prev => ({
       ...prev,
       profile: { ...prev.profile, ...profile },
@@ -184,7 +212,14 @@ export function useUserSession() {
       const existing = JSON.parse(localStorage.getItem(LS_PROFILE_KEY) || "{}");
       localStorage.setItem(LS_PROFILE_KEY, JSON.stringify({ ...existing, ...profile }));
     } catch {}
-  }, []);
+
+    // Persist to MongoDB backend!
+    try {
+      await UserService.updateProfile(profile, getToken);
+    } catch (err) {
+      console.warn("[useUserSession] Background updateProfile persistence notice:", err);
+    }
+  }, [getToken]);
 
   /**
    * Force re-sync from DB (e.g. after recharge/wallet claim)

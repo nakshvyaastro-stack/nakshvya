@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const tx = await TransactionModel.findOneAndUpdate(
       { razorpayOrderId: payment.order_id, status: { $ne: "paid" } },
       { $set: { status: "paid", razorpayPaymentId: payment.id } },
-      { returnDocument: "after" }
+      { new: true }
     );
 
     if (!tx) {

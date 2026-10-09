@@ -488,6 +488,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
               setIsOrchestratorOpen(true);
             }}
             onOpenOnboarding={() => setIsOnboardingOpen(true)}
+            onSwitchCounsellor={(c) => setActiveChatCounsellor(c)}
           />
           {isWalletOpen && (
             <WalletModal
@@ -661,11 +662,12 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                   onUpdateProfile={(up) => { setLocalProfile(up); updateProfile(up); }}
                   onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
                   onNavigate={handleNavigate}
+                  onStartChat={(c) => handleStartChat(c)}
                 />
               </Show>
               <Show when="signed-out">
-                <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 bg-[#0b101d] border border-amber-500/20 rounded-2xl">
-                  <div className="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mb-4 border border-amber-500/40">
+                <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 bg-[#0b101d] border border-white/10 rounded-2xl">
+                  <div className="w-16 h-16 bg-amber-500/15 rounded-full flex items-center justify-center mb-4 border border-amber-500/30">
                     <ShieldCheck size={32} className="text-amber-400" />
                   </div>
                   <h2 className="text-2xl font-display font-bold text-slate-100 mb-2">Secure Access</h2>
@@ -685,6 +687,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
               onUpdateProfile={(up) => { setLocalProfile(up); updateProfile(up); }}
               onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
               onNavigate={handleNavigate}
+              onStartChat={(c) => handleStartChat(c)}
             />
           )
         )}
@@ -848,8 +851,8 @@ export default function App({ isClerkConfigured = false }: AppProps) {
               <Sparkles size={11} strokeWidth={2.5} />
             </span>
             <div className="text-[11px] truncate">
-              <strong className="text-amber-300">शुभ शुरुआत ऑफर:</strong>{" "}
-              <span className="text-slate-200">Recharge ₹50, Get ₹75 Talktime (+50% Bonus)</span>
+              <strong className="text-amber-300 hidden xs:inline sm:inline">शुभ शुरुआत ऑफर: </strong>
+              <span className="text-slate-200 font-medium">Recharge ₹50, Get ₹75 (+50% Extra)</span>
             </div>
           </div>
           <button
