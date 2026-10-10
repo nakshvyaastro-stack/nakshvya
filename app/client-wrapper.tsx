@@ -6,9 +6,10 @@ import App from "@/src/App";
 
 interface ClientWrapperProps {
   initialClerkPubKey?: string;
+  fallback?: React.ReactNode;
 }
 
-export default function ClientWrapper({ initialClerkPubKey }: ClientWrapperProps) {
+export default function ClientWrapper({ initialClerkPubKey, fallback }: ClientWrapperProps) {
   const [mounted, setMounted] = useState(false);
   const [clerkKey, setClerkKey] = useState<string>(() => {
     const raw =
@@ -43,7 +44,9 @@ export default function ClientWrapper({ initialClerkPubKey }: ClientWrapperProps
     }
   }, [clerkKey]);
 
-  if (!mounted) return null;
+  if (!mounted) {
+    return <>{fallback || null}</>;
+  }
 
   const isClerkConfigured = Boolean(
     clerkKey &&

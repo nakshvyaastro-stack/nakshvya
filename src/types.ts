@@ -264,7 +264,7 @@ export type GunMilanResult = {
 };
 
 // SEO Knowledge Hub Articles
-export type ArticleCategory = "nakshatras" | "grahas" | "yogas" | "sade-sati" | "gemstones" | "transits";
+export type ArticleCategory = "nakshatras" | "grahas" | "yogas" | "sade-sati" | "gemstones" | "transits" | "doshas" | "matching";
 
 export type AstrologyArticle = {
   slug: string;

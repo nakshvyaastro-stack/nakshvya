@@ -33,9 +33,6 @@ export const metadata: Metadata = {
   authors: [{ name: "AstroGuru Vedic Research Council" }],
   creator: "AstroGuru",
   publisher: "AstroGuru",
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     title: "AstroGuru — Authentic Vedic Astrology AI & Live Consultation",
     description:
