@@ -177,6 +177,50 @@
     <priority>0.85</priority>
   </url>
 
+  <!-- Canonical Vedic Shastras & Sanskrit Manuscripts -->
+  <url>
+    <loc>https://astroguru.sitekraft.dev/shastra</loc>
+    <lastmod>2026-10-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/shastra/bphs-mangal-dosha-cancellation</loc>
+    <lastmod>2026-10-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/shastra/bphs-vimshottari-dasha-progression</loc>
+    <lastmod>2026-10-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/shastra/muhurta-chintamani-panchanga-limbs</loc>
+    <lastmod>2026-10-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/shastra/surya-siddhanta-chitrapaksha-ayanamsha</loc>
+    <lastmod>2026-10-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/shastra/phaladeepika-36-guna-milan</loc>
+    <lastmod>2026-10-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://astroguru.sitekraft.dev/shastra/jaimini-sutras-chara-karaka-system</loc>
+    <lastmod>2026-10-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
   <!-- Legal & Trust Center -->
   <url>
     <loc>https://astroguru.sitekraft.dev/privacy</loc>

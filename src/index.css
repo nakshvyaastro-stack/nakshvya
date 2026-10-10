@@ -62,6 +62,18 @@
   --text-main: #f8fafc;
   --text-muted: #cbd5e1;
   --text-faint: #94a3b8;
+
+  /* Golden Ratio (phi = 1.6180339) Sacred Geometry Tokens */
+  --phi: 1.61803398875;
+  --phi-major: 61.8%;
+  --phi-minor: 38.2%;
+  --space-fib-xs: 5px;
+  --space-fib-sm: 8px;
+  --space-fib-md: 13px;
+  --space-fib-lg: 21px;
+  --space-fib-xl: 34px;
+  --space-fib-2xl: 55px;
+  --space-fib-3xl: 89px;
 }
 
 html, body {
@@ -280,4 +292,39 @@ html, body {
   overscroll-behavior-x: contain;
   touch-action: pan-x;
 }
+
+/* ─── Golden Ratio (phi = 1.618) Sacred Proportions Utilities ─── */
+.golden-card {
+  aspect-ratio: 1.618 / 1;
+}
+
+.golden-portrait {
+  aspect-ratio: 1 / 1.618;
+}
+
+.golden-grid-split {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .golden-grid-split {
+    grid-template-columns: 61.8% 38.2%;
+  }
+}
+
+.golden-shimmer {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 158, 11, 0.08) 0%,
+    rgba(245, 158, 11, 0.21) 38.2%,
+    rgba(245, 158, 11, 0.05) 100%
+  );
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  box-shadow: 0 13px 34px -8px rgba(245, 158, 11, 0.16);
+}
+
+.golden-halo {
+  box-shadow: 0 0 21px rgba(245, 158, 11, 0.25), 0 0 55px rgba(245, 158, 11, 0.08);
+}
+
 

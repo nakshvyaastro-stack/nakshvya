@@ -39,6 +39,7 @@ export function generatePlanetConclusion(
       sanskritSloka: "सूर्याच्चतुर्थे मन्दस्य पञ्चमे गुरोस्तथा। सप्तमे सर्वखेचराणां दृष्टिः पूर्णतया स्मृता॥",
       englishPurport: `Classical Parashari Jyotish establishes the exact mathematical degrees, planetary dignities, and whole-sign house placements for ${planet.vedicName}. All planets cast full 7th house aspect, with special kendra/trikona aspects based on natural constitution.`,
       evidenceType: "CLASSICAL_RULE",
+      scriptureSlug: "bphs-mangal-dosha-cancellation",
     },
   };
 }
@@ -119,6 +120,7 @@ export function generateDashaConclusion(
       sanskritSloka: "विंशोत्तरी दशा ज्ञेया कलौ नृणां शुभावहा। कृत्तिकातः समारभ्य भानां नाथाः प्रकीर्तिताः॥",
       englishPurport: "The Vimshottari Dasha system (120 solar years) operates on the exact position of the Moon at birth within its Janma Nakshatra. Planetary sub-periods (Antardashas) activate the specific karakas and house lords of the active grahas.",
       evidenceType: "CLASSICAL_RULE",
+      scriptureSlug: "bphs-vimshottari-dasha-progression",
     },
   };
 }

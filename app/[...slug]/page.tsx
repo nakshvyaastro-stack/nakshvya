@@ -3,6 +3,7 @@ import ClientWrapper from "../client-wrapper";
 import { SeoContentShell } from "@/src/components/seo/SeoContentShell";
 import { ARTICLES_DATA } from "@/src/data/articles";
 import { SEED_COUNSELLORS } from "@/src/data/counsellors";
+import { SHASTRIC_SCRIPTURES } from "@/src/data/shastricScriptures";
 
 interface CatchAllPageProps {
   params: Promise<{
@@ -15,6 +16,32 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
   const pathParts = slug || [];
   const fullPath = "/" + pathParts.join("/");
   const canonicalUrl = `https://astroguru.sitekraft.dev${fullPath}`;
+
+  // 1. Shastric Scripture Matching
+  if (pathParts[0] === "shastra" || pathParts[0] === "shastras") {
+    if (pathParts[1]) {
+      const scripture = SHASTRIC_SCRIPTURES.find((s) => s.slug === pathParts[1] || s.id === pathParts[1]);
+      if (scripture) {
+        return {
+          title: `${scripture.treatise}: ${scripture.topic} | AstroGuru Shastra`,
+          description: scripture.englishPurport,
+          keywords: [scripture.treatise, scripture.author, "vedic shastra", "sanskrit shloka"],
+          alternates: { canonical: canonicalUrl },
+          openGraph: {
+            title: `${scripture.treatise} (${scripture.chapter})`,
+            description: scripture.englishPurport,
+            url: canonicalUrl,
+          },
+        };
+      }
+    }
+    return {
+      title: "Canonical Vedic Shastras & Sanskrit Manuscripts | AstroGuru",
+      description: "Authentic Sanskrit shlokas and mathematical derivations from Brihat Parashara Hora Shastra, Surya Siddhanta, and Muhurta Chintamani.",
+      alternates: { canonical: canonicalUrl },
+      keywords: ["vedic shastras", "brihat parashara hora shastra", "surya siddhanta", "muhurta chintamani"],
+    };
+  }
 
   // 1. Article / Blog Matching
   if (pathParts[0] === "blog" || pathParts[0] === "blogs") {

@@ -1,6 +1,6 @@
-import React from "react";
 import { ARTICLES_DATA } from "@/src/data/articles";
 import { SEED_COUNSELLORS } from "@/src/data/counsellors";
+import { SHASTRIC_SCRIPTURES } from "@/src/data/shastricScriptures";
 
 interface SeoContentShellProps {
   path: string;
@@ -18,6 +18,11 @@ export function SeoContentShell({ path }: SeoContentShellProps) {
   const astrologerMatch = cleanPath.match(/^\/astrologer\/([^/]+)$/);
   const astrologerSlug = astrologerMatch ? decodeURIComponent(astrologerMatch[1]) : null;
   const currentAstrologer = astrologerSlug ? SEED_COUNSELLORS.find((c) => c.slug === astrologerSlug) : null;
+
+  // Check shastra match
+  const shastraMatch = cleanPath.match(/^\/(?:shastra|shastras)\/([^/]+)$/);
+  const shastraSlug = shastraMatch ? decodeURIComponent(shastraMatch[1]) : null;
+  const currentScripture = (shastraSlug ? SHASTRIC_SCRIPTURES.find((s) => s.slug === shastraSlug || s.id === shastraSlug) : null) ?? null;
 
   return (
     <div className="min-h-screen bg-[#070d1a] text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950">
@@ -43,6 +48,7 @@ export function SeoContentShell({ path }: SeoContentShellProps) {
             <a href="/tarot" className="hover:text-amber-400 transition-colors">Tarot Reading</a>
             <a href="/remedies" className="hover:text-amber-400 transition-colors">Vedic Remedies</a>
             <a href="/blogs" className="hover:text-amber-400 transition-colors">Astrology Guides</a>
+            <a href="/shastra" className="hover:text-amber-400 transition-colors">Vedic Shastras</a>
           </nav>
 
           <div className="hidden sm:flex items-center gap-2 text-xs">
@@ -69,6 +75,9 @@ export function SeoContentShell({ path }: SeoContentShellProps) {
         {(cleanPath === "/blogs" || cleanPath === "/blog") && !currentArticle && <BlogHubShell />}
         {currentArticle && <ArticleDetailShell article={currentArticle} />}
         {currentAstrologer && <AstrologerDetailShell counsellor={currentAstrologer} />}
+        {(cleanPath === "/shastra" || cleanPath === "/shastras" || currentScripture) && (
+          <ShastraHubShell currentScripture={currentScripture} />
+        )}
         {(cleanPath === "/privacy" || cleanPath === "/terms" || cleanPath === "/refunds") && <LegalShell path={cleanPath} />}
       </main>
 
@@ -957,3 +966,103 @@ function LegalShell({ path }: { path: string }) {
     </article>
   );
 }
+
+// ----------------------------------------------------------------------------
+// 15. Shastra Hub & Manuscript Shell
+// ----------------------------------------------------------------------------
+function ShastraHubShell({ currentScripture }: { currentScripture?: (typeof SHASTRIC_SCRIPTURES)[0] | null }) {
+  if (currentScripture) {
+    return (
+      <article className="space-y-8 max-w-3xl mx-auto">
+        <header className="space-y-3">
+          <div className="text-xs text-amber-400 font-medium">
+            <a href="/" className="hover:underline">Home</a> &gt; <a href="/shastra" className="hover:underline">Vedic Shastras</a> &gt; <span>{currentScripture.treatise}</span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white">
+            {currentScripture.treatise}: {currentScripture.topic}
+          </h1>
+          <p className="text-amber-300 font-medium text-xs">
+            {currentScripture.chapter} • {currentScripture.verses} • Authored by {currentScripture.author} ({currentScripture.era})
+          </p>
+        </header>
+
+        {/* Sanskrit Verse Box */}
+        <div className="p-6 rounded-2xl bg-gradient-to-b from-[#131109] to-[#0c0f1d] border-2 border-amber-500/40 space-y-3">
+          <span className="text-[11px] font-bold text-amber-400 uppercase tracking-widest block">
+            मूल संस्कृत श्लोक (Canonical Sanskrit Manuscript)
+          </span>
+          <p className="font-serif text-lg text-amber-100 font-bold leading-relaxed whitespace-pre-line">
+            {currentScripture.sanskritShloka}
+          </p>
+          <p className="text-slate-400 italic text-xs whitespace-pre-line pt-2 border-t border-amber-500/20">
+            {currentScripture.iast}
+          </p>
+        </div>
+
+        {/* Purport */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
+            <strong className="text-amber-300 block">हिन्दी भावार्थ</strong>
+            <p className="text-slate-300 leading-relaxed">{currentScripture.hindiPurport}</p>
+          </div>
+          <div className="p-4 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
+            <strong className="text-amber-300 block">English Purport</strong>
+            <p className="text-slate-300 leading-relaxed">{currentScripture.englishPurport}</p>
+          </div>
+        </div>
+
+        {/* Mathematical Engine Proof */}
+        <div className="p-4 bg-blue-950/20 border border-blue-500/30 rounded-xl text-xs space-y-1">
+          <strong className="text-blue-300 block">AstroGuru Mathematical Implementation</strong>
+          <p className="text-slate-300">{currentScripture.mathematicalRule}</p>
+          <span className="text-blue-400 font-mono text-[10px] block mt-1">Engine Module: {currentScripture.engineModule}</span>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className="space-y-8">
+      <header className="space-y-2">
+        <div className="text-xs text-amber-400 font-medium">
+          <a href="/" className="hover:underline">Home</a> &gt; <span>Canonical Vedic Shastras</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-bold font-serif text-white">
+          Canonical Vedic Shastras &amp; Sanskrit Manuscripts
+        </h1>
+        <p className="text-slate-300 text-sm">
+          Every calculation and prediction on AstroGuru is rooted in canonical Sanskrit treatises. 
+          Explore authentic shlokas, English/Hindi translations, and mathematical derivations—100% self-hosted on AstroGuru.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {SHASTRIC_SCRIPTURES.map((s) => (
+          <a
+            key={s.id}
+            href={`/shastra/${s.slug}`}
+            className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/40 transition-colors block space-y-3"
+          >
+            <div>
+              <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider block mb-1">
+                {s.treatiseSanskrit} • {s.author}
+              </span>
+              <h2 className="text-xl font-bold font-serif text-white hover:text-amber-300">
+                {s.treatise}: {s.topic}
+              </h2>
+            </div>
+            <p className="font-serif italic text-amber-100 text-xs line-clamp-2">
+              &ldquo;{s.sanskritShloka.split("\n")[0]}&rdquo;
+            </p>
+            <p className="text-slate-400 text-xs line-clamp-2">{s.englishPurport}</p>
+            <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
+              <span>📖 {s.chapter}</span>
+              <span className="text-amber-400 font-medium">Read Shloka &amp; Proof →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </article>
+  );
+}
+

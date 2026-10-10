@@ -87,6 +87,7 @@ export type WhyThisConclusionData = {
     sanskritSloka: string;
     englishPurport: string;
     evidenceType: "CLASSICAL_RULE" | "MATHEMATICAL_AXIOM" | "SYNTHESIZED_PARASHARI";
+    scriptureSlug?: string;
   };
 };
 
@@ -227,6 +228,7 @@ export type PageRoute =
   | { page: "wallet" }
   | { page: "profile"; tab?: "details" | "charts" | "history" | "ledger" }
   | { page: "blogs"; slug?: string }
+  | { page: "shastra"; slug?: string }
   | { page: "support" }
   | { page: "privacy" }
   | { page: "terms" }

@@ -15,6 +15,7 @@ import {
   FileCheck
 } from "lucide-react";
 import type { WhyThisConclusionData } from "../types";
+import { navigateTo } from "../lib/router";
 
 interface WhyThisConclusionModalProps {
   data: WhyThisConclusionData | null;
@@ -242,6 +243,25 @@ export default function WhyThisConclusionModal({
                     {data.classicalShastra.evidenceType}
                   </span>
                 </div>
+
+                {data.classicalShastra.scriptureSlug && (
+                  <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                    <span className="text-[11px] text-slate-400">Canonical Scripture Archive:</span>
+                    <a
+                      href={`/shastra/${data.classicalShastra.scriptureSlug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onClose();
+                        navigateTo({ page: "shastra", slug: data.classicalShastra.scriptureSlug });
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-all group shadow-sm hover:shadow-amber-500/10"
+                    >
+                      <BookOpen size={13} className="text-amber-400 group-hover:scale-110 transition-transform" />
+                      <span>Inspect Canonical Manuscript</span>
+                      <ExternalLink size={12} className="opacity-70 group-hover:opacity-100" />
+                    </a>
+                  </div>
+                )}
               </div>
 
               <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/40 flex items-start gap-2 text-xs text-emerald-300">

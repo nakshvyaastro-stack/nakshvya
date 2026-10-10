@@ -95,6 +95,16 @@ export function pathToRoute(pathname: string, search = ""): PageRoute {
     return { page: "blogs", slug: decodeURIComponent(blogMatch[1]) };
   }
 
+  if (cleanPath === "/shastra" || cleanPath === "/shastras") {
+    const slug = params.get("slug") || undefined;
+    return { page: "shastra", slug };
+  }
+
+  const shastraMatch = cleanPath.match(/^\/(?:shastra|shastras)\/([^/]+)$/);
+  if (shastraMatch) {
+    return { page: "shastra", slug: decodeURIComponent(shastraMatch[1]) };
+  }
+
   if (cleanPath === "/privacy") {
     return { page: "privacy" };
   }
@@ -148,6 +158,8 @@ export function routeToPath(route: PageRoute): string {
       return route.tab ? `/profile?tab=${route.tab}` : "/profile";
     case "blogs":
       return route.slug ? `/blog/${encodeURIComponent(route.slug)}` : "/blogs";
+    case "shastra":
+      return route.slug ? `/shastra/${encodeURIComponent(route.slug)}` : "/shastra";
     case "privacy":
       return "/privacy";
     case "terms":

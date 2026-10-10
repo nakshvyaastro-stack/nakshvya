@@ -26,6 +26,18 @@ export function roundRect(
   ctx.closePath();
 }
 
+export function loadCanvasImage(url: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    if (!url || typeof window === "undefined") return resolve(null);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+
 export function wrapText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -284,7 +296,11 @@ export async function generateCoupleVibeCanvas(data: CoupleVibeCheckData): Promi
   const leftX = width / 2 - 190;
   const rightX = width / 2 + 190;
 
-  // Left Avatar (Boy)
+  // Load custom photos if supplied
+  const boyImg = data.boyPhotoUrl ? await loadCanvasImage(data.boyPhotoUrl) : null;
+  const girlImg = data.girlPhotoUrl ? await loadCanvasImage(data.girlPhotoUrl) : null;
+
+  // Left Avatar (Boy / Self)
   ctx.save();
   ctx.shadowColor = "rgba(59, 130, 246, 0.5)";
   ctx.shadowBlur = 30;
@@ -296,10 +312,23 @@ export async function generateCoupleVibeCanvas(data: CoupleVibeCheckData): Promi
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.restore();
-  ctx.font = "60px sans-serif";
-  ctx.fillText(data.boyAvatar.emoji, leftX, avatarY + 20);
 
-  // Right Avatar (Girl)
+  if (boyImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(leftX, avatarY, 63, 0, Math.PI * 2);
+    ctx.clip();
+    const minDim = Math.min(boyImg.naturalWidth, boyImg.naturalHeight);
+    const sx = (boyImg.naturalWidth - minDim) / 2;
+    const sy = (boyImg.naturalHeight - minDim) / 2;
+    ctx.drawImage(boyImg, sx, sy, minDim, minDim, leftX - 63, avatarY - 63, 126, 126);
+    ctx.restore();
+  } else {
+    ctx.font = "60px sans-serif";
+    ctx.fillText(data.boyAvatar.emoji, leftX, avatarY + 20);
+  }
+
+  // Right Avatar (Girl / Partner / BFF)
   ctx.save();
   ctx.shadowColor = "rgba(236, 72, 153, 0.5)";
   ctx.shadowBlur = 30;
@@ -311,8 +340,21 @@ export async function generateCoupleVibeCanvas(data: CoupleVibeCheckData): Promi
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.restore();
-  ctx.font = "60px sans-serif";
-  ctx.fillText(data.girlAvatar.emoji, rightX, avatarY + 20);
+
+  if (girlImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(rightX, avatarY, 63, 0, Math.PI * 2);
+    ctx.clip();
+    const minDim = Math.min(girlImg.naturalWidth, girlImg.naturalHeight);
+    const sx = (girlImg.naturalWidth - minDim) / 2;
+    const sy = (girlImg.naturalHeight - minDim) / 2;
+    ctx.drawImage(girlImg, sx, sy, minDim, minDim, rightX - 63, avatarY - 63, 126, 126);
+    ctx.restore();
+  } else {
+    ctx.font = "60px sans-serif";
+    ctx.fillText(data.girlAvatar.emoji, rightX, avatarY + 20);
+  }
 
   // Central Heart Icon
   ctx.font = "50px sans-serif";

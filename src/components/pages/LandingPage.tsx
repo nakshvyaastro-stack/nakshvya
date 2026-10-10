@@ -21,6 +21,7 @@ import type { Counsellor, PageRoute, UserProfile } from "../../types";
 import { SEED_COUNSELLORS } from "../../data/counsellors";
 import { updateSEO, injectOrganizationAndWebsiteSchema, injectFaqSchema } from "../../lib/seo";
 import { isProfileFullySet } from "../../lib/profileSanitizer";
+import { LivePanchangWidget } from "../panchang/LivePanchangWidget";
 
 interface LandingPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -196,6 +197,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="text-xs text-slate-400 mt-1">Average User Satisfaction</div>
           </div>
         </div>
+      </section>
+
+      {/* 2.5 LIVE REAL-TIME PANCHANG WIDGET */}
+      <section className="max-w-6xl mx-auto pt-10 px-4">
+        <LivePanchangWidget onNavigate={onNavigate} />
       </section>
 
       {/* 3. FEATURE SERVICES GRID */}

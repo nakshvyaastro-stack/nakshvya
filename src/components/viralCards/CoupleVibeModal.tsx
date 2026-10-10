@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { X, Sparkles, Download, Share2, RefreshCw } from "lucide-react";
+import React, { useState, useRef } from "react";
+import { X, Sparkles, Download, Share2, RefreshCw, Camera, Trash2, Image as ImageIcon } from "lucide-react";
 import type { GunMilanResult } from "../../types";
 import { generateCoupleVibeCheck, type CoupleVibeCheckData } from "../../lib/viralCards/cardInsightsEngine";
 import {
@@ -31,6 +31,22 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
 }) => {
   const [boyAvatarId, setBoyAvatarId] = useState(initialBoyAvatarId);
   const [girlAvatarId, setGirlAvatarId] = useState(initialGirlAvatarId);
+  const [boyPhoto, setBoyPhoto] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("astroguru_couple_boy_photo") || null;
+    }
+    return null;
+  });
+  const [girlPhoto, setGirlPhoto] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("astroguru_couple_girl_photo") || null;
+    }
+    return null;
+  });
+
+  const boyFileRef = useRef<HTMLInputElement>(null);
+  const girlFileRef = useRef<HTMLInputElement>(null);
+
   const [pickingFor, setPickingFor] = useState<"boy" | "girl" | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -39,9 +55,72 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [fallbackBlob, setFallbackBlob] = useState<Blob | null>(null);
 
+  const handlePhotoSelect = (target: "boy" | "girl", e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert("Please select a valid image file (JPG, PNG, WebP).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const resultData = reader.result as string;
+      if (target === "boy") {
+        setBoyPhoto(resultData);
+        try { localStorage.setItem("astroguru_couple_boy_photo", resultData); } catch {}
+      } else {
+        setGirlPhoto(resultData);
+        try { localStorage.setItem("astroguru_couple_girl_photo", resultData); } catch {}
+      }
+
+      // Backup to Cloudinary in background
+      try {
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file: resultData, folder: "astroguru_couple_cards" }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.url) {
+            if (target === "boy") {
+              setBoyPhoto(data.url);
+              try { localStorage.setItem("astroguru_couple_boy_photo", data.url); } catch {}
+            } else {
+              setGirlPhoto(data.url);
+              try { localStorage.setItem("astroguru_couple_girl_photo", data.url); } catch {}
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Cloudinary upload fallback to local preview:", err);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemovePhoto = (target: "boy" | "girl") => {
+    if (target === "boy") {
+      setBoyPhoto(null);
+      try { localStorage.removeItem("astroguru_couple_boy_photo"); } catch {}
+      if (boyFileRef.current) boyFileRef.current.value = "";
+    } else {
+      setGirlPhoto(null);
+      try { localStorage.removeItem("astroguru_couple_girl_photo"); } catch {}
+      if (girlFileRef.current) girlFileRef.current.value = "";
+    }
+  };
+
   if (!isOpen) return null;
 
-  const vibeData: CoupleVibeCheckData = generateCoupleVibeCheck(result, boyAvatarId, girlAvatarId, mode);
+  const vibeData: CoupleVibeCheckData = generateCoupleVibeCheck(
+    result,
+    boyAvatarId,
+    girlAvatarId,
+    mode,
+    boyPhoto,
+    girlPhoto
+  );
   const modeTitle = mode === "crush" ? "Crush Vibe Radar" : mode === "bff" ? "BFF Soulmate Meter" : "Couple Vibe Check";
 
   const getViralCaption = () =>
@@ -131,31 +210,121 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
             ✦ Astroguru • {modeTitle.toUpperCase()} ✦
           </div>
 
-          {/* Duo Avatars */}
-          <div className="flex items-center justify-center gap-5 pt-1">
-            <button
-              type="button"
-              onClick={() => setPickingFor("boy")}
-              className="relative w-15 h-15 rounded-full bg-slate-900 border-2 border-sky-400 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(56,189,248,0.4)] hover:scale-105 transition-transform cursor-pointer"
-            >
-              {vibeData.boyAvatar.emoji}
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-sky-400 flex items-center justify-center text-[9px] text-sky-300">
-                ✏️
-              </div>
-            </button>
+          {/* Hidden File Inputs for Dual Photo Upload */}
+          <input
+            type="file"
+            ref={boyFileRef}
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => handlePhotoSelect("boy", e)}
+          />
+          <input
+            type="file"
+            ref={girlFileRef}
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => handlePhotoSelect("girl", e)}
+          />
 
-            <span className="text-2xl animate-pulse">💖</span>
-
-            <button
-              type="button"
-              onClick={() => setPickingFor("girl")}
-              className="relative w-15 h-15 rounded-full bg-slate-900 border-2 border-pink-400 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(244,114,182,0.4)] hover:scale-105 transition-transform cursor-pointer"
-            >
-              {vibeData.girlAvatar.emoji}
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-900 border border-pink-400 flex items-center justify-center text-[9px] text-pink-300">
-                ✏️
+          {/* Duo Avatars / Custom Photos */}
+          <div className="flex items-center justify-center gap-6 pt-1">
+            {/* Person 1 (Self / Boy) */}
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="relative group">
+                <button
+                  type="button"
+                  onClick={() => boyFileRef.current?.click()}
+                  title="Upload your photo"
+                  className="relative w-16 h-16 rounded-full bg-slate-900 border-2 border-sky-400 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(56,189,248,0.4)] overflow-hidden hover:scale-105 transition-transform cursor-pointer"
+                >
+                  {boyPhoto ? (
+                    <img src={boyPhoto} alt={vibeData.boyName} className="w-full h-full object-cover" />
+                  ) : (
+                    <span>{vibeData.boyAvatar.emoji}</span>
+                  )}
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <Camera className="w-5 h-5 text-white" />
+                  </div>
+                </button>
+                {boyPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemovePhoto("boy")}
+                    title="Remove photo & use avatar"
+                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-[10px] hover:bg-red-500 shadow-md cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
-            </button>
+              <div className="flex items-center gap-1 text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => boyFileRef.current?.click()}
+                  className="text-sky-300 hover:text-white font-medium flex items-center gap-0.5 cursor-pointer"
+                >
+                  <Camera className="w-3 h-3" /> Photo
+                </button>
+                <span className="text-slate-600">•</span>
+                <button
+                  type="button"
+                  onClick={() => setPickingFor("boy")}
+                  className="text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Avatar
+                </button>
+              </div>
+            </div>
+
+            <span className="text-2xl animate-pulse pb-5">💖</span>
+
+            {/* Person 2 (Partner / BFF / Girl) */}
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="relative group">
+                <button
+                  type="button"
+                  onClick={() => girlFileRef.current?.click()}
+                  title={`Upload ${vibeData.girlName}'s photo`}
+                  className="relative w-16 h-16 rounded-full bg-slate-900 border-2 border-pink-400 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(244,114,182,0.4)] overflow-hidden hover:scale-105 transition-transform cursor-pointer"
+                >
+                  {girlPhoto ? (
+                    <img src={girlPhoto} alt={vibeData.girlName} className="w-full h-full object-cover" />
+                  ) : (
+                    <span>{vibeData.girlAvatar.emoji}</span>
+                  )}
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <Camera className="w-5 h-5 text-white" />
+                  </div>
+                </button>
+                {girlPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemovePhoto("girl")}
+                    title="Remove photo & use avatar"
+                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center text-[10px] hover:bg-red-500 shadow-md cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-1 text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => girlFileRef.current?.click()}
+                  className="text-pink-300 hover:text-white font-medium flex items-center gap-0.5 cursor-pointer"
+                >
+                  <Camera className="w-3 h-3" /> Photo
+                </button>
+                <span className="text-slate-600">•</span>
+                <button
+                  type="button"
+                  onClick={() => setPickingFor("girl")}
+                  className="text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Avatar
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Names */}

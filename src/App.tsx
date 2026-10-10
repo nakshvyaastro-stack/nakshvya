@@ -68,6 +68,7 @@ import { SEOArticleHubPage } from "./components/pages/SEOArticleHubPage";
 import { PrivacyPolicy } from "./screens/PrivacyPolicy";
 import { TermsOfService } from "./screens/TermsOfService";
 import { RefundPolicy } from "./screens/RefundPolicy";
+import { ShastraModal } from "./components/shastra/ShastraModal";
 
 import { useUser, Show, SignInButton } from "@clerk/nextjs";
 
@@ -695,6 +696,17 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         {/* 5. SEO ARTICLE KNOWLEDGE HUB (/blogs or /blog/:slug) */}
         {currentRoute.page === "blogs" && (
           <SEOArticleHubPage slug={currentRoute.slug} onNavigate={handleNavigate} />
+        )}
+
+        {/* 5.5 CANONICAL SHASTRIC SCRIPTURES (/shastra or /shastra/:slug) */}
+        {currentRoute.page === "shastra" && (
+          <div className="max-w-4xl mx-auto p-4 sm:p-6 text-center">
+            <ShastraModal
+              isOpen={true}
+              onClose={() => handleNavigate({ page: "landing" })}
+              scriptureSlug={currentRoute.slug}
+            />
+          </div>
         )}
 
         {/* 6. CONSULT DIRECTORY CATALOG (/consult) */}

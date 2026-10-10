@@ -21,6 +21,8 @@ export interface CoupleVibeCheckData {
   girlName: string;
   boyAvatar: CosmicAvatar;
   girlAvatar: CosmicAvatar;
+  boyPhotoUrl?: string | null;
+  girlPhotoUrl?: string | null;
   totalScore: number;
   maxScore: 36;
   cosmicVerdict: string;
@@ -180,7 +182,9 @@ export function generateCoupleVibeCheck(
   result: GunMilanResult,
   boyAvatarId?: string,
   girlAvatarId?: string,
-  mode: "vivah" | "crush" | "bff" = "vivah"
+  mode: "vivah" | "crush" | "bff" = "vivah",
+  boyPhotoUrl?: string | null,
+  girlPhotoUrl?: string | null
 ): CoupleVibeCheckData {
   const boyAvatar = getAvatarById(boyAvatarId || "cosmic-maverick");
   const girlAvatar = getAvatarById(girlAvatarId || "star-empress");
@@ -322,6 +326,8 @@ export function generateCoupleVibeCheck(
     girlName: resolvedGirlName,
     boyAvatar,
     girlAvatar,
+    boyPhotoUrl: boyPhotoUrl || null,
+    girlPhotoUrl: girlPhotoUrl || null,
     totalScore: score,
     maxScore: 36,
     cosmicVerdict,
