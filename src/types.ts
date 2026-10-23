@@ -154,6 +154,65 @@ export type PanchangInfo = {
   vikramSamvat: string;
 };
 
+export type SignForecast = {
+  sign: string;
+  hindi: string;
+  sanskrit: string;
+  symbol: string;
+  dates: string;
+  element: "Fire" | "Earth" | "Air" | "Water";
+  rashiLord: string;
+  transitHouse: number;
+  transitHouseName: string;
+  transitHouseNameHi: string;
+  transitSummary: string;
+  transitSummaryHi: string;
+  overview: string;
+  overviewHi: string;
+  career: string;
+  careerHi: string;
+  love: string;
+  loveHi: string;
+  health: string;
+  healthHi: string;
+  finance: string;
+  financeHi: string;
+  luckyNumber: number;
+  luckyColor: string;
+  luckyColorHi: string;
+  luckyHours: string;
+  scores: {
+    career: number;
+    love: number;
+    finance: number;
+    health: number;
+  };
+};
+
+export type DailyHoroscopeResult = {
+  date: string;
+  isoDate: string;
+  vaara: string;
+  vaaraLord: string;
+  transitingMoon: {
+    rashi: string;
+    rashiEnglish: string;
+    nakshatra: string;
+    nakshatraLord: string;
+    pada: number;
+    degree: string;
+  };
+  transitingSun: {
+    rashi: string;
+    rashiEnglish: string;
+  };
+  transitingJupiter: {
+    rashi: string;
+    rashiEnglish: string;
+  };
+  predictions: Record<string, SignForecast>;
+};
+
 export type AstrologyIntent =
   | "DETERMINISTIC_DIRECT"
   | "CAREER_10TH_HOUSE"
