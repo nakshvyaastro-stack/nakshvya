@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/src/lib/db/connect";
 import { PayoutRequestModel, AstrologerModel, memoryFallbackStore } from "@/src/lib/db/models";
+import { requireAstrologer } from "@/src/lib/auth/astrologerAuth";
 
 export async function GET(req: NextRequest) {
   try {
     const slug = req.nextUrl.searchParams.get("slug");
     if (!slug) return NextResponse.json({ error: "slug is required" }, { status: 400 });
+
+    const authErr = await requireAstrologer(req, slug);
+    if (authErr) return authErr;
 
     const { isConnected } = await connectToDatabase();
     if (isConnected) {
@@ -28,6 +32,9 @@ export async function POST(req: NextRequest) {
     if (!astrologerSlug || !amount || amount <= 0) {
       return NextResponse.json({ error: "astrologerSlug and valid amount are required" }, { status: 400 });
     }
+
+    const authErr = await requireAstrologer(req, astrologerSlug);
+    if (authErr) return authErr;
 
     const { isConnected } = await connectToDatabase();
     let astro: any = null;

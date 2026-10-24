@@ -15,12 +15,9 @@ interface AlertCooldownEntry {
 const alertCooldowns = new Map<string, AlertCooldownEntry>();
 const COOLDOWN_MS = 45 * 1000; // 45 seconds cooldown for identical alerts to prevent spam
 
-const DEFAULT_TELEGRAM_BOT_TOKEN = "8970080991:AAFkWlUr-flbcYSbFe1dfmFHJkJ66v1sRr0";
-const DEFAULT_TELEGRAM_CHAT_ID = "6489196936,1908607103";
-
 export async function sendTelegramAlert(messageHtml: string, cooldownKey?: string): Promise<boolean> {
-  const token = (process.env.TELEGRAM_BOT_TOKEN || DEFAULT_TELEGRAM_BOT_TOKEN).trim();
-  const rawChatIds = (process.env.TELEGRAM_CHAT_ID || DEFAULT_TELEGRAM_CHAT_ID).trim();
+  const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+  const rawChatIds = (process.env.TELEGRAM_CHAT_ID || "").trim();
 
   if (!token || !rawChatIds) {
     if (process.env.NODE_ENV !== "production") {

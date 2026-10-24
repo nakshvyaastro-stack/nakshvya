@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/src/lib/db/connect";
 import { AstrologerModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { SEED_COUNSELLORS } from "@/src/data/counsellors";
 import { requireAdmin } from "@/src/lib/auth/adminAuth";
+import { hashPassword } from "@/src/lib/auth/passwords";
 
 export async function GET(req: NextRequest) {
   // 1. Strict Administrator Authorization Check
@@ -122,7 +123,7 @@ export async function POST(req: NextRequest) {
       slug,
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      passwordHash: password, // Hashed / verified credentials
+      passwordHash: hashPassword(password), // Enterprise PBKDF2 hashed credentials
       phone: phone || "",
       portrait: portrait || "/portraits/rohan.png",
       bio: bio || `Certified Vedic Astrologer specializing in ${specialties?.[0] || "Jyotish"}.`,
@@ -190,7 +191,7 @@ export async function PATCH(req: NextRequest) {
     const updateFields: any = {};
 
     if (newPassword && newPassword.trim()) {
-      updateFields.passwordHash = newPassword.trim();
+      updateFields.passwordHash = hashPassword(newPassword.trim());
     }
     if (pricePerMin !== undefined) {
       updateFields.pricePerMin = Number(pricePerMin);

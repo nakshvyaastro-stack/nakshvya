@@ -14,10 +14,8 @@ import type { LLMProviderId } from "../llm/types";
  */
 
 // Helper to check if a Telegram user is authorized
-const DEFAULT_ADMIN_CHAT_IDS = "6489196936,1908607103";
-
 export function isAuthorizedAdmin(chatId: string | number): boolean {
-  const allowed = process.env.TELEGRAM_CHAT_ID || DEFAULT_ADMIN_CHAT_IDS;
+  const allowed = process.env.TELEGRAM_CHAT_ID || "";
   const adminIds = allowed.split(",").map((s) => s.trim()).filter(Boolean);
   return adminIds.includes(String(chatId));
 }

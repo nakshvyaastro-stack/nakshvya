@@ -5,9 +5,32 @@ import {
   verifyAdminPassword,
   ADMIN_SESSION_COOKIE,
 } from "@/src/lib/auth/adminAuth";
+import {
+  checkAuthRateLimit,
+  recordAuthFailure,
+  recordAuthSuccess,
+} from "@/src/lib/auth/rateLimiter";
 
 export async function POST(req: NextRequest) {
   try {
+    const forwarded = req.headers.get("x-forwarded-for");
+    const ip = forwarded ? forwarded.split(",")[0].trim() : "admin_ip_default";
+    const rateLimitKey = `admin_login:${ip}`;
+
+    const rateCheck = checkAuthRateLimit(rateLimitKey);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          error: `Too many failed login attempts. Temporarily locked for security. Please retry in ${rateCheck.retryAfterSeconds} seconds.`,
+          retryAfter: rateCheck.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateCheck.retryAfterSeconds || 60) },
+        }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const { password, pin } = body;
     const candidate = password || pin;
@@ -21,11 +44,18 @@ export async function POST(req: NextRequest) {
 
     const isValid = await verifyAdminPassword(candidate);
     if (!isValid) {
+      const failStatus = recordAuthFailure(rateLimitKey);
+      const remainingMsg = failStatus.locked
+        ? "Account temporarily locked due to repeated failed attempts."
+        : `Invalid administrative credentials.`;
       return NextResponse.json(
-        { error: "Invalid administrative credentials. Access denied." },
+        { error: remainingMsg },
         { status: 401 }
       );
     }
+
+    // Reset rate limiter on success
+    recordAuthSuccess(rateLimitKey);
 
     const token = createAdminSessionToken();
 

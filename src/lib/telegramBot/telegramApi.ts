@@ -3,10 +3,8 @@
  * Full support for sending messages, inline keyboard markup, editing messages, and managing webhooks.
  */
 
-const DEFAULT_TELEGRAM_BOT_TOKEN = "8970080991:AAFkWlUr-flbcYSbFe1dfmFHJkJ66v1sRr0";
-
 export function getBotToken(): string {
-  return (process.env.TELEGRAM_BOT_TOKEN || DEFAULT_TELEGRAM_BOT_TOKEN).trim();
+  return (process.env.TELEGRAM_BOT_TOKEN || "").trim();
 }
 
 export interface InlineKeyboardButton {

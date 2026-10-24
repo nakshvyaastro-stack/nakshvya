@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/src/lib/db/connect";
 import { AstrologerModel, memoryFallbackStore } from "@/src/lib/db/models";
+import { requireAstrologer } from "@/src/lib/auth/astrologerAuth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,6 +23,10 @@ export async function POST(req: NextRequest) {
     if (!slug) {
       return NextResponse.json({ error: "Astrologer slug is required" }, { status: 400 });
     }
+
+    // Cryptographic Session Verification
+    const authErr = await requireAstrologer(req, slug);
+    if (authErr) return authErr;
 
     const isOnline = status === "online";
     const now = new Date();

@@ -84,19 +84,31 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   const [activeTab, setActiveTab] = useState<"dashboard" | "chats" | "payouts" | "settings">("dashboard");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  const getAstroToken = useCallback(() => {
+    return typeof window !== "undefined" ? localStorage.getItem("astroguru_astrologer_token") || "" : "";
+  }, []);
+
+  const getAstroHeaders = useCallback(() => {
+    const token = getAstroToken();
+    return {
+      "Content-Type": "application/json",
+      ...(token ? { "x-astro-token": token, "Authorization": `Bearer ${token}` } : {}),
+    };
+  }, [getAstroToken]);
+
   // Sync presence with backend
   const updatePresence = useCallback(async (status: "online" | "offline") => {
     if (!astro?.slug) return;
     try {
       await fetch("/api/astrologer/presence", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAstroHeaders(),
         body: JSON.stringify({ slug: astro.slug, status }),
       });
     } catch {
       // Ignore network errors
     }
-  }, [astro?.slug]);
+  }, [astro?.slug, getAstroHeaders]);
 
   // Network Online/Offline Listeners
   useEffect(() => {
@@ -137,8 +149,9 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     // Send beacon to mark offline when closing tab / navigating away
     const handleUnload = () => {
       if (navigator.sendBeacon) {
-        const payload = JSON.stringify({ slug: astro.slug, status: "offline" });
-        navigator.sendBeacon("/api/astrologer/presence", payload);
+        const token = getAstroToken();
+        const payload = JSON.stringify({ slug: astro.slug, status: "offline", token });
+        navigator.sendBeacon(`/api/astrologer/presence${token ? `?astroToken=${encodeURIComponent(token)}` : ""}`, payload);
       }
     };
 
@@ -150,7 +163,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       window.removeEventListener("beforeunload", handleUnload);
       window.removeEventListener("pagehide", handleUnload);
     };
-  }, [isLoggedIn, astro?.slug, updatePresence]);
+  }, [isLoggedIn, astro?.slug, updatePresence, getAstroToken]);
 
   // Check saved session in localStorage
   useEffect(() => {
@@ -180,7 +193,9 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   // Poll chats periodically
   const fetchChatThreads = useCallback(async (slug: string) => {
     try {
-      const res = await fetch(`/api/astrologer/chats?slug=${slug}`);
+      const res = await fetch(`/api/astrologer/chats?slug=${slug}`, {
+        headers: getAstroHeaders(),
+      });
       const data = await res.json();
       if (data.status === "ok" && data.threads) {
         setChatThreads(data.threads);
@@ -188,12 +203,14 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     } catch {
       // Ignore
     }
-  }, []);
+  }, [getAstroHeaders]);
 
   const fetchThreadMessages = useCallback(async (slug: string, userId: string) => {
     setIsLoadingMessages(true);
     try {
-      const res = await fetch(`/api/astrologer/chats?slug=${slug}&userId=${userId}`);
+      const res = await fetch(`/api/astrologer/chats?slug=${slug}&userId=${userId}`, {
+        headers: getAstroHeaders(),
+      });
       const data = await res.json();
       if (data.status === "ok") {
         setThreadMessages(data.messages || []);
@@ -206,7 +223,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     } finally {
       setIsLoadingMessages(false);
     }
-  }, []);
+  }, [getAstroHeaders]);
 
   useEffect(() => {
     if (isLoggedIn && astro?.slug && activeTab === "chats") {
@@ -254,6 +271,9 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
         setAccountHolder(data.astrologer.bankDetails?.accountHolderName || data.astrologer.name || "");
         setIsLoggedIn(true);
         localStorage.setItem("astroguru_astrologer_session", JSON.stringify(data.astrologer));
+        if (data.token) {
+          localStorage.setItem("astroguru_astrologer_token", data.token);
+        }
         fetchPayoutHistory(data.astrologer.slug);
         fetchChatThreads(data.astrologer.slug);
       } else {
@@ -273,11 +293,14 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     setIsLoggedIn(false);
     setAstro(null);
     localStorage.removeItem("astroguru_astrologer_session");
+    localStorage.removeItem("astroguru_astrologer_token");
   };
 
   const fetchPayoutHistory = async (slug: string) => {
     try {
-      const res = await fetch(`/api/astrologer/payout?slug=${slug}`);
+      const res = await fetch(`/api/astrologer/payout?slug=${slug}`, {
+        headers: getAstroHeaders(),
+      });
       const data = await res.json();
       if (data.payouts) setPayouts(data.payouts);
     } catch {
@@ -294,7 +317,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       await updatePresence(nextStatus ? "online" : "offline");
       await fetch("/api/astrologer/profile", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAstroHeaders(),
         body: JSON.stringify({ slug: astro.slug, isOnline: nextStatus }),
       });
       const updated = { ...astro, isOnline: nextStatus };
@@ -311,7 +334,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     try {
       await fetch("/api/astrologer/profile", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAstroHeaders(),
         body: JSON.stringify({ slug: astro.slug, pricePerMin: customPrice }),
       });
       const updated = { ...astro, pricePerMin: customPrice };
@@ -339,7 +362,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       };
       await fetch("/api/astrologer/profile", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: getAstroHeaders(),
         body: JSON.stringify({ slug: astro.slug, bankDetails }),
       });
       const updated = { ...astro, bankDetails };
@@ -371,7 +394,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     try {
       const res = await fetch("/api/astrologer/payout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAstroHeaders(),
         body: JSON.stringify({
           astrologerSlug: astro.slug,
           amount: requestAmount,
@@ -408,7 +431,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     try {
       const res = await fetch("/api/astrologer/chats", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: getAstroHeaders(),
         body: JSON.stringify({
           slug: astro.slug,
           userId: selectedThread.userId,

@@ -1,11 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { auth } from "@clerk/nextjs/server";
+import { verifyAdminRequest } from "@/src/lib/auth/adminAuth";
+import { verifyAstrologerRequest } from "@/src/lib/auth/astrologerAuth";
 
 export async function POST(req: NextRequest) {
   try {
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME || "jdm3itrp";
-    const apiKey = process.env.CLOUDINARY_API_KEY || "397558875575377";
-    const apiSecret = process.env.CLOUDINARY_API_SECRET || "0I3wd7CxQ4UCGMIvwKyzneccFA8";
+    // 1. Enforce Authentication Guard (Admin, Astrologer, or Authenticated User)
+    const adminCheck = await verifyAdminRequest(req);
+    const astroCheck = await verifyAstrologerRequest(req);
+    let clerkUserId: string | null = null;
+    try {
+      const authRes = await auth();
+      clerkUserId = authRes.userId;
+    } catch {
+      clerkUserId = null;
+    }
+
+    if (!adminCheck.authorized && !astroCheck.authorized && !clerkUserId) {
+      return NextResponse.json(
+        { error: "Unauthorized: Authentication required to upload media" },
+        { status: 401 }
+      );
+    }
+
+    const cloudName = (process.env.CLOUDINARY_CLOUD_NAME || "").trim();
+    const apiKey = (process.env.CLOUDINARY_API_KEY || "").trim();
+    const apiSecret = (process.env.CLOUDINARY_API_SECRET || "").trim();
+
+    if (!cloudName || !apiKey || !apiSecret) {
+      return NextResponse.json(
+        { error: "Cloudinary media storage service not configured on server" },
+        { status: 500 }
+      );
+    }
 
     const body = await req.json();
     const { file, folder = "astroguru_vip_passes" } = body;

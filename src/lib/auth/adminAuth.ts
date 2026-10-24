@@ -4,25 +4,32 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/src/lib/db/connect";
 import { SystemSettingModel, memoryFallbackStore } from "@/src/lib/db/models";
+import { hashPassword, verifyPassword } from "@/src/lib/auth/passwords";
 
 export const ADMIN_SESSION_COOKIE = "astroguru_admin_session";
 const SESSION_SECRET = process.env.SESSION_SECRET || "astroguru-super-secret-admin-key-2026";
 const ADMIN_USER_IDS = (process.env.ADMIN_CLERK_USER_IDS || "").split(",").filter(Boolean);
 
 /**
- * Retrieves the current admin master password from database or environment.
- * Default is process.env.ADMIN_SECRET_KEY (set in .env, not in code).
+ * Retrieves the current admin master password / hash from database or environment.
+ * Default is strictly process.env.ADMIN_SECRET_KEY (set in .env, never hardcoded in code).
  */
 export async function getAdminMasterPassword(): Promise<string> {
   try {
     const { isConnected } = await connectToDatabase();
     if (isConnected) {
       const setting = await SystemSettingModel.findOne({ key: "admin_master_password" }).lean();
+      if (setting && setting.value?.passwordHash) {
+        return String(setting.value.passwordHash).trim();
+      }
       if (setting && setting.value?.password) {
         return String(setting.value.password).trim();
       }
     }
     const mem = memoryFallbackStore.settings.get("admin_master_password");
+    if (mem?.passwordHash) {
+      return String(mem.passwordHash).trim();
+    }
     if (mem?.password) {
       return String(mem.password).trim();
     }
@@ -30,27 +37,31 @@ export async function getAdminMasterPassword(): Promise<string> {
     // Ignore error and fall back to env
   }
 
-  return (process.env.ADMIN_SECRET_KEY || "80096510862026").trim();
+  return (process.env.ADMIN_SECRET_KEY || "").trim();
 }
 
 /**
- * Updates the administrative master password in DB / persistence store.
+ * Updates the administrative master password in DB / persistence store using PBKDF2 hashing.
  */
 export async function setAdminMasterPassword(newPassword: string): Promise<boolean> {
   const clean = newPassword.trim();
   if (!clean || clean.length < 6) return false;
 
   try {
+    const hashedPassword = hashPassword(clean);
     const { isConnected } = await connectToDatabase();
     if (isConnected) {
       await SystemSettingModel.findOneAndUpdate(
         { key: "admin_master_password" },
-        { key: "admin_master_password", value: { password: clean, updatedAt: new Date() } },
+        {
+          key: "admin_master_password",
+          value: { passwordHash: hashedPassword, updatedAt: new Date() },
+        },
         { upsert: true, new: true }
       );
     }
     memoryFallbackStore.settings.set("admin_master_password", {
-      password: clean,
+      passwordHash: hashedPassword,
       updatedAt: new Date(),
     });
     return true;
@@ -105,22 +116,15 @@ export function verifyAdminSessionToken(token: string | null | undefined): boole
 }
 
 /**
- * Verifies admin password against current master password using constant-time comparison.
+ * Verifies admin password against current master password hash using timing-safe PBKDF2/comparison.
  */
 export async function verifyAdminPassword(candidate: string | null | undefined): Promise<boolean> {
   if (!candidate || typeof candidate !== "string") return false;
   const cleanCandidate = candidate.trim();
-  const currentMaster = await getAdminMasterPassword();
+  const currentMasterOrHash = await getAdminMasterPassword();
+  if (!currentMasterOrHash) return false;
 
-  if (cleanCandidate.length !== currentMaster.length) return false;
-  try {
-    return crypto.timingSafeEqual(
-      Buffer.from(cleanCandidate, "utf-8"),
-      Buffer.from(currentMaster, "utf-8")
-    );
-  } catch {
-    return cleanCandidate === currentMaster;
-  }
+  return verifyPassword(cleanCandidate, currentMasterOrHash);
 }
 
 /**
