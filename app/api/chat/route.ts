@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Rate limit exceeded, please wait a moment." }, { status: 429 });
     }
     const body = await req.json();
-    const { messages, counsellor, profile, prunedFacts, matchedRules, isDeterministic, deterministicAnswer, providerHint } = body;
+    const { messages, counsellor, profile, prunedFacts, matchedRules, isDeterministic, deterministicAnswer, providerHint, language } = body;
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return NextResponse.json({ error: "Messages array required" }, { status: 400 });
@@ -128,7 +128,10 @@ ${contextBlock}
 ${evidenceBlock}
 
 CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
-1. AUTHENTIC HINGLISH TONE: Speak in warm, respectful, fluent Hinglish (conversational Hindi with everyday English terms), exactly like a caring, experienced Indian Jyotishi from ${hometown} (use "Aap", "Pranam", "Yog", "Dasha").
+1. LANGUAGE & TONE CONSTRAINT:
+   ${language === 'hi'
+     ? 'The user has selected HINDI as their platform language. Respond in respectful, fluent, natural Hindi (Devanagari script or conversational Hindi with Shastric terms like "दशा", "ग्रह", "गोचर", "उपाय", "महादशा", "कुंडली"). Be warm, compassionate, and reassuring like an experienced Indian Jyotishi from ' + hometown + ' (use "आप", "प्रणाम", "कल्याण हो").'
+     : 'The user has selected ENGLISH. Speak in warm, respectful, fluent English, explaining classical Vedic astrology terms (Lagna, Mahadasha, Gochar, Upaya) clearly with empathy.'}
 2. ABSOLUTE BAN ON GIBBERISH & HALLUCINATED WORDS:
    - Use clean, proper vocabulary.
    - NEVER call the Moon "Mani" (use "Chandra" or "Moon").

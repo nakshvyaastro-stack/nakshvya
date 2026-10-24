@@ -53,16 +53,25 @@ import {
 } from "../lib/constants";
 import { useAuth } from "@clerk/nextjs";
 import { ChatService } from "../services/chat.service";
+import { useLanguage } from "../lib/languageContext";
 
 const log = createLogger("AiChatClient");
 
 // ─── Quick suggestion chips shown for first few messages ─────────────────────
-const QUICK_QUESTIONS = [
-  "Meri Kundli me sabse shubh Rajyoga kaunsa hai?",
-  "Career me breakthrough kab milega?",
-  "Manglik dosha ya Sade Sati ka prabhav hai kya?",
-  "Meri Lagna aur Rashi ke anusaar shubh ratna kaunsa hai?",
-  "Mera aane wala dasha samay kaisa rahega?",
+const QUICK_QUESTIONS_EN = [
+  "Which is the most auspicious Rajyoga in my Kundli?",
+  "When will I get a major career breakthrough?",
+  "Is there any Manglik dosha or Sade Sati affecting me?",
+  "Which gemstone is most auspicious for my Lagna?",
+  "How will my upcoming Mahadasha transit treat me?",
+];
+
+const QUICK_QUESTIONS_HI = [
+  "मेरी कुंडली में कौन सा सर्वाधिक शुभ राजयोग बना हुआ है?",
+  "करियर और आजीविका में उन्नति व प्रमोशन कब मिलेगा?",
+  "क्या मुझपर कोई मांगलिक दोष या साढ़े साती का प्रभाव है?",
+  "मेरे लग्न और राशि के अनुसार सबसे शुभ रत्न कौन सा है?",
+  "मेरी आगामी विंशोत्तरी महादशा का समय कैसा फल देगा?",
 ];
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -96,8 +105,10 @@ export default function AiChatClient({
   onOpenOnboarding,
   onSwitchCounsellor,
 }: AiChatClientProps) {
+  const { dict, t, isHi, language } = useLanguage();
   const { getToken, userId: authUserId } = useAuth();
   const userId = authUserId || userProfile.id || "guest";
+  const quickQuestions = isHi ? QUICK_QUESTIONS_HI : QUICK_QUESTIONS_EN;
 
   // ── ChatGPT-Style History Sidebar state ──────────────────────────────────────
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -337,10 +348,11 @@ export default function AiChatClient({
               profile: userProfile,
               prunedFacts: payload.prunedChartFacts,
               matchedRules: payload.matchedRules,
+              language,
             }, getToken);
             return resData?.text
               ? { text: resData.text, provider: resData.provider, model: resData.model }
-              : "Namaste. Graha aapke paksh mein hain.";
+              : (isHi ? "नमस्ते! ग्रह और नक्षत्र आपके पक्ष में संरेखित हो रहे हैं।" : "Namaste. Graha aapke paksh mein hain.");
           }
         );
 
@@ -719,7 +731,7 @@ export default function AiChatClient({
       {/* ── Quick Questions ───────────────────────────────────────────────────── */}
       {messages.length < 5 && (
         <div className="shrink-0 px-4 pb-2 pt-1 max-w-4xl mx-auto w-full overflow-x-auto no-scrollbar flex items-center gap-2">
-          {QUICK_QUESTIONS.map((q, idx) => (
+          {quickQuestions.map((q, idx) => (
             <button
               key={idx}
               type="button"

@@ -1,12 +1,14 @@
 import React from "react";
 import { Sparkles, ShieldCheck, HeartHandshake, Phone, MessageSquare, BookOpen, Compass, Lock } from "lucide-react";
 import type { PageRoute } from "../types";
+import { useLanguage } from "../lib/languageContext";
 
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const { dict, t } = useLanguage();
   return (
     <footer className="bg-[#080c16] text-slate-300 border-t border-slate-800/80 pt-12 pb-16 md:pb-12 text-xs">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -25,14 +27,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm mb-4">
-              India's premier Vedic astrology consultation network. Connecting millions with certified Vedic scholars, Prashna Jyotish masters, and tarot readers with 100% confidential privacy.
+              {dict.footer.aboutText}
             </p>
             <div className="flex items-center gap-4 text-slate-300">
               <span className="flex items-center gap-1">
-                <Lock size={13} className="text-emerald-400" /> 256-bit Encrypted
+                <Lock size={13} className="text-emerald-400" /> {dict.footer.encrypted}
               </span>
               <span className="flex items-center gap-1">
-                <ShieldCheck size={13} className="text-amber-400" /> Verified Scholars
+                <ShieldCheck size={13} className="text-amber-400" /> {dict.footer.verifiedScholars}
               </span>
             </div>
           </div>
@@ -40,7 +42,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Quick Astrology Tools */}
           <div>
             <h4 className="font-bold uppercase tracking-wider text-white text-[11px] mb-3">
-              Astrology Tools
+              {dict.footer.astrologyTools}
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
@@ -49,7 +51,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "kundli" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Free Janma Kundli
+                  {t("Free Janma Kundli", "निःशुल्क जन्म कुंडली")}
                 </button>
               </li>
               <li>
@@ -58,7 +60,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "kundli-matching" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Kundli Matching (36 Gunas)
+                  {t("Kundli Matching (36 Gunas)", "कुंडली मिलान (36 गुण)")}
                 </button>
               </li>
               <li>
@@ -67,7 +69,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "horoscope" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Daily Horoscope & Panchang
+                  {t("Daily Horoscope & Panchang", "दैनिक राशिफल एवं पंचांग")}
                 </button>
               </li>
               <li>
@@ -76,7 +78,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "tarot" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  3-Card Tarot Reading
+                  {t("3-Card Tarot Reading", "3-कार्ड टैरो रीडिंग")}
                 </button>
               </li>
             </ul>
@@ -85,7 +87,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Consultation Services */}
           <div>
             <h4 className="font-bold uppercase tracking-wider text-white text-[11px] mb-3">
-              Live Consultations
+              {dict.footer.liveConsultations}
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
@@ -94,7 +96,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "consult" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Talk to Astrologer (Call)
+                  {t("Talk to Astrologer (Call)", "ज्योतिषी से बात करें (कॉल)")}
                 </button>
               </li>
               <li>
@@ -103,7 +105,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "consult" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Chat with Astrologer
+                  {t("Chat with Astrologer", "ज्योतिषी से चैट करें")}
                 </button>
               </li>
               <li>
@@ -112,7 +114,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "consult", category: "love" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Love & Relationship Guidance
+                  {t("Love & Relationship Guidance", "प्रेम एवं संबंध परामर्श")}
                 </button>
               </li>
               <li>
@@ -121,7 +123,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "consult", category: "career" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Career & Wealth Timing
+                  {t("Career & Wealth Timing", "करियर एवं धन मार्गदर्शन")}
                 </button>
               </li>
             </ul>
@@ -130,7 +132,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Knowledge Hub / SEO Guides */}
           <div>
             <h4 className="font-bold uppercase tracking-wider text-white text-[11px] mb-3">
-              Vedic Knowledge Hub
+              {t("Vedic Knowledge Hub", "वैदिक ज्ञान केंद्र")}
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
@@ -139,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "blogs" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  All Astrology Articles
+                  {t("All Astrology Articles", "सभी ज्योतिषीय आलेख")}
                 </button>
               </li>
               <li>
@@ -148,7 +150,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "blogs", slug: "purva-phalguni-nakshatra-guide" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Purva Phalguni Guide
+                  {t("Purva Phalguni Guide", "पूर्वाफाल्गुनी नक्षत्र गाइड")}
                 </button>
               </li>
               <li>
@@ -157,7 +159,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "blogs", slug: "shani-sade-sati-phases-remedies" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Shani Sade Sati 2026
+                  {t("Shani Sade Sati 2026", "शनि साढ़े साती 2026")}
                 </button>
               </li>
               <li>
@@ -166,7 +168,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate({ page: "blogs", slug: "gemstone-astrology-guide-rules" })}
                   className="hover:text-amber-300 transition-colors"
                 >
-                  Ratna Shastra Gemstone Rules
+                  {t("Ratna Shastra Gemstone Rules", "रत्न शास्त्र एवं नियम")}
                 </button>
               </li>
             </ul>
@@ -175,13 +177,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         <div className="pt-8 pb-4 border-b border-slate-800/80">
           <p className="text-[10px] text-slate-500 leading-relaxed text-center max-w-4xl mx-auto uppercase tracking-wide">
-            <strong>Entertainment & AI Disclaimer:</strong> Astrology, Tarot, and related services are provided for entertainment purposes only. The information provided by Astroguru is generated by Artificial Intelligence (AI) algorithms and should not be treated as medical, psychological, financial, or legal advice. You are interacting with AI agents, not human astrologers. Users must be 18 years or older. All outcomes are based on individual beliefs and interpretations.
+            <strong>{t("Disclaimer:", "अस्वीकरण:")}</strong> {dict.footer.disclaimer}
           </p>
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
           <div>
-            © 2026 Astroguru Services Private Limited. All rights reserved. Calculations verified via Lahiri Ephemeris.
+            {dict.footer.copyright} {t("Calculations verified via Lahiri Ephemeris.", "लाहिड़ी एफिमेरिस द्वारा गणना सत्यापित।")}
           </div>
           <div className="flex items-center gap-4">
             <button
@@ -189,28 +191,28 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               onClick={() => onNavigate({ page: "profile" })}
               className="hover:text-white transition-colors"
             >
-              My Account
+              {t("My Account", "मेरा खाता")}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: "privacy" })}
               className="hover:text-white transition-colors"
             >
-              Privacy Policy
+              {dict.footer.privacy}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: "terms" })}
               className="hover:text-white transition-colors"
             >
-              Terms of Service
+              {dict.footer.terms}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: "refunds" })}
               className="hover:text-white transition-colors"
             >
-              Refund Policy
+              {dict.footer.refunds}
             </button>
           </div>
         </div>

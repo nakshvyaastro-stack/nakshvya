@@ -1,6 +1,7 @@
 import { X, Phone, MessageCircle, ShieldCheck, MapPin, Globe, Sparkles, Award } from "lucide-react";
 import type { Counsellor } from "../types";
 import RatingStars from "./RatingStars";
+import { useLanguage } from "../lib/languageContext";
 
 interface CounsellorModalProps {
   counsellor: Counsellor | null;
@@ -15,6 +16,7 @@ export default function CounsellorModal({
   onStartChat,
   onStartCall,
 }: CounsellorModalProps) {
+  const { dict, t } = useLanguage();
   if (!counsellor) return null;
 
   const available = counsellor.waitMinutes === 0;
@@ -83,7 +85,7 @@ export default function CounsellorModal({
             <div className="mt-2 flex items-center justify-center sm:justify-start gap-3 text-xs text-slate-300 flex-wrap">
               <span className="flex items-center gap-1 font-semibold text-slate-200">
                 <Award size={14} className="text-amber-400" />
-                {counsellor.experienceYears} Years Experience
+                {counsellor.experienceYears} {t("Years Experience", "वर्षों का अनुभव")}
               </span>
               <span className="text-amber-500/40">•</span>
               <span className="flex items-center gap-1 text-slate-300">
@@ -95,7 +97,7 @@ export default function CounsellorModal({
             <div className="mt-2 flex items-center justify-center sm:justify-start gap-2">
               <RatingStars rating={counsellor.rating} size={14} />
               <span className="text-sm font-bold text-slate-100">{counsellor.rating.toFixed(1)}</span>
-              <span className="text-xs text-slate-400">({counsellor.ordersCount.toLocaleString()} Consultations)</span>
+              <span className="text-xs text-slate-400">({counsellor.ordersCount.toLocaleString()} {t("Consultations", "परामर्श")})</span>
             </div>
           </div>
         </div>
@@ -110,7 +112,7 @@ export default function CounsellorModal({
         {/* Bio */}
         <div className="mt-5">
           <h3 className="font-display text-xs uppercase tracking-wider font-bold text-amber-400/80">
-            About Astrologer
+            {t("About Astrologer", "ज्योतिषी का परिचय")}
           </h3>
           <p className="mt-2 text-sm text-slate-200 leading-relaxed">
             {counsellor.bio}
@@ -122,7 +124,7 @@ export default function CounsellorModal({
           <div className="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/20">
             <span className="text-xs uppercase tracking-wider font-semibold text-amber-400/80 flex items-center gap-1">
               <Sparkles size={12} className="text-amber-400" />
-              Specialties
+              {t("Specialties", "विशेषज्ञता")}
             </span>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {counsellor.specialties.map((s, idx) => (
@@ -139,7 +141,7 @@ export default function CounsellorModal({
           <div className="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/20">
             <span className="text-xs uppercase tracking-wider font-semibold text-emerald-400/80 flex items-center gap-1">
               <Globe size={12} className="text-emerald-400" />
-              Languages Spoken
+              {t("Languages Spoken", "परामर्श की भाषाएं")}
             </span>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {counsellor.languages.map((l, idx) => (
@@ -157,13 +159,13 @@ export default function CounsellorModal({
         {/* Rate & Consultation CTAs */}
         <div className="mt-6 pt-4 border-t border-amber-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <span className="text-xs uppercase text-amber-400/70 font-semibold">Consultation Rate</span>
+            <span className="text-xs uppercase text-amber-400/70 font-semibold">{t("Consultation Rate", "परामर्श शुल्क")}</span>
             <div className="flex items-baseline gap-1.5">
               <span className="text-sm line-through text-slate-500">₹{counsellor.originalPricePerMin}</span>
               <span className="font-display text-2xl font-bold text-amber-300">
                 ₹{counsellor.pricePerMin}
               </span>
-              <span className="text-xs text-slate-400">/ min</span>
+              <span className="text-xs text-slate-400">/ {t("min", "मिनट")}</span>
             </div>
           </div>
 
@@ -178,7 +180,7 @@ export default function CounsellorModal({
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full border border-amber-500/40 bg-slate-800 px-5 py-2.5 text-sm font-semibold text-amber-300 hover:bg-amber-500/20 hover:border-amber-400 transition-colors cursor-pointer shadow-xs"
             >
               <MessageCircle size={16} className="text-amber-400" />
-              Start Chat
+              {t("Start Chat", "चैट शुरू करें")}
             </button>
 
             <button
@@ -191,7 +193,7 @@ export default function CounsellorModal({
               className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 px-6 py-2.5 text-sm font-bold transition-all cursor-pointer shadow-md shadow-amber-500/20"
             >
               <Phone size={16} />
-              {available ? "Call Now" : `Waitlist (~${counsellor.waitMinutes}m)`}
+              {available ? t("Call Now", "कॉल करें") : `${t("Waitlist", "प्रतीक्षा")} (~${counsellor.waitMinutes}m)`}
             </button>
           </div>
         </div>

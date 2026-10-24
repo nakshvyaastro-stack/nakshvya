@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { X, Calendar, Clock, MapPin, User, Sparkles, Check, Compass } from "lucide-react";
 import type { UserProfile } from "../types";
 import LocationAutocomplete from "./LocationAutocomplete";
+import { useLanguage } from "../lib/languageContext";
 
 interface OnboardingModalProps {
   initialProfile: UserProfile;
@@ -27,6 +28,7 @@ export default function OnboardingModal({
   onClose,
   onSave,
 }: OnboardingModalProps) {
+  const { dict, t } = useLanguage();
   // Clean initial states — don't prefill dummy names like "Astro Seeker" or "Rahul Sharma"
   const cleanName =
     initialProfile.displayName &&
@@ -86,12 +88,12 @@ export default function OnboardingModal({
     setValidationError(null);
 
     if (!birthDate) {
-      setValidationError("Please select your birth date for accurate astrological calculation.");
+      setValidationError(dict.onboarding.errorDob);
       return;
     }
 
     onSave({
-      displayName: displayName.trim() || "Astro Seeker",
+      displayName: displayName.trim() || t("Astro Seeker", "जिज्ञासु जातक"),
       gender: gender || "male",
       birthDate,
       birthTime: birthTimeUnknown ? "12:00" : birthTime,
@@ -127,27 +129,27 @@ export default function OnboardingModal({
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className="px-2.5 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/40 text-orange-400 text-[10px] font-bold tracking-wider uppercase flex items-center gap-1">
                 <Sparkles size={11} className="animate-pulse" />
-                <span>Janma Patri Setup</span>
+                <span>{dict.onboarding.badge}</span>
               </span>
               <span className="text-slate-400 text-[11px] flex items-center gap-1">
-                <Compass size={11} className="text-cyan-400" /> Vedic Precision
+                <Compass size={11} className="text-cyan-400" /> {dict.onboarding.precisionBadge}
               </span>
             </div>
             <h2
               id="onboarding-modal-title"
               className="font-display text-xl sm:text-2xl font-bold bg-gradient-to-r from-amber-200 via-orange-100 to-amber-400 bg-clip-text text-transparent"
             >
-              Enter Your Birth Details
+              {dict.onboarding.modalTitle}
             </h2>
             <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-relaxed">
-              Required for exact Lagna, Moon Nakshatra & Dasha transits.
+              {dict.onboarding.modalSubtitle}
             </p>
           </div>
 
           <button
             onClick={onClose}
             className="w-10 h-10 rounded-full bg-slate-800/60 hover:bg-slate-700/80 text-slate-400 hover:text-white transition-all flex items-center justify-center cursor-pointer border border-slate-700/50 shrink-0 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-            aria-label="Close modal"
+            aria-label={t("Close modal", "संवाद बंद करें")}
           >
             <X size={18} />
           </button>
@@ -169,14 +171,14 @@ export default function OnboardingModal({
           {/* Full Name */}
           <div>
             <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
-              Full Name <span className="text-slate-500 text-[10px] lowercase">(optional)</span>
+              {dict.onboarding.nameLabel} <span className="text-slate-500 text-[10px] lowercase">({t("optional", "वैकल्पिक")})</span>
             </label>
             <div className="relative">
               <input
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Enter your name"
+                placeholder={dict.onboarding.namePlaceholder}
                 className="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 px-4 py-2.5 sm:py-3 text-sm text-white placeholder-slate-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 focus:outline-none transition-all min-h-[44px]"
               />
               <User size={17} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
@@ -186,13 +188,13 @@ export default function OnboardingModal({
           {/* Gender */}
           <div>
             <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
-              Gender
+              {dict.onboarding.genderLabel}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { id: "male", label: "Male ♂" },
-                { id: "female", label: "Female ♀" },
-                { id: "other", label: "Other ⚧" },
+                { id: "male", label: `${dict.onboarding.male} ♂` },
+                { id: "female", label: `${dict.onboarding.female} ♀` },
+                { id: "other", label: `${dict.onboarding.other} ⚧` },
               ].map((g) => {
                 const isSelected = gender === g.id;
                 return (
@@ -219,7 +221,7 @@ export default function OnboardingModal({
             {/* Date of Birth */}
             <div>
               <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
-                Date of Birth <span className="text-orange-400">*</span>
+                {dict.onboarding.dobLabel} <span className="text-orange-400">*</span>
               </label>
               <div className="relative">
                 <input
@@ -239,7 +241,7 @@ export default function OnboardingModal({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                  Birth Time
+                  {dict.onboarding.tobLabel}
                 </label>
                 <label className="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer select-none hover:text-slate-300">
                   <input
@@ -248,7 +250,7 @@ export default function OnboardingModal({
                     onChange={(e) => setBirthTimeUnknown(e.target.checked)}
                     className="accent-orange-500 w-3.5 h-3.5 rounded cursor-pointer"
                   />
-                  <span>Time Unknown</span>
+                  <span>{t("Time Unknown", "समय ज्ञात नहीं")}</span>
                 </label>
               </div>
               <div className="relative">
@@ -267,7 +269,7 @@ export default function OnboardingModal({
           {/* Birth Place */}
           <div>
             <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider block mb-1.5">
-              Birth Place <span className="text-cyan-400 text-[10px] lowercase tracking-normal">(exact map coordinates fetched)</span>
+              {dict.onboarding.pobLabel} <span className="text-cyan-400 text-[10px] lowercase tracking-normal">({t("exact map coordinates fetched", "सटीक अक्षांश व देशांतर गणना")})</span>
             </label>
             <div className="mb-2">
               <LocationAutocomplete
@@ -279,7 +281,7 @@ export default function OnboardingModal({
                     setLng(lng);
                   }
                 }}
-                placeholder="e.g. Varanasi, UP, India"
+                placeholder={dict.onboarding.pobPlaceholder}
                 className="w-full"
               />
             </div>
@@ -287,8 +289,8 @@ export default function OnboardingModal({
             {/* Quick Popular City Chips */}
             <div>
               <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-                <span>Popular Cities:</span>
-                <span className="text-[10px] text-slate-500 hidden sm:inline">Tap to select</span>
+                <span>{dict.onboarding.popularCities}:</span>
+                <span className="text-[10px] text-slate-500 hidden sm:inline">{t("Tap to select", "चयन करने हेतु स्पर्श करें")}</span>
               </div>
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar sm:flex-wrap">
                 {POPULAR_CITIES.map((city) => {
@@ -322,7 +324,7 @@ export default function OnboardingModal({
             className="w-full sm:flex-1 py-3 px-5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-orange-500 via-amber-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer border border-orange-400/40 active:scale-98 min-h-[46px]"
           >
             <Sparkles size={17} />
-            <span>Calculate My Janma Kundli</span>
+            <span>{dict.onboarding.calculateBtn}</span>
           </button>
 
           <button
@@ -330,7 +332,7 @@ export default function OnboardingModal({
             onClick={onClose}
             className="w-full sm:w-auto py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors text-center cursor-pointer"
           >
-            Skip for now
+            {t("Skip for now", "अभी छोड़ें")}
           </button>
         </div>
       </div>

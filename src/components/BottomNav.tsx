@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { PageRoute } from "../types";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { useLanguage } from "../lib/languageContext";
 
 interface BottomNavProps {
   currentRoute: PageRoute;
@@ -23,6 +24,7 @@ interface BottomNavProps {
 }
 
 export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured = false }: BottomNavProps) {
+  const { dict, t } = useLanguage();
   const [isExploreOpen, setIsExploreOpen] = useState(false);
 
   const isRouteActive = (page: string) => currentRoute.page === page;
@@ -41,12 +43,12 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-amber-400" />
-                <h3 className="font-display font-bold text-white text-base">Vedic Services & Tools</h3>
+                <h3 className="font-display font-bold text-white text-base">{dict.bottomNav.servicesAndTools}</h3>
               </div>
               <button
                 onClick={() => setIsExploreOpen(false)}
                 className="p-1.5 rounded-full bg-slate-800 text-slate-300 hover:text-white"
-                aria-label="Close menu"
+                aria-label={t("Close menu", "मेनू बंद करें")}
               >
                 <X size={18} />
               </button>
@@ -58,7 +60,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 active:scale-95 transition-all"
               >
                 <MessageSquare className="w-6 h-6 mb-1 text-cyan-400" />
-                <span className="text-xs font-bold">Chats</span>
+                <span className="text-xs font-bold">{dict.bottomNav.chats}</span>
               </button>
 
               <button
@@ -66,7 +68,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-pink-500/10 border border-pink-500/30 text-pink-300 hover:bg-pink-500/20 active:scale-95 transition-all"
               >
                 <HeartHandshake className="w-6 h-6 mb-1 text-pink-400" />
-                <span className="text-xs font-bold">Gun Milan</span>
+                <span className="text-xs font-bold">{dict.bottomNav.gunMilan}</span>
               </button>
 
               <button
@@ -74,7 +76,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-500/10 border border-white/10 text-amber-300 hover:bg-amber-500/20 active:scale-95 transition-all"
               >
                 <Sun className="w-6 h-6 mb-1 text-amber-400" />
-                <span className="text-xs font-bold">Panchang</span>
+                <span className="text-xs font-bold">{dict.bottomNav.panchang}</span>
               </button>
 
               <button
@@ -82,7 +84,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-300 hover:bg-purple-500/20 active:scale-95 transition-all"
               >
                 <Sparkles className="w-6 h-6 mb-1 text-purple-400" />
-                <span className="text-xs font-bold">Tarot</span>
+                <span className="text-xs font-bold">{dict.bottomNav.tarot}</span>
               </button>
 
               <button
@@ -90,7 +92,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-orange-300 hover:bg-orange-500/20 active:scale-95 transition-all"
               >
                 <Flame className="w-6 h-6 mb-1 text-orange-400" />
-                <span className="text-xs font-bold">Remedies</span>
+                <span className="text-xs font-bold">{dict.bottomNav.remedies}</span>
               </button>
 
               <button
@@ -98,7 +100,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-300 hover:bg-blue-500/20 active:scale-95 transition-all"
               >
                 <Compass className="w-6 h-6 mb-1 text-blue-400" />
-                <span className="text-xs font-bold">Archetype</span>
+                <span className="text-xs font-bold">{dict.bottomNav.archetype}</span>
               </button>
 
               <button
@@ -106,7 +108,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition-all"
               >
                 <TrendingUp className="w-6 h-6 mb-1 text-emerald-400" />
-                <span className="text-xs font-bold">Timeline</span>
+                <span className="text-xs font-bold">{dict.bottomNav.timeline}</span>
               </button>
             </div>
           </div>
@@ -123,7 +125,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
             }`}
           >
             <Sparkles size={20} className={isRouteActive("landing") || isRouteActive("home") ? "animate-pulse" : ""} />
-            <span className="text-xs font-medium mt-0.5">Home</span>
+            <span className="text-xs font-medium mt-0.5">{dict.bottomNav.home}</span>
           </button>
 
           <button
@@ -133,7 +135,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
             }`}
           >
             <ScrollText size={20} />
-            <span className="text-xs font-medium mt-0.5">Kundli</span>
+            <span className="text-xs font-medium mt-0.5">{dict.bottomNav.kundli}</span>
           </button>
 
           <button
@@ -143,7 +145,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
             }`}
           >
             <Grid size={20} />
-            <span className="text-xs font-medium mt-0.5">Explore</span>
+            <span className="text-xs font-medium mt-0.5">{dict.bottomNav.explore}</span>
           </button>
 
           <button
@@ -153,7 +155,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
             }`}
           >
             <Phone size={20} />
-            <span className="text-xs font-medium mt-0.5">Consult</span>
+            <span className="text-xs font-medium mt-0.5">{dict.bottomNav.consult}</span>
           </button>
 
           {isClerkConfigured ? (
@@ -167,7 +169,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                   }`}
                 >
                   <User size={20} />
-                  <span className="text-xs font-medium mt-0.5">Profile</span>
+                  <span className="text-xs font-medium mt-0.5">{dict.bottomNav.profile}</span>
                 </button>
               </Show>
               <Show when="signed-out">
@@ -177,7 +179,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                     className="flex flex-col items-center justify-center text-slate-400 hover:text-slate-200 cursor-pointer"
                   >
                     <User size={20} />
-                    <span className="text-xs font-medium mt-0.5">Login</span>
+                    <span className="text-xs font-medium mt-0.5">{dict.nav.signIn}</span>
                   </button>
                 </SignInButton>
               </Show>
@@ -191,7 +193,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
               }`}
             >
               <User size={20} />
-              <span className="text-xs font-medium mt-0.5">Profile</span>
+              <span className="text-xs font-medium mt-0.5">{dict.bottomNav.profile}</span>
             </button>
           )}
         </div>

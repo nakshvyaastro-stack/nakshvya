@@ -32,6 +32,8 @@ import {
   generateDashaConclusion,
 } from "../lib/vedicEngine/whyThisConclusionHelper";
 import { CosmicFlexModal } from "./viralCards/CosmicFlexModal";
+import { useLanguage } from "../lib/languageContext";
+import { getPlanetName, getRashiName, getNakshatraName } from "../lib/vedicLocales";
 
 interface KundliViewerProps {
   userProfile: UserProfile;
@@ -46,6 +48,7 @@ export default function KundliViewer({
   onConsultChart,
   onLoadGoldenFixture,
 }: KundliViewerProps) {
+  const { dict, t, isHi, language } = useLanguage();
   const [kundli, setKundli] = useState<KundliData | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedHouse, setSelectedHouse] = useState<number>(1);
@@ -92,7 +95,7 @@ export default function KundliViewer({
     }
   };
 
-  const houseNames = [
+  const houseNamesEn = [
     "1st House (Lagna / Tanu Bhava) - Self, Physical Body & Vitality",
     "2nd House (Dhana Bhava) - Wealth, Family & Speech",
     "3rd House (Sahaja Bhava) - Courage, Siblings & Communication",
@@ -106,6 +109,23 @@ export default function KundliViewer({
     "11th House (Labha Bhava) - Income, Gains, Social Network & Desires",
     "12th House (Vyaya Bhava) - Moksha, Expenses, Foreign Lands & Sleep",
   ];
+
+  const houseNamesHi = [
+    "प्रथम भाव (तनु / लग्न भाव) - स्वयं, शारीरिक गठन एवं आरोग्य",
+    "द्वितीय भाव (धन / कुटुंब भाव) - धन, वाणी, परिवार एवं संचित संपत्ति",
+    "तृतीय भाव (सहज / पराक्रम भाव) - पराक्रम, छोटे भाई-बहन व संवाद",
+    "चतुर्थ भाव (सुख / मातृ भाव) - माता, गृह, भूमि, वाहन एवं मानसिक शांति",
+    "पंचम भाव (पुत्र / बुद्धि भाव) - बुद्धि, संतान, पूर्वपुण्य एवं उच्च विद्या",
+    "षष्ठ भाव (रिपु / रोग भाव) - स्वास्थ्य, रोग, ऋण, शत्रु एवं प्रतियोगिता",
+    "सप्तम भाव (कलत्र / जाया भाव) - जीवनसाथी, विवाह एवं व्यापार साझेदारी",
+    "अष्टम भाव (आयु / रंध्र भाव) - दीर्घायु, परिवर्तन, गूढ़ रहस्य व अनुसंधान",
+    "नवम भाव (धर्म / भाग्य भाव) - भाग्य, धर्म, उच्च ज्ञान, पिता व तीर्थयात्रा",
+    "दशम भाव (कर्म भाव) - आजीविका, करियर, मान-सम्मान एवं नेतृत्व",
+    "एकादश भाव (लाभ भाव) - आमदनी, लाभ, बड़े भाई-बहन व मनोकामना पूर्ति",
+    "द्वादश भाव (व्यय / मोक्ष भाव) - व्यय, विदेश प्रवास, मोक्ष एवं ध्यान",
+  ];
+
+  const houseNames = isHi ? houseNamesHi : houseNamesEn;
 
   const handleShowLagnaWhy = () => {
     if (!kundli) return;
@@ -412,7 +432,7 @@ export default function KundliViewer({
               }`}
             >
               <Compass size={14} />
-              12 Bhavas (Kundli Chart)
+              {dict.kundli.tabs.bhavas}
             </button>
 
             <button
@@ -425,7 +445,7 @@ export default function KundliViewer({
               }`}
             >
               <Table size={14} />
-              9 Grahas (Planetary Matrix & Why)
+              {dict.kundli.tabs.planets}
             </button>
 
             <button
@@ -438,7 +458,7 @@ export default function KundliViewer({
               }`}
             >
               <Clock size={14} />
-              Vimshottari Dasha Tree
+              {dict.kundli.tabs.dasha}
             </button>
 
             <button
@@ -451,7 +471,7 @@ export default function KundliViewer({
               }`}
             >
               <Eye size={14} />
-              Parashari Drishti (Aspects)
+              {dict.kundli.tabs.drishti}
             </button>
 
             <button
@@ -467,7 +487,7 @@ export default function KundliViewer({
               }`}
             >
               <ShieldCheck size={14} />
-              Audit Invariants (Golden Test)
+              {dict.kundli.tabs.golden}
             </button>
           </div>
 
@@ -578,14 +598,14 @@ export default function KundliViewer({
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <h3 className="font-display text-lg font-bold text-slate-100">
-                    Planetary Positions (Graha Sthiti)
+                    {t("Planetary Positions (Graha Sthiti)", "ग्रह स्थिति एवं गणितीय विश्लेषण")}
                   </h3>
                   <p className="text-xs text-slate-300">
-                    Every planetary placement is derived deterministically via Lahiri Ayanamsha (Chitra Paksha).
+                    {t("Every planetary placement is derived deterministically via Lahiri Ayanamsha (Chitra Paksha).", "प्रत्येक ग्रह की स्थिति चित्रापक्ष (लाहिड़ी) अयनांश द्वारा गणितीय शुद्धता से परिकलित है।")}
                   </p>
                 </div>
                 <span className="text-[11px] text-cyan-300 bg-cyan-950/80 px-2.5 py-1 rounded-full font-bold border border-cyan-500/40">
-                  Click "प्रमाण देखें" for Full Mathematical & Shastric Evidence
+                  {t('Click "प्रमाण देखें" for Full Mathematical & Shastric Evidence', 'सटीक गणितीय व शास्त्रीय प्रमाण देखने हेतु "प्रमाण देखें" पर क्लिक करें')}
                 </span>
               </div>
 
@@ -593,37 +613,37 @@ export default function KundliViewer({
                 <table className="w-full min-w-[620px] text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-800 text-amber-300 bg-slate-900/90">
-                      <th className="py-2.5 px-3 font-bold">Graha (Planet)</th>
-                      <th className="py-2.5 px-3 font-bold">Rashi (Sign)</th>
-                      <th className="py-2.5 px-3 font-bold">Degree</th>
-                      <th className="py-2.5 px-3 font-bold">Nakshatra & Pada</th>
-                      <th className="py-2.5 px-3 font-bold">House</th>
-                      <th className="py-2.5 px-3 font-bold">Dignity</th>
-                      <th className="py-2.5 px-3 font-bold text-center">Computational Proof</th>
+                      <th className="py-2.5 px-3 font-bold">{t("Graha (Planet)", "ग्रह")}</th>
+                      <th className="py-2.5 px-3 font-bold">{t("Rashi (Sign)", "राशि")}</th>
+                      <th className="py-2.5 px-3 font-bold">{t("Degree", "अंश")}</th>
+                      <th className="py-2.5 px-3 font-bold">{t("Nakshatra & Pada", "नक्षत्र व चरण")}</th>
+                      <th className="py-2.5 px-3 font-bold">{t("House", "भाव")}</th>
+                      <th className="py-2.5 px-3 font-bold">{t("Dignity", "अवस्था")}</th>
+                      <th className="py-2.5 px-3 font-bold text-center">{t("Computational Proof", "गणितीय प्रमाण")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
                     {kundli.planetsDetailed?.map((p) => (
                       <tr key={p.name} className="hover:bg-slate-800/40 transition-colors">
                         <td className="py-2.5 px-3 font-bold text-slate-100">
-                          {p.vedicName} ({p.name})
+                          {isHi ? (getPlanetName(p.name, "hi") || p.vedicName) : `${p.vedicName} (${p.name})`}
                           {p.isRetrograde && (
                             <span className="ml-1 px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[10px] border border-amber-500/30">
-                              [R]
+                              [{t("R", "वक्री")}]
                             </span>
                           )}
                         </td>
                         <td className="py-2.5 px-3 text-slate-200">
-                          {p.rashi}
+                          {isHi ? getRashiName(p.rashi, "hi") : p.rashi}
                         </td>
                         <td className="py-2.5 px-3 font-mono text-slate-200">
                           {p.formattedDegree}
                         </td>
                         <td className="py-2.5 px-3 text-slate-200">
-                          {p.nakshatra} <span className="text-amber-400 font-bold">P{p.pada}</span>
+                          {isHi ? getNakshatraName(p.nakshatra, "hi") : p.nakshatra} <span className="text-amber-400 font-bold">{t("P", "चरण-")}{p.pada}</span>
                         </td>
                         <td className="py-2.5 px-3 font-bold text-slate-100">
-                          H{p.house}
+                          {t("H", "भाव-")}{p.house}
                         </td>
                         <td className="py-2.5 px-3">
                           <span

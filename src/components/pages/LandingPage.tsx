@@ -22,6 +22,7 @@ import { SEED_COUNSELLORS } from "../../data/counsellors";
 import { updateSEO, injectOrganizationAndWebsiteSchema, injectFaqSchema } from "../../lib/seo";
 import { isProfileFullySet } from "../../lib/profileSanitizer";
 import { LivePanchangWidget } from "../panchang/LivePanchangWidget";
+import { useLanguage } from "../../lib/languageContext";
 
 interface LandingPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -31,26 +32,36 @@ interface LandingPageProps {
   onOpenOnboarding?: () => void;
 }
 
-const FAQ_ITEMS = [
+const FAQ_ITEMS_LOCALIZED = [
   {
-    question: "Why should I consult AstroGuru 247 for online Vedic astrology?",
-    answer: "AstroGuru 247 combines canonical Parashari Vedic Jyotish with high-speed Multi-LLM AI orchestration. Get instant predictions, daily horoscopes, true sidereal Kundli calculations, and live certified astrologer consultations 24 hours a day.",
+    question_en: "Why should I consult AstroGuru 247 for online Vedic astrology?",
+    question_hi: "ऑनलाइन वैदिक ज्योतिष परामर्श के लिए एस्ट्रोगुरु 247 को क्यों चुनें?",
+    answer_en: "AstroGuru 247 combines canonical Parashari Vedic Jyotish with high-speed Multi-LLM AI orchestration. Get instant predictions, daily horoscopes, true sidereal Kundli calculations, and live certified astrologer consultations 24 hours a day.",
+    answer_hi: "एस्ट्रोगुरु 247 प्रामाणिक पराशरी ज्योतिष को अत्याधुनिक एआई से जोड़ता है। तुरंत भविष्यफल, दैनिक राशिफल, सटीक कुंडली गणना और प्रमाणित ज्योतिषियों से 24 घंटे परामर्श प्राप्त करें।",
   },
   {
-    question: "How accurate are the free AI Kundli and Life Timeline reports?",
-    answer: "Our calculation engine is built on Lahiri Ayanamsa (Chitra Paksha) with high-precision Swiss Ephemeris data. It computes exact planetary longitudes, Vimshottari Mahadasha progression trees, and Ashtakavarga points with 100% mathematical accuracy.",
+    question_en: "How accurate are the free AI Kundli and Life Timeline reports?",
+    question_hi: "निःशुल्क एआई कुंडली और जीवन चक्र रिपोर्ट कितनी सटीक हैं?",
+    answer_en: "Our calculation engine is built on Lahiri Ayanamsa (Chitra Paksha) with high-precision Swiss Ephemeris data. It computes exact planetary longitudes, Vimshottari Mahadasha progression trees, and Ashtakavarga points with 100% mathematical accuracy.",
+    answer_hi: "हमारा गणना इंजन उच्च परिशुद्धता वाले स्विस एफिमेरिस और लाहिड़ी अयनांश (चित्रापक्ष) पर आधारित है, जो 100% गणितीय शुद्धता के साथ सटीक ग्रह स्थिति प्रदान करता है।",
   },
   {
-    question: "How does the AstroGuru PWA app installation work?",
-    answer: "You can install AstroGuru 247 directly on your Android, iOS, or Desktop home screen without searching through app stores! Simply click the 'Install App' button to get a full native app experience with offline wisdom access.",
+    question_en: "How does the AstroGuru PWA app installation work?",
+    question_hi: "एस्ट्रोगुरु PWA ऐप कैसे इंस्टॉल करें?",
+    answer_en: "You can install AstroGuru 247 directly on your Android, iOS, or Desktop home screen without searching through app stores! Simply click the 'Install App' button to get a full native app experience with offline wisdom access.",
+    answer_hi: "आप ऐप स्टोर पर खोजे बिना सीधे अपने एंड्रॉइड, आईफोन या डेस्कटॉप पर 'Install App' बटन दबाकर एस्ट्रोगुरु को तुरंत एक नेटिव ऐप की तरह इंस्टॉल कर सकते हैं।",
   },
   {
-    question: "Is my personal birth data and conversation history private?",
-    answer: "Yes, 100%. All personal birth details, consultation voice calls, and chat transcripts are end-to-end protected. Your personal contact details are never exposed.",
+    question_en: "Is my personal birth data and conversation history private?",
+    question_hi: "क्या मेरा व्यक्तिगत जन्म विवरण और चैट इतिहास पूर्णतः सुरक्षित है?",
+    answer_en: "Yes, 100%. All personal birth details, consultation voice calls, and chat transcripts are end-to-end protected. Your personal contact details are never exposed.",
+    answer_hi: "हाँ, शत-प्रतिशत। आपका जन्म विवरण, ऑडियो कॉल और चैट ट्रांसक्रिप्ट एंड-टू-एंड एन्क्रिप्टेड हैं और आपकी व्यक्तिगत जानकारी सदैव गोपनीय रखी जाती है।",
   },
   {
-    question: "What languages are supported for AI consultation?",
-    answer: "AstroGuru 247 supports consultation in Hindi, Hinglish, English, Tamil, Telugu, Kannada, Bengali, Marathi, and Gujarati.",
+    question_en: "What languages are supported for AI consultation?",
+    question_hi: "एआई परामर्श के लिए कौन-कौन सी भाषाएं उपलब्ध हैं?",
+    answer_en: "AstroGuru 247 supports consultation in Hindi, Hinglish, English, Tamil, Telugu, Kannada, Bengali, Marathi, and Gujarati.",
+    answer_hi: "एस्ट्रोगुरु 247 हिंदी, हिंग्लिश, इंग्लिश, तमिल, तेलुगु, कन्नड़, बंगाली, मराठी एवं गुजराती में पूर्ण परामर्श का समर्थन करता है।",
   },
 ];
 
@@ -61,7 +72,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   userProfile,
   onOpenOnboarding,
 }) => {
+  const { dict, t, isHi } = useLanguage();
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+
+  const faqItems = FAQ_ITEMS_LOCALIZED.map((item) => ({
+    question: isHi ? item.question_hi : item.question_en,
+    answer: isHi ? item.answer_hi : item.answer_en,
+  }));
 
   const handleAction = (page: PageRoute) => {
     onNavigate(page);
@@ -83,8 +100,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       ],
     });
     injectOrganizationAndWebsiteSchema();
-    injectFaqSchema(FAQ_ITEMS);
-  }, []);
+    injectFaqSchema(faqItems);
+  }, [faqItems]);
 
   const featuredAstrologers = SEED_COUNSELLORS.slice(0, 4);
 
@@ -96,15 +113,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-2xl text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-6 backdrop-blur-md">
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-              <span>24/7 AI Vedic Jyotish & Live Consultations</span>
+              <span>{t("24/7 AI Vedic Jyotish & Live Consultations", "24/7 AI वैदिक ज्योतिष एवं तुरंत परामर्श")}</span>
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight mb-6">
-              Your Personal AI Astrologer, <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-orange-400">Available Anytime.</span>
+              {t("Your Personal AI Astrologer,", "आपका व्यक्तिगत वैदिक AI ज्योतिषी,")}{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-orange-400">
+                {t("Available Anytime.", "सदैव आपके साथ।")}
+              </span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-300 mb-8 leading-relaxed">
-              Experience the future of Vedic Jyotish. Instant birth chart analysis, life timelines, remedies, and live 1-on-1 consultations in your mother tongue.
+              {dict.landing.heroSubtitle}
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -114,7 +134,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="btn-cosmic-primary text-sm px-6 py-3.5 flex items-center gap-2"
               >
                 <Sparkles className="w-4 h-4 text-orange-200" />
-                <span>Start Free AI Reading →</span>
+                <span>{dict.landing.startFreeConsultation} →</span>
               </button>
 
               <button
@@ -123,16 +143,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="btn-cosmic-teal text-sm px-6 py-3.5 flex items-center gap-2"
               >
                 <Compass className="w-4 h-4" />
-                <span>Free Kundli Report</span>
+                <span>{dict.landing.generateKundli}</span>
               </button>
             </div>
 
             <div className="flex items-center gap-6 mt-8 pt-6 border-t border-slate-800 text-xs text-slate-400">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> 100% Private & Encrypted
+                <ShieldCheck className="w-4 h-4 text-emerald-400" /> {t("100% Private & Encrypted", "100% निजी एवं पूर्णतः गोपनीय")}
               </span>
               <span className="flex items-center gap-1.5">
-                <Star className="w-4 h-4 text-amber-400 fill-amber-400" /> 4.9/5 Rating (50K+ Readings)
+                <Star className="w-4 h-4 text-amber-400 fill-amber-400" /> {t("4.9/5 Rating (50K+ Readings)", "4.9/5 रेटिंग (50K+ परामर्श)")}
               </span>
             </div>
           </div>
@@ -141,26 +161,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="w-full md:w-[360px] shrink-0 card-cosmic p-6 relative group border-cyan-500/30">
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400 flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5 text-orange-400" /> Free AI Birth Chart
+                <Flame className="w-3.5 h-3.5 text-orange-400" /> {t("Free AI Birth Chart", "निःशुल्क एआई जन्म कुंडली")}
               </span>
               <span className="text-[10px] bg-cyan-500/20 text-cyan-300 font-bold px-2 py-0.5 rounded-full border border-cyan-500/30">
                 SWISS EPHEMERIS
               </span>
             </div>
             <h3 className="font-display font-bold text-xl text-white mb-2">
-              Instant Janma Kundli
+              {t("Instant Janma Kundli", "तुरंत जन्म कुंडली")}
             </h3>
             <p className="text-xs text-slate-400 mb-5 leading-relaxed">
-              Calculate exact D1 Rashi, Navamsha D9, Mahadasha timeline, and Lagna Lord placements in seconds.
+              {t("Calculate exact D1 Rashi, Navamsha D9, Mahadasha timeline, and Lagna Lord placements in seconds.", "सटीक लग्न चार्ट, नवमांश D9, विंशोत्तरी महादशा और ग्रह स्थिति की तुरंत गणना।")}
             </p>
 
             <div className="space-y-2.5 mb-5 text-xs">
               <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between">
-                <span className="text-slate-400">Ayanamsa</span>
+                <span className="text-slate-400">{t("Ayanamsa", "अयनांश")}</span>
                 <span className="font-semibold text-cyan-300">Lahiri (Chitra Paksha)</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between">
-                <span className="text-slate-400">Vedic Shastra Core</span>
+                <span className="text-slate-400">{t("Vedic Shastra Core", "वैदिक शास्त्र आधार")}</span>
                 <span className="font-semibold text-amber-400">Parashari & Jaimini Engine</span>
               </div>
             </div>
@@ -170,7 +190,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => handleAction({ page: "kundli" })}
               className="w-full py-3 btn-cosmic-primary text-xs flex items-center justify-center gap-2"
             >
-              <span>Generate Free Kundli</span>
+              <span>{dict.landing.generateKundli}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -182,19 +202,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div>
             <div className="text-3xl font-display font-bold text-cyan-400 glow-teal">50,000+</div>
-            <div className="text-xs text-slate-400 mt-1">AI Readings Completed</div>
+            <div className="text-xs text-slate-400 mt-1">{t("AI Readings Completed", "एआई परामर्श पूर्ण")}</div>
           </div>
           <div>
             <div className="text-3xl font-display font-bold text-orange-400 glow-orange">1,200+</div>
-            <div className="text-xs text-slate-400 mt-1">Verified Human Astrologers</div>
+            <div className="text-xs text-slate-400 mt-1">{t("Verified Vedic Astrologers", "प्रमाणित वैदिक ज्योतिषी")}</div>
           </div>
           <div>
             <div className="text-3xl font-display font-bold text-purple-400">12 Languages</div>
-            <div className="text-xs text-slate-400 mt-1">Hindi, English, Vernacular</div>
+            <div className="text-xs text-slate-400 mt-1">{t("Hindi, English, Vernacular", "हिंदी, इंग्लिश व क्षेत्रीय भाषाएं")}</div>
           </div>
           <div>
             <div className="text-3xl font-display font-bold text-amber-400 glow-gold">4.9 / 5 ★</div>
-            <div className="text-xs text-slate-400 mt-1">Average User Satisfaction</div>
+            <div className="text-xs text-slate-400 mt-1">{t("Average User Satisfaction", "औसत यूज़र संतुष्टि")}</div>
           </div>
         </div>
       </section>
@@ -208,10 +228,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section className="max-w-6xl mx-auto py-16 px-4">
         <div className="text-center max-w-xl mx-auto mb-12">
           <h2 className="font-display text-3xl font-bold text-white mb-3">
-            Explore Vedic Wisdom Tools
+            {t("Explore Vedic Wisdom Tools", "प्रामाणिक वैदिक ज्योतिष टूल्स")}
           </h2>
           <p className="text-sm text-slate-400">
-            Powered by high-precision astronomical ephemeris and AI reasoning.
+            {t("Powered by high-precision astronomical ephemeris and AI reasoning.", "उच्च परिशुद्धता खगोलीय एफिमेरिस एवं वैदिक विश्लेषण पर आधारित।")}
           </p>
         </div>
 
@@ -225,13 +245,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4 group-hover:scale-110 transition-transform">
                 <Compass className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">Janma Kundli</h3>
+              <h3 className="font-bold text-lg text-white mb-2">{t("Janma Kundli", "जन्म कुंडली")}</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Full 12 house division, planetary strengths, Ashtakavarga points, and Vimshottari Mahadasha.
+                {t("Full 12 house division, planetary strengths, Ashtakavarga points, and Vimshottari Mahadasha.", "संपूर्ण 12 भाव विभाजन, ग्रह बल, अष्टकवर्ग अंक एवं विंशोत्तरी महादशा।")}
               </p>
             </div>
             <span className="text-xs font-semibold text-cyan-400 mt-6 flex items-center gap-1">
-              Check Kundli <ChevronRight className="w-4 h-4" />
+              {t("Check Kundli", "कुंडली देखें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
 
@@ -244,13 +264,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="w-12 h-12 rounded-xl bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-4 group-hover:scale-110 transition-transform">
                 <HeartHandshake className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">36 Guna Milan</h3>
+              <h3 className="font-bold text-lg text-white mb-2">{t("36 Guna Milan", "36 गुण मिलान")}</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Ashta Koota matching, Nadi Dosha check, Manglik compatibility, and remedy suggestions.
+                {t("Ashta Koota matching, Nadi Dosha check, Manglik compatibility, and remedy suggestions.", "अष्टकूट मिलान, नाड़ी दोष जांच, मांगलिक अनुकूलता एवं शास्त्रसम्मत उपाय।")}
               </p>
             </div>
             <span className="text-xs font-semibold text-pink-400 mt-6 flex items-center gap-1">
-              Match Compatibility <ChevronRight className="w-4 h-4" />
+              {t("Match Compatibility", "गुण मिलान जांचें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
 
@@ -263,13 +283,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-110 transition-transform">
                 <Clock className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">Daily Panchang</h3>
+              <h3 className="font-bold text-lg text-white mb-2">{t("Daily Panchang", "दैनिक पंचांग")}</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, and Abhijit Muhurat updated every sunrise.
+                {t("Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, and Abhijit Muhurat updated every sunrise.", "तिथि, नक्षत्र, योग, करण, राहुकाल और अभिजीत मुहूर्त का दैनिक फल।")}
               </p>
             </div>
             <span className="text-xs font-semibold text-amber-400 mt-6 flex items-center gap-1">
-              View Muhurat <ChevronRight className="w-4 h-4" />
+              {t("View Muhurat", "मुहूर्त देखें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
 
@@ -282,13 +302,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-4 group-hover:scale-110 transition-transform">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">Tarot Reading</h3>
+              <h3 className="font-bold text-lg text-white mb-2">{t("Tarot Reading", "टैरो रीडिंग")}</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                3-Card Past, Present, Future draws for career decisions, relationships, and life clarity.
+                {t("3-Card Past, Present, Future draws for career decisions, relationships, and life clarity.", "करियर, प्रेम व जीवन के महत्वपूर्ण निर्णयों हेतु 3-कार्ड टैरो मार्गदर्शन।")}
               </p>
             </div>
             <span className="text-xs font-semibold text-purple-400 mt-6 flex items-center gap-1">
-              Draw Cards <ChevronRight className="w-4 h-4" />
+              {t("Draw Cards", "कार्ड निकालें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
         </div>
@@ -299,10 +319,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-8">
             <h2 className="font-display text-3xl font-bold text-white mb-2">
-              Meet AstroGuru AI
+              {t("Meet AstroGuru AI", "मिलिए एस्ट्रोगुरु वैदिक AI से")}
             </h2>
             <p className="text-sm text-slate-400">
-              The world's most advanced Vedic Jyotish intelligence, trained on thousands of years of Shastras.
+              {t("The world's most advanced Vedic Jyotish intelligence, trained on thousands of years of Shastras.", "सैकड़ों वर्षों के शास्त्रीय ग्रंथों के सूक्ष्म नियमों पर आधारित विश्व का सबसे सटीक वैदिक AI।")}
             </p>
           </div>
 
@@ -313,9 +333,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="w-32 h-32 rounded-full object-cover shadow-[0_0_35px_rgba(245,158,11,0.3)] border-2 border-amber-500/50 hover:scale-105 transition-transform shrink-0"
             />
             <div className="flex-1 text-center md:text-left">
-              <h3 className="font-bold text-2xl text-white mb-2">AstroGuru AI</h3>
+              <h3 className="font-bold text-2xl text-white mb-2">{t("AstroGuru AI", "एस्ट्रोगुरु AI")}</h3>
               <p className="text-sm text-slate-300 mb-6">
-                Instant, hyper-accurate readings synthesizing Vedic astrology, Tarot, and Numerology.
+                {t("Instant, hyper-accurate readings synthesizing Vedic astrology, Tarot, and Numerology.", "वैदिक ज्योतिष, अंक ज्योतिष एवं प्रश्न शास्त्र का अत्यंत सटीक व त्वरित समन्वय।")}
               </p>
               
               <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
@@ -325,7 +345,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="w-full sm:w-auto py-3 px-6 btn-cosmic-teal text-sm flex items-center justify-center gap-2 font-semibold"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span>Start Chat (₹5/msg)</span>
+                  <span>{t("Start Chat (₹5/msg)", "चैट शुरू करें (₹5/संदेश)")}</span>
                 </button>
 
                 <button
@@ -334,7 +354,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="w-full sm:w-auto py-3 px-6 btn-cosmic-primary text-sm flex items-center justify-center gap-2 font-semibold"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>Voice Call (₹20/min)</span>
+                  <span>{t("Voice Call (₹20/min)", "ऑडियो कॉल (₹20/मिनट)")}</span>
                 </button>
               </div>
             </div>
@@ -348,13 +368,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-xl text-center md:text-left">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-semibold mb-4 border border-cyan-500/30">
               <Download className="w-3.5 h-3.5" />
-              <span>Install Mobile PWA App</span>
+              <span>{t("Install Mobile PWA App", "मोबाइल ऐप इंस्टॉल करें")}</span>
             </div>
             <h2 className="font-display text-3xl font-bold text-white mb-3">
-              Get AstroGuru 247 on Your Home Screen
+              {t("Get AstroGuru 247 on Your Home Screen", "एस्ट्रोगुरु 247 को अपनी होम स्क्रीन पर जोड़ें")}
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Enjoy 1-click access, instant notifications for Rahu Kaal, daily horoscope alerts, and smooth offline Kundli browsing. No App Store download required!
+              {t("Enjoy 1-click access, instant notifications for Rahu Kaal, daily horoscope alerts, and smooth offline Kundli browsing. No App Store download required!", "1-क्लिक एक्सेस, राहुकाल और दैनिक राशिफल की सूचनाएं और ऑफ़लाइन कुंडली ब्राउज़िंग। ऐप स्टोर सर्च की आवश्यकता नहीं!")}
             </p>
           </div>
 
@@ -366,7 +386,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="btn-cosmic-primary text-sm px-8 py-4 flex items-center gap-2 shadow-xl shadow-orange-500/20"
             >
               <Download className="w-4 h-4" />
-              <span>Install App Now (Free)</span>
+              <span>{t("Install App Now (Free)", "अभी ऐप जोड़ें (मुफ़्त)")}</span>
             </button>
           </div>
         </div>
@@ -377,15 +397,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-cyan-400 tracking-wider mb-2">
             <HelpCircle className="w-4 h-4" />
-            <span>Frequently Asked Questions</span>
+            <span>{dict.landing.faqTitle}</span>
           </div>
           <h2 className="font-display text-3xl font-bold text-white">
-            Everything You Need to Know
+            {dict.landing.faqSubtitle}
           </h2>
         </div>
 
         <div className="space-y-4">
-          {FAQ_ITEMS.map((faq, idx) => {
+          {faqItems.map((faq, idx) => {
             const isOpen = activeFaq === idx;
             return (
               <div

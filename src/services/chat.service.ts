@@ -13,6 +13,7 @@ export interface SendMessagePayload {
   profile: any;
   prunedFacts?: any;
   matchedRules?: any;
+  language?: string;
 }
 
 export const ChatService = {

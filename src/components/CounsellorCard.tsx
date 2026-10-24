@@ -1,6 +1,7 @@
 import { Phone, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import type { Counsellor } from "../types";
 import RatingStars from "./RatingStars";
+import { useLanguage } from "../lib/languageContext";
 
 function formatOrders(n: number) {
   if (n >= 1000) return `${(n / 1000).toFixed(0)}k`;
@@ -22,6 +23,7 @@ export default function CounsellorCard({
   onStartChat,
   onStartCall,
 }: CounsellorCardProps) {
+  const { dict, t } = useLanguage();
   const available = c.waitMinutes === 0;
   const num = String(index + 1).padStart(2, "0");
 
@@ -34,12 +36,12 @@ export default function CounsellorCard({
       {c.isCelebrity && (
         <div className="absolute top-2 right-2 flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-semibold tracking-wider uppercase backdrop-blur-xs">
           <Sparkles size={10} className="text-amber-400" />
-          Celebrity
+          {t("Celebrity", "प्रसिद्ध")}
         </div>
       )}
       {c.isNew && !c.isCelebrity && (
         <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold tracking-wider uppercase backdrop-blur-xs">
-          NEW
+          {t("NEW", "नया")}
         </div>
       )}
 
@@ -69,7 +71,7 @@ export default function CounsellorCard({
               className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-slate-900 ${
                 available ? "bg-emerald-400 pulse-ring" : "bg-rose-500"
               }`}
-              title={available ? "Available Now" : `Busy (~${c.waitMinutes}m wait)`}
+              title={available ? t("Available Now", "अभी उपलब्ध") : `${t("Busy", "व्यस्त")} (~${c.waitMinutes}m ${t("wait", "प्रतीक्षा")})`}
             />
           </div>
 
@@ -85,12 +87,12 @@ export default function CounsellorCard({
               <h3 className="font-display text-lg font-bold text-slate-100 group-hover:text-amber-400 transition-colors truncate">
                 {c.name}
               </h3>
-              <span title="Verified Astrologer" className="inline-flex">
+              <span title={t("Verified Astrologer", "प्रमाणित ज्योतिषी")} className="inline-flex">
                 <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
               </span>
               {c.isAI && (
                 <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-slate-300 border border-slate-700">
-                  🤖 AI
+                  🤖 {t("AI", "एआई")}
                 </span>
               )}
             </div>
@@ -100,7 +102,7 @@ export default function CounsellorCard({
             </p>
 
             <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-300 flex-wrap">
-              <span className="font-semibold text-slate-200">{c.experienceYears}y exp</span>
+              <span className="font-semibold text-slate-200">{c.experienceYears} {t("y exp", "वर्ष अनुभव")}</span>
               <span className="text-amber-500/50">•</span>
               <span className="truncate max-w-[120px] text-slate-300">{c.hometown}</span>
               <span className="text-amber-500/50">•</span>
@@ -120,13 +122,13 @@ export default function CounsellorCard({
       {/* Card Action footer */}
       <div className="p-3 px-4 flex items-center justify-between gap-2 bg-slate-950/60">
         <div className="flex flex-col">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-400/70">Rate</span>
+          <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-400/70">{t("Rate", "शुल्क")}</span>
           <div className="flex items-baseline gap-1">
             <span className="text-xs text-slate-500 line-through">₹{c.originalPricePerMin}</span>
             <span className="font-display text-base font-bold text-amber-300">
               ₹{c.pricePerMin}
             </span>
-            <span className="text-[11px] text-slate-400">/min</span>
+            <span className="text-[11px] text-slate-400">/{t("min", "मिनट")}</span>
           </div>
         </div>
 
@@ -141,7 +143,7 @@ export default function CounsellorCard({
             className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-slate-800/80 px-3.5 py-1.5 text-xs font-semibold text-amber-300 hover:border-amber-400 hover:bg-amber-500/20 transition-all cursor-pointer shadow-xs"
           >
             <MessageCircle size={13} className="text-amber-400" />
-            Chat
+            {t("Chat", "चैट")}
           </button>
 
           <button
@@ -158,7 +160,7 @@ export default function CounsellorCard({
             }`}
           >
             <Phone size={13} className={available ? "text-slate-950" : "text-rose-400"} />
-            {available ? "Call" : `${c.waitMinutes}m wait`}
+            {available ? t("Call", "कॉल") : `${c.waitMinutes}m ${t("wait", "प्रतीक्षा")}`}
           </button>
         </div>
       </div>

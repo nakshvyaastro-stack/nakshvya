@@ -4,6 +4,7 @@ import { RECHARGE_PACKS, RechargePack } from "../lib/razorpay";
 import { useAuth } from "@clerk/nextjs";
 import { WalletService } from "../services/wallet.service";
 import type { UserProfile } from "../types";
+import { useLanguage } from "../lib/languageContext";
 
 declare global {
   interface Window {
@@ -28,6 +29,7 @@ export default function WalletModal({
   onRecharge,
   userProfile,
 }: WalletModalProps) {
+  const { dict, t } = useLanguage();
   const [selectedPack, setSelectedPack] = useState<RechargePack | null>(() => {
     return RECHARGE_PACKS.find((p) => p.popular && !p.isTrial) || RECHARGE_PACKS[1];
   });
@@ -201,14 +203,14 @@ export default function WalletModal({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 id="wallet-modal-title" className="font-serif text-base sm:text-lg font-bold text-amber-200 leading-tight">
-                  Astroguru Wallet & Talktime
+                  {dict.wallet.title}
                 </h2>
                 <span className="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shrink-0">
-                  100% SECURE
+                  {t("100% SECURE", "100% सुरक्षित")}
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 leading-tight mt-0.5 truncate">
-                Instant recharge for Live Astrologer Calls & Chat Readings
+                {dict.wallet.subtitle}
               </p>
             </div>
           </div>
@@ -217,7 +219,7 @@ export default function WalletModal({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0"
-            aria-label="Close"
+            aria-label={t("Close", "बंद करें")}
           >
             <X size={18} />
           </button>
@@ -229,18 +231,18 @@ export default function WalletModal({
           <div className="grid grid-cols-2 gap-2 sm:gap-3">
             <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Free Credits</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">{t("Free Credits", "मुफ़्त क्रेडिट्स")}</span>
                 <span className="text-base sm:text-lg font-bold font-serif text-slate-100">{freeCredits.toFixed(0)} <span className="text-[10px] font-normal text-slate-400">pts</span></span>
               </div>
-              <span className="text-[9px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Auto-used</span>
+              <span className="text-[9px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">{t("Auto-used", "स्वतः प्रयुक्त")}</span>
             </div>
 
             <div className="p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 flex items-center justify-between">
               <div>
-                <span className="text-[10px] text-amber-300/80 font-bold uppercase tracking-wider block">Paid Talktime</span>
+                <span className="text-[10px] text-amber-300/80 font-bold uppercase tracking-wider block">{t("Paid Talktime", "सशुल्क टॉकटाइम")}</span>
                 <span className="text-base sm:text-lg font-bold font-serif text-amber-300">₹{paidCredits.toFixed(0)}</span>
               </div>
-              <span className="text-[9px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">Never Expires</span>
+              <span className="text-[9px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">{t("Never Expires", "वैधता आजीवन")}</span>
             </div>
           </div>
 
@@ -250,9 +252,9 @@ export default function WalletModal({
               <Sparkles size={15} className="text-amber-400 shrink-0" />
               <div className="truncate">
                 <span className="text-xs font-bold text-slate-100">
-                  Daily Login Bonus • <span className="text-amber-400">Day {claimStreak}</span>
+                  {dict.wallet.claimDailyBonus} • <span className="text-amber-400">{t("Day", "दिन")} {claimStreak}</span>
                 </span>
-                <span className="text-[10px] text-slate-400 block truncate">Claim free daily credits (Day 7 bonus: +20)</span>
+                <span className="text-[10px] text-slate-400 block truncate">{t("Claim free daily credits (Day 7 bonus: +20)", "दैनिक मुफ़्त क्रेडिट्स प्राप्त करें (7वें दिन बोनस: +20)")}</span>
               </div>
             </div>
             <button
@@ -261,7 +263,7 @@ export default function WalletModal({
               disabled={claimLoading}
               className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition-all shadow-xs disabled:opacity-50 cursor-pointer shrink-0"
             >
-              {claimLoading ? "Claiming..." : "Claim Bonus"}
+              {claimLoading ? t("Claiming...", "प्राप्त हो रहा है...") : t("Claim Bonus", "बोनस प्राप्त करें")}
             </button>
           </div>
 
@@ -289,14 +291,14 @@ export default function WalletModal({
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
               <Flame size={14} className="text-orange-400 shrink-0" />
-              <span>{isCustomMode ? "Custom Amount" : "Recommended Talktime Packages"}</span>
+              <span>{isCustomMode ? t("Custom Amount", "कस्टम राशि") : t("Recommended Talktime Packages", "अनुशंसित टॉकटाइम पैकेज")}</span>
             </span>
             <button
               type="button"
               onClick={() => setIsCustomMode(!isCustomMode)}
               className="text-xs text-amber-400 hover:text-amber-300 font-semibold cursor-pointer underline"
             >
-              {isCustomMode ? "Browse Packages" : "Enter Custom Amount"}
+              {isCustomMode ? t("Browse Packages", "पैक सूची देखें") : t("Enter Custom Amount", "कस्टम राशि दर्ज करें")}
             </button>
           </div>
 
@@ -483,15 +485,15 @@ export default function WalletModal({
             {loading ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                <span>Securing Order...</span>
+                <span>{t("Securing Order...", "ऑर्डर सुरक्षित किया जा रहा है...")}</span>
               </>
             ) : (
               <>
                 <Zap size={16} className="fill-current text-slate-950" />
                 <span>
                   {activeIsTrial
-                    ? "Activate 5-Hour Pass for ₹50"
-                    : `Pay ₹${activeAmount} (Get ₹${activeAmount + activeBonus} Talktime)`}
+                    ? t("Activate 5-Hour Pass for ₹50", "₹50 में 5-घंटे का पास सक्रिय करें")
+                    : `${t("Pay", "भुगतान करें")} ₹${activeAmount} (${t("Get", "पाएं")} ₹${activeAmount + activeBonus} ${t("Talktime", "टॉकटाइम")})`}
                 </span>
               </>
             )}
@@ -500,12 +502,12 @@ export default function WalletModal({
           <div className="flex items-center justify-center gap-2 sm:gap-3 text-[10px] text-slate-400 text-center mt-2.5 flex-wrap">
             <span className="flex items-center gap-1">
               <ShieldCheck size={12} className="text-emerald-400" />
-              100% Secure Checkout
+              {t("100% Secure Checkout", "100% सुरक्षित भुगतान")}
             </span>
             <span>•</span>
-            <span>UPI, Cards & NetBanking</span>
+            <span>{t("UPI, Cards & NetBanking", "UPI, कार्ड्स एवं नेटबैंकिंग")}</span>
             <span>•</span>
-            <span>Instant Credit</span>
+            <span>{t("Instant Credit", "तुरंत क्रेडिट")}</span>
           </div>
         </div>
       </div>

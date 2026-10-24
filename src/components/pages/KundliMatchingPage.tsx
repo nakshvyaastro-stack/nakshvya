@@ -28,6 +28,7 @@ import { CoupleVibeModal } from "../viralCards/CoupleVibeModal";
 import { PartnerInviteModal } from "../viralCards/PartnerInviteModal";
 import { AvatarSelectorModal } from "../viralCards/AvatarSelectorModal";
 import { getAvatarById, type CosmicAvatar } from "../../data/cosmicAvatars";
+import { useLanguage } from "../../lib/languageContext";
 
 interface KundliMatchingPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -46,6 +47,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
   onDeductCredits,
   onOpenWallet,
 }) => {
+  const { dict, t, isHi } = useLanguage();
   const [boyName, setBoyName] = useState("");
   const [boyDob, setBoyDob] = useState("");
   const [boyTob, setBoyTob] = useState("12:00");

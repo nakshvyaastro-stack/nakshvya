@@ -15,6 +15,7 @@ import {
 import type { PageRoute, UserProfile } from '../../types';
 import { DailyCosmicCoffeeWidget } from '../viralCards/DailyCosmicCoffeeWidget';
 import { GiftCreditsModal } from '../viralCards/GiftCreditsModal';
+import { useLanguage } from '../../lib/languageContext';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute) => void;
@@ -23,6 +24,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onOpenOnboarding }) => {
+  const { dict, t, isHi } = useLanguage();
   const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
   const [giftSender, setGiftSender] = useState<string | null>(null);
 
@@ -36,12 +38,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
     }
   }, []);
 
-  const userName = userProfile.displayName ? userProfile.displayName.split(' ')[0] : 'Seeker';
+  const userName = userProfile.displayName ? userProfile.displayName.split(' ')[0] : t('Seeker', 'जातक');
 
   // Dynamic daily alignment message based on day of week & birth date status
   const dailyTransitInfo = useMemo(() => {
     const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
-    const transits: Record<string, string> = {
+    const transitsEn: Record<string, string> = {
       Monday: 'Moon in high alignment. Excellent day for intuitive decisions and mind-body harmony.',
       Tuesday: 'Mars energy active. Great focus for completing pending tasks and physical remedies.',
       Wednesday: 'Mercury favoring intellect and commerce. Favorable window for key communications.',
@@ -50,8 +52,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
       Saturday: 'Saturn transit encouraging discipline. Perfect day for charity and grounding remedies.',
       Sunday: 'Surya Dev energy strong. Recite Gayatri Mantra and offer morning Arghya for vitality.',
     };
-    return transits[dayName] || transits['Thursday'];
-  }, []);
+    const transitsHi: Record<string, string> = {
+      Monday: 'चंद्रमा उच्च संरेखण में हैं। अंतःप्रेरणा, ध्यान और मानसिक शांति के लिए अत्यंत शुभ दिन।',
+      Tuesday: 'मंगल ऊर्जा सक्रिय है। रुके हुए कार्यों को पूरा करने व शारीरिक ऊर्जा हेतु अनुकूल समय।',
+      Wednesday: 'बुध ग्रह बुद्धि एवं व्यापार के अनुकूल हैं। महत्वपूर्ण संवाद एवं व्यापारिक निर्णयों हेतु उत्तम खिड़की।',
+      Thursday: 'बृहस्पति गोचर ज्ञान और सौभाग्य में वृद्धि कर रहा है। करियर योजना एवं मंत्र जाप हेतु श्रेष्ठ दिन।',
+      Friday: 'शुक्र संरेखण सक्रिय है। संबंधों में मधुरता, कला एवं सौंदर्य प्रसाधनों हेतु उत्तम योग।',
+      Saturday: 'शनि गोचर अनुशासन को प्रेरित कर रहा है। दान-पुण्य एवं स्थिरता के उपायों के लिए आदर्श दिन।',
+      Sunday: 'सूर्य देव की ऊर्जा प्रबल है। गायत्री मंत्र का जाप करें एवं प्रातः सूर्य को अर्घ्य दें।',
+    };
+    return isHi
+      ? transitsHi[dayName] || transitsHi['Thursday']
+      : transitsEn[dayName] || transitsEn['Thursday'];
+  }, [isHi]);
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 pt-6 pb-28 sm:pb-12 text-slate-100">
@@ -89,10 +102,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-3">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Today's Vimshottari Alignment</span>
+              <span>{t("Today's Vimshottari Alignment", "आज का विंशोत्तरी गोचर संरेखण")}</span>
             </div>
             <h1 className="font-display text-2xl sm:text-4xl font-bold text-white mb-2">
-              Namaste, <span className="text-amber-400">{userName}</span>
+              {t("Namaste", "नमस्ते")}, <span className="text-amber-400">{userName}</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
               {dailyTransitInfo}
@@ -105,7 +118,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
               className="px-4 py-2.5 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-xs font-semibold flex items-center gap-2 hover:bg-orange-500/30 transition-all cursor-pointer"
             >
               <Flame className="w-4 h-4 text-orange-400 fill-orange-400 animate-pulse" />
-              <span>3-Day Remedy Streak</span>
+              <span>{t("3-Day Remedy Streak", "3-दिवसीय उपाय स्ट्रीक")}</span>
             </button>
           </div>
         </div>
@@ -125,13 +138,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-0.5">
               <Sparkles size={11} />
-              <span>Free Credit Gift Loop</span>
+              <span>{t("Free Credit Gift Loop", "मुफ़्त क्रेडिट्स उपहार")}</span>
             </div>
             <h3 className="font-serif font-bold text-sm sm:text-base text-white">
-              Gift 100 Free Vedic Credits to a Friend
+              {t("Gift 100 Free Vedic Credits to a Friend", "मित्र को 100 मुफ़्त वैदिक क्रेडिट्स उपहार दें")}
             </h3>
             <p className="text-xs text-slate-300">
-              Send a free consultation via WhatsApp. When your friend claims it, you receive <strong>+50 Bonus Credits</strong> automatically!
+              {t("Send a free consultation via WhatsApp. When your friend claims it, you receive +50 Bonus Credits automatically!", "व्हाट्सएप पर मुफ़्त परामर्श लिंक साझा करें। मित्र के जुड़ते ही आपको मिलेंगे +50 बोनस क्रेडिट्स!")}
             </p>
           </div>
         </div>
@@ -141,14 +154,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
         >
           <Gift size={14} />
-          <span>Gift 100 Credits 🎁</span>
+          <span>{t("Gift 100 Credits 🎁", "100 क्रेडिट्स उपहार दें 🎁")}</span>
         </button>
       </div>
 
       {/* Main Grid: Core Services */}
       <h2 className="font-display text-xl font-bold text-white mb-4 flex items-center gap-2">
         <Sparkles className="w-5 h-5 text-amber-400" />
-        <span>Your Vedic Toolkit</span>
+        <span>{t("Your Vedic Toolkit", "आपके वैदिक टूल्स")}</span>
       </h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-10">
@@ -159,7 +172,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-3 group-hover:scale-110 transition-transform">
             <Compass className="w-6 h-6" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">Janma Kundli</span>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Janma Kundli", "जन्म कुंडली")}</span>
           <span className="text-xs text-slate-400">D1 & D9 Charts</span>
         </button>
 
@@ -170,8 +183,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-3 group-hover:scale-110 transition-transform">
             <User className="w-6 h-6" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">Astro Archetype</span>
-          <span className="text-xs text-slate-400">Soul Blueprint</span>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Astro Archetype", "आर्केटाइप")}</span>
+          <span className="text-xs text-slate-400">{t("Soul Blueprint", "व्यक्तित्व ब्लूप्रिंट")}</span>
         </button>
 
         <button
@@ -181,8 +194,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-3 group-hover:scale-110 transition-transform">
             <TrendingUp className="w-6 h-6" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">Life Timeline</span>
-          <span className="text-xs text-slate-400">Future Peaks</span>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Life Timeline", "जीवन चक्र")}</span>
+          <span className="text-xs text-slate-400">{t("Future Peaks", "भविष्य के शिखर")}</span>
         </button>
 
         <button
@@ -192,8 +205,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 mb-3 group-hover:scale-110 transition-transform">
             <Flame className="w-6 h-6" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">Daily Remedies</span>
-          <span className="text-xs text-slate-400">Mantras & Puja</span>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Daily Remedies", "दैनिक उपाय")}</span>
+          <span className="text-xs text-slate-400">{t("Mantras & Puja", "मंत्र एवं पूजा")}</span>
         </button>
 
         <button
@@ -203,7 +216,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div className="w-12 h-12 rounded-2xl bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-3 group-hover:scale-110 transition-transform">
             <HeartHandshake className="w-6 h-6" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">Match 36 Gunas</span>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Match 36 Gunas", "36 गुण मिलान")}</span>
           <span className="text-xs text-slate-400">Ashta Koota</span>
         </button>
 
@@ -214,7 +227,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3 group-hover:scale-110 transition-transform">
             <Sparkles className="w-6 h-6" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">Tarot Reading</span>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Tarot Reading", "टैरो रीडिंग")}</span>
           <span className="text-xs text-slate-400">3-Card Draw</span>
         </button>
       </div>
@@ -225,14 +238,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-lg text-white flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-amber-400" />
-              <span>Ask Acharya Agastyaa (AI)</span>
+              <span>{t("Ask Acharya Agastyaa (AI)", "आचार्य अगस्त्य से पूछें (AI)")}</span>
             </h3>
             <span className="text-xs bg-emerald-500/20 text-emerald-300 font-bold px-2.5 py-1 rounded-full border border-emerald-500/30">
-              ● ONLINE 24/7
+              ● {t("ONLINE 24/7", "सक्रिय 24/7")}
             </span>
           </div>
           <p className="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
-            Have a question about career change, marriage timing, or personal growth? Get instant answers grounded in classical Shastras.
+            {t("Have a question about career change, marriage timing, or personal growth? Get instant answers grounded in classical Shastras.", "करियर, विवाह योग अथवा जीवन के महत्वपूर्ण प्रश्नों पर शास्त्रसम्मत सटीक उत्तर तुरंत प्राप्त करें।")}
           </p>
 
           <div className="flex items-center gap-3">
@@ -241,7 +254,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
               className="btn-cosmic-primary text-xs sm:text-sm px-5 py-2.5 flex items-center gap-2 cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>Start Free AI Chat</span>
+              <span>{t("Start Free AI Chat", "मुफ़्त एआई चैट शुरू करें")}</span>
             </button>
           </div>
         </div>
@@ -251,21 +264,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold text-amber-400 uppercase tracking-wider flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" /> Panchang Today
+                <Clock className="w-3.5 h-3.5" /> {t("Panchang Today", "आज का पंचांग")}
               </span>
-              <span className="text-xs text-slate-400">Sunrise {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(' ', ' ')}</span>
+              <span className="text-xs text-slate-400">{t("Sunrise", "सूर्योदय")} {new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }).replace(' ', ' ')}</span>
             </div>
             <div className="text-base font-bold text-white mb-1">
-              {new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}
+              {new Intl.DateTimeFormat(isHi ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}
             </div>
-            <p className="text-xs text-slate-400 mb-4">Current Transit Active: {new Date().getHours() > 12 ? 'Afternoon' : 'Morning'} Yoga</p>
+            <p className="text-xs text-slate-400 mb-4">{t("Current Transit Active: Auspicious Yoga", "वर्तमान गोचर प्रभाव: शुभ मुहूर्त व योग सक्रिय")}</p>
           </div>
 
           <button
             onClick={() => onNavigate({ page: 'horoscope' })}
             className="w-full py-2 btn-cosmic-teal text-xs flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <span>Full Panchang</span>
+            <span>{t("Full Panchang", "संपूर्ण पंचांग")}</span>
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>

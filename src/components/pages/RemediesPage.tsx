@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Flame, CheckCircle, Sparkles, ShieldCheck, Sun } from 'lucide-react';
 import type { PageRoute, UserProfile } from '../../types';
+import { useLanguage } from '../../lib/languageContext';
 
 interface RemediesPageProps {
   userProfile: UserProfile;
@@ -38,6 +39,7 @@ const REMEDIES_LIST = [
 ];
 
 export const RemediesPage: React.FC<RemediesPageProps> = ({ userProfile, onNavigate }) => {
+  const { dict, t, isHi } = useLanguage();
   const [remedies, setRemedies] = useState(REMEDIES_LIST);
   const [streakCount, setStreakCount] = useState(3);
 
@@ -59,13 +61,13 @@ export const RemediesPage: React.FC<RemediesPageProps> = ({ userProfile, onNavig
       <div className="text-center max-w-xl mx-auto mb-8">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-xs font-semibold uppercase tracking-wider mb-3">
           <Flame className="w-3.5 h-3.5 fill-orange-400" />
-          <span>Shastra Remedies & Mantras</span>
+          <span>{t("Shastra Remedies & Mantras", "शास्त्रसम्मत उपाय एवं मंत्र")}</span>
         </div>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mb-2">
-          Daily Upaya & Streak Tracker
+          {t("Daily Upaya & Streak Tracker", "दैनिक उपाय एवं स्ट्रीक ट्रैकर")}
         </h1>
         <p className="text-sm text-slate-400">
-          Simple, effective daily Vedic remedies to neutralize difficult transits and amplify positive graha energy.
+          {t("Simple, effective daily Vedic remedies to neutralize difficult transits and amplify positive graha energy.", "ग्रह गोचर शांति एवं सकारात्मक ग्रह ऊर्जा हेतु सरल, प्रभावी शास्त्रोक्त वैदिक उपाय।")}
         </p>
       </div>
 
@@ -76,8 +78,8 @@ export const RemediesPage: React.FC<RemediesPageProps> = ({ userProfile, onNavig
             <Flame className="w-8 h-8 fill-orange-400 animate-pulse" />
           </div>
           <div>
-            <h3 className="font-bold text-lg text-white">{streakCount} Day Active Streak!</h3>
-            <p className="text-xs text-slate-400">Consistent remedies build lasting karmic protection.</p>
+            <h3 className="font-bold text-lg text-white">{streakCount} {t("Day Active Streak!", "दिनों की सक्रिय स्ट्रीक!")}</h3>
+            <p className="text-xs text-slate-400">{t("Consistent remedies build lasting karmic protection.", "नियमित उपाय कर्मिक दोषों का शमन कर जीवन में सकारात्मकता लाते हैं।")}</p>
           </div>
         </div>
       </div>

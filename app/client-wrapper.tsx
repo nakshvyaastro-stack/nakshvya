@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
 import App from "@/src/App";
+import { LanguageProvider } from "@/src/lib/languageContext";
 
 interface ClientWrapperProps {
   initialClerkPubKey?: string;
@@ -55,7 +56,7 @@ export default function ClientWrapper({ initialClerkPubKey, fallback }: ClientWr
   );
 
   return (
-    <>
+    <LanguageProvider>
       {isClerkConfigured ? (
         <ClerkProvider
           publishableKey={clerkKey}
@@ -71,6 +72,6 @@ export default function ClientWrapper({ initialClerkPubKey, fallback }: ClientWr
       ) : (
         <App isClerkConfigured={false} />
       )}
-    </>
+    </LanguageProvider>
   );
 }
