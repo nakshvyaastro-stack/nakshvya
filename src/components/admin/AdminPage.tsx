@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   ShieldCheck,
+  ShieldAlert,
   Users,
   Award,
   CreditCard,
   TrendingUp,
   Cpu,
   Lock,
+  Unlock,
   Plus,
   Search,
   CheckCircle2,
@@ -15,6 +17,7 @@ import {
   ArrowRight,
   RefreshCw,
   Eye,
+  EyeOff,
   IndianRupee,
   Phone,
   Sparkles,
@@ -24,6 +27,15 @@ import {
   AlertCircle,
   Copy,
   Check,
+  LogOut,
+  Building2,
+  Menu,
+  X,
+  Key,
+  ExternalLink,
+  UserCheck,
+  Activity,
+  Database,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
 import { QuotaDashboard } from "../../../admin/components/QuotaDashboard";
@@ -34,12 +46,18 @@ interface AdminPageProps {
 }
 
 export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "overview" }) => {
-  const [activeTab, setActiveTab] = useState(initialTab);
+  // Authentication & Security State
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null); // null = checking initial session
+  const [passwordInput, setPasswordInput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [sessionToken, setSessionToken] = useState<string>("");
 
-  // Security Gate PIN
-  const [isUnlocked, setIsUnlocked] = useState(true); // Default accessible in demo/admin
-  const [pinInput, setPinInput] = useState("");
-  const [pinError, setPinError] = useState(false);
+  // Active Tab & Navigation
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Stats State
   const [stats, setStats] = useState({
@@ -61,6 +79,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
   // Astrologers State
   const [astrologers, setAstrologers] = useState<AstrologerAdminRecord[]>([]);
+  const [astroSearch, setAstroSearch] = useState("");
+  const [astroFilter, setAstroFilter] = useState<"all" | "real" | "ai">("all");
   const [isAddAstroModalOpen, setIsAddAstroModalOpen] = useState(false);
   const [newAstroForm, setNewAstroForm] = useState({
     name: "",
@@ -68,117 +88,252 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     password: "",
     phone: "",
     bio: "",
-    specialties: "Love & Marriage, Career",
+    specialties: "Love & Marriage, Career, Kundli Dosh",
     languages: "Hindi, English",
     experienceYears: 7,
     pricePerMin: 25,
     commissionRate: 0.7,
     portrait: "/portraits/rohan.png",
   });
-  const [copiedCredentials, setCopiedCredentials] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Payouts State
   const [payouts, setPayouts] = useState<PayoutRequestItem[]>([]);
+  const [payoutFilter, setPayoutFilter] = useState<"all" | "pending" | "paid" | "rejected">("all");
   const [selectedPayoutToPay, setSelectedPayoutToPay] = useState<PayoutRequestItem | null>(null);
   const [utrInput, setUtrInput] = useState("");
   const [adminNotesInput, setAdminNotesInput] = useState("");
 
   const [loading, setLoading] = useState(false);
 
-  // Fetch initial data
+  // Helper for authenticated API calls
+  const getAuthHeaders = useCallback(() => {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    const token =
+      sessionToken ||
+      (typeof window !== "undefined"
+        ? sessionStorage.getItem("astroguru_admin_token") || ""
+        : "");
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+      headers["x-admin-token"] = token;
+    }
+    return headers;
+  }, [sessionToken]);
+
+  // Check existing session on mount
   useEffect(() => {
-    fetchStats();
-    fetchAstrologers();
-    fetchUsers();
-    fetchPayouts();
+    const verifySession = async () => {
+      try {
+        const storedToken =
+          typeof window !== "undefined"
+            ? sessionStorage.getItem("astroguru_admin_token")
+            : null;
+        if (storedToken) {
+          setSessionToken(storedToken);
+        }
+
+        const res = await fetch("/api/admin/auth/verify", {
+          credentials: "include",
+          headers: storedToken
+            ? {
+                Authorization: `Bearer ${storedToken}`,
+                "x-admin-token": storedToken,
+              }
+            : {},
+        });
+
+        const data = await res.json().catch(() => ({ authenticated: false }));
+        if (data.authenticated) {
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+        }
+      } catch {
+        setIsAuthenticated(false);
+      }
+    };
+
+    verifySession();
   }, []);
 
-  const fetchStats = async () => {
+  // Fetch all dashboard data when authenticated
+  const fetchAllData = useCallback(async () => {
+    setIsRefreshing(true);
     try {
-      const res = await fetch("/api/admin/stats");
-      const data = await res.json();
-      if (data.stats) setStats(data.stats);
-    } catch (e) {
-      // Graceful fallback
-    }
-  };
+      const headers = getAuthHeaders();
 
-  const fetchAstrologers = async () => {
-    try {
-      const res = await fetch("/api/admin/astrologers");
-      const data = await res.json();
-      if (data.astrologers) setAstrologers(data.astrologers);
-    } catch (e) {
-      // Fallback
-    }
-  };
-
-  const fetchUsers = async () => {
-    try {
-      const res = await fetch("/api/admin/users");
-      const data = await res.json();
-      if (data.users) setUsers(data.users);
-    } catch (e) {
-      // Fallback
-    }
-  };
-
-  const fetchPayouts = async () => {
-    try {
-      const res = await fetch("/api/admin/payouts");
-      const data = await res.json();
-      if (data.payouts && data.payouts.length > 0) {
-        setPayouts(data.payouts);
-      } else {
-        // Mock seed payout for immediate visual verification
-        setPayouts([
-          {
-            id: "payout_demo_1",
-            astrologerId: "astro_vikram",
-            astrologerSlug: "acharya-vikramaditya",
-            astrologerName: "Acharya Vikramaditya",
-            amount: 5000,
-            status: "pending",
-            payoutMethod: "upi",
-            payoutDetails: {
-              upiId: "vikram@okhdfcbank",
-              accountHolderName: "Vikramaditya Sharma",
-            },
-            requestedAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-          },
-          {
-            id: "payout_demo_2",
-            astrologerId: "astro_lishvika",
-            astrologerSlug: "lishvika-devi",
-            astrologerName: "Lishvika Devi",
-            amount: 12000,
-            status: "paid",
-            payoutMethod: "bank_transfer",
-            payoutDetails: {
-              accountHolderName: "Lishvika Devi",
-              accountNumber: "50100294819281",
-              ifscCode: "HDFC0000214",
-              bankName: "HDFC Bank",
-            },
-            utrNumber: "UTR-HDFC-20261024-9182",
-            adminNotes: "Processed via weekly settlement batch",
-            requestedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-            paidAt: new Date(Date.now() - 86400000).toISOString(),
-          },
-        ]);
+      // 1. Stats
+      try {
+        const statsRes = await fetch("/api/admin/stats", {
+          credentials: "include",
+          headers,
+        });
+        if (statsRes.ok) {
+          const statsData = await statsRes.json();
+          if (statsData.stats) setStats(statsData.stats);
+        }
+      } catch (e) {
+        console.error("Stats fetch error", e);
       }
-    } catch (e) {
-      // Fallback
+
+      // 2. Astrologers
+      try {
+        const astrosRes = await fetch("/api/admin/astrologers", {
+          credentials: "include",
+          headers,
+        });
+        if (astrosRes.ok) {
+          const astrosData = await astrosRes.json();
+          if (astrosData.astrologers) setAstrologers(astrosData.astrologers);
+        }
+      } catch (e) {
+        console.error("Astros fetch error", e);
+      }
+
+      // 3. Users CRM
+      try {
+        const usersRes = await fetch("/api/admin/users", {
+          credentials: "include",
+          headers,
+        });
+        if (usersRes.ok) {
+          const usersData = await usersRes.json();
+          if (usersData.users) setUsers(usersData.users);
+        }
+      } catch (e) {
+        console.error("Users fetch error", e);
+      }
+
+      // 4. Payouts
+      try {
+        const payoutsRes = await fetch("/api/admin/payouts", {
+          credentials: "include",
+          headers,
+        });
+        if (payoutsRes.ok) {
+          const payoutsData = await payoutsRes.json();
+          if (payoutsData.payouts && payoutsData.payouts.length > 0) {
+            setPayouts(payoutsData.payouts);
+          } else {
+            // Seed demo payouts for display if DB is freshly seeded
+            setPayouts([
+              {
+                id: "payout_demo_1",
+                astrologerId: "astro_vikram",
+                astrologerSlug: "acharya-vikramaditya",
+                astrologerName: "Acharya Vikramaditya",
+                amount: 5000,
+                status: "pending",
+                payoutMethod: "upi",
+                payoutDetails: {
+                  upiId: "vikram@okhdfcbank",
+                  accountHolderName: "Vikramaditya Sharma",
+                },
+                requestedAt: new Date(Date.now() - 3600000 * 4).toISOString(),
+              },
+              {
+                id: "payout_demo_2",
+                astrologerId: "astro_lishvika",
+                astrologerSlug: "lishvika-devi",
+                astrologerName: "Lishvika Devi",
+                amount: 12000,
+                status: "paid",
+                payoutMethod: "bank_transfer",
+                payoutDetails: {
+                  accountHolderName: "Lishvika Devi",
+                  accountNumber: "50100294819281",
+                  ifscCode: "HDFC0000214",
+                  bankName: "HDFC Bank",
+                },
+                utrNumber: "UTR-HDFC-20261024-9182",
+                adminNotes: "Processed via weekly settlement batch",
+                requestedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+                paidAt: new Date(Date.now() - 86400000).toISOString(),
+              },
+            ]);
+          }
+        }
+      } catch (e) {
+        console.error("Payouts fetch error", e);
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [getAuthHeaders]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchAllData();
+    }
+  }, [isAuthenticated, fetchAllData]);
+
+  // Handle Login to Master Admin Gateway
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!passwordInput.trim()) return;
+
+    setIsVerifying(true);
+    setAuthError("");
+
+    try {
+      const res = await fetch("/api/admin/auth/login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: passwordInput.trim() }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        if (data.token) {
+          setSessionToken(data.token);
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem("astroguru_admin_token", data.token);
+          }
+        }
+        setIsAuthenticated(true);
+        setPasswordInput("");
+      } else {
+        setAuthError(data.error || "Authentication failed: Invalid credentials.");
+      }
+    } catch {
+      setAuthError("Network error occurred during authentication.");
+    } finally {
+      setIsVerifying(false);
     }
   };
 
+  // Handle Logout / Lock Admin Panel
+  const handleLockPanel = async () => {
+    try {
+      await fetch("/api/admin/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // Ignore network errors on logout
+    }
+
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("astroguru_admin_token");
+      sessionStorage.removeItem("astroguru_admin_auth");
+    }
+    setSessionToken("");
+    setIsAuthenticated(false);
+  };
+
+  // Adjust User Wallet Credits
   const handleAdjustCredits = async () => {
     if (!selectedUserForCredit) return;
     setLoading(true);
     try {
       const res = await fetch("/api/admin/users", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           userId: selectedUserForCredit._id,
           amount: creditAmount,
@@ -186,26 +341,44 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
         }),
       });
       const data = await res.json();
-      if (data.status === "ok") {
+      if (res.ok && data.status === "ok") {
         setUsers((prev) =>
-          prev.map((u) => (u._id === selectedUserForCredit._id ? { ...u, paidCredits: data.paidCredits } : u))
+          prev.map((u) =>
+            u._id === selectedUserForCredit._id
+              ? { ...u, paidCredits: data.paidCredits }
+              : u
+          )
         );
         setSelectedUserForCredit(null);
+      } else {
+        alert(data.error || "Failed to adjust credits");
       }
-    } catch (e) {
-      alert("Failed to adjust credits");
+    } catch {
+      alert("Failed to communicate with server");
     } finally {
       setLoading(false);
     }
   };
 
+  // Auto-generate strong password for new astrologer
+  const handleGeneratePassword = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    let pwd = "Astro#";
+    for (let i = 0; i < 4; i++) {
+      pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setNewAstroForm((prev) => ({ ...prev, password: pwd }));
+  };
+
+  // Onboard Real Astrologer
   const handleCreateAstrologer = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
       const res = await fetch("/api/admin/astrologers", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           name: newAstroForm.name,
           email: newAstroForm.email,
@@ -220,60 +393,254 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
           portrait: newAstroForm.portrait,
         }),
       });
+
       const data = await res.json();
-      if (data.status === "ok") {
+      if (res.ok && data.status === "ok") {
         setAstrologers((prev) => [data.astrologer, ...prev]);
         setIsAddAstroModalOpen(false);
-        alert(`Astrologer "${newAstroForm.name}" created! Login credentials ready to share.`);
+        alert(
+          `Astrologer "${newAstroForm.name}" created successfully!\n\nEmail: ${newAstroForm.email}\nPassword: ${newAstroForm.password}\nLogin Portal: /astrologer/portal`
+        );
+        fetchAllData();
       } else {
         alert(data.error || "Failed to create astrologer");
       }
-    } catch (err) {
-      alert("Error creating astrologer");
+    } catch {
+      alert("Error occurred while saving astrologer.");
     } finally {
       setLoading(false);
     }
   };
 
+  // Mark Payout Request as Paid
   const handleMarkPayoutPaid = async () => {
-    if (!selectedPayoutToPay || !utrInput) {
-      alert("Please enter bank UTR / IMPS reference number");
-      return;
-    }
+    if (!selectedPayoutToPay || !utrInput.trim()) return;
     setLoading(true);
     try {
       const res = await fetch("/api/admin/payouts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        headers: getAuthHeaders(),
         body: JSON.stringify({
-          payoutId: (selectedPayoutToPay as any)._id || selectedPayoutToPay.id,
+          payoutId: selectedPayoutToPay.id || (selectedPayoutToPay as any)._id,
           action: "mark_paid",
-          utrNumber: utrInput,
-          adminNotes: adminNotesInput,
+          utrNumber: utrInput.trim(),
+          adminNotes: adminNotesInput.trim(),
         }),
       });
+
       const data = await res.json();
-      if (data.status === "ok") {
+      if (res.ok && data.status === "ok") {
+        const targetId = selectedPayoutToPay.id || (selectedPayoutToPay as any)._id;
         setPayouts((prev) =>
           prev.map((p) =>
-            ((p as any)._id || p.id) === ((selectedPayoutToPay as any)._id || selectedPayoutToPay.id)
-              ? { ...p, status: "paid", utrNumber: utrInput, adminNotes: adminNotesInput, paidAt: new Date().toISOString() }
+            (p.id === targetId || (p as any)._id === targetId)
+              ? {
+                  ...p,
+                  status: "paid",
+                  utrNumber: utrInput.trim(),
+                  paidAt: new Date().toISOString(),
+                }
               : p
           )
         );
         setSelectedPayoutToPay(null);
         setUtrInput("");
         setAdminNotesInput("");
-        fetchAstrologers(); // Refresh astrologer balances
+        fetchAllData();
       } else {
-        alert(data.error || "Failed to mark paid");
+        alert(data.error || "Failed to mark payout as paid");
       }
-    } catch (err) {
-      alert("Error marking payout paid");
+    } catch {
+      alert("Error occurred while settling payout.");
     } finally {
       setLoading(false);
     }
   };
+
+  // Reject Payout Request
+  const handleRejectPayout = async (payout: PayoutRequestItem) => {
+    const reason = prompt("Enter rejection reason for this payout request:", "Account details mismatched or unverifiable");
+    if (!reason) return;
+
+    setLoading(true);
+    try {
+      const targetId = payout.id || (payout as any)._id;
+      const res = await fetch("/api/admin/payouts", {
+        method: "POST",
+        credentials: "include",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          payoutId: targetId,
+          action: "reject",
+          adminNotes: reason,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        setPayouts((prev) =>
+          prev.map((p) =>
+            (p.id === targetId || (p as any)._id === targetId)
+              ? { ...p, status: "rejected", adminNotes: reason }
+              : p
+          )
+        );
+        fetchAllData();
+      } else {
+        alert(data.error || "Failed to reject payout");
+      }
+    } catch {
+      alert("Error occurred while rejecting payout.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const copyToClipboard = (text: string, id: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 2000);
+    }
+  };
+
+  // ─────────────────────────────────────────────────────────────
+  // 1. INITIAL SESSION CHECKING (SPINNER)
+  // ─────────────────────────────────────────────────────────────
+  if (isAuthenticated === null) {
+    return (
+      <div className="w-full min-h-screen bg-[#060913] text-slate-100 flex flex-col items-center justify-center p-4">
+        <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 mb-3 animate-pulse">
+          <ShieldCheck size={28} />
+        </div>
+        <p className="text-xs text-slate-400 font-mono tracking-wider">
+          Validating Security Session...
+        </p>
+      </div>
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 2. BANK-GRADE SECURITY GATEWAY (IF NOT AUTHENTICATED)
+  // ─────────────────────────────────────────────────────────────
+  if (!isAuthenticated) {
+    return (
+      <div className="w-full min-h-screen bg-[#060913] text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
+        {/* Ambient Cosmic Radial Glows */}
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 right-10 w-80 h-80 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 w-full max-w-md p-6 sm:p-8 rounded-3xl bg-[#0b101f] border border-indigo-500/30 shadow-[0_10px_50px_rgba(0,0,0,0.8)] space-y-6">
+          <div className="text-center space-y-2">
+            <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white mx-auto shadow-[0_0_25px_rgba(99,102,241,0.4)] border border-indigo-400/40">
+              <Lock size={30} />
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center text-[10px] font-bold">
+                <Key size={12} />
+              </div>
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-bold uppercase tracking-wider mt-2">
+              <ShieldCheck size={13} className="text-indigo-400" />
+              <span>AstroGuru Master Command Center</span>
+            </div>
+
+            <h1 className="text-2xl font-extrabold text-white font-display mt-2">
+              Administrator Access
+            </h1>
+            <p className="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto">
+              Restricted area. Enter the administrative security master credentials to manage astrologers, payouts, and platform systems.
+            </p>
+          </div>
+
+          {authError && (
+            <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2.5 animate-in fade-in">
+              <AlertCircle size={16} className="shrink-0 text-rose-400" />
+              <span>{authError}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleLogin} className="space-y-4 text-xs">
+            <div>
+              <label className="block text-slate-300 font-semibold mb-1.5">
+                Master Security Password / Secret Key
+              </label>
+              <div className="relative">
+                <Lock size={15} className="absolute left-3.5 top-3.5 text-slate-400" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoFocus
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="Enter administrator password..."
+                  className="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm font-mono tracking-wider transition-all placeholder:text-slate-600"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-200 transition-colors"
+                >
+                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isVerifying || !passwordInput.trim()}
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+            >
+              {isVerifying ? (
+                <>
+                  <RefreshCw size={16} className="animate-spin" />
+                  <span>Verifying Credentials...</span>
+                </>
+              ) : (
+                <>
+                  <Unlock size={16} />
+                  <span>Authorize &amp; Unlock Command Center</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: "home" })}
+              className="hover:text-white transition-colors flex items-center gap-1"
+            >
+              ← Back to App
+            </button>
+            <span className="text-[11px] text-slate-500 font-mono">
+              Protected by AstroGuard v3
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // 3. AUTHENTICATED COMMAND CENTER (SIDEBAR + MAIN CONTENT)
+  // ─────────────────────────────────────────────────────────────
+
+  const filteredAstros = astrologers.filter((a) => {
+    const matchesSearch =
+      a.name.toLowerCase().includes(astroSearch.toLowerCase()) ||
+      a.email.toLowerCase().includes(astroSearch.toLowerCase()) ||
+      a.slug.toLowerCase().includes(astroSearch.toLowerCase());
+
+    if (astroFilter === "real") return matchesSearch && !a.isAI;
+    if (astroFilter === "ai") return matchesSearch && a.isAI;
+    return matchesSearch;
+  });
+
+  const filteredPayouts = payouts.filter((p) => {
+    if (payoutFilter === "all") return true;
+    return p.status === payoutFilter;
+  });
 
   const filteredUsers = users.filter(
     (u) =>
@@ -282,395 +649,638 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
       u._id?.includes(userSearch)
   );
 
+  const pendingPayoutCount = payouts.filter((p) => p.status === "pending").length;
+
   return (
-    <div className="w-full min-h-screen bg-[#070b14] text-slate-100 flex flex-col pb-20">
-      {/* Top Admin Header Bar */}
-      <header className="bg-[#0b101f] border-b border-indigo-500/20 px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/30">
-            <ShieldCheck size={22} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-white font-display">AstroGuru Admin Control Center</h1>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                PROD MASTER
-              </span>
+    <div className="w-full min-h-screen bg-[#060913] text-slate-100 flex flex-col md:flex-row">
+      {/* Sidebar Navigation */}
+      <aside className="w-full md:w-64 bg-[#0a0f1e] border-r border-indigo-500/20 p-5 flex flex-col justify-between shrink-0">
+        <div>
+          {/* Brand Header */}
+          <div className="flex items-center justify-between mb-8 pb-4 border-b border-white/10">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/30">
+                <ShieldCheck size={22} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-white font-display">AstroGuru</h2>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[10px] text-indigo-400 font-semibold uppercase tracking-wider">
+                    Master Admin
+                  </span>
+                </div>
+              </div>
             </div>
-            <p className="text-xs text-slate-400">Manage Real Astrologers, User CRM, Payouts & LLM Quotas</p>
+
+            {/* Mobile Hamburger toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden text-slate-400 hover:text-white"
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
+
+          {/* Navigation Links */}
+          <nav className={`space-y-1.5 ${mobileMenuOpen ? "block" : "hidden md:block"}`}>
+            {[
+              { id: "overview", label: "Executive Overview", icon: TrendingUp },
+              {
+                id: "astrologers",
+                label: "Astrologers Hub",
+                icon: Award,
+                badge: astrologers.length,
+              },
+              {
+                id: "payouts",
+                label: "Payout Settlements",
+                icon: IndianRupee,
+                badge: pendingPayoutCount,
+                badgeColor: "amber",
+              },
+              {
+                id: "users",
+                label: "User CRM & Wallets",
+                icon: Users,
+                badge: users.length,
+              },
+              { id: "llm", label: "AI Infrastructure", icon: Cpu },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    isActive
+                      ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 font-bold"
+                      : "text-slate-400 hover:text-white hover:bg-white/5"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Icon size={16} className={isActive ? "text-white" : "text-slate-400"} />
+                    <span>{item.label}</span>
+                  </div>
+                  {typeof item.badge === "number" && item.badge > 0 && (
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                        item.badgeColor === "amber"
+                          ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                          : isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-indigo-500/20 text-indigo-300"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Sidebar Footer: Lock & Astrologer Portal Shortcut */}
+        <div className="pt-4 border-t border-white/10 space-y-2 mt-6">
           <button
             type="button"
             onClick={() => onNavigate({ page: "astrologer-portal" })}
-            className="px-3.5 py-1.5 rounded-xl bg-purple-500/20 border border-purple-500/40 text-purple-300 hover:bg-purple-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all"
+            className="w-full py-2 px-3 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <Award size={14} />
             <span>Open Astrologer Portal</span>
-            <ArrowRight size={13} />
+            <ExternalLink size={12} />
           </button>
 
           <button
             type="button"
-            onClick={() => onNavigate({ page: "home" })}
-            className="px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white text-xs font-semibold"
+            onClick={handleLockPanel}
+            className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 text-slate-400 hover:text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
-            Exit to App
+            <LogOut size={13} />
+            <span>Lock Command Center</span>
           </button>
         </div>
-      </header>
+      </aside>
 
-      {/* Main Admin Navigation Tabs */}
-      <div className="bg-[#0e1428] border-b border-white/10 px-4 sm:px-8 flex items-center gap-2 overflow-x-auto no-scrollbar py-2">
-        {[
-          { id: "overview", label: "Overview & KPIs", icon: TrendingUp },
-          { id: "astrologers", label: "Astrologers Hub", icon: Award, badge: astrologers.length },
-          { id: "payouts", label: "Payout Settlements", icon: IndianRupee, badge: payouts.filter((p) => p.status === "pending").length },
-          { id: "users", label: "User CRM & Wallets", icon: Users, badge: users.length },
-          { id: "llm", label: "LLM Quota Router", icon: Cpu },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
+      {/* Main Workspace */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        {/* Top Operational Bar */}
+        <header className="bg-[#0b101f] border-b border-white/10 px-4 sm:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-slate-400 font-medium">Control Center</span>
+            <span className="text-slate-600">/</span>
+            <span className="text-white font-bold capitalize">{activeTab}</span>
+          </div>
+
+          <div className="flex items-center gap-3">
             <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
-                isActive
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-              }`}
+              type="button"
+              onClick={fetchAllData}
+              disabled={isRefreshing}
+              className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer"
+              title="Refresh Data"
             >
-              <Icon size={14} />
-              <span>{tab.label}</span>
-              {typeof tab.badge === "number" && tab.badge > 0 && (
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    isActive ? "bg-white/20 text-white" : "bg-indigo-500/20 text-indigo-300"
-                  }`}
-                >
-                  {tab.badge}
-                </span>
-              )}
+              <RefreshCw size={13} className={isRefreshing ? "animate-spin" : ""} />
+              <span>Refresh</span>
             </button>
-          );
-        })}
-      </div>
 
-      {/* Admin Content Area */}
-      <main className="max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-6">
-        {/* TAB 1: OVERVIEW & KPIS */}
-        {activeTab === "overview" && (
-          <div className="space-y-6 animate-fadeIn">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-5 rounded-2xl bg-[#0d1326] border border-indigo-500/20">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span>Total Users Registered</span>
-                  <Users size={16} className="text-indigo-400" />
-                </div>
-                <div className="text-2xl font-bold text-white font-display">{stats.totalUsers.toLocaleString()}</div>
-                <div className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
-                  <span>+18% from last week</span>
-                </div>
-              </div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-[11px] font-semibold border border-emerald-500/30">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              Systems Synchronized
+            </span>
 
-              <div className="p-5 rounded-2xl bg-[#0d1326] border border-emerald-500/20">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span>Total Razorpay Earnings</span>
-                  <IndianRupee size={16} className="text-emerald-400" />
-                </div>
-                <div className="text-2xl font-bold text-emerald-400 font-display">₹{stats.totalRevenue.toLocaleString()}</div>
-                <div className="text-[11px] text-slate-400 mt-1">From recharge packs & consultations</div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#0d1326] border border-amber-500/20">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span>Pending Payout Requests</span>
-                  <AlertCircle size={16} className="text-amber-400" />
-                </div>
-                <div className="text-2xl font-bold text-amber-400 font-display">{payouts.filter((p) => p.status === "pending").length} Pending</div>
-                <div className="text-[11px] text-amber-300/80 mt-1">Awaiting bank/UPI transfer</div>
-              </div>
-
-              <div className="p-5 rounded-2xl bg-[#0d1326] border border-purple-500/20">
-                <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                  <span>Deterministic Zero-Cost Ratio</span>
-                  <Cpu size={16} className="text-purple-400" />
-                </div>
-                <div className="text-2xl font-bold text-purple-300 font-display">{stats.deterministicEfficiency}</div>
-                <div className="text-[11px] text-slate-400 mt-1">4.8M tokens saved via Parashari cache</div>
-              </div>
-            </div>
-
-            {/* Quick Action Banner */}
-            <div className="p-6 rounded-3xl bg-gradient-to-r from-indigo-950/40 via-purple-950/30 to-[#0b101f] border border-indigo-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div>
-                <h3 className="font-bold text-base text-white">Need to onboard a real verified Astrologer?</h3>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  Set their per-minute rate, platform commission cut, and create their login credentials instantly.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("astrologers");
-                  setIsAddAstroModalOpen(true);
-                }}
-                className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs shadow-lg flex items-center gap-2 cursor-pointer"
-              >
-                <Plus size={15} />
-                <span>Add Real Astrologer</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: "home" })}
+              className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-medium transition-colors cursor-pointer"
+            >
+              Exit to App
+            </button>
           </div>
-        )}
+        </header>
 
-        {/* TAB 2: ASTROLOGERS HUB */}
-        {activeTab === "astrologers" && (
-          <div className="space-y-5 animate-fadeIn">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-white font-display">Astrologers Directory & Onboarding</h2>
-                <p className="text-xs text-slate-400">Manage active astrologers, pricing, and login credentials</p>
+        {/* Dynamic Tab Body */}
+        <div className="p-4 sm:p-8 space-y-6">
+          {/* TAB 1: EXECUTIVE OVERVIEW */}
+          {activeTab === "overview" && (
+            <div className="space-y-6 animate-fadeIn">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-5 rounded-2xl bg-[#0b101f] border border-emerald-500/30">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>Platform Gross Revenue</span>
+                    <IndianRupee size={16} className="text-emerald-400" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-emerald-400 font-display">
+                    ₹{stats.totalRevenue.toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-2">
+                    Recharge packs &amp; call sessions
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#0b101f] border border-indigo-500/30">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>Registered Seekers</span>
+                    <Users size={16} className="text-indigo-400" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-white font-display">
+                    {stats.totalUsers.toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-emerald-400 mt-2">+18% growth this week</div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#0b101f] border border-amber-500/30">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>Pending Payout Requests</span>
+                    <Clock size={16} className="text-amber-400" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-amber-400 font-display">
+                    {pendingPayoutCount} Pending
+                  </div>
+                  <div className="text-[11px] text-amber-300/80 mt-2">
+                    Awaiting bank/UPI transfer
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#0b101f] border border-purple-500/30">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>Deterministic AI Cache Ratio</span>
+                    <Cpu size={16} className="text-purple-400" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-purple-300 font-display">
+                    {stats.deterministicEfficiency}
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-2">
+                    {stats.tokensSaved} tokens saved via Parashari cache
+                  </div>
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsAddAstroModalOpen(true)}
-                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer"
-              >
-                <Plus size={15} />
-                <span>+ Onboard Real Astrologer</span>
-              </button>
+              {/* Action Banner */}
+              <div className="p-6 rounded-3xl bg-gradient-to-r from-indigo-950/40 via-purple-950/30 to-[#0b101f] border border-indigo-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-bold text-base text-white">
+                    Onboard a Certified Real Astrologer
+                  </h3>
+                  <p className="text-xs text-slate-300 mt-1">
+                    Set consulting rate (₹/min), configure the 70% net commission split, and generate secure portal login credentials.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("astrologers");
+                    setIsAddAstroModalOpen(true);
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs shadow-lg flex items-center gap-2 cursor-pointer shrink-0"
+                >
+                  <Plus size={15} />
+                  <span>Onboard Real Astrologer</span>
+                </button>
+              </div>
             </div>
+          )}
 
-            <div className="rounded-2xl bg-[#0b101f] border border-white/10 overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-900/80 border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
-                    <tr>
-                      <th className="py-3 px-4">Astrologer</th>
-                      <th className="py-3 px-4">Type</th>
-                      <th className="py-3 px-4">Rate / Min</th>
-                      <th className="py-3 px-4">Commission</th>
-                      <th className="py-3 px-4">Live Status</th>
-                      <th className="py-3 px-4">Withdrawable Balance</th>
-                      <th className="py-3 px-4">Login Email</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {astrologers.map((astro) => (
-                      <tr key={astro.slug} className="hover:bg-white/5 transition-colors">
-                        <td className="py-3.5 px-4 flex items-center gap-3">
-                          <img
-                            src={astro.portrait || "/portraits/rohan.png"}
-                            alt={astro.name}
-                            className="w-8 h-8 rounded-full object-cover border border-indigo-500/40"
-                          />
-                          <div>
-                            <div className="font-bold text-white text-xs">{astro.name}</div>
-                            <div className="text-[10px] text-slate-400">{astro.specialties?.slice(0, 2).join(", ")}</div>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              astro.isAI
-                                ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
-                                : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                            }`}
-                          >
-                            {astro.isAI ? "AI Counsellor" : "Real Human Astrologer"}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-amber-300">₹{astro.pricePerMin}/min</td>
-                        <td className="py-3.5 px-4 text-slate-300">{Math.round((astro.commissionRate || 0.7) * 100)}% Astro / {Math.round((1 - (astro.commissionRate || 0.7)) * 100)}% Platform</td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              astro.isOnline
-                                ? "bg-emerald-500/20 text-emerald-300"
-                                : "bg-slate-800 text-slate-400"
-                            }`}
-                          >
-                            <span className={`w-1.5 h-1.5 rounded-full ${astro.isOnline ? "bg-emerald-400 animate-pulse" : "bg-slate-500"}`} />
-                            {astro.isOnline ? "Online" : "Offline"}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-emerald-400">
-                          ₹{astro.withdrawableBalance?.toLocaleString() || 0}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px]">{astro.email}</td>
+          {/* TAB 2: ASTROLOGERS HUB */}
+          {activeTab === "astrologers" && (
+            <div className="space-y-5 animate-fadeIn">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-white font-display">
+                    Astrologers Directory &amp; Onboarding
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Real human astrologers and AI counsellors, live status, pricing, and login credentials
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsAddAstroModalOpen(true)}
+                  className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                >
+                  <Plus size={15} />
+                  <span>+ Onboard Real Astrologer</span>
+                </button>
+              </div>
+
+              {/* Filters */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="relative w-full sm:w-72">
+                  <Search size={14} className="absolute left-3 top-3 text-slate-400" />
+                  <input
+                    type="text"
+                    value={astroSearch}
+                    onChange={(e) => setAstroSearch(e.target.value)}
+                    placeholder="Search name, slug, or email..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0b101f] border border-white/10 text-white placeholder-slate-500 text-xs outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 text-xs">
+                  {(["all", "real", "ai"] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      onClick={() => setAstroFilter(mode)}
+                      className={`px-3 py-1.5 rounded-xl capitalize font-semibold transition-all cursor-pointer ${
+                        astroFilter === mode
+                          ? "bg-indigo-600 text-white shadow-sm"
+                          : "bg-slate-900 border border-white/10 text-slate-400"
+                      }`}
+                    >
+                      {mode === "all"
+                        ? "All Astrologers"
+                        : mode === "real"
+                        ? "Real Humans"
+                        : "AI Counsellors"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Table */}
+              <div className="rounded-2xl bg-[#0b101f] border border-white/10 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-900/80 border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
+                      <tr>
+                        <th className="py-3 px-4">Astrologer</th>
+                        <th className="py-3 px-4">Type</th>
+                        <th className="py-3 px-4">Rate / Min</th>
+                        <th className="py-3 px-4">Commission Split</th>
+                        <th className="py-3 px-4">Live Status</th>
+                        <th className="py-3 px-4">Withdrawable Balance</th>
+                        <th className="py-3 px-4">Login Email</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: PAYOUT SETTLEMENTS */}
-        {activeTab === "payouts" && (
-          <div className="space-y-5 animate-fadeIn">
-            <div>
-              <h2 className="text-lg font-bold text-white font-display">Astrologer Payout Settlements</h2>
-              <p className="text-xs text-slate-400">Review withdrawal requests, transfer funds via UPI/Bank, and mark as Paid with UTR reference.</p>
-            </div>
-
-            <div className="rounded-2xl bg-[#0b101f] border border-white/10 overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-900/80 border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
-                    <tr>
-                      <th className="py-3 px-4">Astrologer</th>
-                      <th className="py-3 px-4">Requested Amount</th>
-                      <th className="py-3 px-4">Payout Method</th>
-                      <th className="py-3 px-4">Bank / UPI Info</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4">Reference (UTR)</th>
-                      <th className="py-3 px-4 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {payouts.map((payout) => (
-                      <tr key={payout.id || (payout as any)._id} className="hover:bg-white/5 transition-colors">
-                        <td className="py-3.5 px-4 font-bold text-white">{payout.astrologerName}</td>
-                        <td className="py-3.5 px-4 font-bold text-emerald-400 text-sm">₹{payout.amount.toLocaleString()}</td>
-                        <td className="py-3.5 px-4">
-                          <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded bg-white/5 border border-white/10">
-                            {payout.payoutMethod}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-300 font-mono text-[11px]">
-                          {payout.payoutDetails?.upiId ? (
-                            <span>UPI: {payout.payoutDetails.upiId}</span>
-                          ) : (
-                            <span>
-                              {payout.payoutDetails?.bankName} ({payout.payoutDetails?.accountNumber})
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {filteredAstros.map((astro) => (
+                        <tr key={astro.slug} className="hover:bg-white/5 transition-colors">
+                          <td className="py-3.5 px-4 flex items-center gap-3">
+                            <img
+                              src={astro.portrait || "/portraits/rohan.png"}
+                              alt={astro.name}
+                              className="w-9 h-9 rounded-full object-cover border border-indigo-500/40 shrink-0"
+                            />
+                            <div>
+                              <div className="font-bold text-white text-xs">{astro.name}</div>
+                              <div className="text-[10px] text-slate-400 truncate max-w-[150px]">
+                                {astro.specialties?.slice(0, 2).join(", ")}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                astro.isAI
+                                  ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                                  : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                              }`}
+                            >
+                              {astro.isAI ? "AI Counsellor" : "Real Astrologer"}
                             </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              payout.status === "paid"
-                                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                                : payout.status === "rejected"
-                                ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                                : "bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse"
-                            }`}
-                          >
-                            {payout.status.toUpperCase()}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-400 font-mono text-[11px]">
-                          {payout.utrNumber || "—"}
-                        </td>
-                        <td className="py-3.5 px-4 text-right">
-                          {payout.status === "pending" && (
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-amber-300">
+                            ₹{astro.pricePerMin}/min
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-300">
+                            {Math.round((astro.commissionRate || 0.7) * 100)}% Astro /{" "}
+                            {Math.round((1 - (astro.commissionRate || 0.7)) * 100)}% App
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                astro.isOnline
+                                  ? "bg-emerald-500/20 text-emerald-300"
+                                  : "bg-slate-800 text-slate-400"
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  astro.isOnline ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
+                                }`}
+                              />
+                              {astro.isOnline ? "Online" : "Offline"}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-emerald-400">
+                            ₹{astro.withdrawableBalance?.toLocaleString() || 0}
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-slate-400 text-[11px]">
+                            {astro.email}
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
                             <button
                               type="button"
-                              onClick={() => {
-                                setSelectedPayoutToPay(payout);
-                                setUtrInput("");
-                                setAdminNotesInput("");
-                              }}
-                              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                              onClick={() =>
+                                copyToClipboard(
+                                  `Astrologer Portal Login:\nEmail: ${astro.email}\nPortal URL: /astrologer/portal`,
+                                  astro.slug
+                                )
+                              }
+                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                              title="Copy Login Details"
                             >
-                              Review &amp; Mark as Paid
+                              {copiedId === astro.slug ? (
+                                <Check size={14} className="text-emerald-400" />
+                              ) : (
+                                <Copy size={14} />
+                              )}
                             </button>
-                          )}
-                          {payout.status === "paid" && (
-                            <span className="text-[11px] text-emerald-400 flex items-center justify-end gap-1">
-                              <CheckCircle2 size={13} /> Settled
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* TAB 4: USERS CRM */}
-        {activeTab === "users" && (
-          <div className="space-y-5 animate-fadeIn">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* TAB 3: PAYOUT SETTLEMENTS */}
+          {activeTab === "payouts" && (
+            <div className="space-y-5 animate-fadeIn">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-white font-display">
+                    Astrologer Payout Settlements
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Review withdrawal requests, copy UPI/Bank details to transfer funds, and enter confirmation UTR to mark as Paid.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 text-xs">
+                  {(["all", "pending", "paid", "rejected"] as const).map((filter) => (
+                    <button
+                      key={filter}
+                      onClick={() => setPayoutFilter(filter)}
+                      className={`px-3 py-1.5 rounded-xl capitalize font-semibold transition-all cursor-pointer ${
+                        payoutFilter === filter
+                          ? "bg-indigo-600 text-white shadow-sm"
+                          : "bg-slate-900 border border-white/10 text-slate-400"
+                      }`}
+                    >
+                      {filter}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-[#0b101f] border border-white/10 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-900/80 border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
+                      <tr>
+                        <th className="py-3 px-4">Astrologer</th>
+                        <th className="py-3 px-4">Amount (₹)</th>
+                        <th className="py-3 px-4">Mode</th>
+                        <th className="py-3 px-4">Beneficiary Account</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4">Bank Ref (UTR)</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {filteredPayouts.map((payout) => {
+                        const payoutId = payout.id || (payout as any)._id;
+                        return (
+                          <tr key={payoutId} className="hover:bg-white/5 transition-colors">
+                            <td className="py-3.5 px-4 font-bold text-white">
+                              {payout.astrologerName}
+                            </td>
+                            <td className="py-3.5 px-4 font-bold text-emerald-400 text-sm">
+                              ₹{payout.amount.toLocaleString()}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded bg-white/5 border border-white/10">
+                                {payout.payoutMethod}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 text-slate-300 font-mono text-[11px]">
+                              {payout.payoutDetails?.upiId ? (
+                                <div className="flex items-center gap-2">
+                                  <span>UPI: {payout.payoutDetails.upiId}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      copyToClipboard(payout.payoutDetails!.upiId!, payoutId)
+                                    }
+                                    className="text-slate-500 hover:text-white cursor-pointer"
+                                    title="Copy UPI ID"
+                                  >
+                                    {copiedId === payoutId ? (
+                                      <Check size={12} className="text-emerald-400" />
+                                    ) : (
+                                      <Copy size={12} />
+                                    )}
+                                  </button>
+                                </div>
+                              ) : (
+                                <div>
+                                  {payout.payoutDetails?.bankName} (
+                                  {payout.payoutDetails?.accountNumber})
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  payout.status === "paid"
+                                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                                    : payout.status === "rejected"
+                                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                                    : "bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse"
+                                }`}
+                              >
+                                {payout.status.toUpperCase()}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 font-mono text-slate-400 text-[11px]">
+                              {payout.utrNumber || "—"}
+                            </td>
+                            <td className="py-3.5 px-4 text-right">
+                              {payout.status === "pending" && (
+                                <div className="flex items-center justify-end gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedPayoutToPay(payout);
+                                      setUtrInput("");
+                                      setAdminNotesInput("");
+                                    }}
+                                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                                  >
+                                    Review &amp; Pay
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRejectPayout(payout)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-semibold text-xs transition-all cursor-pointer"
+                                  >
+                                    Reject
+                                  </button>
+                                </div>
+                              )}
+                              {payout.status === "paid" && (
+                                <span className="text-[11px] text-emerald-400 flex items-center justify-end gap-1 font-semibold">
+                                  <CheckCircle2 size={13} /> Settled
+                                </span>
+                              )}
+                              {payout.status === "rejected" && (
+                                <span className="text-[11px] text-rose-400 flex items-center justify-end gap-1 font-semibold">
+                                  <XCircle size={13} /> Rejected
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: USERS CRM */}
+          {activeTab === "users" && (
+            <div className="space-y-5 animate-fadeIn">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-white font-display">
+                    User Directory &amp; Wallets
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Search users, view balances, and manually grant or deduct credits
+                  </p>
+                </div>
+
+                <div className="relative w-full sm:w-64">
+                  <Search size={14} className="absolute left-3 top-3 text-slate-400" />
+                  <input
+                    type="text"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    placeholder="Search user name or phone..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0b101f] border border-white/10 text-white placeholder-slate-500 text-xs outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-[#0b101f] border border-white/10 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-900/80 border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
+                      <tr>
+                        <th className="py-3 px-4">User</th>
+                        <th className="py-3 px-4">Phone</th>
+                        <th className="py-3 px-4">Birth Place</th>
+                        <th className="py-3 px-4">Free Credits</th>
+                        <th className="py-3 px-4">Paid Credits</th>
+                        <th className="py-3 px-4 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/5">
+                      {filteredUsers.map((user) => (
+                        <tr key={user._id} className="hover:bg-white/5 transition-colors">
+                          <td className="py-3.5 px-4 font-bold text-white">
+                            {user.displayName || "Anonymous User"}
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-300 font-mono text-[11px]">
+                            {user.phoneNumber || "—"}
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-400 text-[11px]">
+                            {user.birthPlace || "India"}
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-amber-300">
+                            {user.freeCredits || 0} pts
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-emerald-400">
+                            {user.paidCredits || 0} pts
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedUserForCredit(user)}
+                              className="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 font-semibold text-xs border border-indigo-500/40 transition-all cursor-pointer"
+                            >
+                              +/- Adjust Credits
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: LLM QUOTA ROUTER */}
+          {activeTab === "llm" && (
+            <div className="space-y-4 animate-fadeIn">
               <div>
-                <h2 className="text-lg font-bold text-white font-display">User Directory &amp; Wallets</h2>
-                <p className="text-xs text-slate-400">Search users, view balances, and manually grant or adjust credits</p>
+                <h2 className="text-lg font-bold text-white font-display">
+                  AI Infrastructure &amp; Quota Observability
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Real-time quota tracking and failover metrics across Groq, Gemini, SambaNova, and Parashari cache
+                </p>
               </div>
-
-              <div className="relative w-full sm:w-64">
-                <Search size={14} className="absolute left-3 top-3 text-slate-400" />
-                <input
-                  type="text"
-                  value={userSearch}
-                  onChange={(e) => setUserSearch(e.target.value)}
-                  placeholder="Search user name or phone..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0b101f] border border-white/10 text-white placeholder-slate-500 text-xs outline-none focus:border-indigo-500"
-                />
-              </div>
+              <QuotaDashboard />
             </div>
-
-            <div className="rounded-2xl bg-[#0b101f] border border-white/10 overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-900/80 border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
-                    <tr>
-                      <th className="py-3 px-4">User</th>
-                      <th className="py-3 px-4">Phone</th>
-                      <th className="py-3 px-4">Birth Details</th>
-                      <th className="py-3 px-4">Free Credits</th>
-                      <th className="py-3 px-4">Paid Credits</th>
-                      <th className="py-3 px-4 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {filteredUsers.map((user) => (
-                      <tr key={user._id} className="hover:bg-white/5 transition-colors">
-                        <td className="py-3.5 px-4 font-bold text-white">{user.displayName || "Anonymous User"}</td>
-                        <td className="py-3.5 px-4 text-slate-300 font-mono text-[11px]">{user.phoneNumber || "—"}</td>
-                        <td className="py-3.5 px-4 text-slate-400 text-[11px]">
-                          {user.birthDate ? `${user.birthDate} • ${user.birthPlace || "India"}` : "Profile Pending"}
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-amber-300">{user.freeCredits || 0} pts</td>
-                        <td className="py-3.5 px-4 font-bold text-emerald-400">{user.paidCredits || 0} pts</td>
-                        <td className="py-3.5 px-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedUserForCredit(user)}
-                            className="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 font-semibold text-xs border border-indigo-500/40 transition-all cursor-pointer"
-                          >
-                            +/- Adjust Credits
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 5: LLM QUOTA ROUTER */}
-        {activeTab === "llm" && (
-          <div className="space-y-4 animate-fadeIn">
-            <div>
-              <h2 className="text-lg font-bold text-white font-display">AI Infrastructure &amp; Quota Observability</h2>
-              <p className="text-xs text-slate-400">Live health and failover metrics for Groq, Gemini, SambaNova, and Parashari cache</p>
-            </div>
-            <QuotaDashboard />
-          </div>
-        )}
-      </main>
+          )}
+        </div>
+      </div>
 
       {/* MODAL 1: ADD REAL ASTROLOGER MODAL */}
       {isAddAstroModalOpen && (
@@ -678,13 +1288,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
           <div className="bg-[#0e1428] border border-indigo-500/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
-                <h3 className="text-lg font-bold text-white font-display">Onboard New Real Astrologer</h3>
-                <p className="text-xs text-slate-400">Generate credentials for them to login to the Astrologer Portal</p>
+                <h3 className="text-lg font-bold text-white font-display">
+                  Onboard Real Astrologer
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Configure their credentials to login to the Astrologer Partner Portal
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddAstroModalOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-white cursor-pointer"
               >
                 ✕
               </button>
@@ -692,7 +1306,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
             <form onSubmit={handleCreateAstrologer} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Astrologer Full Name *</label>
+                <label className="block text-slate-300 font-semibold mb-1">
+                  Astrologer Full Name *
+                </label>
                 <input
                   type="text"
                   required
@@ -705,7 +1321,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Login Email / Username *</label>
+                  <label className="block text-slate-300 font-semibold mb-1">
+                    Login Email / Username *
+                  </label>
                   <input
                     type="email"
                     required
@@ -716,13 +1334,26 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Login Password *</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-slate-300 font-semibold">
+                      Login Password *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleGeneratePassword}
+                      className="text-[10px] text-indigo-400 hover:text-indigo-300 underline cursor-pointer"
+                    >
+                      Generate Strong
+                    </button>
+                  </div>
                   <input
                     type="text"
                     required
                     value={newAstroForm.password}
-                    onChange={(e) => setNewAstroForm({ ...newAstroForm, password: e.target.value })}
-                    placeholder="Set password (e.g. Astro#2026)"
+                    onChange={(e) =>
+                      setNewAstroForm({ ...newAstroForm, password: e.target.value })
+                    }
+                    placeholder="e.g. Astro#7821"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-indigo-500 font-mono"
                   />
                 </div>
@@ -740,21 +1371,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Price Per Minute (₹) *</label>
+                  <label className="block text-slate-300 font-semibold mb-1">
+                    Price Per Minute (₹) *
+                  </label>
                   <input
                     type="number"
                     required
                     min={10}
                     max={200}
                     value={newAstroForm.pricePerMin}
-                    onChange={(e) => setNewAstroForm({ ...newAstroForm, pricePerMin: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setNewAstroForm({ ...newAstroForm, pricePerMin: Number(e.target.value) })
+                    }
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-indigo-500 font-bold text-amber-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Platform Commission Cut</label>
+                <label className="block text-slate-300 font-semibold mb-1">
+                  Platform Commission Cut
+                </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
                     { label: "70% Astro / 30% App", val: 0.7 },
@@ -764,8 +1401,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                     <button
                       key={com.val}
                       type="button"
-                      onClick={() => setNewAstroForm({ ...newAstroForm, commissionRate: com.val })}
-                      className={`p-2 rounded-xl border text-[11px] font-bold ${
+                      onClick={() =>
+                        setNewAstroForm({ ...newAstroForm, commissionRate: com.val })
+                      }
+                      className={`p-2 rounded-xl border text-[11px] font-bold cursor-pointer ${
                         newAstroForm.commissionRate === com.val
                           ? "bg-indigo-600 border-indigo-400 text-white"
                           : "bg-slate-950 border-slate-800 text-slate-400"
@@ -778,7 +1417,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Bio / Description (Optional)</label>
+                <label className="block text-slate-300 font-semibold mb-1">
+                  Bio / Description (Optional)
+                </label>
                 <textarea
                   rows={2}
                   value={newAstroForm.bio}
@@ -792,7 +1433,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                 <button
                   type="button"
                   onClick={() => setIsAddAstroModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white"
+                  className="px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -815,13 +1456,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
           <div className="bg-[#0e1428] border border-emerald-500/40 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div>
-                <h3 className="text-lg font-bold text-white font-display">Settle Astrologer Payout</h3>
-                <p className="text-xs text-slate-400">Transfer funds to astrologer and enter confirmation UTR</p>
+                <h3 className="text-lg font-bold text-white font-display">
+                  Settle Astrologer Payout
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Transfer funds to astrologer and enter confirmation UTR
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedPayoutToPay(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:text-white cursor-pointer"
               >
                 ✕
               </button>
@@ -834,17 +1479,33 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Amount to Transfer:</span>
-                <span className="font-bold text-emerald-400 text-sm">₹{selectedPayoutToPay.amount.toLocaleString()}</span>
+                <span className="font-bold text-emerald-400 text-sm">
+                  ₹{selectedPayoutToPay.amount.toLocaleString()}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Method:</span>
-                <span className="font-bold uppercase text-indigo-300">{selectedPayoutToPay.payoutMethod}</span>
+                <span className="font-bold uppercase text-indigo-300">
+                  {selectedPayoutToPay.payoutMethod}
+                </span>
               </div>
 
               {selectedPayoutToPay.payoutDetails?.upiId ? (
                 <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 mt-2">
-                  <div className="text-[10px] text-slate-400">UPI ID for Payment:</div>
-                  <div className="font-mono font-bold text-sm mt-0.5">{selectedPayoutToPay.payoutDetails.upiId}</div>
+                  <div className="text-[10px] text-slate-400">Target UPI ID for Payment:</div>
+                  <div className="font-mono font-bold text-sm mt-0.5 flex items-center justify-between">
+                    <span>{selectedPayoutToPay.payoutDetails.upiId}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyToClipboard(selectedPayoutToPay.payoutDetails!.upiId!, "modal_upi")
+                      }
+                      className="text-emerald-400 hover:text-emerald-200 text-xs flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedId === "modal_upi" ? <Check size={12} /> : <Copy size={12} />}
+                      <span>Copy</span>
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 mt-2 space-y-1 font-mono text-[11px]">
@@ -871,7 +1532,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Admin Notes (Optional)</label>
+                <label className="block text-slate-300 font-semibold mb-1">
+                  Admin Notes (Optional)
+                </label>
                 <input
                   type="text"
                   value={adminNotesInput}
@@ -886,7 +1549,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               <button
                 type="button"
                 onClick={() => setSelectedPayoutToPay(null)}
-                className="px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white text-xs"
+                className="px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -909,15 +1572,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
           <div className="bg-[#0e1428] border border-indigo-500/40 rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
             <h3 className="text-base font-bold text-white">Adjust User Wallet Credits</h3>
             <p className="text-xs text-slate-400">
-              User: <span className="text-white font-bold">{selectedUserForCredit.displayName || "User"}</span> (Current: {selectedUserForCredit.paidCredits || 0} pts)
+              User:{" "}
+              <span className="text-white font-bold">
+                {selectedUserForCredit.displayName || "User"}
+              </span>{" "}
+              (Current: {selectedUserForCredit.paidCredits || 0} pts)
             </p>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => setCreditAction("add")}
-                className={`py-2 rounded-xl font-bold border ${
-                  creditAction === "add" ? "bg-emerald-600 border-emerald-400 text-white" : "bg-slate-950 text-slate-400"
+                className={`py-2 rounded-xl font-bold border cursor-pointer ${
+                  creditAction === "add"
+                    ? "bg-emerald-600 border-emerald-400 text-white"
+                    : "bg-slate-950 text-slate-400"
                 }`}
               >
                 + Add Bonus
@@ -925,8 +1594,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               <button
                 type="button"
                 onClick={() => setCreditAction("deduct")}
-                className={`py-2 rounded-xl font-bold border ${
-                  creditAction === "deduct" ? "bg-rose-600 border-rose-400 text-white" : "bg-slate-950 text-slate-400"
+                className={`py-2 rounded-xl font-bold border cursor-pointer ${
+                  creditAction === "deduct"
+                    ? "bg-rose-600 border-rose-400 text-white"
+                    : "bg-slate-950 text-slate-400"
                 }`}
               >
                 - Deduct Credits
@@ -934,7 +1605,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
             </div>
 
             <div>
-              <label className="block text-slate-300 text-xs font-semibold mb-1">Credit Points Amount</label>
+              <label className="block text-slate-300 text-xs font-semibold mb-1">
+                Credit Points Amount
+              </label>
               <input
                 type="number"
                 min={10}
@@ -949,14 +1622,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               <button
                 type="button"
                 onClick={() => setSelectedUserForCredit(null)}
-                className="px-3 py-1.5 rounded-lg bg-white/5 text-slate-400 text-xs"
+                className="px-3 py-1.5 rounded-lg bg-white/5 text-slate-400 text-xs cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleAdjustCredits}
-                className="px-4 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs shadow-md"
+                className="px-4 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-xs shadow-md cursor-pointer"
               >
                 Apply Adjustment
               </button>

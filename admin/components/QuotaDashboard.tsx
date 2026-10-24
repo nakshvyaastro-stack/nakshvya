@@ -18,7 +18,14 @@ export const QuotaDashboard: React.FC = () => {
 
   const fetchQuota = async () => {
     try {
-      const res = await fetch('/api/admin/llm/quota');
+      const token =
+        typeof window !== "undefined"
+          ? sessionStorage.getItem("astroguru_admin_token") || ""
+          : "";
+      const res = await fetch('/api/admin/llm/quota', {
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}`, "x-admin-token": token } : {},
+      });
       const data = await res.json();
       if (data?.states) {
         setStates(data.states);

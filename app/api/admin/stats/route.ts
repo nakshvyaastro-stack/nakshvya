@@ -1,8 +1,19 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/src/lib/db/connect";
-import { UserModel, TransactionModel, AstrologerModel, CallSessionModel, memoryFallbackStore } from "@/src/lib/db/models";
+import {
+  UserModel,
+  TransactionModel,
+  AstrologerModel,
+  CallSessionModel,
+  memoryFallbackStore,
+} from "@/src/lib/db/models";
+import { requireAdmin } from "@/src/lib/auth/adminAuth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // 1. Strict Administrator Authorization Check
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
   try {
     const { isConnected } = await connectToDatabase();
 
@@ -25,7 +36,9 @@ export async function GET() {
     } else {
       totalUsers = Math.max(12, memoryFallbackStore.users.size);
       totalAstros = Math.max(7, memoryFallbackStore.astrologers.size);
-      pendingPayouts = (memoryFallbackStore.payouts || []).filter((p: any) => p.status === "pending").length;
+      pendingPayouts = (memoryFallbackStore.payouts || []).filter(
+        (p: any) => p.status === "pending"
+      ).length;
     }
 
     return NextResponse.json({

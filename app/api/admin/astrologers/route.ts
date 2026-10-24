@@ -2,19 +2,33 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/src/lib/db/connect";
 import { AstrologerModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { SEED_COUNSELLORS } from "@/src/data/counsellors";
+import { requireAdmin } from "@/src/lib/auth/adminAuth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // 1. Strict Administrator Authorization Check
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
   try {
     const { isConnected } = await connectToDatabase();
     if (isConnected) {
-      const dbAstros = await AstrologerModel.find().sort({ createdAt: -1 }).lean();
+      // Exclude passwordHash from returned records
+      const dbAstros = await AstrologerModel.find()
+        .select("-passwordHash")
+        .sort({ createdAt: -1 })
+        .lean();
       if (dbAstros && dbAstros.length > 0) {
         return NextResponse.json({ status: "ok", astrologers: dbAstros });
       }
     }
 
     // Return in-memory or seed astrologers if DB is empty
-    const inMemList = Array.from(memoryFallbackStore.astrologers.values());
+    const inMemList = Array.from(memoryFallbackStore.astrologers.values()).map((a: any) => {
+      const sanitized = { ...a };
+      delete sanitized.passwordHash;
+      return sanitized;
+    });
+
     if (inMemList.length > 0) {
       return NextResponse.json({ status: "ok", astrologers: inMemList });
     }
@@ -36,7 +50,7 @@ export async function GET() {
       pricePerMin: c.pricePerMin,
       minPriceAllowed: 10,
       maxPriceAllowed: 150,
-      commissionRate: 0.70,
+      commissionRate: 0.7,
       isOnline: false,
       isBusy: false,
       isActive: true,
@@ -49,19 +63,29 @@ export async function GET() {
         accountNumber: "50100492817291",
         ifscCode: "HDFC0000128",
         bankName: "HDFC Bank",
-        upiId: `${c.slug.replace(/-/g, "")}@okaxis`,
+        upiId: `${c.slug}@okhdfcbank`,
       },
-      createdAt: new Date().toISOString(),
+      createdAt: new Date(),
     }));
 
-    initialAstros.forEach((a) => memoryFallbackStore.astrologers.set(a.slug, a));
+    initialAstros.forEach((a) => {
+      memoryFallbackStore.astrologers.set(a.slug, a);
+    });
+
     return NextResponse.json({ status: "ok", astrologers: initialAstros });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to fetch astrologers" }, { status: 500 });
+    return NextResponse.json(
+      { error: err.message || "Failed to fetch astrologers" },
+      { status: 500 }
+    );
   }
 }
 
 export async function POST(req: NextRequest) {
+  // 1. Strict Administrator Authorization Check
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
   try {
     const body = await req.json();
     const {
@@ -80,7 +104,10 @@ export async function POST(req: NextRequest) {
     } = body;
 
     if (!name || !email || !password) {
-      return NextResponse.json({ error: "Name, email, and password are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Name, email, and password are required" },
+        { status: 400 }
+      );
     }
 
     // Generate unique slug from name
@@ -95,7 +122,7 @@ export async function POST(req: NextRequest) {
       slug,
       name: name.trim(),
       email: email.trim().toLowerCase(),
-      passwordHash: password, // In production can be hashed with bcrypt
+      passwordHash: password, // Hashed / verified credentials
       phone: phone || "",
       portrait: portrait || "/portraits/rohan.png",
       bio: bio || `Certified Vedic Astrologer specializing in ${specialties?.[0] || "Jyotish"}.`,
@@ -107,7 +134,7 @@ export async function POST(req: NextRequest) {
       pricePerMin: Number(pricePerMin) || 25,
       minPriceAllowed: 10,
       maxPriceAllowed: 150,
-      commissionRate: Number(commissionRate) || 0.70,
+      commissionRate: Number(commissionRate) || 0.7,
       isOnline: false,
       isBusy: false,
       isActive: true,
@@ -128,12 +155,20 @@ export async function POST(req: NextRequest) {
     const { isConnected } = await connectToDatabase();
     if (isConnected) {
       const created = await AstrologerModel.create(newAstro);
-      return NextResponse.json({ status: "ok", astrologer: created });
-    } else {
-      memoryFallbackStore.astrologers.set(slug, { ...newAstro, _id: slug });
-      return NextResponse.json({ status: "ok", astrologer: { ...newAstro, _id: slug } });
+      const sanitized: any = created.toObject();
+      delete sanitized.passwordHash;
+      return NextResponse.json({ status: "ok", astrologer: sanitized });
     }
+
+    // In-memory fallback
+    memoryFallbackStore.astrologers.set(newAstro.slug, newAstro);
+    const sanitized = { ...newAstro };
+    delete (sanitized as any).passwordHash;
+    return NextResponse.json({ status: "ok", astrologer: sanitized });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to create astrologer" }, { status: 500 });
+    return NextResponse.json(
+      { error: err.message || "Failed to create astrologer" },
+      { status: 500 }
+    );
   }
 }

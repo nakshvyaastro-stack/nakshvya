@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/src/lib/db/connect";
 import { UserModel, memoryFallbackStore } from "@/src/lib/db/models";
+import { requireAdmin } from "@/src/lib/auth/adminAuth";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  // 1. Strict Administrator Authorization Check
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
   try {
     const { isConnected } = await connectToDatabase();
     if (isConnected) {
@@ -15,7 +20,6 @@ export async function GET() {
     // In-memory fallback
     const memUsers = Array.from(memoryFallbackStore.users.values());
     if (memUsers.length === 0) {
-      // Seed a few demo users for realistic demo
       const demoUsers = [
         {
           _id: "user_rahul_101",
@@ -55,29 +59,55 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  // 1. Strict Administrator Authorization Check
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
   try {
     const body = await req.json();
-    const { userId, amount, action = "add" } = body;
+    const { userId, amount, action } = body;
 
     if (!userId || typeof amount !== "number") {
-      return NextResponse.json({ error: "userId and amount are required" }, { status: 400 });
+      return NextResponse.json({ error: "userId and numeric amount are required" }, { status: 400 });
     }
 
+    const { isConnected } = await connectToDatabase();
     const delta = action === "deduct" ? -Math.abs(amount) : Math.abs(amount);
 
-    const { isConnected } = await connectToDatabase();
     if (isConnected) {
       const user = await UserModel.findById(userId);
-      if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
+      if (!user) {
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      }
 
       user.paidCredits = Math.max(0, (user.paidCredits || 0) + delta);
       await user.save();
-      return NextResponse.json({ status: "ok", paidCredits: user.paidCredits, user });
-    } else {
-      const newBalance = memoryFallbackStore.updateWallet(userId, delta);
-      return NextResponse.json({ status: "ok", paidCredits: newBalance });
+
+      return NextResponse.json({
+        status: "ok",
+        message: `Successfully updated credits by ${delta}`,
+        paidCredits: user.paidCredits,
+      });
     }
+
+    // In-memory fallback
+    const user = memoryFallbackStore.users.get(userId);
+    if (!user) {
+      return NextResponse.json({ error: "User not found in memory" }, { status: 404 });
+    }
+
+    user.paidCredits = Math.max(0, (user.paidCredits || 0) + delta);
+    memoryFallbackStore.users.set(userId, user);
+
+    return NextResponse.json({
+      status: "ok",
+      message: `Updated in-memory credits by ${delta}`,
+      paidCredits: user.paidCredits,
+    });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to adjust credits" }, { status: 500 });
+    return NextResponse.json(
+      { error: err.message || "Failed to adjust credits" },
+      { status: 500 }
+    );
   }
 }
