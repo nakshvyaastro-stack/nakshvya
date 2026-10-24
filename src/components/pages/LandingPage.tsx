@@ -7,6 +7,7 @@ import {
   Star,
   Compass,
   HeartHandshake,
+  HeartCrack,
   Clock,
   ChevronRight,
   Award,
@@ -235,7 +236,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
           <button
             type="button"
             onClick={() => onNavigate({ page: "kundli" })}
@@ -271,6 +272,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
             <span className="text-xs font-semibold text-pink-400 mt-6 flex items-center gap-1">
               {t("Match Compatibility", "गुण मिलान जांचें")} <ChevronRight className="w-4 h-4" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: "love-problem" })}
+            className="card-cosmic p-6 text-left flex flex-col justify-between group relative border-rose-500/30 hover:border-rose-500/60"
+          >
+            <div>
+              <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4 group-hover:scale-110 transition-transform">
+                <HeartCrack className="w-6 h-6" />
+              </div>
+              <h3 className="font-bold text-lg text-white mb-2">{t("Love Problem Radar", "लव समस्या निवारण")}</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {t("Breakup fact-check, 5th & 7th bhava analysis, Prashna Kundli fallback, and reunion timing.", "ब्रेकअप फैक्ट-चेक, 5वें व 7वें भाव का विश्लेषण, प्रश्न कुंडली एवं पैच-अप समय।")}
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-rose-400 mt-6 flex items-center gap-1">
+              {t("Fact-Check Love", "प्रेम समस्या जांचें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
 

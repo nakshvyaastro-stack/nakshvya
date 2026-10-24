@@ -64,6 +64,17 @@ export function pathToRoute(pathname: string, search = ""): PageRoute {
     return { page: "kundli-matching" };
   }
 
+  if (
+    cleanPath === "/love-problem" ||
+    cleanPath === "/love-problems" ||
+    cleanPath === "/love-radar" ||
+    cleanPath === "/love-guru" ||
+    cleanPath === "/relationship"
+  ) {
+    const category = params.get("category") || undefined;
+    return { page: "love-problem", category };
+  }
+
   if (cleanPath === "/horoscope" || cleanPath === "/panchang") {
     const sign = params.get("sign") || undefined;
     return { page: "horoscope", sign };
@@ -148,6 +159,8 @@ export function routeToPath(route: PageRoute): string {
       return "/kundli";
     case "kundli-matching":
       return "/kundli-matching";
+    case "love-problem":
+      return route.category ? `/love-problem?category=${encodeURIComponent(route.category)}` : "/love-problem";
     case "horoscope":
       return route.sign ? `/horoscope?sign=${encodeURIComponent(route.sign)}` : "/horoscope";
     case "tarot":

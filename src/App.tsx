@@ -63,6 +63,7 @@ import { LifeTimelinePage } from "./components/pages/LifeTimelinePage";
 import { RemediesPage } from "./components/pages/RemediesPage";
 import { AstrologerProfilePage } from "./components/pages/AstrologerProfilePage";
 import { KundliMatchingPage } from "./components/pages/KundliMatchingPage";
+import { LoveProblemPage } from "./components/pages/LoveProblemPage";
 import { UserProfilePage } from "./components/pages/UserProfilePage";
 import { SEOArticleHubPage } from "./components/pages/SEOArticleHubPage";
 import { PrivacyPolicy } from "./screens/PrivacyPolicy";
@@ -211,7 +212,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
     callback();
   };
 
-  const PROTECTED_PAGES: PageRoute["page"][] = ["kundli", "kundli-matching", "profile", "wallet"];
+  const PROTECTED_PAGES: PageRoute["page"][] = ["kundli", "kundli-matching", "love-problem", "profile", "wallet"];
 
   const handleNavigate = (route: PageRoute) => {
     if (PROTECTED_PAGES.includes(route.page)) {
@@ -631,6 +632,58 @@ export default function App({ isClerkConfigured = false }: AppProps) {
             </>
           ) : (
             <KundliMatchingPage
+              onNavigate={handleNavigate}
+              userProfile={userProfile}
+              freeCredits={freeCredits}
+              paidCredits={paidCredits}
+              onDeductCredits={(amount) => {
+                if (freeCredits >= amount) {
+                  setFreeCredits((prev) => Math.max(0, prev - amount));
+                  return true;
+                } else if (paidCredits >= amount) {
+                  setPaidCredits((prev) => Math.max(0, prev - amount));
+                  return true;
+                }
+                return false;
+              }}
+              onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
+            />
+          )
+        )}
+
+        {/* 3B. LOVE PROBLEMS & RELATIONSHIP FACT-CHECK (/love-problem) */}
+        {currentRoute.page === "love-problem" && (
+          isClerkConfigured ? (
+            <>
+              <Show when="signed-in">
+                <LoveProblemPage
+                  onNavigate={handleNavigate}
+                  userProfile={userProfile}
+                  freeCredits={freeCredits}
+                  paidCredits={paidCredits}
+                  onDeductCredits={(amount) => {
+                    if (freeCredits >= amount) {
+                      setFreeCredits((prev) => Math.max(0, prev - amount));
+                      return true;
+                    } else if (paidCredits >= amount) {
+                      setPaidCredits((prev) => Math.max(0, prev - amount));
+                      return true;
+                    }
+                    return false;
+                  }}
+                  onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
+                />
+              </Show>
+              <Show when="signed-out">
+                <KundliAuthGatekeeper
+                  type="love-problem"
+                  onNavigate={handleNavigate}
+                  onSignIn={triggerAuthSignIn}
+                />
+              </Show>
+            </>
+          ) : (
+            <LoveProblemPage
               onNavigate={handleNavigate}
               userProfile={userProfile}
               freeCredits={freeCredits}

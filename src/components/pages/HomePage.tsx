@@ -3,6 +3,7 @@ import {
   Compass,
   Sparkles,
   HeartHandshake,
+  HeartCrack,
   Clock,
   Flame,
   MessageSquare,
@@ -164,7 +165,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
         <span>{t("Your Vedic Toolkit", "आपके वैदिक टूल्स")}</span>
       </h2>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-10">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-3 mb-10">
         <button
           onClick={() => onNavigate({ page: 'kundli' })}
           className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-amber-500/50 group cursor-pointer"
@@ -218,6 +219,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           </div>
           <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Match 36 Gunas", "36 गुण मिलान")}</span>
           <span className="text-xs text-slate-400">Ashta Koota</span>
+        </button>
+
+        <button
+          onClick={() => onNavigate({ page: 'love-problem' })}
+          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-rose-500/50 group cursor-pointer relative"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-3 group-hover:scale-110 transition-transform">
+            <HeartCrack className="w-6 h-6" />
+          </div>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Love Radar", "लव समस्या")}</span>
+          <span className="text-xs text-rose-300 font-medium">Fact-Check</span>
         </button>
 
         <button

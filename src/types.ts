@@ -282,6 +282,7 @@ export type PageRoute =
   | { page: "astrologer-detail"; slug: string }
   | { page: "kundli" }
   | { page: "kundli-matching" }
+  | { page: "love-problem"; category?: string }
   | { page: "horoscope"; sign?: string }
   | { page: "tarot" }
   | { page: "wallet" }
@@ -368,4 +369,119 @@ export type PastSessionLog = {
   amountCharged: number;
   status: "completed" | "interrupted";
 };
+
+// ==========================================
+// LOVE PROBLEM & RELATIONSHIP RADAR TYPES
+// ==========================================
+
+export type LoveProblemCategory =
+  | "breakup_nocontact"
+  | "delay_commitment"
+  | "family_opposition"
+  | "constant_fights"
+  | "cheating_suspicion"
+  | "onesided_crush";
+
+export type LoveContactStatus =
+  | "blocked"
+  | "no_contact"
+  | "on_and_off"
+  | "talking_normally"
+  | "complicated";
+
+export type LoveTimeline =
+  | "under_1_month"
+  | "1_to_3_months"
+  | "3_to_6_months"
+  | "6_to_12_months"
+  | "over_1_year";
+
+export interface LoveProblemInput {
+  userName: string;
+  userGender: "male" | "female" | "other";
+  userDob: string; // YYYY-MM-DD
+  userTob: string; // HH:mm
+  userPob: string;
+
+  hasPartnerDetails: boolean;
+  partnerName?: string;
+  partnerGender?: "male" | "female" | "other";
+  partnerDob?: string;
+  partnerTob?: string;
+  partnerPob?: string;
+
+  category: LoveProblemCategory;
+  timeline: LoveTimeline;
+  contactStatus: LoveContactStatus;
+  customNotes?: string;
+}
+
+export interface LoveProblemFactor {
+  title: string;
+  status: "positive" | "warning" | "critical" | "neutral";
+  houseOrPlanet: string;
+  explanation: string;
+  impactScore: number; // -10 to +10
+}
+
+export interface LoveProblemFactCheck {
+  claimTested: string;
+  realityAudit: string;
+  isTruthConfirmed: boolean;
+  severity: "Temporary Phase" | "Moderate Karmic Test" | "Structural Obstacle";
+  confidencePercentage: number;
+  reconnectionProbability: number; // 0 to 100%
+  verdictTag: string;
+}
+
+export interface LoveProblemRemedy {
+  title: string;
+  type: "mantra" | "daan" | "vrata" | "behavioral" | "gemstone";
+  instruction: string;
+  deityOrPlanet: string;
+  duration: string;
+}
+
+export interface LoveProblemResult {
+  calculatedAt: string;
+  mode: "synastry" | "prashna_single";
+  userChartSummary: {
+    lagna: string;
+    moonSign: string;
+    moonNakshatra: string;
+    venusSign: string;
+    venusHouse: number;
+    seventhLord: string;
+    fifthLord: string;
+    currentDasha: string;
+  };
+  partnerChartSummary?: {
+    lagna?: string;
+    moonSign?: string;
+    moonNakshatra?: string;
+    venusSign?: string;
+  };
+  factCheck: LoveProblemFactCheck;
+  keyFactors: LoveProblemFactor[];
+  gunaScore?: {
+    totalScore: number;
+    recommendation: string;
+    bhakootFavorable: boolean;
+    nadiFavorable: boolean;
+    summary: string;
+  };
+  resolutionTimeline: {
+    estimatedWindow: string;
+    peakReliefDate: string;
+    planetaryTrigger: string;
+    advice: string;
+  };
+  actionableRemedies: LoveProblemRemedy[];
+  classicalCitation: {
+    sourceBook: string;
+    chapter: string;
+    sanskritSloka: string;
+    purport: string;
+  };
+}
 

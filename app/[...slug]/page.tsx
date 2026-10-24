@@ -124,6 +124,17 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
         alternates: { canonical: canonicalUrl },
       };
 
+    case "love-problem":
+    case "love-problems":
+    case "love-radar":
+    case "love-guru":
+      return {
+        title: "Love Problems & Breakup Fact-Check Online — Vedic Astrology Diagnosis | AstroGuru",
+        description: "Diagnose love problems, breakups, and relationship conflicts with deterministic Parashari Jyotish, 5th & 7th bhava analysis, and Prashna Kundli fallback.",
+        keywords: ["love problem solution", "breakup astrology", "patch up timing", "prashna kundli love", "relationship reality audit"],
+        alternates: { canonical: canonicalUrl },
+      };
+
     case "consult":
       return {
         title: "Talk to Best Vedic Astrologers Online — Live Chat & Call 24/7 | AstroGuru",

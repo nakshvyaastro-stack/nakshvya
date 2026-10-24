@@ -9,6 +9,7 @@ import {
   Flame,
   TrendingUp,
   HeartHandshake,
+  HeartCrack,
   Compass,
   X,
   MessageSquare,
@@ -69,6 +70,14 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
               >
                 <HeartHandshake className="w-6 h-6 mb-1 text-pink-400" />
                 <span className="text-xs font-bold">{dict.bottomNav.gunMilan}</span>
+              </button>
+
+              <button
+                onClick={() => handleQuickNav({ page: "love-problem" })}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 hover:bg-rose-500/20 active:scale-95 transition-all"
+              >
+                <HeartCrack className="w-6 h-6 mb-1 text-rose-400" />
+                <span className="text-xs font-bold">{t("Love Radar", "लव समस्या")}</span>
               </button>
 
               <button

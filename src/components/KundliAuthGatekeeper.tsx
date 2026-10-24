@@ -17,7 +17,7 @@ import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import type { PageRoute } from "../types";
 
 interface KundliAuthGatekeeperProps {
-  type?: "kundli" | "matching";
+  type?: "kundli" | "matching" | "love-problem";
   onNavigate?: (route: PageRoute) => void;
   onSignIn?: () => void;
 }
@@ -28,6 +28,7 @@ export const KundliAuthGatekeeper: React.FC<KundliAuthGatekeeperProps> = ({
   onSignIn,
 }) => {
   const isKundli = type === "kundli";
+  const isLove = type === "love-problem";
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6 pb-28 sm:pb-20">
@@ -42,6 +43,8 @@ export const KundliAuthGatekeeper: React.FC<KundliAuthGatekeeperProps> = ({
             <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-amber-600/30 via-amber-500/10 to-transparent border-2 border-amber-500/50 flex items-center justify-center shadow-[0_0_35px_rgba(245,158,11,0.25)]">
               {isKundli ? (
                 <ScrollText className="w-10 h-10 sm:w-12 sm:h-12 text-amber-400" />
+              ) : isLove ? (
+                <HeartHandshake className="w-10 h-10 sm:w-12 sm:h-12 text-rose-400" />
               ) : (
                 <HeartHandshake className="w-10 h-10 sm:w-12 sm:h-12 text-pink-400" />
               )}
@@ -53,18 +56,28 @@ export const KundliAuthGatekeeper: React.FC<KundliAuthGatekeeperProps> = ({
 
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3">
             <ShieldCheck size={14} className="text-amber-400" />
-            <span>{isKundli ? "Vedic Shastra Verified • Private Chart" : "Ashtakoota Milan • 36 Guna Shastra"}</span>
+            <span>
+              {isKundli
+                ? "Vedic Shastra Verified • Private Chart"
+                : isLove
+                ? "Parashari 5th & 7th Bhava • Love Fact Check"
+                : "Ashtakoota Milan • 36 Guna Shastra"}
+            </span>
           </div>
 
           <h1 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight max-w-xl leading-snug">
             {isKundli
               ? "लॉगिन करके अपनी सम्पूर्ण जन्म कुंडली देखें"
+              : isLove
+              ? "लॉगिन करके लव प्रॉब्लम व वैदिक फैक्ट-चेक रिपोर्ट देखें"
               : "लॉगिन करके 36 गुण मिलान रिपोर्ट देखें"}
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-lg mt-3 leading-relaxed">
             {isKundli
               ? "Sign in to calculate your authentic Swiss Ephemeris Lahiri birth chart, Navamsha D9, planetary yogas, and Vimshottari Mahadasha timeline with 100% precision."
+              : isLove
+              ? "Sign in to run real Parashari 5th/7th bhava calculations, Prashna timing, and fact-check your breakup or relationship dispute."
               : "Sign in to generate full Ashtakoota Milan, Nadi Dosha exceptions, Manglik compatibility, and divine astrological matching scores."}
           </p>
         </div>
