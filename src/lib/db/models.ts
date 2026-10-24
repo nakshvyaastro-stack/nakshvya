@@ -233,6 +233,128 @@ const SavedKundliSchema = new Schema<ISavedKundli>(
   { timestamps: true }
 );
 
+// ==========================================
+// 7. Astrologer Profile & Credentials Schema
+// ==========================================
+export interface IAstrologer extends Document {
+  slug: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  phone: string;
+  portrait: string;
+  bio: string;
+  specialties: string[];
+  languages: string[];
+  experienceYears: number;
+  rating: number;
+  ordersCount: number;
+  pricePerMin: number;
+  minPriceAllowed: number;
+  maxPriceAllowed: number;
+  commissionRate: number;
+  isOnline: boolean;
+  isBusy: boolean;
+  isActive: boolean;
+  isAI: boolean;
+  lifetimeGrossEarnings: number;
+  withdrawableBalance: number;
+  totalPaidOut: number;
+  bankDetails: {
+    accountHolderName: string;
+    accountNumber: string;
+    ifscCode: string;
+    bankName: string;
+    upiId: string;
+  };
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const AstrologerSchema = new Schema<IAstrologer>(
+  {
+    slug: { type: String, required: true, unique: true, index: true },
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true, index: true },
+    passwordHash: { type: String, required: true },
+    phone: { type: String, default: "" },
+    portrait: { type: String, default: "/portraits/rohan.png" },
+    bio: { type: String, default: "" },
+    specialties: [{ type: String }],
+    languages: [{ type: String }],
+    experienceYears: { type: Number, default: 5 },
+    rating: { type: Number, default: 4.9 },
+    ordersCount: { type: Number, default: 0 },
+    pricePerMin: { type: Number, default: 25 },
+    minPriceAllowed: { type: Number, default: 10 },
+    maxPriceAllowed: { type: Number, default: 150 },
+    commissionRate: { type: Number, default: 0.70 },
+    isOnline: { type: Boolean, default: false },
+    isBusy: { type: Boolean, default: false },
+    isActive: { type: Boolean, default: true },
+    isAI: { type: Boolean, default: false },
+    lifetimeGrossEarnings: { type: Number, default: 0 },
+    withdrawableBalance: { type: Number, default: 0 },
+    totalPaidOut: { type: Number, default: 0 },
+    bankDetails: {
+      accountHolderName: { type: String, default: "" },
+      accountNumber: { type: String, default: "" },
+      ifscCode: { type: String, default: "" },
+      bankName: { type: String, default: "" },
+      upiId: { type: String, default: "" },
+    },
+  },
+  { timestamps: true }
+);
+
+// ==========================================
+// 8. Payout Request Schema
+// ==========================================
+export interface IPayoutRequest extends Document {
+  astrologerId: string;
+  astrologerSlug: string;
+  astrologerName: string;
+  amount: number;
+  status: "pending" | "processing" | "paid" | "rejected";
+  payoutMethod: "upi" | "bank_transfer";
+  payoutDetails: {
+    accountHolderName?: string;
+    accountNumber?: string;
+    ifscCode?: string;
+    bankName?: string;
+    upiId?: string;
+  };
+  utrNumber?: string;
+  adminNotes?: string;
+  requestedAt: Date;
+  paidAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const PayoutRequestSchema = new Schema<IPayoutRequest>(
+  {
+    astrologerId: { type: String, required: true, index: true },
+    astrologerSlug: { type: String, required: true },
+    astrologerName: { type: String, required: true },
+    amount: { type: Number, required: true },
+    status: { type: String, enum: ["pending", "processing", "paid", "rejected"], default: "pending" },
+    payoutMethod: { type: String, enum: ["upi", "bank_transfer"], default: "upi" },
+    payoutDetails: {
+      accountHolderName: { type: String },
+      accountNumber: { type: String },
+      ifscCode: { type: String },
+      bankName: { type: String },
+      upiId: { type: String },
+    },
+    utrNumber: { type: String },
+    adminNotes: { type: String },
+    requestedAt: { type: Date, default: Date.now },
+    paidAt: { type: Date },
+  },
+  { timestamps: true }
+);
+
 // Reuse or register models to avoid OverwriteModelError in hot reload environments
 export const UserModel: Model<IUser> =
   mongoose.models.User || mongoose.model<IUser>("User", UserSchema);
@@ -252,6 +374,12 @@ export const CallSessionModel: Model<ICallSession> =
 export const SavedKundliModel: Model<ISavedKundli> =
   mongoose.models.SavedKundli || mongoose.model<ISavedKundli>("SavedKundli", SavedKundliSchema);
 
+export const AstrologerModel: Model<IAstrologer> =
+  mongoose.models.Astrologer || mongoose.model<IAstrologer>("Astrologer", AstrologerSchema);
+
+export const PayoutRequestModel: Model<IPayoutRequest> =
+  mongoose.models.PayoutRequest || mongoose.model<IPayoutRequest>("PayoutRequest", PayoutRequestSchema);
+
 // In-Memory Fallback Store for Local Dev when MongoDB cluster is offline
 class MemoryStore {
   users: Map<string, any> = new Map();
@@ -260,6 +388,8 @@ class MemoryStore {
   kundliProfiles: Map<string, any[]> = new Map();
   chats: any[] = [];
   calls: any[] = [];
+  astrologers: Map<string, any> = new Map();
+  payouts: any[] = [];
 
   constructor() {
     // NOTE: no pre-seeded ghost user — users are created on demand via getUser()

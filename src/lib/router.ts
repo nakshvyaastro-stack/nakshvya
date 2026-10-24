@@ -84,6 +84,21 @@ export function pathToRoute(pathname: string, search = ""): PageRoute {
     return { page: "tarot" };
   }
 
+  if (cleanPath === "/admin" || cleanPath === "/admin/dashboard") {
+    const tab = params.get("tab") || undefined;
+    return { page: "admin", tab };
+  }
+
+  if (
+    cleanPath === "/astrologer/portal" ||
+    cleanPath === "/astrologer/dashboard" ||
+    cleanPath === "/astrologer-portal" ||
+    cleanPath === "/counsellor/portal"
+  ) {
+    const tab = params.get("tab") || undefined;
+    return { page: "astrologer-portal", tab };
+  }
+
   if (cleanPath === "/wallet") {
     return { page: "wallet" };
   }
@@ -181,6 +196,10 @@ export function routeToPath(route: PageRoute): string {
       return "/refunds";
     case "support":
       return "/support";
+    case "admin":
+      return route.tab ? `/admin?tab=${route.tab}` : "/admin";
+    case "astrologer-portal":
+      return route.tab ? `/astrologer/portal?tab=${route.tab}` : "/astrologer/portal";
     default:
       return "/";
   }

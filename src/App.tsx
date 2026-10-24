@@ -64,6 +64,8 @@ import { RemediesPage } from "./components/pages/RemediesPage";
 import { AstrologerProfilePage } from "./components/pages/AstrologerProfilePage";
 import { KundliMatchingPage } from "./components/pages/KundliMatchingPage";
 import { LoveProblemPage } from "./components/pages/LoveProblemPage";
+import { AdminPage } from "./components/admin/AdminPage";
+import { AstrologerPortalPage } from "./components/astrologer/AstrologerPortalPage";
 import { UserProfilePage } from "./components/pages/UserProfilePage";
 import { SEOArticleHubPage } from "./components/pages/SEOArticleHubPage";
 import { PrivacyPolicy } from "./screens/PrivacyPolicy";
@@ -213,6 +215,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
   };
 
   const PROTECTED_PAGES: PageRoute["page"][] = ["kundli", "kundli-matching", "love-problem", "profile", "wallet"];
+  const isSpecialPortal = currentRoute.page === "admin" || currentRoute.page === "astrologer-portal";
 
   const handleNavigate = (route: PageRoute) => {
     if (PROTECTED_PAGES.includes(route.page)) {
@@ -537,19 +540,21 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       )}
 
       {/* Top Header Navbar */}
-      <Navbar
-        currentRoute={currentRoute}
-        onNavigate={handleNavigate}
-        freeCredits={freeCredits}
-        paidCredits={paidCredits}
-        userProfile={userProfile}
-        onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
-        onOpenProfile={() => requireAuth(() => handleNavigate({ page: "profile" }))}
-        onOpenOrchestrator={() => setIsOrchestratorOpen(true)}
-        onOpenOnboarding={() => requireAuth(() => setIsOnboardingOpen(true))}
-        aiCredits={creditProfile.creditsRemaining}
-        isClerkConfigured={isClerkConfigured}
-      />
+      {!isSpecialPortal && (
+        <Navbar
+          currentRoute={currentRoute}
+          onNavigate={handleNavigate}
+          freeCredits={freeCredits}
+          paidCredits={paidCredits}
+          userProfile={userProfile}
+          onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
+          onOpenProfile={() => requireAuth(() => handleNavigate({ page: "profile" }))}
+          onOpenOrchestrator={() => setIsOrchestratorOpen(true)}
+          onOpenOnboarding={() => requireAuth(() => setIsOnboardingOpen(true))}
+          aiCredits={creditProfile.creditsRemaining}
+          isClerkConfigured={isClerkConfigured}
+        />
+      )}
 
       {/* Main Content Area */}
       <main className="flex-1 pb-20 md:pb-0 relative z-10">
@@ -701,6 +706,21 @@ export default function App({ isClerkConfigured = false }: AppProps) {
               onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
             />
           )
+        )}
+
+        {/* 3C. ADMIN CONTROL CENTER (/admin) */}
+        {currentRoute.page === "admin" && (
+          <AdminPage
+            onNavigate={handleNavigate}
+            initialTab={currentRoute.tab}
+          />
+        )}
+
+        {/* 3D. ASTROLOGER PARTNER PORTAL (/astrologer/portal) */}
+        {currentRoute.page === "astrologer-portal" && (
+          <AstrologerPortalPage
+            onNavigate={handleNavigate}
+          />
         )}
 
         {/* 4. USER PROFILE & SAVED KUNDLIS */}
@@ -906,10 +926,10 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       </main>
 
       {/* Global Enterprise Footer */}
-      <Footer onNavigate={handleNavigate} />
+      {!isSpecialPortal && <Footer onNavigate={handleNavigate} />}
 
       {/* Floating First Recharge Offer Bar (High-Converting Conversion Hook) */}
-      {paidCredits < 25 && !activeChatCounsellor && !activeCallCounsellor && (
+      {!isSpecialPortal && paidCredits < 25 && !activeChatCounsellor && !activeCallCounsellor && (
         <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg p-2 px-3.5 rounded-full bg-[#0d1527]/95 border border-amber-500/50 backdrop-blur-md shadow-[0_4px_25px_rgba(245,158,11,0.25)] flex items-center justify-between gap-2.5 animate-in slide-in-from-bottom duration-300">
           <div className="flex items-center gap-2 truncate">
             <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center shrink-0">
@@ -931,11 +951,13 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       )}
 
       {/* Mobile Bottom Navigation */}
-      <BottomNav 
-        currentRoute={currentRoute} 
-        onNavigate={handleNavigate} 
-        isClerkConfigured={isClerkConfigured} 
-      />
+      {!isSpecialPortal && (
+        <BottomNav 
+          currentRoute={currentRoute} 
+          onNavigate={handleNavigate} 
+          isClerkConfigured={isClerkConfigured} 
+        />
+      )}
 
       {/* Astrologer Profile Modal */}
       {inspectedCounsellor && (

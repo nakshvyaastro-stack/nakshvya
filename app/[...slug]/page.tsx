@@ -135,6 +135,21 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
         alternates: { canonical: canonicalUrl },
       };
 
+    case "admin":
+      return {
+        title: "AstroGuru Admin Control Center",
+        description: "Enterprise management control center for AstroGuru.",
+        robots: { index: false, follow: false },
+      };
+
+    case "astrologer-portal":
+    case "astrologer":
+      return {
+        title: "AstroGuru Partner Portal — Astrologer Dashboard",
+        description: "Dedicated portal for verified astrologers to manage availability, consulting rates, and payouts.",
+        robots: { index: false, follow: false },
+      };
+
     case "consult":
       return {
         title: "Talk to Best Vedic Astrologers Online — Live Chat & Call 24/7 | AstroGuru",

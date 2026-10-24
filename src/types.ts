@@ -292,7 +292,9 @@ export type PageRoute =
   | { page: "support" }
   | { page: "privacy" }
   | { page: "terms" }
-  | { page: "refunds" };
+  | { page: "refunds" }
+  | { page: "admin"; tab?: string }
+  | { page: "astrologer-portal"; tab?: string };
 
 // Gun Milan (36 Gunas Ashta Koota) Types
 export type GunaKoota = {
@@ -484,4 +486,60 @@ export interface LoveProblemResult {
     purport: string;
   };
 }
+
+// ==========================================
+// ASTROLOGER MANAGEMENT & PAYOUT TYPES
+// ==========================================
+
+export interface AstrologerBankDetails {
+  accountHolderName: string;
+  accountNumber: string;
+  ifscCode: string;
+  bankName: string;
+  upiId: string;
+}
+
+export interface AstrologerAdminRecord {
+  id: string;
+  slug: string;
+  name: string;
+  email: string;
+  phone: string;
+  portrait: string;
+  bio?: string;
+  specialties: string[];
+  languages: string[];
+  experienceYears: number;
+  rating: number;
+  ordersCount: number;
+  pricePerMin: number;
+  minPriceAllowed?: number;
+  maxPriceAllowed?: number;
+  commissionRate: number; // e.g. 0.70
+  isOnline: boolean;
+  isBusy: boolean;
+  isActive: boolean;
+  isAI?: boolean;
+  lifetimeGrossEarnings: number;
+  withdrawableBalance: number;
+  totalPaidOut: number;
+  bankDetails: AstrologerBankDetails;
+  createdAt: string;
+}
+
+export interface PayoutRequestItem {
+  id: string;
+  astrologerId: string;
+  astrologerSlug: string;
+  astrologerName: string;
+  amount: number;
+  status: "pending" | "processing" | "paid" | "rejected";
+  payoutMethod: "upi" | "bank_transfer";
+  payoutDetails: Partial<AstrologerBankDetails>;
+  utrNumber?: string;
+  adminNotes?: string;
+  requestedAt: string;
+  paidAt?: string;
+}
+
 

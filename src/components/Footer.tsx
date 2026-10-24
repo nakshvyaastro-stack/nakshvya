@@ -209,6 +209,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </button>
             <button
               type="button"
+              onClick={() => onNavigate({ page: "astrologer-portal" })}
+              className="text-purple-400 hover:text-purple-300 font-semibold transition-colors"
+            >
+              {t("Astrologer Portal", "ज्योतिषी पोर्टल")}
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ page: "admin" })}
+              className="text-indigo-400 hover:text-indigo-300 font-semibold transition-colors"
+            >
+              {t("Admin", "एडमिन")}
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate({ page: "refunds" })}
               className="hover:text-white transition-colors"
             >
