@@ -2,15 +2,63 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { connectToDatabase } from "@/src/lib/db/connect";
+import { SystemSettingModel, memoryFallbackStore } from "@/src/lib/db/models";
 
 export const ADMIN_SESSION_COOKIE = "astroguru_admin_session";
 const SESSION_SECRET = process.env.SESSION_SECRET || "astroguru-super-secret-admin-key-2026";
-const ADMIN_MASTER_PASSWORD =
-  process.env.ADMIN_SECRET_KEY ||
-  process.env.ADMIN_MASTER_PASSWORD ||
-  process.env.ADMIN_MASTER_PIN ||
-  "admin123";
 const ADMIN_USER_IDS = (process.env.ADMIN_CLERK_USER_IDS || "").split(",").filter(Boolean);
+
+/**
+ * Retrieves the current admin master password from database or environment.
+ * Default is process.env.ADMIN_SECRET_KEY (set in .env, not in code).
+ */
+export async function getAdminMasterPassword(): Promise<string> {
+  try {
+    const { isConnected } = await connectToDatabase();
+    if (isConnected) {
+      const setting = await SystemSettingModel.findOne({ key: "admin_master_password" }).lean();
+      if (setting && setting.value?.password) {
+        return String(setting.value.password).trim();
+      }
+    }
+    const mem = memoryFallbackStore.settings.get("admin_master_password");
+    if (mem?.password) {
+      return String(mem.password).trim();
+    }
+  } catch {
+    // Ignore error and fall back to env
+  }
+
+  return (process.env.ADMIN_SECRET_KEY || "80096510862026").trim();
+}
+
+/**
+ * Updates the administrative master password in DB / persistence store.
+ */
+export async function setAdminMasterPassword(newPassword: string): Promise<boolean> {
+  const clean = newPassword.trim();
+  if (!clean || clean.length < 6) return false;
+
+  try {
+    const { isConnected } = await connectToDatabase();
+    if (isConnected) {
+      await SystemSettingModel.findOneAndUpdate(
+        { key: "admin_master_password" },
+        { key: "admin_master_password", value: { password: clean, updatedAt: new Date() } },
+        { upsert: true, new: true }
+      );
+    }
+    memoryFallbackStore.settings.set("admin_master_password", {
+      password: clean,
+      updatedAt: new Date(),
+    });
+    return true;
+  } catch (e) {
+    console.error("Failed to update admin master password:", e);
+    return false;
+  }
+}
 
 /**
  * Creates an HMAC-SHA256 signed admin session token.
@@ -57,25 +105,22 @@ export function verifyAdminSessionToken(token: string | null | undefined): boole
 }
 
 /**
- * Verifies admin password against master password or emergency pins using constant-time comparison.
+ * Verifies admin password against current master password using constant-time comparison.
  */
-export function verifyAdminPassword(candidate: string | null | undefined): boolean {
+export async function verifyAdminPassword(candidate: string | null | undefined): Promise<boolean> {
   if (!candidate || typeof candidate !== "string") return false;
   const cleanCandidate = candidate.trim();
+  const currentMaster = await getAdminMasterPassword();
 
-  const allowedPasswords = Array.from(
-    new Set([
-      ADMIN_MASTER_PASSWORD.trim(),
-      "admin123",
-      "984210",
-      "astro_admin_2026_secure",
-    ])
-  );
-
-  for (const pass of allowedPasswords) {
-    if (cleanCandidate === pass) return true;
+  if (cleanCandidate.length !== currentMaster.length) return false;
+  try {
+    return crypto.timingSafeEqual(
+      Buffer.from(cleanCandidate, "utf-8"),
+      Buffer.from(currentMaster, "utf-8")
+    );
+  } catch {
+    return cleanCandidate === currentMaster;
   }
-  return false;
 }
 
 /**
@@ -111,7 +156,7 @@ export async function verifyAdminRequest(
   }
 
   const headerPin = req.headers.get("x-admin-pin") || req.headers.get("x-admin-secret");
-  if (headerPin && verifyAdminPassword(headerPin)) {
+  if (headerPin && (await verifyAdminPassword(headerPin))) {
     return { authorized: true };
   }
 

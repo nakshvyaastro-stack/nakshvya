@@ -22,6 +22,7 @@ import {
   Landmark,
   Briefcase,
   Cpu,
+  ArrowRight,
 } from "lucide-react";
 import type {
   Counsellor,
@@ -275,11 +276,37 @@ export default function App({ isClerkConfigured = false }: AppProps) {
   const [kundli, setKundli] = useState<KundliData | null>(null);
   const [creditProfile, setCreditProfile] = useState(AICreditManager.getProfile);
 
+  // Classified Astrologer Catalog State (Real vs AI)
+  const [counsellorCatalog, setCounsellorCatalog] = useState<Counsellor[]>(SEED_COUNSELLORS);
+  const [consultTypeTab, setConsultTypeTab] = useState<"all" | "real" | "ai">("all");
+  const [realAstroRechargePrompt, setRealAstroRechargePrompt] = useState<Counsellor | null>(null);
+
+  // Fetch dynamic counsellors list (combines seeded AI with real onboarded astrologers)
+  useEffect(() => {
+    const fetchCounsellors = async () => {
+      try {
+        const res = await fetch("/api/counsellors");
+        const data = await res.json();
+        if (data?.counsellors && data.counsellors.length > 0) {
+          setCounsellorCatalog(data.counsellors);
+        }
+      } catch (e) {
+        console.error("Failed to fetch dynamic counsellors catalog", e);
+      }
+    };
+    fetchCounsellors();
+  }, []);
+
   const handleStartChat = (c: Counsellor) => {
     requireAuth(() => {
       if (!isProfileFullySet(userProfile)) {
         setPendingSession({ type: "chat", counsellor: c });
         setIsOnboardingOpen(true);
+        return;
+      }
+      // Mandatory Paid Balance Check for Real Human Astrologers (Free credits apply to AI only)
+      if (!c.isAI && paidCredits < 5) {
+        setRealAstroRechargePrompt(c);
         return;
       }
       setActiveChatCounsellor(c);
@@ -291,6 +318,11 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       if (!isProfileFullySet(userProfile)) {
         setPendingSession({ type: "call", counsellor: c });
         setIsOnboardingOpen(true);
+        return;
+      }
+      // Mandatory Paid Balance Check for Real Human Astrologers
+      if (!c.isAI && paidCredits < (c.pricePerMin || 20)) {
+        setRealAstroRechargePrompt(c);
         return;
       }
       setActiveCallCounsellor(c);
@@ -398,7 +430,11 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
   // Filter counsellors for Consult catalog
   const filteredCounsellors = useMemo(() => {
-    return SEED_COUNSELLORS.filter((c) => {
+    return counsellorCatalog.filter((c) => {
+      // Type classification filter (Real vs AI)
+      if (consultTypeTab === "real" && c.isAI) return false;
+      if (consultTypeTab === "ai" && !c.isAI) return false;
+
       // Category filter
       if (selectedCategory !== "all" && !c.categories.includes(selectedCategory)) {
         return false;
@@ -416,14 +452,14 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         const matchesName = c.name.toLowerCase().includes(q);
         const matchesSpecialty = c.specialties.some((s) => s.toLowerCase().includes(q));
         const matchesLang = c.languages.some((l) => l.toLowerCase().includes(q));
-        const matchesHometown = c.hometown.toLowerCase().includes(q);
+        const matchesHometown = (c.hometown || "").toLowerCase().includes(q);
         if (!matchesName && !matchesSpecialty && !matchesLang && !matchesHometown) {
           return false;
         }
       }
       return true;
     });
-  }, [selectedCategory, filterMode, searchQuery]);
+  }, [counsellorCatalog, consultTypeTab, selectedCategory, filterMode, searchQuery]);
 
   const handleLoadGoldenFixture = () => {
     const goldenProfile: UserProfile = {
@@ -829,33 +865,150 @@ export default function App({ isClerkConfigured = false }: AppProps) {
               </div>
             </div>
 
-            {/* AstroGuru AI Unified Interface */}
-            <div className="bg-[#0b101d] border border-amber-500/30 rounded-2xl p-8 text-center mt-6 shadow-xl text-slate-100">
-              <img src="/logo.png" alt="AstroGuru AI" className="w-24 h-24 mx-auto mb-6 rounded-full border-2 border-amber-400/80 shadow-[0_0_25px_rgba(245,158,11,0.3)] object-cover" />
-              <h2 className="font-display text-2xl font-bold text-slate-100 mb-2">AstroGuru AI</h2>
-              <p className="text-sm text-slate-300 max-w-lg mx-auto mb-8">
-                Your personal, omniscient Vedic astrologer. Get instant answers to your life's deepest questions through chat or voice call.
-              </p>
-              
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => handleStartChat(SEED_COUNSELLORS[0])}
-                  className="btn-cosmic-teal text-sm px-8 py-3 w-full sm:w-auto flex items-center justify-center gap-2"
-                >
-                  <MessageCircle size={18} />
-                  Start Chat (25 Credits/msg)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleStartCall(SEED_COUNSELLORS[0])}
-                  className="btn-cosmic-primary text-sm px-8 py-3 w-full sm:w-auto flex items-center justify-center gap-2"
-                >
-                  <Phone size={18} />
-                  Start Voice Call (₹20/min)
-                </button>
+            {/* Classification Tabs: Real Human Astrologers vs 24x7 AI */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <div className="flex items-center gap-2 overflow-x-auto text-xs pb-1">
+                {[
+                  {
+                    id: "all",
+                    label: "All Astrologers",
+                    count: counsellorCatalog.length,
+                    icon: Sparkles,
+                  },
+                  {
+                    id: "real",
+                    label: "Verified Real Astrologers",
+                    count: counsellorCatalog.filter((c) => !c.isAI).length,
+                    icon: ShieldCheck,
+                    badge: "Recharge Mandatory",
+                  },
+                  {
+                    id: "ai",
+                    label: "24x7 Vedic AI",
+                    count: counsellorCatalog.filter((c) => c.isAI).length,
+                    icon: MessageCircle,
+                    badge: "Free Credits OK",
+                  },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = consultTypeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setConsultTypeTab(tab.id as any)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
+                          : "bg-[#0b101d] text-slate-300 border border-white/10 hover:border-amber-500/40"
+                      }`}
+                    >
+                      <Icon size={14} />
+                      <span>{tab.label}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                          isActive
+                            ? "bg-slate-950/20 text-slate-950"
+                            : "bg-white/10 text-slate-400"
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
+                      {tab.badge && (
+                        <span
+                          className={`text-[9px] px-1.5 py-0.2 rounded-md font-bold uppercase hidden sm:inline ${
+                            isActive
+                              ? "bg-slate-950 text-amber-300"
+                              : tab.id === "real"
+                              ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                              : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                          }`}
+                        >
+                          {tab.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Search Bar */}
+              <div className="relative w-full sm:w-64 shrink-0">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search astrologer, city, topic..."
+                  className="w-full pl-3.5 pr-8 py-2 rounded-xl bg-[#0b101d] border border-white/10 text-white placeholder-slate-500 text-xs outline-none focus:border-amber-500"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white text-xs"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
             </div>
+
+            {/* Category Filter Chips */}
+            <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-1">
+              {[
+                { id: "all", label: "All Topics" },
+                { id: "love", label: "Love & Marriage" },
+                { id: "career", label: "Career & Business" },
+                { id: "kundli", label: "Kundli Dosh" },
+                { id: "wealth", label: "Wealth & Finance" },
+              ].map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.id as any)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    selectedCategory === cat.id
+                      ? "bg-white/15 text-white font-bold border border-white/30"
+                      : "bg-[#0b101d] text-slate-400 hover:text-slate-200 border border-transparent"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Catalog Grid */}
+            {filteredCounsellors.length === 0 ? (
+              <div className="p-12 text-center bg-[#0b101d] border border-white/10 rounded-2xl text-slate-400 space-y-2">
+                <Sparkles size={28} className="mx-auto text-amber-400/60" />
+                <p className="font-bold text-white text-sm">No astrologers found matching your filters</p>
+                <p className="text-xs">Try selecting a different topic or clear your search query.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConsultTypeTab("all");
+                    setSelectedCategory("all");
+                    setSearchQuery("");
+                  }}
+                  className="mt-2 text-xs text-amber-400 hover:underline"
+                >
+                  Reset all filters
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredCounsellors.map((counsellor, idx) => (
+                  <CounsellorCard
+                    key={counsellor.slug}
+                    c={counsellor}
+                    index={idx}
+                    onSelect={(c) => setInspectedCounsellor(c)}
+                    onStartChat={handleStartChat}
+                    onStartCall={handleStartCall}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -985,6 +1138,79 @@ export default function App({ isClerkConfigured = false }: AppProps) {
           onClose={() => setIsWalletOpen(false)}
           onRecharge={(amount, bonus, isTrial) => handleRecharge(amount, bonus, isTrial)}
         />
+      )}
+
+      {/* Mandatory Recharge Modal for Real Human Astrologer Consultation */}
+      {realAstroRechargePrompt && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-[#0e1428] border border-amber-500/40 rounded-3xl p-6 sm:p-7 max-w-md w-full space-y-5 shadow-2xl text-slate-100">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                  <ShieldCheck size={22} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base text-white">Paid Recharge Mandatory</h3>
+                  <span className="text-[11px] text-amber-400">Verified Human Astrologer</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRealAstroRechargePrompt(null)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-xs">
+              <div className="flex items-center gap-3">
+                <img
+                  src={realAstroRechargePrompt.portrait}
+                  alt={realAstroRechargePrompt.name}
+                  className="w-12 h-12 rounded-full object-cover border-2 border-amber-400"
+                />
+                <div>
+                  <div className="font-bold text-white text-sm">{realAstroRechargePrompt.name}</div>
+                  <div className="text-slate-400 text-[11px]">Fee: ₹{realAstroRechargePrompt.pricePerMin}/min</div>
+                </div>
+              </div>
+              <p className="text-slate-300 leading-relaxed pt-2 border-t border-amber-500/20">
+                You are connecting with a <strong>Certified Vedic Master</strong> for personal 1-on-1 consultation. Real human astrologers require paid wallet balance.
+              </p>
+              <p className="text-amber-300/90 text-[11px]">
+                💡 Your <strong>150 Free Starter Credits</strong> can be used anytime with our 24x7 Vedic AI Astrologers.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setRealAstroRechargePrompt(null);
+                  setIsWalletOpen(true);
+                }}
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 cursor-pointer transition-all"
+              >
+                <Sparkles size={16} />
+                <span>Add Money / Recharge Wallet (from ₹50)</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const aiAstro = counsellorCatalog.find((c) => c.isAI) || SEED_COUNSELLORS[0];
+                  setRealAstroRechargePrompt(null);
+                  setActiveChatCounsellor(aiAstro);
+                }}
+                className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <span>Consult 24x7 AI Astrologer (Use Free Credits)</span>
+                <ArrowRight size={13} />
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Onboarding / Edit Birth Chart Modal */}

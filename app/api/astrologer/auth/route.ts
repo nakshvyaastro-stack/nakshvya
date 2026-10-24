@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     let astro: any = null;
 
     if (isConnected) {
-      astro = await AstrologerModel.findOne({ email: cleanEmail });
+      astro = await AstrologerModel.findOne({ email: cleanEmail }).lean();
     }
 
     if (!astro) {
@@ -27,46 +27,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Also support default demo credentials for easy onboarding/testing
-    if (!astro && (cleanEmail === "demo@astroguru.com" || cleanEmail === "astrologer@astroguru.com")) {
-      astro = {
-        _id: "astro_demo_1",
-        slug: "acharya-vikramaditya",
-        name: "Acharya Vikramaditya",
-        email: cleanEmail,
-        passwordHash: "astro123",
-        phone: "+91 98765 43210",
-        portrait: "/portraits/rohan.png",
-        bio: "Specialist in Career & Relationship Jyotish",
-        specialties: ["Career", "Love & Marriage", "Kundli Reading"],
-        languages: ["Hindi", "English"],
-        experienceYears: 15,
-        rating: 4.95,
-        ordersCount: 1420,
-        pricePerMin: 25,
-        minPriceAllowed: 10,
-        maxPriceAllowed: 150,
-        commissionRate: 0.70,
-        isOnline: true,
-        isBusy: false,
-        isActive: true,
-        isAI: false,
-        lifetimeGrossEarnings: 45000,
-        withdrawableBalance: 12500,
-        totalPaidOut: 19000,
-        bankDetails: {
-          accountHolderName: "Vikramaditya Sharma",
-          accountNumber: "50100492817291",
-          ifscCode: "HDFC0000128",
-          bankName: "HDFC Bank",
-          upiId: "vikram@okhdfcbank",
-        },
-      };
-      memoryFallbackStore.astrologers.set(astro.slug, astro);
+    if (!astro) {
+      return NextResponse.json({ error: "No astrologer found with this email" }, { status: 404 });
     }
 
-    if (!astro) {
-      return NextResponse.json({ error: "Astrologer not found with this email" }, { status: 404 });
+    if (!astro.isActive) {
+      return NextResponse.json({ error: "This astrologer account is deactivated. Contact admin." }, { status: 403 });
     }
 
     // Verify password (plain check or hash check)
@@ -74,8 +40,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid password" }, { status: 401 });
     }
 
+    // Update isOnline to true upon successful login
+    if (isConnected) {
+      await AstrologerModel.updateOne({ _id: astro._id }, { isOnline: true, lastHeartbeat: new Date() });
+    } else {
+      astro.isOnline = true;
+      astro.lastHeartbeat = new Date();
+      memoryFallbackStore.astrologers.set(astro.slug, astro);
+    }
+
     // Sanitize output (don't return password)
-    const sanitized = { ...astro };
+    const sanitized = { ...astro, isOnline: true };
     delete sanitized.passwordHash;
 
     return NextResponse.json({

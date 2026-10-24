@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
       pricePerMin: Number(pricePerMin) || 25,
       minPriceAllowed: 10,
       maxPriceAllowed: 150,
-      commissionRate: Number(commissionRate) || 0.7,
+      commissionRate: commissionRate !== undefined ? Number(commissionRate) : 0.7,
       isOnline: false,
       isBusy: false,
       isActive: true,
@@ -168,6 +168,97 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message || "Failed to create astrologer" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  // 1. Strict Administrator Authorization Check
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
+  try {
+    const body = await req.json();
+    const { slug, newPassword, pricePerMin, commissionRate, isActive } = body;
+
+    if (!slug) {
+      return NextResponse.json({ error: "Astrologer slug is required" }, { status: 400 });
+    }
+
+    const { isConnected } = await connectToDatabase();
+    const updateFields: any = {};
+
+    if (newPassword && newPassword.trim()) {
+      updateFields.passwordHash = newPassword.trim();
+    }
+    if (pricePerMin !== undefined) {
+      updateFields.pricePerMin = Number(pricePerMin);
+    }
+    if (commissionRate !== undefined) {
+      updateFields.commissionRate = Number(commissionRate);
+    }
+    if (isActive !== undefined) {
+      updateFields.isActive = Boolean(isActive);
+    }
+
+    if (isConnected) {
+      const updated = await AstrologerModel.findOneAndUpdate(
+        { slug },
+        { $set: updateFields },
+        { new: true }
+      ).select("-passwordHash");
+
+      if (!updated) {
+        return NextResponse.json({ error: "Astrologer not found" }, { status: 404 });
+      }
+
+      return NextResponse.json({ status: "ok", astrologer: updated });
+    }
+
+    // In-memory fallback
+    const astro = memoryFallbackStore.astrologers.get(slug);
+    if (!astro) {
+      return NextResponse.json({ error: "Astrologer not found" }, { status: 404 });
+    }
+    Object.assign(astro, updateFields);
+    memoryFallbackStore.astrologers.set(slug, astro);
+
+    const sanitized = { ...astro };
+    delete (sanitized as any).passwordHash;
+    return NextResponse.json({ status: "ok", astrologer: sanitized });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err.message || "Failed to update astrologer" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  // 1. Strict Administrator Authorization Check
+  const authErr = await requireAdmin(req);
+  if (authErr) return authErr;
+
+  try {
+    const slug = req.nextUrl.searchParams.get("slug");
+    if (!slug) {
+      return NextResponse.json({ error: "Astrologer slug is required" }, { status: 400 });
+    }
+
+    const { isConnected } = await connectToDatabase();
+    if (isConnected) {
+      const deleted = await AstrologerModel.findOneAndDelete({ slug });
+      if (!deleted) {
+        return NextResponse.json({ error: "Astrologer not found" }, { status: 404 });
+      }
+    }
+
+    memoryFallbackStore.astrologers.delete(slug);
+    return NextResponse.json({ status: "ok", message: `Astrologer ${slug} deleted successfully` });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err.message || "Failed to delete astrologer" },
       { status: 500 }
     );
   }

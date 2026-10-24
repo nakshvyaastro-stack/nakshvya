@@ -180,23 +180,43 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
           const chatCost = 25;
           let canChat = false;
 
-          if (user.activeTrial && user.activeTrial.isActive && user.activeTrial.expiresAt) {
-            const now = new Date();
-            if (now < new Date(user.activeTrial.expiresAt)) {
+          const isRealHumanAstro = counsellor?.isAI === false;
+
+          // For Real Astrologers: Free credits are strictly NOT permitted. Paid balance is mandatory!
+          if (isRealHumanAstro) {
+            if (user.paidCredits >= chatCost) {
+              user.paidCredits -= chatCost;
               canChat = true;
             } else {
-              user.activeTrial.isActive = false;
+              return NextResponse.json(
+                {
+                  error: "Paid recharge mandatory",
+                  text: "Pranam! Real Certified Astrologers accept paid wallet balance only. Your free starter credits can be used with all 24x7 AI Astrologers. Please recharge your wallet to continue consultation.",
+                  requiresRecharge: true,
+                },
+                { status: 402 }
+              );
             }
-          }
+          } else {
+            // For AI Astrologers: trial pack, free credits, or paid credits allowed
+            if (user.activeTrial && user.activeTrial.isActive && user.activeTrial.expiresAt) {
+              const now = new Date();
+              if (now < new Date(user.activeTrial.expiresAt)) {
+                canChat = true;
+              } else {
+                user.activeTrial.isActive = false;
+              }
+            }
 
-          if (!canChat && user.freeCredits >= chatCost) {
-            user.freeCredits -= chatCost;
-            canChat = true;
-          }
+            if (!canChat && user.freeCredits >= chatCost) {
+              user.freeCredits -= chatCost;
+              canChat = true;
+            }
 
-          if (!canChat && user.paidCredits >= chatCost) {
-            user.paidCredits -= chatCost;
-            canChat = true;
+            if (!canChat && user.paidCredits >= chatCost) {
+              user.paidCredits -= chatCost;
+              canChat = true;
+            }
           }
 
           if (!canChat) {

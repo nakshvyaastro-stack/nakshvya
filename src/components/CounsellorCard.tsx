@@ -90,9 +90,14 @@ export default function CounsellorCard({
               <span title={t("Verified Astrologer", "प्रमाणित ज्योतिषी")} className="inline-flex">
                 <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
               </span>
-              {c.isAI && (
+              {c.isAI ? (
                 <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-slate-300 border border-slate-700">
                   🤖 {t("AI", "एआई")}
+                </span>
+              ) : (
+                <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold tracking-wider text-emerald-300 border border-emerald-500/40">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  {t("Real Astrologer", "प्रमाणित गुरु")}
                 </span>
               )}
             </div>

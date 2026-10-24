@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const isValid = verifyAdminPassword(candidate);
+    const isValid = await verifyAdminPassword(candidate);
     if (!isValid) {
       return NextResponse.json(
         { error: "Invalid administrative credentials. Access denied." },

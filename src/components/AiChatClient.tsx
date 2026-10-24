@@ -280,6 +280,49 @@ export default function AiChatClient({
     AICreditManager.syncProfileAsync().then(setCreditProfile);
   }, []);
 
+  // ── Polling for Live Real Human Astrologer Replies ────────────────────────────
+  useEffect(() => {
+    if (counsellor.isAI) return;
+
+    const pollRealAstroReplies = async () => {
+      try {
+        const res = await fetch(`/api/astrologer/chats?slug=${counsellor.slug}&userId=${userId}`);
+        const data = await res.json();
+        if (data.status === "ok" && Array.isArray(data.messages)) {
+          const assistantMsgs = data.messages.filter((m: any) => m.role === "assistant");
+          if (assistantMsgs.length > 0) {
+            setMessages((prev) => {
+              const prevAssistantContents = new Set(
+                prev.filter((m) => m.role === "assistant").map((m) => m.content)
+              );
+              const newMsgsToAdd: ChatMessage[] = [];
+              assistantMsgs.forEach((am: any) => {
+                if (!prevAssistantContents.has(am.content)) {
+                  newMsgsToAdd.push({
+                    id: `astro-reply-${Date.now()}-${Math.random()}`,
+                    role: "assistant",
+                    content: am.content,
+                    timestamp: new Date(am.timestamp).getTime(),
+                  });
+                }
+              });
+              if (newMsgsToAdd.length > 0) {
+                setIsTyping(false);
+                return [...prev, ...newMsgsToAdd];
+              }
+              return prev;
+            });
+          }
+        }
+      } catch {
+        // Ignore poll error
+      }
+    };
+
+    const interval = setInterval(pollRealAstroReplies, 3500);
+    return () => clearInterval(interval);
+  }, [counsellor.isAI, counsellor.slug, userId]);
+
   // ── Session timer ───────────────────────────────────────────────────────────
   useEffect(() => {
     const timer = setInterval(() => setSessionDuration((prev) => prev + 1), 1000);
@@ -490,9 +533,14 @@ export default function AiChatClient({
                   {counsellor.name}
                 </h3>
                 <ShieldCheck size={13} className="text-emerald-400 shrink-0" aria-label="Verified astrologer" />
-                {counsellor.isAI && (
+                {counsellor.isAI ? (
                   <span className="hidden xs:inline-flex items-center gap-0.5 rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-slate-300 border border-slate-700 shrink-0">
                     🤖 AI
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold tracking-wider text-emerald-300 border border-emerald-500/30 shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Real Astrologer
                   </span>
                 )}
               </div>

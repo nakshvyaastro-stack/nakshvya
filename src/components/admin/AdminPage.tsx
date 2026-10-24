@@ -36,6 +36,10 @@ import {
   UserCheck,
   Activity,
   Database,
+  Trash2,
+  KeyRound,
+  Upload,
+  ImageIcon,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
 import { QuotaDashboard } from "../../../admin/components/QuotaDashboard";
@@ -82,6 +86,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
   const [astroSearch, setAstroSearch] = useState("");
   const [astroFilter, setAstroFilter] = useState<"all" | "real" | "ai">("all");
   const [isAddAstroModalOpen, setIsAddAstroModalOpen] = useState(false);
+  const [isUploadingPortrait, setIsUploadingPortrait] = useState(false);
   const [newAstroForm, setNewAstroForm] = useState({
     name: "",
     email: "",
@@ -92,10 +97,24 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     languages: "Hindi, English",
     experienceYears: 7,
     pricePerMin: 25,
-    commissionRate: 0.7,
+    commissionRate: 1.0, // 0% platform fee / 100% to astrologer by default
     portrait: "/portraits/rohan.png",
   });
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Astrologer Password Change Modal
+  const [selectedAstroForPassword, setSelectedAstroForPassword] = useState<AstrologerAdminRecord | null>(null);
+  const [astroNewPasswordInput, setAstroNewPasswordInput] = useState("");
+
+  // Astrologer Delete Modal
+  const [selectedAstroForDelete, setSelectedAstroForDelete] = useState<AstrologerAdminRecord | null>(null);
+
+  // Admin Master Password Change State (Settings Tab)
+  const [currentAdminPass, setCurrentAdminPass] = useState("");
+  const [newAdminPass, setNewAdminPass] = useState("");
+  const [confirmAdminPass, setConfirmAdminPass] = useState("");
+  const [adminPassMsg, setAdminPassMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [isChangingAdminPass, setIsChangingAdminPass] = useState(false);
 
   // Payouts State
   const [payouts, setPayouts] = useState<PayoutRequestItem[]>([]);
@@ -218,7 +237,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
           if (payoutsData.payouts && payoutsData.payouts.length > 0) {
             setPayouts(payoutsData.payouts);
           } else {
-            // Seed demo payouts for display if DB is freshly seeded
             setPayouts([
               {
                 id: "payout_demo_1",
@@ -233,25 +251,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                   accountHolderName: "Vikramaditya Sharma",
                 },
                 requestedAt: new Date(Date.now() - 3600000 * 4).toISOString(),
-              },
-              {
-                id: "payout_demo_2",
-                astrologerId: "astro_lishvika",
-                astrologerSlug: "lishvika-devi",
-                astrologerName: "Lishvika Devi",
-                amount: 12000,
-                status: "paid",
-                payoutMethod: "bank_transfer",
-                payoutDetails: {
-                  accountHolderName: "Lishvika Devi",
-                  accountNumber: "50100294819281",
-                  ifscCode: "HDFC0000214",
-                  bankName: "HDFC Bank",
-                },
-                utrNumber: "UTR-HDFC-20261024-9182",
-                adminNotes: "Processed via weekly settlement batch",
-                requestedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
-                paidAt: new Date(Date.now() - 86400000).toISOString(),
               },
             ]);
           }
@@ -325,6 +324,48 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     setIsAuthenticated(false);
   };
 
+  // Change Admin Master Password
+  const handleChangeAdminMasterPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newAdminPass !== confirmAdminPass) {
+      setAdminPassMsg({ type: "error", text: "New password and confirmation do not match." });
+      return;
+    }
+    if (newAdminPass.length < 6) {
+      setAdminPassMsg({ type: "error", text: "New password must be at least 6 characters long." });
+      return;
+    }
+
+    setIsChangingAdminPass(true);
+    setAdminPassMsg(null);
+
+    try {
+      const res = await fetch("/api/admin/settings/password", {
+        method: "POST",
+        credentials: "include",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          currentPassword: currentAdminPass,
+          newPassword: newAdminPass,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        setAdminPassMsg({ type: "success", text: "Master admin password updated successfully!" });
+        setCurrentAdminPass("");
+        setNewAdminPass("");
+        setConfirmAdminPass("");
+      } else {
+        setAdminPassMsg({ type: "error", text: data.error || "Failed to update admin password." });
+      }
+    } catch {
+      setAdminPassMsg({ type: "error", text: "Network error occurred." });
+    } finally {
+      setIsChangingAdminPass(false);
+    }
+  };
+
   // Adjust User Wallet Credits
   const handleAdjustCredits = async () => {
     if (!selectedUserForCredit) return;
@@ -370,6 +411,40 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     setNewAstroForm((prev) => ({ ...prev, password: pwd }));
   };
 
+  // Cloudinary Portrait Uploader
+  const handlePortraitUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingPortrait(true);
+    try {
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64 = reader.result as string;
+        try {
+          const res = await fetch("/api/upload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ file: base64, folder: "astroguru_astrologers" }),
+          });
+          const data = await res.json();
+          if (data.url) {
+            setNewAstroForm((prev) => ({ ...prev, portrait: data.url }));
+          } else {
+            alert("Image upload failed: " + (data.error || "Unknown"));
+          }
+        } catch {
+          alert("Error uploading image to Cloudinary");
+        } finally {
+          setIsUploadingPortrait(false);
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch {
+      setIsUploadingPortrait(false);
+    }
+  };
+
   // Onboard Real Astrologer
   const handleCreateAstrologer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -412,6 +487,66 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     }
   };
 
+  // Change Astrologer Password
+  const handleUpdateAstroPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedAstroForPassword || !astroNewPasswordInput.trim()) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/astrologers", {
+        method: "PATCH",
+        credentials: "include",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          slug: selectedAstroForPassword.slug,
+          newPassword: astroNewPasswordInput.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        alert(`Password for ${selectedAstroForPassword.name} updated successfully!`);
+        setSelectedAstroForPassword(null);
+        setAstroNewPasswordInput("");
+      } else {
+        alert(data.error || "Failed to update password");
+      }
+    } catch {
+      alert("Error updating astrologer password");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Delete Astrologer
+  const handleDeleteAstro = async () => {
+    if (!selectedAstroForDelete) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/astrologers?slug=${selectedAstroForDelete.slug}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: getAuthHeaders(),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        setAstrologers((prev) => prev.filter((a) => a.slug !== selectedAstroForDelete.slug));
+        setSelectedAstroForDelete(null);
+        alert("Astrologer removed successfully.");
+        fetchAllData();
+      } else {
+        alert(data.error || "Failed to delete astrologer");
+      }
+    } catch {
+      alert("Error deleting astrologer");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Mark Payout Request as Paid
   const handleMarkPayoutPaid = async () => {
     if (!selectedPayoutToPay || !utrInput.trim()) return;
@@ -434,7 +569,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
         const targetId = selectedPayoutToPay.id || (selectedPayoutToPay as any)._id;
         setPayouts((prev) =>
           prev.map((p) =>
-            (p.id === targetId || (p as any)._id === targetId)
+            p.id === targetId || (p as any)._id === targetId
               ? {
                   ...p,
                   status: "paid",
@@ -458,45 +593,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     }
   };
 
-  // Reject Payout Request
-  const handleRejectPayout = async (payout: PayoutRequestItem) => {
-    const reason = prompt("Enter rejection reason for this payout request:", "Account details mismatched or unverifiable");
-    if (!reason) return;
-
-    setLoading(true);
-    try {
-      const targetId = payout.id || (payout as any)._id;
-      const res = await fetch("/api/admin/payouts", {
-        method: "POST",
-        credentials: "include",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          payoutId: targetId,
-          action: "reject",
-          adminNotes: reason,
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.status === "ok") {
-        setPayouts((prev) =>
-          prev.map((p) =>
-            (p.id === targetId || (p as any)._id === targetId)
-              ? { ...p, status: "rejected", adminNotes: reason }
-              : p
-          )
-        );
-        fetchAllData();
-      } else {
-        alert(data.error || "Failed to reject payout");
-      }
-    } catch {
-      alert("Error occurred while rejecting payout.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const copyToClipboard = (text: string, id: string) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(text);
@@ -505,9 +601,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     }
   };
 
-  // ─────────────────────────────────────────────────────────────
   // 1. INITIAL SESSION CHECKING (SPINNER)
-  // ─────────────────────────────────────────────────────────────
   if (isAuthenticated === null) {
     return (
       <div className="w-full min-h-screen bg-[#060913] text-slate-100 flex flex-col items-center justify-center p-4">
@@ -521,13 +615,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
   // 2. BANK-GRADE SECURITY GATEWAY (IF NOT AUTHENTICATED)
-  // ─────────────────────────────────────────────────────────────
   if (!isAuthenticated) {
     return (
       <div className="w-full min-h-screen bg-[#060913] text-slate-100 flex items-center justify-center p-4 relative overflow-hidden">
-        {/* Ambient Cosmic Radial Glows */}
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 right-10 w-80 h-80 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
 
@@ -622,10 +713,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // 3. AUTHENTICATED COMMAND CENTER (SIDEBAR + MAIN CONTENT)
-  // ─────────────────────────────────────────────────────────────
-
+  // 3. AUTHENTICATED COMMAND CENTER
   const filteredAstros = astrologers.filter((a) => {
     const matchesSearch =
       a.name.toLowerCase().includes(astroSearch.toLowerCase()) ||
@@ -707,6 +795,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                 badge: users.length,
               },
               { id: "llm", label: "AI Infrastructure", icon: Cpu },
+              { id: "settings", label: "Admin Settings", icon: Sliders },
             ].map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -746,7 +835,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
           </nav>
         </div>
 
-        {/* Sidebar Footer: Lock & Astrologer Portal Shortcut */}
+        {/* Sidebar Footer */}
         <div className="pt-4 border-t border-white/10 space-y-2 mt-6">
           <button
             type="button"
@@ -771,7 +860,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
       {/* Main Workspace */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Top Operational Bar */}
+        {/* Top Bar */}
         <header className="bg-[#0b101f] border-b border-white/10 px-4 sm:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2 text-xs">
             <span className="text-slate-400 font-medium">Control Center</span>
@@ -806,7 +895,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
           </div>
         </header>
 
-        {/* Dynamic Tab Body */}
+        {/* Tab Body */}
         <div className="p-4 sm:p-8 space-y-6">
           {/* TAB 1: EXECUTIVE OVERVIEW */}
           {activeTab === "overview" && (
@@ -870,7 +959,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                     Onboard a Certified Real Astrologer
                   </h3>
                   <p className="text-xs text-slate-300 mt-1">
-                    Set consulting rate (₹/min), configure the 70% net commission split, and generate secure portal login credentials.
+                    Upload portrait via Cloudinary, set custom rate, select 0% commission option, and generate credentials.
                   </p>
                 </div>
                 <button
@@ -894,10 +983,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold text-white font-display">
-                    Astrologers Directory &amp; Onboarding
+                    Astrologers Directory &amp; Management
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Real human astrologers and AI counsellors, live status, pricing, and login credentials
+                    Real human astrologers and AI counsellors, live presence, pricing, password change &amp; deletion
                   </p>
                 </div>
 
@@ -992,8 +1081,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                             ₹{astro.pricePerMin}/min
                           </td>
                           <td className="py-3.5 px-4 text-slate-300">
-                            {Math.round((astro.commissionRate || 0.7) * 100)}% Astro /{" "}
-                            {Math.round((1 - (astro.commissionRate || 0.7)) * 100)}% App
+                            {Math.round((astro.commissionRate || 1.0) * 100)}% Astro /{" "}
+                            {Math.round((1 - (astro.commissionRate || 1.0)) * 100)}% App
                           </td>
                           <td className="py-3.5 px-4">
                             <span
@@ -1018,23 +1107,50 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                             {astro.email}
                           </td>
                           <td className="py-3.5 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                copyToClipboard(
-                                  `Astrologer Portal Login:\nEmail: ${astro.email}\nPortal URL: /astrologer/portal`,
-                                  astro.slug
-                                )
-                              }
-                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
-                              title="Copy Login Details"
-                            >
-                              {copiedId === astro.slug ? (
-                                <Check size={14} className="text-emerald-400" />
-                              ) : (
-                                <Copy size={14} />
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  copyToClipboard(
+                                    `Astrologer Portal Login:\nEmail: ${astro.email}\nPortal URL: /astrologer/portal`,
+                                    astro.slug
+                                  )
+                                }
+                                className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                                title="Copy Login Details"
+                              >
+                                {copiedId === astro.slug ? (
+                                  <Check size={14} className="text-emerald-400" />
+                                ) : (
+                                  <Copy size={14} />
+                                )}
+                              </button>
+
+                              {!astro.isAI && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedAstroForPassword(astro);
+                                      setAstroNewPasswordInput("");
+                                    }}
+                                    className="p-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 hover:text-indigo-100 transition-colors cursor-pointer"
+                                    title="Change Astrologer Password"
+                                  >
+                                    <KeyRound size={14} />
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedAstroForDelete(astro)}
+                                    className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-200 transition-colors cursor-pointer"
+                                    title="Delete Astrologer"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </>
                               )}
-                            </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -1149,26 +1265,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                             </td>
                             <td className="py-3.5 px-4 text-right">
                               {payout.status === "pending" && (
-                                <div className="flex items-center justify-end gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setSelectedPayoutToPay(payout);
-                                      setUtrInput("");
-                                      setAdminNotesInput("");
-                                    }}
-                                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
-                                  >
-                                    Review &amp; Pay
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleRejectPayout(payout)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-semibold text-xs transition-all cursor-pointer"
-                                  >
-                                    Reject
-                                  </button>
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedPayoutToPay(payout);
+                                    setUtrInput("");
+                                    setAdminNotesInput("");
+                                  }}
+                                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                                >
+                                  Review &amp; Pay
+                                </button>
                               )}
                               {payout.status === "paid" && (
                                 <span className="text-[11px] text-emerald-400 flex items-center justify-end gap-1 font-semibold">
@@ -1279,6 +1386,99 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               <QuotaDashboard />
             </div>
           )}
+
+          {/* TAB 6: ADMIN SETTINGS (CHANGE PASSWORD) */}
+          {activeTab === "settings" && (
+            <div className="space-y-6 max-w-xl animate-fadeIn">
+              <div>
+                <h2 className="text-lg font-bold text-white font-display">
+                  Administrative Settings &amp; Security
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Change the Master Administrator Security Password. Changes are persisted securely in the database.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-3xl bg-[#0b101f] border border-indigo-500/30 space-y-4 shadow-xl">
+                <div className="flex items-center gap-3 pb-3 border-b border-white/10">
+                  <div className="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+                    <KeyRound size={20} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-white">Update Master Admin Password</h3>
+                    <p className="text-[11px] text-slate-400">Enforces HMAC constant-time verification</p>
+                  </div>
+                </div>
+
+                {adminPassMsg && (
+                  <div
+                    className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
+                      adminPassMsg.type === "success"
+                        ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-300"
+                        : "bg-rose-500/15 border border-rose-500/40 text-rose-300"
+                    }`}
+                  >
+                    {adminPassMsg.type === "success" ? <Check size={14} /> : <AlertCircle size={14} />}
+                    <span>{adminPassMsg.text}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleChangeAdminMasterPassword} className="space-y-3.5 text-xs">
+                  <div>
+                    <label className="block text-slate-300 font-semibold mb-1">
+                      Current Master Password *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={currentAdminPass}
+                      onChange={(e) => setCurrentAdminPass(e.target.value)}
+                      placeholder="Enter current master password"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-indigo-500 font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-300 font-semibold mb-1">
+                      New Master Password *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={newAdminPass}
+                      onChange={(e) => setNewAdminPass(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-indigo-500 font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-300 font-semibold mb-1">
+                      Confirm New Password *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={confirmAdminPass}
+                      onChange={(e) => setConfirmAdminPass(e.target.value)}
+                      placeholder="Re-enter new password"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-indigo-500 font-mono"
+                    />
+                  </div>
+
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      disabled={isChangingAdminPass}
+                      className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      {isChangingAdminPass ? "Updating Password..." : "Update Master Password"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1292,7 +1492,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                   Onboard Real Astrologer
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Configure their credentials to login to the Astrologer Partner Portal
+                  Configure Cloudinary portrait, 0% commission, and login credentials
                 </p>
               </div>
               <button
@@ -1305,6 +1505,36 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
             </div>
 
             <form onSubmit={handleCreateAstrologer} className="space-y-4 text-xs">
+              {/* Profile Photo Uploader (Cloudinary) */}
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1.5">
+                  Profile Photo (Cloudinary Integrated)
+                </label>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={newAstroForm.portrait}
+                    alt="Preview"
+                    className="w-14 h-14 rounded-full object-cover border-2 border-indigo-500 shrink-0"
+                  />
+                  <div className="flex-1">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold cursor-pointer transition-all">
+                      <Upload size={14} />
+                      <span>{isUploadingPortrait ? "Uploading to Cloudinary..." : "Upload Real Photo"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={isUploadingPortrait}
+                        onChange={handlePortraitUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    <p className="text-[10px] text-slate-500 mt-1">
+                      Uploads directly to Cloudinary CDN with automatic optimization
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">
                   Astrologer Full Name *
@@ -1388,15 +1618,22 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                 </div>
               </div>
 
+              {/* Commission Options including 0% */}
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
-                  Platform Commission Cut
-                </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-slate-300 font-semibold">
+                    Platform Commission Split
+                  </label>
+                  <span className="text-[11px] font-bold text-emerald-400">
+                    Astrologer Gets: {Math.round(newAstroForm.commissionRate * 100)}%
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
-                    { label: "70% Astro / 30% App", val: 0.7 },
-                    { label: "80% Astro / 20% App", val: 0.8 },
-                    { label: "60% Astro / 40% App", val: 0.6 },
+                    { label: "0% Cut (100% Astro)", val: 1.0 },
+                    { label: "10% Cut (90% Astro)", val: 0.9 },
+                    { label: "20% Cut (80% Astro)", val: 0.8 },
+                    { label: "30% Cut (70% Astro)", val: 0.7 },
                   ].map((com) => (
                     <button
                       key={com.val}
@@ -1404,10 +1641,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                       onClick={() =>
                         setNewAstroForm({ ...newAstroForm, commissionRate: com.val })
                       }
-                      className={`p-2 rounded-xl border text-[11px] font-bold cursor-pointer ${
+                      className={`p-2 rounded-xl border text-[11px] font-bold cursor-pointer transition-all ${
                         newAstroForm.commissionRate === com.val
-                          ? "bg-indigo-600 border-indigo-400 text-white"
-                          : "bg-slate-950 border-slate-800 text-slate-400"
+                          ? "bg-indigo-600 border-indigo-400 text-white shadow-md"
+                          : "bg-slate-950 border-slate-800 text-slate-400 hover:text-white"
                       }`}
                     >
                       {com.label}
@@ -1450,7 +1687,94 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
         </div>
       )}
 
-      {/* MODAL 2: REVIEW & MARK PAYOUT PAID */}
+      {/* MODAL 2: CHANGE ASTROLOGER PASSWORD */}
+      {selectedAstroForPassword && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0e1428] border border-indigo-500/40 rounded-3xl p-6 sm:p-7 max-w-sm w-full space-y-4 shadow-2xl">
+            <div>
+              <h3 className="font-bold text-base text-white">Reset Astrologer Password</h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Astrologer: <span className="text-white font-bold">{selectedAstroForPassword.name}</span>
+              </p>
+            </div>
+
+            <form onSubmit={handleUpdateAstroPassword} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">
+                  New Password *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={astroNewPasswordInput}
+                  onChange={(e) => setAstroNewPasswordInput(e.target.value)}
+                  placeholder="Set new password (e.g. Guru@2026)"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-indigo-500 font-mono"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAstroForPassword(null)}
+                  className="px-3.5 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading || !astroNewPasswordInput.trim()}
+                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold disabled:opacity-50 cursor-pointer shadow-md"
+                >
+                  {loading ? "Saving..." : "Update Password"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: DELETE ASTROLOGER CONFIRMATION */}
+      {selectedAstroForDelete && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0e1428] border border-rose-500/40 rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 shrink-0">
+                <Trash2 size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-white">Delete Astrologer?</h3>
+                <p className="text-xs text-slate-400">This action cannot be undone.</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Are you sure you want to permanently remove{" "}
+              <strong className="text-white">{selectedAstroForDelete.name}</strong> ({selectedAstroForDelete.email}) from the platform?
+            </p>
+
+            <div className="pt-2 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedAstroForDelete(null)}
+                className="px-3.5 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white text-xs cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleDeleteAstro}
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs disabled:opacity-50 cursor-pointer shadow-md"
+              >
+                {loading ? "Deleting..." : "Yes, Delete Astrologer"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 4: REVIEW & MARK PAYOUT PAID */}
       {selectedPayoutToPay && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#0e1428] border border-emerald-500/40 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 shadow-2xl">
@@ -1566,7 +1890,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
         </div>
       )}
 
-      {/* MODAL 3: ADJUST USER CREDITS */}
+      {/* MODAL 5: ADJUST USER CREDITS */}
       {selectedUserForCredit && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#0e1428] border border-indigo-500/40 rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl">

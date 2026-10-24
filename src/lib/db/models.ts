@@ -260,6 +260,7 @@ export interface IAstrologer extends Document {
   lifetimeGrossEarnings: number;
   withdrawableBalance: number;
   totalPaidOut: number;
+  lastHeartbeat?: Date;
   bankDetails: {
     accountHolderName: string;
     accountNumber: string;
@@ -296,6 +297,7 @@ const AstrologerSchema = new Schema<IAstrologer>(
     lifetimeGrossEarnings: { type: Number, default: 0 },
     withdrawableBalance: { type: Number, default: 0 },
     totalPaidOut: { type: Number, default: 0 },
+    lastHeartbeat: { type: Date, default: Date.now },
     bankDetails: {
       accountHolderName: { type: String, default: "" },
       accountNumber: { type: String, default: "" },
@@ -380,6 +382,27 @@ export const AstrologerModel: Model<IAstrologer> =
 export const PayoutRequestModel: Model<IPayoutRequest> =
   mongoose.models.PayoutRequest || mongoose.model<IPayoutRequest>("PayoutRequest", PayoutRequestSchema);
 
+// ==========================================
+// 9. System Settings Schema (Admin Credentials & Platform Config)
+// ==========================================
+export interface ISystemSetting extends Document {
+  key: string;
+  value: Record<string, any>;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const SystemSettingSchema = new Schema<ISystemSetting>(
+  {
+    key: { type: String, required: true, unique: true, index: true },
+    value: { type: Schema.Types.Mixed, required: true },
+  },
+  { timestamps: true }
+);
+
+export const SystemSettingModel: Model<ISystemSetting> =
+  mongoose.models.SystemSetting || mongoose.model<ISystemSetting>("SystemSetting", SystemSettingSchema);
+
 // In-Memory Fallback Store for Local Dev when MongoDB cluster is offline
 class MemoryStore {
   users: Map<string, any> = new Map();
@@ -390,6 +413,7 @@ class MemoryStore {
   calls: any[] = [];
   astrologers: Map<string, any> = new Map();
   payouts: any[] = [];
+  settings: Map<string, any> = new Map();
 
   constructor() {
     // NOTE: no pre-seeded ghost user — users are created on demand via getUser()
