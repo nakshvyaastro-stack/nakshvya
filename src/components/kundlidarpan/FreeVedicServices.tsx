@@ -1,0 +1,215 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  Star,
+  Moon,
+  Sun,
+  Calendar,
+  Home,
+  User,
+  Sparkles,
+  ChevronRight,
+  ArrowRight,
+} from "lucide-react";
+import type { PageRoute, UserProfile } from "../../types";
+import { useLanguage } from "../../lib/languageContext";
+import { AapkaAajModal } from "./AapkaAajModal";
+import { VivahMuhuratModal } from "./VivahMuhuratModal";
+import { GrihaVahanModal } from "./GrihaVahanModal";
+import { NumerologyModal } from "./NumerologyModal";
+import { ShishuNamaksharModal } from "./ShishuNamaksharModal";
+
+interface FreeVedicServicesProps {
+  onNavigate: (route: PageRoute) => void;
+  userProfile?: UserProfile;
+  onOpenOnboarding?: () => void;
+}
+
+export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
+  onNavigate,
+  userProfile = {} as UserProfile,
+  onOpenOnboarding,
+}) => {
+  const { t, isHi } = useLanguage();
+
+  // Active Modals state
+  const [isAapkaAajOpen, setIsAapkaAajOpen] = useState(false);
+  const [isVivahOpen, setIsVivahOpen] = useState(false);
+  const [isGrihaVahanOpen, setIsGrihaVahanOpen] = useState(false);
+  const [grihaVahanInitialTab, setGrihaVahanInitialTab] = useState<"griha_pravesh" | "vahan">("griha_pravesh");
+  const [isNumerologyOpen, setIsNumerologyOpen] = useState(false);
+  const [isShishuOpen, setIsShishuOpen] = useState(false);
+
+  const services = [
+    {
+      id: "aapka_aaj",
+      icon: Star,
+      iconEmoji: null,
+      titleEn: "Your Cosmic Day (Aapka Aaj)",
+      titleHi: "आपका आज",
+      descEn: "Daily Tara Bal and Chandra Bal calculated from your birth Nakshatra — specifically for you.",
+      descHi: "आपके जन्म नक्षत्र से आज का तारा बल और चंद्र बल — सिर्फ़ आपके लिए।",
+      action: () => setIsAapkaAajOpen(true),
+    },
+    {
+      id: "aaj_ka_rashifal",
+      icon: Moon,
+      iconEmoji: null,
+      titleEn: "Today's Rashifal",
+      titleHi: "आज का राशिफल",
+      descEn: "12 signs daily horoscope, Chandra-bal, and practical astrological remedies for today.",
+      descHi: "12 राशियों का दैनिक फल, चंद्र-बल और आज का सुझाव।",
+      action: () => onNavigate({ page: "horoscope", initialTab: "rashifal" }),
+    },
+    {
+      id: "sampoorna_panchang",
+      icon: Sun,
+      iconEmoji: null,
+      titleEn: "Complete Panchang",
+      titleHi: "संपूर्ण पंचांग",
+      descEn: "Tithi, Nakshatra, Yoga, Rahu Kaal, Choghadiya and auspicious Muhurats for any selected date.",
+      descHi: "किसी भी तारीख़ की तिथि, नक्षत्र, योग, राहु काल, चौघड़िया आदि।",
+      action: () => onNavigate({ page: "horoscope", initialTab: "panchang" }),
+    },
+    {
+      id: "vrat_tyohar",
+      icon: Calendar,
+      iconEmoji: null,
+      titleEn: "Vrat & Festival Calendar",
+      titleHi: "व्रत-त्योहार कैलेंडर",
+      descEn: "All monthly sacred fasts, Ekadashi, Purnima, and festival Puja Muhurats in one place.",
+      descHi: "महीने के सभी व्रत और त्योहार एक जगह।",
+      action: () => onNavigate({ page: "festivals" }),
+    },
+    {
+      id: "vivah_muhurat",
+      icon: null,
+      iconEmoji: "💍",
+      titleEn: "Vivah Muhurat 2026",
+      titleHi: "विवाह मुहूर्त",
+      descEn: "Auspicious wedding dates and timings for 2026, with astrological reasoning for each day.",
+      descHi: "विवाह की शुभ तिथियाँ, हर दिन का कारण सहित।",
+      action: () => setIsVivahOpen(true),
+    },
+    {
+      id: "griha_pravesh_vahan",
+      icon: Home,
+      iconEmoji: null,
+      titleEn: "Griha Pravesh & Vehicle",
+      titleHi: "गृह प्रवेश व वाहन",
+      descEn: "Auspicious dates and hours for new home warming or purchasing new vehicles.",
+      descHi: "नए घर में प्रवेश या वाहन खरीद की शुभ तिथि और समय।",
+      action: () => {
+        setGrihaVahanInitialTab("griha_pravesh");
+        setIsGrihaVahanOpen(true);
+      },
+    },
+    {
+      id: "ank_jyotish",
+      icon: null,
+      iconEmoji: "#",
+      titleEn: "Numerology (Ank Jyotish)",
+      titleHi: "अंक ज्योतिष",
+      descEn: "Mulank, Bhagyank, lucky numbers, favorable days, and compatible dates.",
+      descHi: "मूलांक, भाग्यांक, शुभ अंक, दिन और तिथियाँ।",
+      action: () => setIsNumerologyOpen(true),
+    },
+    {
+      id: "shishu_namakshar",
+      icon: User,
+      iconEmoji: null,
+      titleEn: "Baby Name Initials",
+      titleHi: "शिशु नामाक्षर",
+      descEn: "First letter of baby's name determined accurately by birth Moon Nakshatra & Charan.",
+      descHi: "जन्म नक्षत्र से शिशु के नाम का पहला अक्षर।",
+      action: () => setIsShishuOpen(true),
+    },
+  ];
+
+  return (
+    <section className="w-full py-12 px-4 max-w-6xl mx-auto">
+      {/* Top Banner inspired directly by kundlidarpan.in */}
+      <div className="text-center max-w-2xl mx-auto mb-10">
+        <span className="text-xs sm:text-sm font-bold tracking-wide text-amber-400 block mb-2 uppercase">
+          {t("Free — No Login Required", "मुफ़्त — लॉगिन की ज़रूरत नहीं")}
+        </span>
+        <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
+          {t("Free Vedic Astrology Services", "मुफ़्त ज्योतिष सेवाएँ")}
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          {t(
+            "Daily Panchang, Muhurats, and Calculators — powered by the exact astronomical ephemeris used for Kundli reports.",
+            "रोज़ का पंचांग, मुहूर्त और कैलकुलेटर — उसी खगोलीय गणना से जिससे कुंडली रिपोर्ट बनती है।"
+          )}
+        </p>
+      </div>
+
+      {/* 8 Clean Cards Grid (kundlidarpan.in style) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        {services.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.id}
+              onClick={item.action}
+              className="card-cosmic p-5 sm:p-6 text-left flex flex-col justify-between group cursor-pointer hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/10 transition-all rounded-2xl bg-gradient-to-b from-slate-900/90 to-[#0c1220]"
+            >
+              <div>
+                {/* Soft warm icon container */}
+                <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-105 group-hover:bg-amber-500/25 transition-all text-xl font-bold">
+                  {Icon ? <Icon className="w-6 h-6 text-amber-400" /> : item.iconEmoji}
+                </div>
+
+                {/* Title */}
+                <h3 className="font-display font-bold text-base sm:text-lg text-white group-hover:text-amber-300 transition-colors mb-2">
+                  {isHi ? item.titleHi : item.titleEn}
+                </h3>
+
+                {/* Description */}
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {isHi ? item.descHi : item.descEn}
+                </p>
+              </div>
+
+              {/* Action Button: "खोलें →" */}
+              <div className="mt-5 pt-3 border-t border-white/5 flex items-center gap-1 text-xs font-bold text-amber-400 group-hover:text-amber-300">
+                <span>{t("Open →", "खोलें →")}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Interactive Modals */}
+      <AapkaAajModal
+        isOpen={isAapkaAajOpen}
+        onClose={() => setIsAapkaAajOpen(false)}
+        userProfile={userProfile}
+        onOpenOnboarding={onOpenOnboarding}
+      />
+
+      <VivahMuhuratModal
+        isOpen={isVivahOpen}
+        onClose={() => setIsVivahOpen(false)}
+      />
+
+      <GrihaVahanModal
+        isOpen={isGrihaVahanOpen}
+        onClose={() => setIsGrihaVahanOpen(false)}
+        initialTab={grihaVahanInitialTab}
+      />
+
+      <NumerologyModal
+        isOpen={isNumerologyOpen}
+        onClose={() => setIsNumerologyOpen(false)}
+        userProfile={userProfile}
+      />
+
+      <ShishuNamaksharModal
+        isOpen={isShishuOpen}
+        onClose={() => setIsShishuOpen(false)}
+      />
+    </section>
+  );
+};

@@ -41,6 +41,7 @@ function ClerkAuthSection({
   isClerkConfigured?: boolean;
   onOpenProfile?: () => void;
 }) {
+  const { t } = useLanguage();
   const [showSetupNotice, setShowSetupNotice] = React.useState(false);
 
   if (!isClerkConfigured) {
@@ -54,7 +55,7 @@ function ClerkAuthSection({
           title="Clerk Auth Configuration"
         >
           <Key size={13} className="text-cyan-400" />
-          <span>Sign In</span>
+          <span>{t("Sign In", "साइन इन")}</span>
         </button>
 
         {showSetupNotice && (
@@ -85,7 +86,7 @@ function ClerkAuthSection({
                   }}
                   className="flex-1 py-1.5 bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer text-center"
                 >
-                  Open Profile
+                  {t("Open Profile", "प्रोफाइल खोलें")}
                 </button>
               )}
               <button
@@ -93,7 +94,7 @@ function ClerkAuthSection({
                 onClick={() => setShowSetupNotice(false)}
                 className="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
               >
-                Close
+                {t("Close", "बंद करें")}
               </button>
             </div>
           </div>
@@ -117,7 +118,7 @@ function ClerkAuthSection({
               className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 text-amber-200 border border-amber-500/30 hover:border-amber-400 text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer"
             >
               <LogIn size={13} className="text-amber-400 hidden sm:inline-block" />
-              <span>Log In</span>
+              <span>{t("Log In", "लॉग इन")}</span>
             </button>
           </SignInButton>
           <SignUpButton mode="modal">
@@ -125,7 +126,7 @@ function ClerkAuthSection({
               type="button"
               className="inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-[11px] sm:text-xs font-bold shadow-md shadow-amber-500/25 transition-all cursor-pointer"
             >
-              <span>Sign Up</span>
+              <span>{t("Sign Up", "साइन अप")}</span>
             </button>
           </SignUpButton>
         </div>

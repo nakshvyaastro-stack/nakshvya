@@ -17,6 +17,7 @@ import {
 import type { PageRoute, UserProfile } from '../../types';
 import { DailyCosmicCoffeeWidget } from '../viralCards/DailyCosmicCoffeeWidget';
 import { GiftCreditsModal } from '../viralCards/GiftCreditsModal';
+import { FreeVedicServices } from '../kundlidarpan/FreeVedicServices';
 import { useLanguage } from '../../lib/languageContext';
 
 interface HomePageProps {
@@ -160,6 +161,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
         </button>
       </div>
 
+      {/* Free Vedic Services (kundlidarpan.in inspired) */}
+      <div className="mb-8">
+        <FreeVedicServices
+          onNavigate={onNavigate}
+          userProfile={userProfile}
+          onOpenOnboarding={onOpenOnboarding}
+        />
+      </div>
+
       {/* Main Grid: Core Services */}
       <h2 className="font-display text-xl font-bold text-white mb-4 flex items-center gap-2">
         <Sparkles className="w-5 h-5 text-amber-400" />
@@ -197,7 +207,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
             <Compass className="w-6 h-6" />
           </div>
           <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Janma Kundli", "जन्म कुंडली")}</span>
-          <span className="text-xs text-slate-400">D1 & D9 Charts</span>
+          <span className="text-xs text-slate-400">{t("D1 & D9 Charts", "D1 व D9 लग्न चक्र")}</span>
         </button>
 
         <button
@@ -208,7 +218,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
             <HeartHandshake className="w-6 h-6" />
           </div>
           <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Match 36 Gunas", "36 गुण मिलान")}</span>
-          <span className="text-xs text-slate-400">Ashta Koota</span>
+          <span className="text-xs text-slate-400">{t("Ashta Koota", "अष्टकूट मिलान")}</span>
         </button>
 
         <button
@@ -219,7 +229,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
             <HeartCrack className="w-6 h-6" />
           </div>
           <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Love Radar", "लव समस्या")}</span>
-          <span className="text-xs text-rose-300 font-medium">Fact-Check</span>
+          <span className="text-xs text-rose-300 font-medium">{t("Fact-Check", "फैक्ट चेक")}</span>
         </button>
 
         <button
@@ -252,7 +262,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
             <Sparkles className="w-6 h-6" />
           </div>
           <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Tarot Reading", "टैरो रीडिंग")}</span>
-          <span className="text-xs text-slate-400">3-Card Draw</span>
+          <span className="text-xs text-slate-400">{t("3-Card Draw", "3-कार्ड मार्गदर्शन")}</span>
         </button>
       </div>
 

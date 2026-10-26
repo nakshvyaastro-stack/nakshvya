@@ -855,7 +855,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                   onClick={() => handleNavigate({ page: "kundli" })}
                   className="btn-outline text-xs px-3.5 py-1.5"
                 >
-                  View My Kundli
+                  {t("View My Kundli", "मेरी कुंडली देखें")}
                 </button>
                 <button
                   id="banner-btn-recharge"
@@ -863,7 +863,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                   onClick={() => requireAuth(() => setIsWalletOpen(true))}
                   className="btn-saffron text-xs px-4 py-1.5"
                 >
-                  Add Money
+                  {t("Add Money", "वॉलेट रिचार्ज")}
                 </button>
               </div>
             </div>
@@ -874,23 +874,23 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                 {[
                   {
                     id: "all",
-                    label: "All Astrologers",
+                    label: t("All Astrologers", "सभी ज्योतिषी"),
                     count: counsellorCatalog.length,
                     icon: Sparkles,
                   },
                   {
                     id: "real",
-                    label: "Verified Real Astrologers",
+                    label: t("Verified Real Astrologers", "प्रमाणित असली ज्योतिषी"),
                     count: counsellorCatalog.filter((c) => !c.isAI).length,
                     icon: ShieldCheck,
-                    badge: "Recharge Mandatory",
+                    badge: t("Recharge Mandatory", "रिचार्ज आवश्यक"),
                   },
                   {
                     id: "ai",
-                    label: "24x7 Vedic AI",
+                    label: t("24x7 Vedic AI", "24x7 वैदिक एआई"),
                     count: counsellorCatalog.filter((c) => c.isAI).length,
                     icon: MessageCircle,
-                    badge: "Free Credits OK",
+                    badge: t("Free Credits OK", "मुफ़्त क्रेडिट्स मान्य"),
                   },
                 ].map((tab) => {
                   const Icon = tab.icon;
@@ -941,7 +941,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search astrologer, city, topic..."
+                  placeholder={t("Search astrologer, city, topic...", "ज्योतिषी, शहर, समस्या खोजें...")}
                   className="w-full pl-3.5 pr-8 py-2 rounded-xl bg-[#0b101d] border border-white/10 text-white placeholder-slate-500 text-xs outline-none focus:border-amber-500"
                 />
                 {searchQuery && (
@@ -959,11 +959,11 @@ export default function App({ isClerkConfigured = false }: AppProps) {
             {/* Category Filter Chips */}
             <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-1">
               {[
-                { id: "all", label: "All Topics" },
-                { id: "love", label: "Love & Marriage" },
-                { id: "career", label: "Career & Business" },
-                { id: "kundli", label: "Kundli Dosh" },
-                { id: "wealth", label: "Wealth & Finance" },
+                { id: "all", label: t("All Topics", "सभी विषय") },
+                { id: "love", label: t("Love & Marriage", "प्रेम व विवाह") },
+                { id: "career", label: t("Career & Business", "करियर व व्यापार") },
+                { id: "kundli", label: t("Kundli Dosh", "कुंडली दोष") },
+                { id: "wealth", label: t("Wealth & Finance", "धन व समृद्धि") },
               ].map((cat) => (
                 <button
                   key={cat.id}
@@ -1018,8 +1018,8 @@ export default function App({ isClerkConfigured = false }: AppProps) {
               ) : (
                 <div className="p-12 text-center bg-[#0b101d] border border-white/10 rounded-2xl text-slate-400 space-y-2">
                   <Sparkles size={28} className="mx-auto text-amber-400/60" />
-                  <p className="font-bold text-white text-sm">No astrologers found matching your filters</p>
-                  <p className="text-xs">Try selecting a different topic or clear your search query.</p>
+                  <p className="font-bold text-white text-sm">{t("No astrologers found matching your filters", "आपके फिल्टर से मेल खाता कोई ज्योतिषी नहीं मिला")}</p>
+                  <p className="text-xs">{t("Try selecting a different topic or clear your search query.", "कृपया कोई अन्य विषय चुनें या सर्च क्वेरी हटाएं।")}</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -1029,7 +1029,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                     }}
                     className="mt-2 text-xs text-amber-400 hover:underline"
                   >
-                    Reset all filters
+                    {t("Reset all filters", "सभी फिल्टर रीसेट करें")}
                   </button>
                 </div>
               )

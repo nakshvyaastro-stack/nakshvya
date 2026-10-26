@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
 import App from "@/src/App";
 import { LanguageProvider } from "@/src/lib/languageContext";
-import { GoogleTranslateIntegration } from "@/src/components/language/GoogleTranslateIntegration";
 
 interface ClientWrapperProps {
   initialClerkPubKey?: string;
@@ -58,7 +57,6 @@ export default function ClientWrapper({ initialClerkPubKey, fallback }: ClientWr
 
   return (
     <LanguageProvider>
-      <GoogleTranslateIntegration />
       {isClerkConfigured ? (
         <ClerkProvider
           publishableKey={clerkKey}

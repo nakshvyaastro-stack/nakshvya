@@ -24,6 +24,7 @@ import { SEED_COUNSELLORS } from "../../data/counsellors";
 import { updateSEO, injectOrganizationAndWebsiteSchema, injectFaqSchema } from "../../lib/seo";
 import { isProfileFullySet } from "../../lib/profileSanitizer";
 import { LivePanchangWidget } from "../panchang/LivePanchangWidget";
+import { FreeVedicServices } from "../kundlidarpan/FreeVedicServices";
 import { useLanguage } from "../../lib/languageContext";
 
 interface LandingPageProps {
@@ -179,11 +180,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="space-y-2.5 mb-5 text-xs">
               <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between">
                 <span className="text-slate-400">{t("Ayanamsa", "अयनांश")}</span>
-                <span className="font-semibold text-cyan-300">Lahiri (Chitra Paksha)</span>
+                <span className="font-semibold text-cyan-300">{t("Lahiri (Chitra Paksha)", "लाहिड़ी (चित्रा पक्ष)")}</span>
               </div>
               <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between">
                 <span className="text-slate-400">{t("Vedic Shastra Core", "वैदिक शास्त्र आधार")}</span>
-                <span className="font-semibold text-amber-400">Parashari & Jaimini Engine</span>
+                <span className="font-semibold text-amber-400">{t("Parashari & Jaimini Engine", "पाराशरी एवं जैमिनी इंजन")}</span>
               </div>
             </div>
 
@@ -211,7 +212,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="text-xs text-slate-400 mt-1">{t("Verified Vedic Astrologers", "प्रमाणित वैदिक ज्योतिषी")}</div>
           </div>
           <div>
-            <div className="text-3xl font-display font-bold text-purple-400">12 Languages</div>
+            <div className="text-3xl font-display font-bold text-purple-400">{t("12 Languages", "12 भाषाएँ")}</div>
             <div className="text-xs text-slate-400 mt-1">{t("Hindi, English, Vernacular", "हिंदी, इंग्लिश व क्षेत्रीय भाषाएं")}</div>
           </div>
           <div>
@@ -225,6 +226,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section className="max-w-6xl mx-auto pt-10 px-4">
         <LivePanchangWidget onNavigate={onNavigate} />
       </section>
+
+      {/* 2.8 KUNDLIDARPAN INSPIRATION: FREE VEDIC SERVICES */}
+      <FreeVedicServices
+        onNavigate={onNavigate}
+        userProfile={userProfile}
+        onOpenOnboarding={onOpenOnboarding}
+      />
 
       {/* 3. FEATURE SERVICES GRID */}
       <section className="max-w-6xl mx-auto py-16 px-4">
@@ -479,17 +487,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section className="max-w-6xl mx-auto px-4 mt-8">
         <div className="card-cosmic p-8 md:p-12 text-center bg-gradient-to-b from-slate-900 to-cyan-950/40 border-cyan-500/30">
           <h2 className="font-display text-3xl font-bold text-white mb-3">
-            Ready for Deep Astrological Guidance?
+            {t("Ready for Deep Astrological Guidance?", "गहन ज्योतिषीय मार्गदर्शन के लिए तैयार हैं?")}
           </h2>
           <p className="text-sm text-slate-300 max-w-xl mx-auto mb-8">
-            Join over 50,000 seekers receiving daily Vedic insights and AI consultations.
+            {t("Join over 50,000 seekers receiving daily Vedic insights and AI consultations.", "50,000 से अधिक जातकों के साथ जुड़ें जो प्रतिदिन प्रामाणिक वैदिक मार्गदर्शन एवं एआई परामर्श प्राप्त कर रहे हैं।")}
           </p>
           <button
             type="button"
             onClick={() => onNavigate({ page: "consult" })}
             className="btn-cosmic-primary text-sm px-8 py-4"
           >
-            Start Your First Consultation
+            {t("Start Your First Consultation", "अपना पहला परामर्श शुरू करें")}
           </button>
         </div>
       </section>

@@ -63,7 +63,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setLanguageState(active);
         document.documentElement.lang = active;
         document.cookie = `astroguru_language=${active}; path=/; max-age=31536000; SameSite=Lax`;
-        document.cookie = `googtrans=/auto/${active}; path=/; max-age=31536000; SameSite=Lax`;
+        // Ensure no stale third-party translation cookies persist
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        try {
+          const host = window.location.hostname;
+          if (host && host !== "localhost") {
+            document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${host};`;
+          }
+        } catch (_) {}
       } catch (err) {
         console.warn("Language init notice:", err);
       }
@@ -77,7 +84,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         localStorage.setItem(STORAGE_KEY, lang);
         document.documentElement.lang = lang;
         document.cookie = `astroguru_language=${lang}; path=/; max-age=31536000; SameSite=Lax`;
-        document.cookie = `googtrans=/auto/${lang}; path=/; max-age=31536000; SameSite=Lax`;
+        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
         window.dispatchEvent(new CustomEvent("astroguru:languagechange", { detail: { language: lang } }));
       } catch (e) {
         console.warn("Could not save language preference:", e);
