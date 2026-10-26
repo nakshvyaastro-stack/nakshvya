@@ -53,6 +53,7 @@ import { getCurrentRoute, navigateTo, triggerAuthSignIn } from "./lib/router";
 import { useUserSession } from "./hooks/useUserSession";
 
 import { isDummyBirthDate, isDummyDisplayName, isProfileFullySet } from "./lib/profileSanitizer";
+import { useLanguage } from "./lib/languageContext";
 
 // Pages & Components
 import { StarCanvas } from "./components/StarCanvas";
@@ -113,6 +114,7 @@ function ClerkDataSyncer({
 }
 
 export default function App({ isClerkConfigured = false }: AppProps) {
+  const { t, isHi } = useLanguage();
   // Clerk Auth state tracking
   const [clerkIsSignedIn, setClerkIsSignedIn] = useState(false);
 
@@ -980,22 +982,57 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
             {/* Catalog Grid */}
             {filteredCounsellors.length === 0 ? (
-              <div className="p-12 text-center bg-[#0b101d] border border-white/10 rounded-2xl text-slate-400 space-y-2">
-                <Sparkles size={28} className="mx-auto text-amber-400/60" />
-                <p className="font-bold text-white text-sm">No astrologers found matching your filters</p>
-                <p className="text-xs">Try selecting a different topic or clear your search query.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConsultTypeTab("all");
-                    setSelectedCategory("all");
-                    setSearchQuery("");
-                  }}
-                  className="mt-2 text-xs text-amber-400 hover:underline"
-                >
-                  Reset all filters
-                </button>
-              </div>
+              consultTypeTab === "real" ? (
+                <div className="p-10 sm:p-14 text-center bg-[#0b101d] border border-amber-500/20 rounded-3xl text-slate-300 space-y-4 max-w-xl mx-auto shadow-xl">
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
+                    <ShieldCheck size={28} />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-bold text-white text-lg sm:text-xl">
+                      {t("Real Astrologers are Onboarding", "असली ज्योतिषी ऑनबोर्ड हो रहे हैं")}
+                    </h3>
+                    <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                      {t(
+                        "Verified human Vedic scholars and certified astrologers are joining the platform. Meanwhile, our 24x7 Vedic AI is ready to answer your questions instantly.",
+                        "प्रमाणित वैदिक ज्योतिषी एवं विद्वान पोर्टल पर ऑनबोर्ड हो रहे हैं। इस बीच आप 24x7 वैदिक एआई से तुरंत सटीक परामर्श ले सकते हैं।"
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleNavigate({ page: "astrologer-portal" })}
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+                    >
+                      {t("Join as Astrologer Partner →", "ज्योतिषी के रूप में जुड़ें →")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConsultTypeTab("ai")}
+                      className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-white/10 transition-all cursor-pointer"
+                    >
+                      {t("Chat with 24x7 AI Guru", "24x7 वैदिक एआई से बात करें")}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-12 text-center bg-[#0b101d] border border-white/10 rounded-2xl text-slate-400 space-y-2">
+                  <Sparkles size={28} className="mx-auto text-amber-400/60" />
+                  <p className="font-bold text-white text-sm">No astrologers found matching your filters</p>
+                  <p className="text-xs">Try selecting a different topic or clear your search query.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConsultTypeTab("all");
+                      setSelectedCategory("all");
+                      setSearchQuery("");
+                    }}
+                    className="mt-2 text-xs text-amber-400 hover:underline"
+                  >
+                    Reset all filters
+                  </button>
+                </div>
+              )
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredCounsellors.map((counsellor, idx) => (

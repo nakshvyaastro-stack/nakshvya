@@ -46,26 +46,31 @@ export async function GET(req: NextRequest) {
     if (isConn) {
       await seedIfEmpty();
       
-      // Keep seeded counsellor records synchronized with current SEED_COUNSELLORS isAI status
+      // Clean up any old obsolete fake AI documents from DB
+      const validSlugs = SEED_COUNSELLORS.map((s) => s.slug);
+      await CounsellorModel.deleteMany({ slug: { $nin: validSlugs } }).catch(() => {});
+
+      // Keep the sole AI counsellor synchronized
       for (const sc of SEED_COUNSELLORS) {
         await CounsellorModel.updateOne(
           { slug: sc.slug },
-          { $set: { "doc.isAI": sc.isAI, "doc.tagline": sc.tagline } }
+          { $set: { "doc.isAI": sc.isAI, "doc.tagline": sc.tagline, "doc.name": sc.name } },
+          { upsert: true }
         ).catch(() => {});
       }
 
-      const docs = await CounsellorModel.find({}).limit(100).lean();
-      const mappedDocs = docs
+      const docs = await CounsellorModel.find({ slug: { $in: validSlugs } }).lean();
+      aiCounsellors = docs
         .map((d: any) => ({
           ...d.doc,
           slug: d.slug,
-          isAI: Boolean(d.doc?.isAI),
+          isAI: true,
         }))
         .filter(Boolean);
 
-      aiCounsellors = mappedDocs.filter((c: any) => c.isAI === true);
-      const seededReal = mappedDocs.filter((c: any) => !c.isAI);
-      seededReal.forEach((r: any) => realMap.set(r.slug, r));
+      if (aiCounsellors.length === 0) {
+        aiCounsellors = [...SEED_COUNSELLORS];
+      }
 
       // 2. Fetch Real Certified Human Astrologers onboarded via AstrologerModel
       const dbRealAstros = await AstrologerModel.find({ isAI: false, isActive: true })
@@ -103,9 +108,7 @@ export async function GET(req: NextRequest) {
         });
       });
     } else {
-      aiCounsellors = SEED_COUNSELLORS.filter((c) => Boolean(c.isAI));
-      const seededReal = SEED_COUNSELLORS.filter((c) => !c.isAI);
-      seededReal.forEach((r) => realMap.set(r.slug, r));
+      aiCounsellors = [...SEED_COUNSELLORS];
     }
 
     // In-memory fallback for real astrologers onboarded in memory
