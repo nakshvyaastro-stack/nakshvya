@@ -13,6 +13,7 @@ import {
   Compass,
   X,
   MessageSquare,
+  Calendar,
 } from "lucide-react";
 import type { PageRoute } from "../types";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
@@ -86,6 +87,14 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
               >
                 <Sun className="w-6 h-6 mb-1 text-amber-400" />
                 <span className="text-xs font-bold">{dict.bottomNav.panchang}</span>
+              </button>
+
+              <button
+                onClick={() => handleQuickNav({ page: "festivals" })}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 active:scale-95 transition-all"
+              >
+                <Calendar className="w-6 h-6 mb-1 text-amber-400" />
+                <span className="text-xs font-bold">{t("Festivals", "व्रत-त्योहार")}</span>
               </button>
 
               <button

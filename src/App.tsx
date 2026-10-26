@@ -69,6 +69,7 @@ import { AdminPage } from "./components/admin/AdminPage";
 import { AstrologerPortalPage } from "./components/astrologer/AstrologerPortalPage";
 import { UserProfilePage } from "./components/pages/UserProfilePage";
 import { SEOArticleHubPage } from "./components/pages/SEOArticleHubPage";
+import { FestivalCalendar } from "./components/festivals/FestivalCalendar";
 import { PrivacyPolicy } from "./screens/PrivacyPolicy";
 import { TermsOfService } from "./screens/TermsOfService";
 import { RefundPolicy } from "./screens/RefundPolicy";
@@ -1043,7 +1044,17 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         )}
 
         {/* 8. HOROSCOPE & PANCHANG (/horoscope) */}
-        {currentRoute.page === "horoscope" && <HoroscopePanchang />}
+        {currentRoute.page === "horoscope" && (
+          <HoroscopePanchang initialTab={currentRoute.initialTab || "panchang"} />
+        )}
+
+        {/* 8.5. HINDU VRAT & FESTIVALS CALENDAR (/vrat-tyohar, /festivals) */}
+        {currentRoute.page === "festivals" && (
+          <FestivalCalendar
+            onNavigate={handleNavigate}
+            initialMonth={currentRoute.month}
+          />
+        )}
 
         {/* 9. TAROT CARD READING (/tarot) */}
         {currentRoute.page === "tarot" && <TarotReader />}

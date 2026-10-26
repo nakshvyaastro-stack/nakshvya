@@ -166,6 +166,16 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
         alternates: { canonical: canonicalUrl },
       };
 
+    case "festivals":
+    case "vrat-tyohar":
+    case "tyohar":
+      return {
+        title: "व्रत-त्योहार कैलेंडर — Hindu Vrat & Festival Calendar Month-by-Month | AstroGuru",
+        description: "महीने के सभी व्रत और त्योहार एक जगह: एकादशी, पूर्णिमा, नवरात्रि, दिवाली, होली, महाशिवरात्रि, प्रदोष व्रत की शुभ तिथियाँ एवं मुहूर्त।",
+        keywords: ["vrat tyohar calendar", "hindu festival calendar", "ekadashi dates", "diwali", "holi", "navratri", "panchang festivals"],
+        alternates: { canonical: canonicalUrl },
+      };
+
     case "horoscope":
       return {
         title: "Today's Horoscope & Rashifal 2026 — Daily Zodiac Predictions | AstroGuru",

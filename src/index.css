@@ -327,4 +327,34 @@ html, body {
   box-shadow: 0 0 21px rgba(245, 158, 11, 0.25), 0 0 55px rgba(245, 158, 11, 0.08);
 }
 
+/* ─── Google Translate Seamless Integration ─── */
+.goog-te-banner-frame.skiptranslate,
+.goog-te-banner-frame {
+  display: none !important;
+}
+
+body {
+  top: 0px !important;
+}
+
+#google_translate_element {
+  display: none !important;
+}
+
+.goog-tooltip,
+.goog-tooltip:hover {
+  display: none !important;
+}
+
+.goog-text-highlight {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#goog-gt-tt {
+  display: none !important;
+  visibility: hidden !important;
+}
+
 

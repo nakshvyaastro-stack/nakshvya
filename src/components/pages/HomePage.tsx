@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Gift,
   Heart,
+  Calendar,
 } from 'lucide-react';
 import type { PageRoute, UserProfile } from '../../types';
 import { DailyCosmicCoffeeWidget } from '../viralCards/DailyCosmicCoffeeWidget';
@@ -165,7 +166,29 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
         <span>{t("Your Vedic Toolkit", "आपके वैदिक टूल्स")}</span>
       </h2>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-3 mb-10">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-4 gap-3 mb-10">
+        <button
+          onClick={() => onNavigate({ page: 'festivals' })}
+          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-amber-400 group cursor-pointer bg-gradient-to-b from-amber-950/20 to-slate-900 border-amber-500/40"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 mb-3 group-hover:scale-110 transition-transform">
+            <Calendar className="w-6 h-6" />
+          </div>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Vrat & Festivals", "व्रत-त्योहार")}</span>
+          <span className="text-xs text-amber-300 font-semibold">{t("Monthly Calendar", "महीने के सभी पर्व")}</span>
+        </button>
+
+        <button
+          onClick={() => onNavigate({ page: 'horoscope', initialTab: 'panchang' })}
+          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-amber-500/50 group cursor-pointer"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3 group-hover:scale-110 transition-transform">
+            <Clock className="w-6 h-6" />
+          </div>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Aaj Ka Panchang", "आज का पंचांग")}</span>
+          <span className="text-xs text-slate-400">{t("Tithi & Muhurat", "शुभ मुहूर्त व तिथि")}</span>
+        </button>
+
         <button
           onClick={() => onNavigate({ page: 'kundli' })}
           className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-amber-500/50 group cursor-pointer"
@@ -175,39 +198,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           </div>
           <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Janma Kundli", "जन्म कुंडली")}</span>
           <span className="text-xs text-slate-400">D1 & D9 Charts</span>
-        </button>
-
-        <button
-          onClick={() => onNavigate({ page: 'archetype' })}
-          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-purple-500/50 group cursor-pointer"
-        >
-          <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-3 group-hover:scale-110 transition-transform">
-            <User className="w-6 h-6" />
-          </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Astro Archetype", "आर्केटाइप")}</span>
-          <span className="text-xs text-slate-400">{t("Soul Blueprint", "व्यक्तित्व ब्लूप्रिंट")}</span>
-        </button>
-
-        <button
-          onClick={() => onNavigate({ page: 'life-timeline' })}
-          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-emerald-500/50 group cursor-pointer"
-        >
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-3 group-hover:scale-110 transition-transform">
-            <TrendingUp className="w-6 h-6" />
-          </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Life Timeline", "जीवन चक्र")}</span>
-          <span className="text-xs text-slate-400">{t("Future Peaks", "भविष्य के शिखर")}</span>
-        </button>
-
-        <button
-          onClick={() => onNavigate({ page: 'remedies' })}
-          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-orange-500/50 group cursor-pointer"
-        >
-          <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 mb-3 group-hover:scale-110 transition-transform">
-            <Flame className="w-6 h-6" />
-          </div>
-          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Daily Remedies", "दैनिक उपाय")}</span>
-          <span className="text-xs text-slate-400">{t("Mantras & Puja", "मंत्र एवं पूजा")}</span>
         </button>
 
         <button
@@ -230,6 +220,28 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           </div>
           <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Love Radar", "लव समस्या")}</span>
           <span className="text-xs text-rose-300 font-medium">Fact-Check</span>
+        </button>
+
+        <button
+          onClick={() => onNavigate({ page: 'life-timeline' })}
+          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-emerald-500/50 group cursor-pointer"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-3 group-hover:scale-110 transition-transform">
+            <TrendingUp className="w-6 h-6" />
+          </div>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Life Timeline", "जीवन चक्र")}</span>
+          <span className="text-xs text-slate-400">{t("Future Peaks", "भविष्य के शिखर")}</span>
+        </button>
+
+        <button
+          onClick={() => onNavigate({ page: 'remedies' })}
+          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-orange-500/50 group cursor-pointer"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-center justify-center text-orange-400 mb-3 group-hover:scale-110 transition-transform">
+            <Flame className="w-6 h-6" />
+          </div>
+          <span className="text-xs sm:text-sm font-bold text-white mb-1">{t("Daily Remedies", "दैनिक उपाय")}</span>
+          <span className="text-xs text-slate-400">{t("Mantras & Puja", "मंत्र एवं पूजा")}</span>
         </button>
 
         <button

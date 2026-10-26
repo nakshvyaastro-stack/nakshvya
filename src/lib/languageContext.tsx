@@ -37,6 +37,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         if (saved === "en" || saved === "hi") {
           setLanguageState(saved);
           document.documentElement.lang = saved;
+          document.cookie = `googtrans=/en/${saved}; path=/; max-age=31536000; SameSite=Lax`;
         }
       } catch (err) {
         console.warn("Could not read language preference from storage:", err);
@@ -51,6 +52,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         localStorage.setItem(STORAGE_KEY, lang);
         document.documentElement.lang = lang;
         document.cookie = `astroguru_language=${lang}; path=/; max-age=31536000; SameSite=Lax`;
+        document.cookie = `googtrans=/en/${lang}; path=/; max-age=31536000; SameSite=Lax`;
         window.dispatchEvent(new CustomEvent("astroguru:languagechange", { detail: { language: lang } }));
       } catch (e) {
         console.warn("Could not save language preference:", e);

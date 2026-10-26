@@ -147,7 +147,7 @@ export default function Navbar({
   aiCredits = 86,
   isClerkConfigured = false,
 }: NavbarProps) {
-  const { language, toggleLanguage, t } = useLanguage();
+  const { language, setLanguage, toggleLanguage, t } = useLanguage();
 
   const navItems: {
     id: string;
@@ -224,19 +224,37 @@ export default function Navbar({
 
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Language Switcher Button */}
-          <button
-            type="button"
-            onClick={toggleLanguage}
-            aria-label={`Current language: ${language === "en" ? "English" : "Hindi"}. Click to toggle.`}
-            className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-slate-200 text-xs font-semibold shadow-xs transition-all cursor-pointer"
-            title="Switch Language / भाषा बदलें"
+          {/* KundliDarpan-style Language Switcher (EN | हिं) */}
+          <div
+            className="inline-flex items-center p-0.5 rounded-full bg-slate-900/90 border border-amber-500/30 shadow-xs"
+            role="group"
+            aria-label="Language selector"
           >
-            <Globe size={13} className="text-cyan-400" />
-            <span className="font-semibold text-[11px] sm:text-xs">
-              {language === "en" ? "EN" : "हिंदी"}
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setLanguage("en")}
+              className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                language === "en"
+                  ? "bg-amber-500 text-slate-950 shadow-sm"
+                  : "text-slate-400 hover:text-white"
+              }`}
+              title="English"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage("hi")}
+              className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                language === "hi"
+                  ? "bg-amber-500 text-slate-950 shadow-sm"
+                  : "text-slate-400 hover:text-white"
+              }`}
+              title="हिंदी"
+            >
+              हिं
+            </button>
+          </div>
 
           {/* Quick Chat History Link */}
           <button

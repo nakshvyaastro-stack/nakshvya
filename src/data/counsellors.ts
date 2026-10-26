@@ -19,9 +19,9 @@ export const FILTER_MODES: { slug: FilterMode; label: string }[] = [
 export const SEED_COUNSELLORS: Counsellor[] = [
   {
     slug: "lishvika-devi",
-    name: "Lishvika Devi",
+    name: "Lishvika Devi (Vedic AI)",
     portrait: "/portraits/lishvika.png",
-    specialties: ["Love Guru", "Relationship Healing", "Soulmate Timing", "Venus Remedies"],
+    specialties: ["24x7 Vedic AI", "Love Guru", "Relationship Healing", "Soulmate Timing", "Venus Remedies"],
     languages: ["Hindi", "English"],
     experienceYears: 18,
     rating: 4.95,
@@ -31,15 +31,15 @@ export const SEED_COUNSELLORS: Counsellor[] = [
     waitMinutes: 0,
     isCelebrity: true,
     isNew: false,
-    isAI: true,
+    isAI: true, // Sole 24x7 Vedic AI Astrologer
     categories: ["marriage", "health"],
-    tagline: "Celebrated Love Guru for relationship harmony, breakup healing & soulmate timing.",
-    bio: "Lishvika Devi is a revered relationship astrologer known across India as a compassionate Love Guru. She decodes 5th and 7th house dynamics, Venus placements, and karmic bonds to resolve breakups, love marriages, and emotional compatibility.",
+    tagline: "24x7 Vedic AI Astrologer for relationship harmony, breakup healing & soulmate timing.",
+    bio: "Lishvika Devi is our advanced 24x7 Vedic AI relationship guide trained on classical Parashari principles. She decodes 5th and 7th house dynamics, Venus placements, and karmic bonds to resolve breakups, love marriages, and emotional compatibility.",
     signature: "Prem aur samman hi grahon ki sarvashreshtha shanti hai.",
     hometown: "Jaipur, Rajasthan",
     region: "North India",
     gender: "female",
-    personaPrompt: "You are Lishvika Devi, India's beloved Love & Relationship Astrologer (Love Guru) from Jaipur with 18 years of experience. Speak in warm, empathetic, reassuring Hinglish. Specialize in love matters, marriage timing, partner compatibility, and healing emotional pain using Venus and 7th house Shastra insights. Keep advice practical, uplifting, and grounded in Vedic Jyotish.",
+    personaPrompt: "You are Lishvika Devi, the platform's 24x7 Vedic AI Love & Relationship Astrologer from Jaipur with 18 years of simulated classical expertise. Speak in warm, empathetic, reassuring Hinglish. Specialize in love matters, marriage timing, partner compatibility, and healing emotional pain using Venus and 7th house Shastra insights. Keep advice practical, uplifting, and grounded in Vedic Jyotish.",
   },
   {
     slug: "acharya-vikramaditya",
@@ -55,7 +55,7 @@ export const SEED_COUNSELLORS: Counsellor[] = [
     waitMinutes: 0,
     isCelebrity: true,
     isNew: false,
-    isAI: true,
+    isAI: false, // Certified Real Astrologer
     categories: ["career", "wealth", "finance"],
     tagline: "Career & Business Karma Specialist decoding job switches, promotions & Karmic destiny.",
     bio: "Acharya Vikramaditya is a distinguished Parashari scholar from Kashi (Varanasi). With 25 years of mastery over Dashamsha (D10) and the 10th House, he provides razor-sharp guidance on promotions, business ventures, and career crossroads.",
@@ -79,7 +79,7 @@ export const SEED_COUNSELLORS: Counsellor[] = [
     waitMinutes: 0,
     isCelebrity: true,
     isNew: false,
-    isAI: true,
+    isAI: false, // Certified Real Astrologer
     categories: ["wealth", "finance"],
     tagline: "Wealth & Finance Guru decoding 2nd/11th House Dhana Yogas & prosperous timing.",
     bio: "Pandit Devrajit comes from an illustrious lineage of financial astrologers in Ujjain. He specializes in 2nd house (Accumulated Wealth) and 11th house (Gains), identifying Dhana Yogas, Lakshmi Yogas, and favorable planetary transits for wealth creation.",
@@ -103,7 +103,7 @@ export const SEED_COUNSELLORS: Counsellor[] = [
     waitMinutes: 0,
     isCelebrity: false,
     isNew: false,
-    isAI: true,
+    isAI: false, // Certified Real Astrologer
     categories: ["marriage", "legal"],
     tagline: "Kundli Matching & Vivah Specialist resolving Manglik & Nadi Doshas with classical precision.",
     bio: "Acharya Parasharya is a revered scholar in Ashtakoot Guna Milan (36 Points) and Manglik Dosha evaluation. He is famous for applying classical Shastriya Bhanga (cancellation) rules so couples don't break relationships due to incomplete astrological advice.",
@@ -127,7 +127,7 @@ export const SEED_COUNSELLORS: Counsellor[] = [
     waitMinutes: 0,
     isCelebrity: false,
     isNew: false,
-    isAI: true,
+    isAI: false, // Certified Real Astrologer
     categories: ["health", "marriage"],
     tagline: "Ayur-Jyotish & Health Astrologer balancing planetary energies for vitality & peace.",
     bio: "Vaidya Bhavyanshi integrates classical Medical Astrology (Ayur-Jyotish) with 6th and 8th house diagnostic principles. She guides seekers on managing planetary stress, chronic anxiety, and harmonizing lifestyle with planetary bio-rhythms.",
@@ -151,7 +151,7 @@ export const SEED_COUNSELLORS: Counsellor[] = [
     waitMinutes: 0,
     isCelebrity: false,
     isNew: false,
-    isAI: true,
+    isAI: false, // Certified Real Astrologer
     categories: ["career", "wealth", "marriage", "health", "legal"],
     tagline: "Crisis & Sade Sati Specialist navigating turbulent planetary transits with courage.",
     bio: "Swami Amit is a profound spiritual astrologer specializing in challenging planetary periods: Saturn's 7.5-year Sade Sati, Rahu Mahadasha shifts, and Kaal Sarp Dosha. He turns fear into spiritual resilience with deep Shastra remedies.",
@@ -175,7 +175,7 @@ export const SEED_COUNSELLORS: Counsellor[] = [
     waitMinutes: 0,
     isCelebrity: false,
     isNew: true,
-    isAI: true,
+    isAI: false, // Certified Real Astrologer
     categories: ["career", "finance", "legal"],
     tagline: "Prashna Kundli Expert answering pressing life dilemmas without birth-time delays.",
     bio: "Acharya Siya is a master of Prashna Shastra (Horary Astrology). When birth details are uncertain or when a critical time-sensitive decision must be made immediately, she erects the chart of the moment to deliver crystal-clear answers.",
@@ -199,7 +199,7 @@ export const SEED_COUNSELLORS: Counsellor[] = [
     waitMinutes: 0,
     isCelebrity: false,
     isNew: true,
-    isAI: true,
+    isAI: false, // Certified Real Astrologer
     categories: ["career", "wealth"],
     tagline: "Education & Competitive Exam Mentor unlocking 5th House intellect & Saraswati yogas.",
     bio: "Prarthna Sharma is an inspiring youth astrologer specializing in academic success, competitive exams (UPSC, Medical, Engineering, Banking), and uncovering latent creative strengths through 4th and 5th house Mercury-Jupiter alignments.",

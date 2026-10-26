@@ -17,6 +17,7 @@ import {
   Flame,
   Zap,
   Globe2,
+  Calendar,
 } from "lucide-react";
 import type { Counsellor, PageRoute, UserProfile } from "../../types";
 import { SEED_COUNSELLORS } from "../../data/counsellors";
@@ -236,7 +237,45 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: "festivals" })}
+            className="card-cosmic p-6 text-left flex flex-col justify-between group border-amber-500/40 hover:border-amber-400 bg-gradient-to-b from-amber-950/20 to-slate-900"
+          >
+            <div>
+              <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 mb-4 group-hover:scale-110 transition-transform">
+                <Calendar className="w-6 h-6" />
+              </div>
+              <h3 className="font-bold text-lg text-white mb-2">{t("Vrat-Tyohar Calendar", "व्रत-त्योहार कैलेंडर")}</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {t("All monthly sacred fasts and festivals in one place with tithi, nakshatra, and Shubh Puja Muhurats.", "महीने के सभी व्रत और त्योहार एक जगह — वैदिक तिथि, नक्षत्र, शुभ मुहूर्त एवं संपूर्ण पूजा विधि सहित।")}
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-amber-400 mt-6 flex items-center gap-1">
+              {t("Open Calendar", "खोलें →")}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: "horoscope" })}
+            className="card-cosmic p-6 text-left flex flex-col justify-between group"
+          >
+            <div>
+              <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-110 transition-transform">
+                <Clock className="w-6 h-6" />
+              </div>
+              <h3 className="font-bold text-lg text-white mb-2">{t("Daily Panchang & Rashifal", "दैनिक पंचांग व राशिफल")}</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                {t("Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, and 12-sign daily horoscope based on real Moon transit.", "तिथि, नक्षत्र, योग, करण, राहुकाल एवं चंद्रमा के वास्तविक गोचर आधारित 12 राशियों का दैनिक भविष्यफल।")}
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-amber-400 mt-6 flex items-center gap-1">
+              {t("View Muhurat & Horoscope", "खोलें →")}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => onNavigate({ page: "kundli" })}
@@ -291,25 +330,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
             <span className="text-xs font-semibold text-rose-400 mt-6 flex items-center gap-1">
               {t("Fact-Check Love", "प्रेम समस्या जांचें")} <ChevronRight className="w-4 h-4" />
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate({ page: "horoscope" })}
-            className="card-cosmic p-6 text-left flex flex-col justify-between group"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-110 transition-transform">
-                <Clock className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-lg text-white mb-2">{t("Daily Panchang", "दैनिक पंचांग")}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                {t("Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, and Abhijit Muhurat updated every sunrise.", "तिथि, नक्षत्र, योग, करण, राहुकाल और अभिजीत मुहूर्त का दैनिक फल।")}
-              </p>
-            </div>
-            <span className="text-xs font-semibold text-amber-400 mt-6 flex items-center gap-1">
-              {t("View Muhurat", "मुहूर्त देखें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
 

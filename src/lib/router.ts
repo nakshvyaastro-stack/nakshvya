@@ -77,7 +77,18 @@ export function pathToRoute(pathname: string, search = ""): PageRoute {
 
   if (cleanPath === "/horoscope" || cleanPath === "/panchang") {
     const sign = params.get("sign") || undefined;
-    return { page: "horoscope", sign };
+    const tab = params.get("tab") as "panchang" | "rashifal" | "festivals" | null;
+    return { page: "horoscope", sign, initialTab: tab || undefined };
+  }
+
+  if (
+    cleanPath === "/festivals" ||
+    cleanPath === "/vrat-tyohar" ||
+    cleanPath === "/tyohar" ||
+    cleanPath === "/festival-calendar"
+  ) {
+    const month = params.get("month") ? parseInt(params.get("month")!, 10) : undefined;
+    return { page: "festivals", month };
   }
 
   if (cleanPath === "/tarot") {
@@ -178,6 +189,8 @@ export function routeToPath(route: PageRoute): string {
       return route.category ? `/love-problem?category=${encodeURIComponent(route.category)}` : "/love-problem";
     case "horoscope":
       return route.sign ? `/horoscope?sign=${encodeURIComponent(route.sign)}` : "/horoscope";
+    case "festivals":
+      return route.month ? `/vrat-tyohar?month=${route.month}` : "/vrat-tyohar";
     case "tarot":
       return "/tarot";
     case "wallet":

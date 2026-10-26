@@ -37,36 +37,48 @@ export async function GET(req: NextRequest) {
     const typeFilter = req.nextUrl.searchParams.get("type"); // "real" | "ai" | "all"
 
     let aiCounsellors: any[] = [];
-    let realAstrologers: any[] = [];
+    const realMap = new Map<string, any>();
 
     await dbConnect();
     const isConn = isDbConnected();
 
-    // 1. Fetch AI Counsellors from DB or Seed
+    // 1. Fetch counsellors from DB or Seed
     if (isConn) {
       await seedIfEmpty();
-      const docs = await CounsellorModel.find({}).limit(100).lean();
-      aiCounsellors = docs
-        .map((d: any) => ({ ...d.doc, slug: d.slug, isAI: true }))
-        .filter(Boolean);
-    } else {
-      aiCounsellors = SEED_COUNSELLORS.map((c) => ({ ...c, isAI: true }));
-    }
+      
+      // Keep seeded counsellor records synchronized with current SEED_COUNSELLORS isAI status
+      for (const sc of SEED_COUNSELLORS) {
+        await CounsellorModel.updateOne(
+          { slug: sc.slug },
+          { $set: { "doc.isAI": sc.isAI, "doc.tagline": sc.tagline } }
+        ).catch(() => {});
+      }
 
-    // 2. Fetch Real Certified Human Astrologers from AstrologerModel / memory store
-    if (isConn) {
+      const docs = await CounsellorModel.find({}).limit(100).lean();
+      const mappedDocs = docs
+        .map((d: any) => ({
+          ...d.doc,
+          slug: d.slug,
+          isAI: Boolean(d.doc?.isAI),
+        }))
+        .filter(Boolean);
+
+      aiCounsellors = mappedDocs.filter((c: any) => c.isAI === true);
+      const seededReal = mappedDocs.filter((c: any) => !c.isAI);
+      seededReal.forEach((r: any) => realMap.set(r.slug, r));
+
+      // 2. Fetch Real Certified Human Astrologers onboarded via AstrologerModel
       const dbRealAstros = await AstrologerModel.find({ isAI: false, isActive: true })
         .select("-passwordHash")
         .sort({ isOnline: -1, ordersCount: -1 })
         .lean();
 
-      realAstrologers = dbRealAstros.map((a: any) => {
-        // Presence check: true if marked online AND heartbeat in last 120s
+      dbRealAstros.forEach((a: any) => {
         const heartbeatTime = new Date(a.lastHeartbeat || a.updatedAt || 0).getTime();
         const isRecent = Date.now() - heartbeatTime < 120000;
         const isLive = Boolean(a.isOnline && isRecent);
 
-        return {
+        realMap.set(a.slug, {
           id: a.slug,
           slug: a.slug,
           name: a.name,
@@ -85,14 +97,18 @@ export async function GET(req: NextRequest) {
           isNew: true,
           isAI: false, // Verified Real Human Astrologer
           isOnline: isLive,
-          hometown: "Varanasi, India",
+          hometown: a.hometown || "Varanasi, India",
           signature: "Pranam. Graha aur dasha aapke paksh mein aayenge.",
           personaPrompt: a.bio,
-        };
+        });
       });
+    } else {
+      aiCounsellors = SEED_COUNSELLORS.filter((c) => Boolean(c.isAI));
+      const seededReal = SEED_COUNSELLORS.filter((c) => !c.isAI);
+      seededReal.forEach((r) => realMap.set(r.slug, r));
     }
 
-    // In-memory fallback for real astrologers
+    // In-memory fallback for real astrologers onboarded in memory
     const memReal = Array.from(memoryFallbackStore.astrologers.values())
       .filter((a: any) => !a.isAI && a.isActive)
       .map((a: any) => {
@@ -119,15 +135,12 @@ export async function GET(req: NextRequest) {
           isNew: true,
           isAI: false,
           isOnline: isLive,
-          hometown: "Varanasi, India",
+          hometown: a.hometown || "Varanasi, India",
           signature: "Pranam. Graha aur dasha aapke paksh mein aayenge.",
           personaPrompt: a.bio,
         };
       });
 
-    // Merge without duplicates by slug
-    const realMap = new Map<string, any>();
-    realAstrologers.forEach((r) => realMap.set(r.slug, r));
     memReal.forEach((r) => realMap.set(r.slug, r));
     const combinedReal = Array.from(realMap.values());
 
@@ -154,10 +167,12 @@ export async function GET(req: NextRequest) {
     });
   } catch (err: any) {
     console.warn("[counsellors GET] error:", err.message);
+    const aiList = SEED_COUNSELLORS.filter((c) => c.isAI);
+    const realList = SEED_COUNSELLORS.filter((c) => !c.isAI);
     return NextResponse.json({
       counsellors: SEED_COUNSELLORS,
-      realCount: 0,
-      aiCount: SEED_COUNSELLORS.length,
+      realCount: realList.length,
+      aiCount: aiList.length,
       isDatabaseConnected: false,
       count: SEED_COUNSELLORS.length,
     });

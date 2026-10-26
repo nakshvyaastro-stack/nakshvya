@@ -17,10 +17,17 @@ import {
 import type { PanchangInfo, SignForecast, DailyHoroscopeResult } from "../types";
 import { useLanguage } from "../lib/languageContext";
 import { calculateDailyHoroscope, SIGN_METADATA } from "../lib/vedicEngine/dailyHoroscopeEngine";
+import { FestivalCalendar } from "./festivals/FestivalCalendar";
 
-export default function HoroscopePanchang() {
+interface HoroscopePanchangProps {
+  initialTab?: "panchang" | "rashifal" | "festivals";
+}
+
+export default function HoroscopePanchang({ initialTab = "panchang" }: HoroscopePanchangProps) {
   const { language, t } = useLanguage();
   const isHi = language === "hi";
+
+  const [activeTab, setActiveTab] = useState<"panchang" | "rashifal" | "festivals">(initialTab);
 
   // Initial client calculation ensures zero layout shift & immediate dynamic data
   const initialHoroscope = useMemo(() => calculateDailyHoroscope(new Date()), []);
@@ -59,7 +66,53 @@ export default function HoroscopePanchang() {
 
   return (
     <div id="horoscope-panchang-view" className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+      {/* Top Main Navigation Tabs */}
+      <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-amber-500/20 backdrop-blur-md overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          onClick={() => setActiveTab("panchang")}
+          className={`flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            activeTab === "panchang"
+              ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
+              : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+          }`}
+        >
+          <Sun size={15} />
+          <span>{t("Aaj Ka Panchang", "आज का पंचांग")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("rashifal")}
+          className={`flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            activeTab === "rashifal"
+              ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
+              : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+          }`}
+        >
+          <Moon size={15} />
+          <span>{t("Dainik Rashifal", "दैनिक राशिफल")}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("festivals")}
+          className={`flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+            activeTab === "festivals"
+              ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
+              : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+          }`}
+        >
+          <Calendar size={15} />
+          <span>{t("Vrat & Festivals", "व्रत-त्योहार कैलेंडर")}</span>
+        </button>
+      </div>
+
+      {/* Render Festival Calendar View if selected */}
+      {activeTab === "festivals" && <FestivalCalendar />}
+
       {/* Daily Panchang Card */}
+      {activeTab === "panchang" && (
       <section className="bg-[#0b101d] border border-amber-500/20 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-4">
           <div>
@@ -151,8 +204,10 @@ export default function HoroscopePanchang() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Daily Horoscope (Rashifal) */}
+      {activeTab === "rashifal" && (
       <section className="bg-[#0b101d] border border-amber-500/20 rounded-2xl p-5 sm:p-6 shadow-xl backdrop-blur-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
@@ -233,7 +288,7 @@ export default function HoroscopePanchang() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  {selectedSign.dates} • {t("Element", "तत्व")}: {selectedSign.element} • {t("Lord", "स्वामी")}: {selectedSign.lord}
+                  <span className="text-amber-400/90 font-medium">{t("Element", "तत्व")}:</span> {selectedSign.element} • <span className="text-amber-400/90 font-medium">{t("Lord", "स्वामी")}:</span> {selectedSign.lord}
                 </p>
               </div>
             </div>
@@ -329,6 +384,7 @@ export default function HoroscopePanchang() {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

@@ -283,7 +283,8 @@ export type PageRoute =
   | { page: "kundli" }
   | { page: "kundli-matching" }
   | { page: "love-problem"; category?: string }
-  | { page: "horoscope"; sign?: string }
+  | { page: "horoscope"; sign?: string; initialTab?: "panchang" | "rashifal" | "festivals" }
+  | { page: "festivals"; month?: number; year?: number }
   | { page: "tarot" }
   | { page: "wallet" }
   | { page: "profile"; tab?: "details" | "charts" | "history" | "ledger" }
