@@ -157,7 +157,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="overflow-x-hidden w-full max-w-full">
+    <html lang="hi" className="overflow-x-hidden w-full max-w-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -167,6 +167,9 @@ export default function RootLayout({
         />
         <meta name="theme-color" content="#070d1a" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="alternate" hrefLang="hi" href="https://astroguru.sitekraft.dev/" />
+        <link rel="alternate" hrefLang="en" href="https://astroguru.sitekraft.dev/en" />
+        <link rel="alternate" hrefLang="x-default" href="https://astroguru.sitekraft.dev/" />
         {jsonLdData.map((schema, index) => (
           <script
             key={index}

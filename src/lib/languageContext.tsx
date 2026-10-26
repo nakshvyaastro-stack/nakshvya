@@ -17,30 +17,55 @@ interface LanguageContextType {
 
 const STORAGE_KEY = "astroguru_language";
 
+function getInitialLanguage(): SupportedLanguage {
+  if (typeof window === "undefined") return "hi";
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null;
+    if (saved === "en" || saved === "hi") return saved;
+
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)astroguru_language=(en|hi)/);
+    if (cookieMatch) return cookieMatch[1] as SupportedLanguage;
+
+    // Timezone check: Indian region defaults to Hindi like kundlidarpan.in
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta" || tz.includes("India")) {
+      return "hi";
+    }
+
+    // Browser preferred languages check
+    const browserLangs = navigator.languages || [navigator.language || ""];
+    if (browserLangs.length > 0 && browserLangs[0].toLowerCase().startsWith("en")) {
+      return "en";
+    }
+  } catch (err) {
+    console.warn("Language detection notice:", err);
+  }
+  return "hi";
+}
+
 const LanguageContext = createContext<LanguageContextType>({
-  language: "en",
+  language: "hi",
   setLanguage: () => {},
   toggleLanguage: () => {},
-  t: (enText, _hiText) => enText,
-  dict: en,
-  isHi: false,
+  t: (enText, hiText) => (hiText !== undefined ? hiText : enText),
+  dict: hi,
+  isHi: true,
 });
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<SupportedLanguage>("en");
+  const [language, setLanguageState] = useState<SupportedLanguage>(() => getInitialLanguage());
 
-  // Read saved preference from localStorage on mount
+  // Ensure document and cookies match detected language on mount
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null;
-        if (saved === "en" || saved === "hi") {
-          setLanguageState(saved);
-          document.documentElement.lang = saved;
-          document.cookie = `googtrans=/en/${saved}; path=/; max-age=31536000; SameSite=Lax`;
-        }
+        const active = getInitialLanguage();
+        setLanguageState(active);
+        document.documentElement.lang = active;
+        document.cookie = `astroguru_language=${active}; path=/; max-age=31536000; SameSite=Lax`;
+        document.cookie = `googtrans=/auto/${active}; path=/; max-age=31536000; SameSite=Lax`;
       } catch (err) {
-        console.warn("Could not read language preference from storage:", err);
+        console.warn("Language init notice:", err);
       }
     }
   }, []);
@@ -52,7 +77,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         localStorage.setItem(STORAGE_KEY, lang);
         document.documentElement.lang = lang;
         document.cookie = `astroguru_language=${lang}; path=/; max-age=31536000; SameSite=Lax`;
-        document.cookie = `googtrans=/en/${lang}; path=/; max-age=31536000; SameSite=Lax`;
+        document.cookie = `googtrans=/auto/${lang}; path=/; max-age=31536000; SameSite=Lax`;
         window.dispatchEvent(new CustomEvent("astroguru:languagechange", { detail: { language: lang } }));
       } catch (e) {
         console.warn("Could not save language preference:", e);

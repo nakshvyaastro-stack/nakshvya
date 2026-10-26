@@ -16,7 +16,7 @@ export const GoogleTranslateIntegration: React.FC = () => {
   // Helper to set googtrans cookie for current hostname and path
   const syncGoogleCookie = (lang: string) => {
     if (typeof document === "undefined") return;
-    const targetVal = `/en/${lang}`;
+    const targetVal = `/auto/${lang}`;
     document.cookie = `googtrans=${targetVal}; path=/; max-age=31536000; SameSite=Lax`;
 
     // Also set for current host domain
@@ -59,9 +59,9 @@ export const GoogleTranslateIntegration: React.FC = () => {
         if (window.google?.translate?.TranslateElement) {
           new window.google.translate.TranslateElement(
             {
-              pageLanguage: "en",
-              includedLanguages: "en,hi",
-              autoDisplay: false,
+              pageLanguage: "hi",
+              includedLanguages: "hi,en",
+              autoDisplay: true,
               layout: window.google.translate.TranslateElement.InlineLayout?.HORIZONTAL,
             },
             "google_translate_element"
