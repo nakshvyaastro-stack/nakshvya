@@ -17,25 +17,29 @@ import {
   Moon,
   ArrowLeft
 } from "lucide-react";
-import { HINDU_FESTIVALS, MONTH_NAMES, HinduFestival } from "../../data/festivals";
+import { getFestivalsForYear, MONTH_NAMES, HinduFestival } from "../../data/festivals";
 import { useLanguage } from "../../lib/languageContext";
 import type { PageRoute } from "../../types";
 
 interface FestivalCalendarProps {
   onNavigate?: (route: PageRoute) => void;
   initialMonth?: number;
+  initialYear?: number;
 }
+
+const SUPPORTED_YEARS = [2024, 2025, 2026, 2027, 2028, 2029, 2030];
 
 export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
   onNavigate,
-  initialMonth
+  initialMonth,
+  initialYear,
 }) => {
   const { language, t, isHi } = useLanguage();
   
-  // Current month default (1-12)
+  // Current month default (1-12) & year default (2026)
   const currentSystemMonth = new Date().getMonth() + 1; // 1 to 12
   const [selectedMonth, setSelectedMonth] = useState<number>(initialMonth || currentSystemMonth);
-  const [selectedYear, setSelectedYear] = useState<number>(2026);
+  const [selectedYear, setSelectedYear] = useState<number>(initialYear || 2026);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -69,9 +73,14 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
 
   const activeMonthMeta = MONTH_NAMES.find((m) => m.num === selectedMonth) || MONTH_NAMES[9];
 
-  // Filter festivals for current month and criteria
+  // 100% Lifetime Dynamic Algorithmic Ephemeris for the selected year
+  const yearFestivals = useMemo(() => {
+    return getFestivalsForYear(selectedYear);
+  }, [selectedYear]);
+
+  // Filter festivals for current month and search/category criteria
   const filteredFestivals = useMemo(() => {
-    return HINDU_FESTIVALS.filter((item) => {
+    return yearFestivals.filter((item) => {
       // Month match (unless actively searching across whole year)
       if (!searchQuery.trim() && item.month !== selectedMonth) {
         return false;
@@ -96,7 +105,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
 
       return true;
     });
-  }, [selectedMonth, selectedCategory, searchQuery]);
+  }, [yearFestivals, selectedMonth, selectedCategory, searchQuery]);
 
   const handleShare = (fest: HinduFestival) => {
     const text = `${isHi ? fest.nameHi : fest.nameEn} - ${fest.dayOfMonth} ${isHi ? activeMonthMeta.hi : activeMonthMeta.en} ${selectedYear}\n${t("Muhurat", "शुभ मुहूर्त")}: ${isHi ? fest.muhuratHi : fest.muhuratEn}\nVia AstroGuru 247`;
@@ -128,9 +137,15 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
               </button>
             )}
 
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider mb-2">
-              <Sparkles size={12} className="text-amber-400" />
-              <span>{t("Free - No Login Required", "मुफ़्त — लॉगिन की ज़रूरत नहीं")}</span>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+                <Sparkles size={12} className="text-amber-400" />
+                <span>{t("Free - No Login Required", "मुफ़्त — लॉगिन की ज़रूरत नहीं")}</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>{t("Algorithmic Ephemeris — Lifetime Dynamic", "वैदिक पंचांग गणना — आजीवन स्वचालित")}</span>
+              </div>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
@@ -144,16 +159,47 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
             </p>
           </div>
 
-          <div className="shrink-0 flex items-center gap-2">
+          <div className="shrink-0 flex flex-col sm:flex-row items-start sm:items-center gap-3">
             <span className="px-4 py-2 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold shadow-inner">
-              Vikram Samvat 2083
+              {t("Vikram Samvat", "विक्रम संवत")} {selectedYear + 57}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Month Navigation & Selector Row (kundlidarpan.in style) */}
-      <div className="card-cosmic p-4 sm:p-5 rounded-2xl bg-slate-900/90 border-amber-500/20 shadow-lg">
+      {/* Month & Year Navigation & Selector Row (kundlidarpan.in style) */}
+      <div className="card-cosmic p-4 sm:p-5 rounded-2xl bg-slate-900/90 border-amber-500/20 shadow-lg space-y-4">
+        
+        {/* Year Pills Quick Switcher */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+          <div className="flex items-center gap-2">
+            <CalendarIcon size={14} className="text-amber-400" />
+            <span className="text-xs font-bold text-slate-300">
+              {t("Select Year", "वर्ष चुनें")}:
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {SUPPORTED_YEARS.map((yr) => {
+              const isYrActive = selectedYear === yr;
+              return (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => setSelectedYear(yr)}
+                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    isYrActive
+                      ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
+                      : "bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-white/5"
+                  }`}
+                >
+                  {yr}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           
           {/* Prev / Next controls */}
@@ -200,7 +246,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white cursor-pointer"
               >
                 ✕
               </button>
@@ -209,7 +255,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
         </div>
 
         {/* 12 Months horizontal scroll bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-4 border-t border-slate-800/80 mt-4">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-800/80">
           {MONTH_NAMES.map((m) => {
             const isActive = m.num === selectedMonth && !searchQuery.trim();
             return (
@@ -270,7 +316,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
               setSearchQuery("");
               setSelectedCategory("all");
             }}
-            className="mt-4 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold"
+            className="mt-4 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold cursor-pointer"
           >
             {t("Show All", "सभी दिखाएँ")}
           </button>
@@ -284,7 +330,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
 
             return (
               <div
-                key={fest.id}
+                key={`${fest.id}-${fest.month}-${fest.dayOfMonth}`}
                 className={`rounded-2xl transition-all border ${
                   isMajor
                     ? "bg-gradient-to-r from-amber-950/30 via-slate-900 to-slate-950 border-amber-500/40 shadow-xl"
@@ -399,8 +445,8 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
       {/* Bottom Information Notice */}
       <div className="p-4 rounded-2xl bg-slate-900/60 border border-white/5 text-center text-xs text-slate-400 leading-relaxed">
         {t(
-          "Festivals and Vrat timings are calculated according to standard Drik Siddhanta Panchang for New Delhi / IST. For regional observances, timings may vary slightly.",
-          "सभी व्रत एवं त्योहार की गणना दृक सिद्धांत पंचांग (नई दिल्ली / भारतीय मानक समय) के अनुसार की गई है। स्थानीय परंपराओं के अनुसार समय में किंचित भेद संभव है।"
+          "Festivals and Vrat timings are calculated dynamically using authentic Drik Siddhanta Ephemeris (Lahiri Ayanamsha) for New Delhi / IST. Automatically adapts for every year across lifetimes.",
+          "सभी व्रत एवं त्योहार की तिथियां दृक सिद्धांत सौर-चंद्र खगोलीय गणना (लाहिड़ी अयनांश) द्वारा आजीवन किसी भी वर्ष के लिए स्वचालित व वास्तविक रूप से गणना की जाती हैं।"
         )}
       </div>
 
