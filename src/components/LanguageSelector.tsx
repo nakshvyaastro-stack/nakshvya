@@ -90,7 +90,7 @@ export default function LanguageSelector({ className = "", variant = "dropdown" 
         localStorage.setItem("astroguru_language", langCode);
 
         // Sync internal app context state
-        setLanguage(langCode === "hi" ? "hi" : "en");
+        setLanguage(langCode === "hi" ? "hi" : "en", langCode);
 
         const domain = window.location.hostname;
         const isLocal = domain === "localhost" || domain.includes("127.0.0.1");
@@ -113,14 +113,8 @@ export default function LanguageSelector({ className = "", variant = "dropdown" 
           }
         }
 
-        // Try instant live translation via Google hidden select combo if available
-        const combo = document.querySelector<HTMLSelectElement>(".goog-te-combo");
-        if (combo) {
-          combo.value = langCode;
-          combo.dispatchEvent(new Event("change"));
-        } else {
-          window.location.reload();
-        }
+        // Always reload page to guarantee fresh, glitch-free translation rendering without reverting
+        window.location.reload();
       } catch (err) {
         console.warn("Error changing language:", err);
         window.location.reload();

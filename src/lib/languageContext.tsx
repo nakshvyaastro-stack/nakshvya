@@ -9,7 +9,7 @@ export type TranslationDictionary = typeof en;
 
 interface LanguageContextType {
   language: SupportedLanguage;
-  setLanguage: (lang: SupportedLanguage) => void;
+  setLanguage: (lang: SupportedLanguage, fullCode?: string) => void;
   toggleLanguage: () => void;
   t: (enText: string, hiText?: string) => string;
   dict: TranslationDictionary;
@@ -71,10 +71,19 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
-        const active = getInitialLanguage();
-        setLanguageState(active);
-        document.documentElement.lang = active;
-        document.cookie = `astroguru_language=${active}; path=/; max-age=31536000; SameSite=Lax`;
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const active: SupportedLanguage = saved === "hi" ? "hi" : "en";
+          setLanguageState(active);
+          document.documentElement.lang = saved;
+          document.cookie = `astroguru_language=${saved}; path=/; max-age=31536000; SameSite=Lax`;
+        } else {
+          const active = getInitialLanguage();
+          setLanguageState(active);
+          localStorage.setItem(STORAGE_KEY, active);
+          document.documentElement.lang = active;
+          document.cookie = `astroguru_language=${active}; path=/; max-age=31536000; SameSite=Lax`;
+        }
       } catch (err) {
         console.warn("Language init notice:", err);
       }
@@ -178,19 +187,22 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, [language]);
 
-  const setLanguage = (lang: SupportedLanguage) => {
+  const setLanguage = (lang: SupportedLanguage, fullCode?: string) => {
+    const codeToSave = fullCode || lang;
     setLanguageState(lang);
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem(STORAGE_KEY, lang);
-        document.documentElement.lang = lang;
-        document.cookie = `astroguru_language=${lang}; path=/; max-age=31536000; SameSite=Lax`;
-        if (lang === "en") {
+        localStorage.setItem(STORAGE_KEY, codeToSave);
+        document.documentElement.lang = codeToSave;
+        document.cookie = `astroguru_language=${codeToSave}; path=/; max-age=31536000; SameSite=Lax`;
+        if (codeToSave === "en") {
           document.cookie = "googtrans=/en/en; path=/;";
-        } else if (lang === "hi") {
+        } else if (codeToSave === "hi") {
           document.cookie = "googtrans=/en/hi; path=/;";
+        } else {
+          document.cookie = `googtrans=/en/${codeToSave}; path=/;`;
         }
-        window.dispatchEvent(new CustomEvent("astroguru:languagechange", { detail: { language: lang } }));
+        window.dispatchEvent(new CustomEvent("astroguru:languagechange", { detail: { language: codeToSave } }));
       } catch (e) {
         console.warn("Could not save language preference:", e);
       }
