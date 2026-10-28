@@ -55,7 +55,7 @@ export const en = {
     profile: "Profile",
     servicesAndTools: "Vedic Services & Tools",
     chats: "Chats",
-    gunMilan: "Gun Milan",
+    gunMilan: "Kundli Milan (गुण मिलान)",
     panchang: "Panchang",
     tarot: "Tarot",
     remedies: "Remedies",

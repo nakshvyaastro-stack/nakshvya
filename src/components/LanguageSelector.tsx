@@ -42,15 +42,15 @@ export default function LanguageSelector({ className = "", variant = "dropdown" 
   const [isScriptLoaded, setIsScriptLoaded] = useState<boolean>(false);
 
   useEffect(() => {
-    // 1. Read existing googtrans cookie
-    if (typeof document !== "undefined") {
-      const match = document.cookie.match(/googtrans=\/([^/]+)\/([^;]+)/);
-      if (match && match[2]) {
-        setSelectedLang(match[2]);
+    // 1. Read existing saved language preference from localStorage first, then cookie
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("astroguru_language");
+      if (saved) {
+        setSelectedLang(saved);
       } else {
-        const saved = localStorage.getItem("astroguru_language");
-        if (saved) {
-          setSelectedLang(saved);
+        const match = document.cookie.match(/googtrans=\/([^/]+)\/([^;]+)/);
+        if (match && match[2]) {
+          setSelectedLang(match[2]);
         } else if (language) {
           setSelectedLang(language);
         }
@@ -80,23 +80,23 @@ export default function LanguageSelector({ className = "", variant = "dropdown" 
     if (window.google && window.google.translate) {
       window.googleTranslateElementInit();
     }
-  }, [language]);
+  }, []);
 
   const changeLanguage = (langCode: string) => {
     setSelectedLang(langCode);
 
-    // Sync internal app context state
-    if (langCode === "hi" || langCode === "en") {
-      setLanguage(langCode as "en" | "hi");
-    }
-
     if (typeof window !== "undefined") {
       try {
+        localStorage.setItem("astroguru_language", langCode);
+
+        // Sync internal app context state
+        setLanguage(langCode === "hi" ? "hi" : "en");
+
         const domain = window.location.hostname;
         const isLocal = domain === "localhost" || domain.includes("127.0.0.1");
 
         if (langCode === "en") {
-          // Clear Google translate cookies for English
+          // Clear translation cookies for pure English
           document.cookie = `googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
           document.cookie = `googtrans=/en/en; path=/;`;
           if (!isLocal) {
@@ -113,8 +113,6 @@ export default function LanguageSelector({ className = "", variant = "dropdown" 
           }
         }
 
-        localStorage.setItem("astroguru_language", langCode);
-
         // Try instant live translation via Google hidden select combo if available
         const combo = document.querySelector<HTMLSelectElement>(".goog-te-combo");
         if (combo) {
@@ -124,7 +122,7 @@ export default function LanguageSelector({ className = "", variant = "dropdown" 
           window.location.reload();
         }
       } catch (err) {
-        console.warn("Error changing language cookie:", err);
+        console.warn("Error changing language:", err);
         window.location.reload();
       }
     }

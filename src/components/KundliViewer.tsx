@@ -20,7 +20,9 @@ import {
   Table,
   Layers,
   ChevronRight,
-  TestTube
+  TestTube,
+  Search,
+  Moon
 } from "lucide-react";
 import type { UserProfile, KundliData, WhyThisConclusionData } from "../types";
 import WhyThisConclusionModal from "./WhyThisConclusionModal";
@@ -32,6 +34,8 @@ import {
   generateDashaConclusion,
 } from "../lib/vedicEngine/whyThisConclusionHelper";
 import { CosmicFlexModal } from "./viralCards/CosmicFlexModal";
+import { ZodiacFinderModal } from "./zodiac/ZodiacFinderModal";
+import { IndividualRashifalModal } from "./kundlidarpan/IndividualRashifalModal";
 import { useLanguage } from "../lib/languageContext";
 import { getPlanetName, getRashiName, getNakshatraName } from "../lib/vedicLocales";
 
@@ -57,6 +61,8 @@ export default function KundliViewer({
   const [goldenReport, setGoldenReport] = useState<any | null>(null);
   const [goldenLoading, setGoldenLoading] = useState(false);
   const [isCosmicFlexOpen, setIsCosmicFlexOpen] = useState(false);
+  const [isZodiacModalOpen, setIsZodiacModalOpen] = useState(false);
+  const [isRashifalModalOpen, setIsRashifalModalOpen] = useState(false);
 
   useEffect(() => {
     async function fetchKundli() {
@@ -322,75 +328,124 @@ export default function KundliViewer({
             </button>
           </div>
 
+          {/* PROMINENT VEDIC IDENTITY BANNER (जातक की जन्म राशि एवं लग्न) */}
+          <div className="p-5 rounded-3xl bg-gradient-to-br from-amber-950/60 via-slate-900 to-[#0c1224] border-2 border-amber-500/40 shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+            
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold uppercase tracking-wider">
+                  <Sparkles size={12} className="text-amber-400" />
+                  <span>{t("Vedic Astrological Identity", "जातक की मुख्य वैदिक पहचान")}</span>
+                </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">
+                  {t("Your Janma Rashi (Moon Sign):", "आपकी जन्म राशि:")}{" "}
+                  <span className="text-amber-300 underline decoration-amber-500/50">
+                    {isHi ? getRashiName(kundli.moonSign, "hi") : kundli.moonSign} {t("Rashi", "राशि")}
+                  </span>
+                </h2>
+                <p className="text-xs text-slate-300">
+                  {t(
+                    `Birth Ascendant (Lagna): ${isHi ? getRashiName(kundli.lagna, "hi") : kundli.lagna} | Janma Nakshatra: ${isHi ? getNakshatraName(kundli.nakshatra, "hi") : kundli.nakshatra} (Pada ${kundli.nakshatraPada || 1})`,
+                    `जन्म लग्न: ${getRashiName(kundli.lagna, "hi")} लग्न | जन्म नक्षत्र: ${getNakshatraName(kundli.nakshatra, "hi")} (चरण ${kundli.nakshatraPada || 1}) | लग्न स्वामी: ${kundli.lagnaLord || "सूर्य"}`
+                  )}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsRashifalModalOpen(true)}
+                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+                >
+                  <Moon size={14} className="fill-slate-950" />
+                  <span>{t(`View ${kundli.moonSign} Rashifal`, `${isHi ? getRashiName(kundli.moonSign, "hi") : kundli.moonSign} का आज का राशिफल`)}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsZodiacModalOpen(true)}
+                  className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                >
+                  <Search size={14} className="text-amber-400" />
+                  <span>{t("Find Rashi by Name/DOB", "नाम/जन्मतिथि से राशि खोजें")}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* Primary Planetary Signs Matrix with "Why this conclusion?" button on each! */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* Lagna Box */}
             <div className="card-paper p-4 text-center relative group border border-amber-500/30">
               <div className="flex items-center justify-between mb-1">
-                <span className="eyebrow text-slate-300 text-xs">Lagna (Ascendant)</span>
+                <span className="eyebrow text-slate-300 text-xs font-semibold">{t("Lagna (Ascendant)", "जन्म लग्न")}</span>
                 <button
                   type="button"
                   onClick={handleShowLagnaWhy}
-                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors"
+                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors cursor-pointer"
                   title="Show mathematical calculation and Shastric evidence"
                 >
                   <HelpCircle size={11} />
-                  प्रमाण देखें
+                  {t("Why? (प्रमाण)", "प्रमाण देखें")}
                 </button>
               </div>
-              <p className="font-display text-lg font-bold text-slate-100">
-                {kundli.lagna}
+              <p className="font-display text-lg font-bold text-amber-300">
+                {isHi ? getRashiName(kundli.lagna, "hi") : kundli.lagna}
               </p>
-              <span className="text-xs text-amber-400 font-medium block mt-1">Lord: {kundli.lagnaLord}</span>
+              <span className="text-xs text-slate-300 font-medium block mt-0.5">({kundli.lagna})</span>
+              <span className="text-xs text-amber-400 font-medium block mt-1">{t("Lord:", "स्वामी:")} {kundli.lagnaLord}</span>
               {kundli.lagnaDetailed && (
                 <span className="text-[11px] text-slate-300 block mt-0.5">
-                  {kundli.lagnaDetailed.nakshatra} (Pada {kundli.lagnaDetailed.pada})
+                  {isHi ? getNakshatraName(kundli.lagnaDetailed.nakshatra, "hi") : kundli.lagnaDetailed.nakshatra} ({t("Pada", "चरण")} {kundli.lagnaDetailed.pada})
                 </span>
               )}
             </div>
 
             {/* Moon Sign Box */}
-            <div className="card-paper p-4 text-center relative group border border-amber-500/30">
+            <div className="card-paper p-4 text-center relative group border-2 border-amber-500/50 bg-amber-500/5 shadow-md">
               <div className="flex items-center justify-between mb-1">
-                <span className="eyebrow text-slate-300 text-xs">Moon Sign (Rashi)</span>
+                <span className="eyebrow text-amber-400 text-xs font-bold">{t("Moon Sign (Janma Rashi)", "जन्म राशि (Moon Sign)")}</span>
                 <button
                   type="button"
                   onClick={handleShowMoonWhy}
-                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors"
+                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors cursor-pointer"
                   title="Show mathematical calculation and Shastric evidence"
                 >
                   <HelpCircle size={11} />
-                  प्रमाण देखें
+                  {t("Why? (प्रमाण)", "प्रमाण देखें")}
                 </button>
               </div>
-              <p className="font-display text-lg font-bold text-slate-100">
-                {kundli.moonSign}
+              <p className="font-display text-xl font-bold text-amber-300">
+                {isHi ? getRashiName(kundli.moonSign, "hi") : kundli.moonSign}
               </p>
-              <span className="text-xs text-cyan-400 font-medium block mt-1">Mind & Emotion</span>
+              <span className="text-xs text-slate-300 font-medium block mt-0.5">({kundli.moonSign})</span>
+              <span className="text-xs text-cyan-400 font-medium block mt-1">{t("Mind & Soul Sign", "मन व स्वभाव की राशि")}</span>
               <span className="text-[11px] text-slate-300 block mt-0.5">
-                Element: {kundli.element}
+                {t("Element:", "तत्व:")} {kundli.element}
               </span>
             </div>
 
             {/* Janma Nakshatra Box */}
             <div className="card-paper p-4 text-center relative group border border-amber-500/30">
               <div className="flex items-center justify-between mb-1">
-                <span className="eyebrow text-slate-300 text-xs">Janma Nakshatra</span>
+                <span className="eyebrow text-slate-300 text-xs font-semibold">{t("Janma Nakshatra", "जन्म नक्षत्र")}</span>
                 <button
                   type="button"
                   onClick={handleShowMoonWhy}
-                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors"
+                  className="text-[10px] font-bold text-amber-300 flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/30 hover:bg-amber-500/30 transition-colors cursor-pointer"
                   title="Show mathematical calculation and Shastric evidence"
                 >
                   <HelpCircle size={11} />
-                  प्रमाण देखें
+                  {t("Why? (प्रमाण)", "प्रमाण देखें")}
                 </button>
               </div>
-              <p className="font-display text-lg font-bold text-slate-100">
-                {kundli.nakshatra}
+              <p className="font-display text-lg font-bold text-amber-300">
+                {isHi ? getNakshatraName(kundli.nakshatra, "hi") : kundli.nakshatra}
               </p>
+              <span className="text-xs text-slate-300 font-medium block mt-0.5">({kundli.nakshatra})</span>
               <span className="text-xs text-slate-300 font-medium block mt-1">
-                Pada {kundli.nakshatraPada || 1} · Lord: {kundli.nakshatraLord || "Venus"}
+                {t("Pada", "चरण")} {kundli.nakshatraPada || 1} · {t("Lord:", "स्वामी:")} {kundli.nakshatraLord || "Venus"}
               </span>
               <span className="text-[11px] text-slate-300 block mt-0.5">
                 Arc: 13° 20′ Segment
@@ -500,14 +555,17 @@ export default function KundliViewer({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-display text-lg font-bold text-slate-100">
-                    Lagna Chart (D1 Chakram)
+                    {t("Lagna Chart (D1 Chakram)", "लग्न कुंडली चक्र (D1 चक्र)")}
                   </h3>
                   <p className="text-xs text-slate-300">
-                    Click on any house to inspect Bhava lords, planetary occupants, and Parashari aspects.
+                    {t(
+                      "Click on any house to inspect Bhava lords, planetary occupants, and Parashari aspects.",
+                      "भावेश, स्थित ग्रह एवं पाराशरी दृष्टि का अध्ययन करने हेतु किसी भी भाव पर क्लिक करें।"
+                    )}
                   </p>
                 </div>
                 <span className="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
-                  Element: {kundli.element}
+                  {t("Element", "तत्व")}: {kundli.element}
                 </span>
               </div>
 
@@ -552,7 +610,7 @@ export default function KundliViewer({
                             </span>
                           ))
                         ) : (
-                          <span className="text-[10px] text-slate-400 italic">Empty</span>
+                          <span className="text-[10px] text-slate-400 italic">{t("Empty", "रिक्त")}</span>
                         )}
                       </div>
                     </div>
@@ -567,28 +625,28 @@ export default function KundliViewer({
                     {houseNames[selectedHouse - 1]}
                   </span>
                   <span className="font-mono text-amber-400 font-bold">
-                    Sign: {kundli.houses[selectedHouse - 1]?.sign} ({kundli.houses[selectedHouse - 1]?.signLord})
+                    {t("Sign", "राशि")}: {isHi ? getRashiName(kundli.houses[selectedHouse - 1]?.sign, "hi") : kundli.houses[selectedHouse - 1]?.sign} ({kundli.houses[selectedHouse - 1]?.signLord})
                   </span>
                 </div>
                 <p className="text-slate-200 leading-relaxed">
                   {(kundli.houses[selectedHouse - 1]?.planets?.length ?? 0) > 0 ? (
                     <span>
-                      <strong className="text-amber-300">Occupant Grahas: </strong>
+                      <strong className="text-amber-300">{t("Occupant Grahas:", "स्थित ग्रह:")} </strong>
                       {kundli.houses[selectedHouse - 1]?.planets?.join(", ")}.
                     </span>
                   ) : (
-                    <span>No planet occupies this house directly.</span>
+                    <span>{t("No planet occupies this house directly.", "इस भाव में कोई प्रत्यक्ष ग्रह स्थित नहीं है।")}</span>
                   )}
                   {(kundli.houses[selectedHouse - 1]?.aspectedBy?.length ?? 0) > 0 && (
                     <span className="block mt-1 text-cyan-400">
-                      <strong>Aspected by Graha Drishti: </strong>
+                      <strong>{t("Aspected by Graha Drishti:", "दृष्टि डालने वाले ग्रह:")} </strong>
                       {kundli.houses[selectedHouse - 1]?.aspectedBy?.join(", ")}.
                     </span>
                   )}
                 </p>
                 {kundli.houses[selectedHouse - 1]?.significations && (
                   <p className="text-slate-300 italic text-[11px] pt-1 border-t border-slate-800">
-                    Significations: {kundli.houses[selectedHouse - 1]?.significations}
+                    {t("Significations:", "कारकत्व व प्रभाव:")} {kundli.houses[selectedHouse - 1]?.significations}
                   </p>
                 )}
               </div>
@@ -685,10 +743,13 @@ export default function KundliViewer({
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
                   <h3 className="font-display text-lg font-bold text-slate-100">
-                    Vimshottari Dasha Chronology (120-Year Cycle)
+                    {t("Vimshottari Dasha Chronology (120-Year Cycle)", "विंशोत्तरी महादशा चक्र (120-वर्षीय कालचक्र)")}
                   </h3>
                   <p className="text-xs text-slate-300">
-                    Initiated from Janma Nakshatra ({kundli.nakshatra}) balance at birth.
+                    {t(
+                      `Initiated from Janma Nakshatra (${kundli.nakshatra}) balance at birth.`,
+                      `जन्म नक्षत्र (${isHi ? getNakshatraName(kundli.nakshatra, "hi") : kundli.nakshatra}) के भुक्त/भोग्य अंश से गणना।`
+                    )}
                   </p>
                 </div>
                 <button
@@ -697,7 +758,7 @@ export default function KundliViewer({
                   className="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 font-bold text-xs inline-flex items-center gap-1"
                 >
                   <Calculator size={13} />
-                  Dasha Mathematical Formula
+                  {t("Dasha Mathematical Formula", "दशा गणना सूत्र व प्रमाण")}
                 </button>
               </div>
 
@@ -705,14 +766,14 @@ export default function KundliViewer({
               <div className="p-4 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-between flex-wrap gap-3">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                    Current Operating Period
+                    {t("Current Operating Period", "वर्तमान प्रभावी दशा काल")}
                   </span>
                   <p className="text-base font-bold text-slate-100">
                     {kundli.currentDasha} · {kundli.currentAntardasha || "Rahu"} Antardasha · {kundli.currentPratyantardasha || "Jupiter"} Pratyantardasha
                   </p>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-bold shadow-xs">
-                  Active Now (2026)
+                  {t("Active Now (2026)", "वर्तमान प्रभावी")}
                 </span>
               </div>
 
@@ -721,11 +782,11 @@ export default function KundliViewer({
                 <table className="w-full min-w-[560px] text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-800 text-amber-300 bg-slate-900/90">
-                      <th className="py-2 px-3 font-bold">Mahadasha Lord</th>
-                      <th className="py-2 px-3 font-bold">Standard Span</th>
-                      <th className="py-2 px-3 font-bold">Start Date</th>
-                      <th className="py-2 px-3 font-bold">End Date</th>
-                      <th className="py-2 px-3 font-bold">Status</th>
+                      <th className="py-2 px-3 font-bold">{t("Mahadasha Lord", "महादशा स्वामी")}</th>
+                      <th className="py-2 px-3 font-bold">{t("Standard Span", "अवधि (वर्ष)")}</th>
+                      <th className="py-2 px-3 font-bold">{t("Start Date", "प्रारंभ तिथि")}</th>
+                      <th className="py-2 px-3 font-bold">{t("End Date", "समाप्ति तिथि")}</th>
+                      <th className="py-2 px-3 font-bold">{t("Status", "स्थिति")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
@@ -747,14 +808,14 @@ export default function KundliViewer({
                           }`}
                         >
                           <td className="py-2.5 px-3 text-slate-100 flex items-center gap-2">
-                            <span>{m.planet}</span>
+                            <span>{isHi ? getPlanetName(m.planet, "hi") : m.planet}</span>
                             {isCurrent && (
                               <span className="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[9px] font-bold">
-                                CURRENT
+                                {t("CURRENT", "सक्रिय")}
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-300">{approxYears} Years</td>
+                          <td className="py-2.5 px-3 text-slate-300">{approxYears} {t("Years", "वर्ष")}</td>
                           <td className="py-2.5 px-3 font-mono text-slate-200">{m.startDate}</td>
                           <td className="py-2.5 px-3 font-mono text-slate-200">{m.endDate}</td>
                           <td className="py-2.5 px-3">
@@ -767,7 +828,7 @@ export default function KundliViewer({
                                   : "bg-cyan-950 text-cyan-300 border border-cyan-500/40"
                               }`}
                             >
-                              {isCurrent ? "Operating" : isPast ? "Completed" : "Upcoming"}
+                              {isCurrent ? t("Operating", "प्रभावी") : isPast ? t("Completed", "समाप्त") : t("Upcoming", "आगामी")}
                             </span>
                           </td>
                         </tr>
@@ -784,10 +845,13 @@ export default function KundliViewer({
             <div className="card-paper p-5 space-y-4 border border-amber-500/30">
               <div>
                 <h3 className="font-display text-lg font-bold text-slate-100">
-                  Parashari Graha Drishti (Classical Aspects)
+                  {t("Parashari Graha Drishti (Classical Aspects)", "पाराशरी ग्रह दृष्टि (शास्त्रीय दृष्टि संबंध)")}
                 </h3>
                 <p className="text-xs text-slate-300">
-                  Brihat Parashara Hora Shastra Chapter 26: Full 7th house aspect, with special kendra/trikona aspects for Mars, Jupiter, and Saturn.
+                  {t(
+                    "Brihat Parashara Hora Shastra Chapter 26: Full 7th house aspect, with special kendra/trikona aspects for Mars, Jupiter, and Saturn.",
+                    "बृहत्पाराशर होराशास्त्र अध्याय 26: सभी ग्रहों की सप्तम भाव पर पूर्ण दृष्टि, तथा मंगल, गुरु एवं शनि की विशेष दृष्टियां।"
+                  )}
                 </p>
               </div>
 
@@ -796,19 +860,19 @@ export default function KundliViewer({
                   <div key={p.name} className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1 text-xs">
                     <div className="flex items-center justify-between">
                       <strong className="text-slate-100 font-display text-sm">
-                        {p.vedicName} ({p.name})
+                        {p.vedicName} ({isHi ? getPlanetName(p.name, "hi") : p.name})
                       </strong>
                       <span className="font-mono text-amber-400 font-bold">in H{p.house}</span>
                     </div>
                     <div className="text-slate-300">
-                      <span>Rashi: {p.rashi} ({p.formattedDegree})</span>
+                      <span>{t("Rashi", "राशि")}: {isHi ? getRashiName(p.rashi, "hi") : p.rashi} ({p.formattedDegree})</span>
                     </div>
                     <div className="pt-1.5 border-t border-slate-800 text-[11px]">
                       <span className="text-cyan-400 font-bold block">
-                        Aspected Houses (Drishti):
+                        {t("Aspected Houses (Drishti):", "दृष्ट भाव (दृष्टि):")}
                       </span>
                       <span className="font-mono font-bold text-slate-100">
-                        House(s) {p.drishtiHouses.join(", ")}
+                        {t("House(s)", "भाव")} {p.drishtiHouses.join(", ")}
                       </span>
                     </div>
                   </div>
@@ -824,10 +888,13 @@ export default function KundliViewer({
                 <div>
                   <h3 className="font-display text-lg font-bold text-slate-100 flex items-center gap-2">
                     <ShieldCheck size={20} className="text-emerald-400" />
-                    Engine Invariant Audit & Golden Suite
+                    {t("Engine Invariant Audit & Golden Suite", "वैदिक इंजन गणितीय सत्यता व परीक्षण रिपोर्ट")}
                   </h3>
                   <p className="text-xs text-slate-300">
-                    Evaluates mathematical consistency, Ayanamsha boundaries, and astronomical ephemeris standards.
+                    {t(
+                      "Evaluates mathematical consistency, Ayanamsha boundaries, and astronomical ephemeris standards.",
+                      "चित्रापक्ष अयनांश, ग्रह अंश एवं गणितीय समीकरणों का स्वचालित परीक्षण।"
+                    )}
                   </p>
                 </div>
                 <button
@@ -837,7 +904,7 @@ export default function KundliViewer({
                   className="btn-outline text-xs px-3 py-1.5 flex items-center gap-1.5"
                 >
                   <RefreshCw size={13} className={goldenLoading ? "animate-spin" : ""} />
-                  Re-run Invariant Tests
+                  {t("Re-run Invariant Tests", "पुनः परीक्षण करें")}
                 </button>
               </div>
 
@@ -846,14 +913,14 @@ export default function KundliViewer({
                   <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/40 flex items-center justify-between">
                     <div>
                       <span className="text-xs font-bold text-emerald-300 block">
-                        Golden Suite Status: {goldenReport.status.toUpperCase()}
+                        {t("Golden Suite Status", "परीक्षण स्थिति")}: {goldenReport.status.toUpperCase()}
                       </span>
                       <span className="text-[11px] text-emerald-400">
                         Timestamp: {goldenReport.timestamp} · Engine: {goldenReport.engine}
                       </span>
                     </div>
                     <span className="px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold">
-                      100% Invariants Passed
+                      {t("100% Invariants Passed", "शत-प्रतिशत परीक्षण सफल")}
                     </span>
                   </div>
 
@@ -889,20 +956,20 @@ export default function KundliViewer({
               <div className="flex items-center gap-2 mb-3">
                 <ShieldAlert size={18} className="text-amber-400" />
                 <h3 className="font-display text-base font-bold text-slate-100">
-                  Dosha & Gochar Analysis
+                  {t("Dosha & Gochar Analysis", "दोष एवं गोचर विश्लेषण")}
                 </h3>
               </div>
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div className="pr-2">
-                    <span className="text-xs font-bold text-slate-100 block">Manglik Dosha</span>
+                    <span className="text-xs font-bold text-slate-100 block">{t("Manglik Dosha", "मांगलिक दोष")}</span>
                     <span className="text-[11px] text-slate-300 block leading-tight">
                       {kundli.chartV1?.manglikStatus?.isCancelled
-                        ? (kundli.chartV1.manglikStatus.cancellationReason || "Kuja Dosha Cancelled (Manglik Bhanga)")
+                        ? (kundli.chartV1.manglikStatus.cancellationReason || t("Kuja Dosha Cancelled (Manglik Bhanga)", "कुज दोष निवारण (मांगलिक भंग योग)"))
                         : kundli.isManglik
-                        ? "Mars placement in 1, 4, 7, 8, 12th house"
-                        : "Absent (Favorable - Nirdosh)"}
+                        ? t("Mars placement in 1, 4, 7, 8, 12th house", "लग्न, चतुर्थ, सप्तम, अष्टम अथवा द्वादश भाव में मंगल स्थिति")
+                        : t("Absent (Favorable - Nirdosh)", "अनुपस्थित (मांगलिक दोष मुक्त)")}
                     </span>
                   </div>
                   <span
@@ -915,34 +982,34 @@ export default function KundliViewer({
                     }`}
                   >
                     {kundli.chartV1?.manglikStatus?.isCancelled
-                      ? "Nirdosh (Manglik Bhanga)"
+                      ? t("Nirdosh (Manglik Bhanga)", "दोष मुक्त (मांगलिक भंग)")
                       : kundli.isManglik
-                      ? "Active Dosha"
-                      : "Absent (Favorable)"}
+                      ? t("Active Dosha", "दोष प्रभावी")
+                      : t("Absent (Favorable)", "दोष रहित")}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div>
-                    <span className="text-xs font-bold text-slate-100 block">Shani Sade Sati</span>
+                    <span className="text-xs font-bold text-slate-100 block">{t("Shani Sade Sati", "शनि साढ़े साती")}</span>
                     <span className="text-[11px] text-slate-300">
-                      Saturn 7.5 year transit cycle
+                      {t("Saturn 7.5 year transit cycle", "शनि का 7.5 वर्षीय गोचर काल")}
                     </span>
                   </div>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">
-                    Rising Phase (Moderate)
+                    {t("Rising Phase (Moderate)", "उदय काल (मध्यम प्रभाव)")}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
                   <div>
-                    <span className="text-xs font-bold text-slate-100 block">Kaal Sarp Yoga</span>
+                    <span className="text-xs font-bold text-slate-100 block">{t("Kaal Sarp Yoga", "कालसर्प योग")}</span>
                     <span className="text-[11px] text-slate-300">
-                      Rahu-Ketu axis containment
+                      {t("Rahu-Ketu axis containment", "राहु-केतु अक्ष स्थिति")}
                     </span>
                   </div>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-semibold">
-                    Absent (Favorable)
+                    {t("Absent (Favorable)", "अनुपस्थित (दोष रहित)")}
                   </span>
                 </div>
               </div>
@@ -953,31 +1020,34 @@ export default function KundliViewer({
               <div className="flex items-center gap-2 mb-3">
                 <Gem size={18} className="text-amber-400" />
                 <h3 className="font-display text-base font-bold text-slate-100">
-                  Auspicious Remedies
+                  {t("Auspicious Remedies", "ज्योतिषीय शुभ उपाय व रत्न")}
                 </h3>
               </div>
 
               <div className="space-y-2.5 text-xs text-slate-200">
                 <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <span className="font-bold text-slate-400 block mb-0.5">Recommended Gemstone:</span>
+                  <span className="font-bold text-slate-400 block mb-0.5">{t("Recommended Gemstone:", "अनुशंसित रत्न:")}</span>
                   <span className="text-slate-100 font-semibold">{kundli.luckyGemstone}</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-                    <span className="font-bold text-slate-400 block mb-0.5">Lucky Number:</span>
+                    <span className="font-bold text-slate-400 block mb-0.5">{t("Lucky Number:", "शुभ अंक:")}</span>
                     <span className="text-base font-bold text-amber-400">{kundli.luckyNumber}</span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
-                    <span className="font-bold text-slate-400 block mb-0.5">Lucky Color:</span>
+                    <span className="font-bold text-slate-400 block mb-0.5">{t("Lucky Color:", "शुभ रंग:")}</span>
                     <span className="text-sm font-semibold text-slate-100">{kundli.luckyColor}</span>
                   </div>
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30">
-                  <span className="font-bold text-amber-300 block mb-0.5">Daily Vedic Remedy:</span>
+                  <span className="font-bold text-amber-300 block mb-0.5">{t("Daily Vedic Remedy:", "दैनिक वैदिक उपाय:")}</span>
                   <p className="text-[11px] text-slate-200 leading-relaxed">
-                    Offer water (Arghya) with copper vessel to Surya Deva at dawn. Chant Gayatri Mantra 11 times for mental peace and clarity.
+                    {t(
+                      "Offer water (Arghya) with copper vessel to Surya Deva at dawn. Chant Gayatri Mantra 11 times for mental peace and clarity.",
+                      "प्रातःकाल तांबे के लोटे से सूर्य देव को अर्घ्य दें। मानसिक शांति व एकाग्रता हेतु 11 बार गायत्री मंत्र का जाप करें।"
+                    )}
                   </p>
                 </div>
               </div>
@@ -998,6 +1068,21 @@ export default function KundliViewer({
           isOpen={isCosmicFlexOpen}
           onClose={() => setIsCosmicFlexOpen(false)}
           kundli={kundli}
+        />
+      )}
+
+      {/* Zodiac & Name Rashi Finder Modal */}
+      <ZodiacFinderModal
+        isOpen={isZodiacModalOpen}
+        onClose={() => setIsZodiacModalOpen(false)}
+      />
+
+      {/* Individual Daily Rashifal Modal */}
+      {kundli && (
+        <IndividualRashifalModal
+          isOpen={isRashifalModalOpen}
+          onClose={() => setIsRashifalModalOpen(false)}
+          initialSignId={kundli.moonSign.toLowerCase()}
         />
       )}
     </div>

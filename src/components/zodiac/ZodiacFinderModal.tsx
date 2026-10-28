@@ -27,7 +27,7 @@ import { SIGN_METADATA } from "../../lib/vedicEngine/dailyHoroscopeEngine";
 interface ZodiacFinderModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectSign: (signName: string) => void;
+  onSelectSign?: (signName: string) => void;
 }
 
 const COMMON_HINDI_SYLLABLES = [
@@ -72,7 +72,7 @@ export const ZodiacFinderModal: React.FC<ZodiacFinderModalProps> = ({
   if (!isOpen) return null;
 
   const handleApplySign = (signEn: string) => {
-    onSelectSign(signEn);
+    onSelectSign?.(signEn);
     onClose();
   };
 

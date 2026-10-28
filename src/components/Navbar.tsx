@@ -162,7 +162,7 @@ export default function Navbar({
     { id: "kundli", label: t("Kundli", "कुंडली"), route: { page: "kundli" }, icon: ScrollText },
     { id: "matching", label: t("36 Gunas", "36 गुण"), route: { page: "kundli-matching" }, icon: HeartHandshake },
     { id: "love", label: t("Love Radar", "लव समस्या"), route: { page: "love-problem" }, icon: HeartCrack },
-    { id: "horoscope", label: t("Horoscope", "राशिफल"), route: { page: "horoscope" }, icon: Sun },
+    { id: "horoscope", label: t("Horoscope", "राशिफल"), route: { page: "horoscope", initialTab: "rashifal" }, icon: Sun },
     { id: "tarot", label: t("Tarot", "टैरो"), route: { page: "tarot" }, icon: Compass },
     { id: "blogs", label: t("Articles", "लेख"), route: { page: "blogs" }, icon: BookOpen },
   ];

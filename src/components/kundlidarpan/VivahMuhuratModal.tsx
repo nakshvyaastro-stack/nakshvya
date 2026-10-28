@@ -153,7 +153,7 @@ export const VivahMuhuratModal: React.FC<VivahMuhuratModalProps> = ({ isOpen, on
                   </div>
                   <div>
                     <h4 className="font-display font-bold text-base text-amber-300">
-                      {t("Chaturmas Period (चातुर्मास / हरिशयन काल)", "चातुर्मास / हरिशयन काल — विवाह मुहूर्त शास्त्रानुसार वर्जित")}
+                      {t("Chaturmas Period (चातुर्मास / हरिशयन काल)", "चातुर्मास / हरिशयन काल — अगस्त व सितंबर में विवाह शास्त्रानुसार वर्जित")}
                     </h4>
                     <p className="text-xs text-slate-300 mt-2 leading-relaxed max-w-lg mx-auto">
                       {t(
@@ -167,7 +167,7 @@ export const VivahMuhuratModal: React.FC<VivahMuhuratModalProps> = ({ isOpen, on
                       {t("Next Auspicious Wedding Dates:", "अगले शुभ विवाह मुहूर्त:")}
                     </span>
                     <span>
-                      {t("Resume from 20 November 2026 (Devutthana Ekadashi / Tulsi Vivah) onwards in November & December 2026.", "20 नवंबर 2026 (देवउठनी एकादशी / तुलसी विवाह) के उपरांत नवंबर एवं दिसंबर 2026 में प्रारंभ।")}
+                      {t("Resume from 21 November 2026 (Devutthana Ekadashi / Tulsi Vivah) onwards in November & December 2026.", "21 नवंबर 2026 (देवउठनी एकादशी / तुलसी विवाह) के उपरांत नवंबर एवं दिसंबर 2026 में प्रारंभ।")}
                     </span>
                   </div>
                   <button
@@ -183,43 +183,64 @@ export const VivahMuhuratModal: React.FC<VivahMuhuratModalProps> = ({ isOpen, on
                   {t("No auspicious Vivah Muhurats found for the selected month.", "चयनित महीने के लिए कोई शुभ विवाह मुहूर्त उपलब्ध नहीं है।")}
                 </div>
               ) : (
-                filteredMuhurats.map((m) => (
-                  <div
-                    key={m.id}
-                    className="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/20 hover:border-amber-500/50 transition-all space-y-2.5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-display font-bold text-base text-amber-300">
-                          {m.dateStr}
-                        </span>
-                        <span className="text-xs text-slate-400">
-                          ({isHi ? m.dayHi : m.dayEn})
-                        </span>
-                      </div>
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
-                        <Clock size={12} />
-                        <span>{isHi ? m.timeWindowHi : m.timeWindowEn}</span>
-                      </div>
-                    </div>
+                filteredMuhurats.map((m, idx) => {
+                  const prevM = idx > 0 ? filteredMuhurats[idx - 1] : null;
+                  const showChaturmasNotice = selectedMonth === 0 && m.month === 11 && prevM && prevM.month <= 7;
 
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div>
-                        <span className="text-slate-500 block text-[10px]">{t("Tithi", "तिथि")}</span>
-                        <span className="text-slate-200 font-semibold">{isHi ? m.tithiHi : m.tithiEn}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block text-[10px]">{t("Nakshatra", "नक्षत्र")}</span>
-                        <span className="text-amber-300 font-semibold">{isHi ? m.nakshatraHi : m.nakshatraEn}</span>
-                      </div>
-                    </div>
+                  return (
+                    <React.Fragment key={m.id}>
+                      {showChaturmasNotice && (
+                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-amber-950/40 border border-amber-500/40 text-center space-y-2 my-2 shadow-inner">
+                          <div className="flex items-center justify-center gap-2 text-amber-300 font-bold text-sm">
+                            <span className="text-base">🕉️</span>
+                            <span>{t("August, September & October — Chaturmas Period (चातुर्मास काल)", "अगस्त, सितंबर एवं अक्टूबर — चातुर्मास काल")}</span>
+                          </div>
+                          <p className="text-xs text-slate-300 leading-relaxed max-w-lg mx-auto">
+                            {t(
+                              "According to Muhurat Chintamani, solemn marriage ceremonies are strictly forbidden during August, September, and October while Lord Vishnu rests in Yog Nidra. Auspicious Vivah Muhurats resume below in November after Devutthana Ekadashi.",
+                              "मुहूर्त चिंतामणि एवं धर्मसिंधु के अनुसार अगस्त, सितंबर एवं अक्टूबर में भगवान विष्णु के योगनिद्रा में होने के कारण विवाह संस्कार शास्त्रानुसार वर्जित होते हैं। शुभ विवाह नीचे 21 नवंबर (देवउठनी एकादशी) से पुनः प्रारंभ होते हैं।"
+                            )}
+                          </p>
+                        </div>
+                      )}
 
-                    <div className="p-2.5 rounded-xl bg-amber-950/20 border border-amber-500/15 text-xs text-slate-300 leading-relaxed">
-                      <strong className="text-amber-400">{t("Significance & Reason:", "शुभ कारण:")}</strong>{" "}
-                      {isHi ? m.reasonHi : m.reasonEn}
-                    </div>
-                  </div>
-                ))
+                      <div
+                        className="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/20 hover:border-amber-500/50 transition-all space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-display font-bold text-base text-amber-300">
+                              {m.dateStr}
+                            </span>
+                            <span className="text-xs text-slate-400">
+                              ({isHi ? m.dayHi : m.dayEn})
+                            </span>
+                          </div>
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                            <Clock size={12} />
+                            <span>{isHi ? m.timeWindowHi : m.timeWindowEn}</span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <span className="text-slate-500 block text-[10px]">{t("Tithi", "तिथि")}</span>
+                            <span className="text-slate-200 font-semibold">{isHi ? m.tithiHi : m.tithiEn}</span>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 block text-[10px]">{t("Nakshatra", "नक्षत्र")}</span>
+                            <span className="text-amber-300 font-semibold">{isHi ? m.nakshatraHi : m.nakshatraEn}</span>
+                          </div>
+                        </div>
+
+                        <div className="p-2.5 rounded-xl bg-amber-950/20 border border-amber-500/15 text-xs text-slate-300 leading-relaxed">
+                          <strong className="text-amber-400">{t("Significance & Reason:", "शुभ कारण:")}</strong>{" "}
+                          {isHi ? m.reasonHi : m.reasonEn}
+                        </div>
+                      </div>
+                    </React.Fragment>
+                  );
+                })
               )}
             </div>
           </>

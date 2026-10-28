@@ -14,6 +14,7 @@ import {
   X,
   MessageSquare,
   Calendar,
+  Moon,
 } from "lucide-react";
 import type { PageRoute } from "../types";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
@@ -27,7 +28,7 @@ interface BottomNavProps {
 }
 
 export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured = false }: BottomNavProps) {
-  const { dict, t } = useLanguage();
+  const { dict, t, isHi } = useLanguage();
   const [isExploreOpen, setIsExploreOpen] = useState(false);
 
   const isRouteActive = (page: string) => currentRoute.page === page;
@@ -63,7 +64,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 active:scale-95 transition-all"
               >
                 <MessageSquare className="w-6 h-6 mb-1 text-cyan-400" />
-                <span className="text-xs font-bold">{dict.bottomNav.chats}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "चैट इतिहास" : "Chats"}</span>
               </button>
 
               <button
@@ -71,7 +72,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-pink-500/10 border border-pink-500/30 text-pink-300 hover:bg-pink-500/20 active:scale-95 transition-all"
               >
                 <HeartHandshake className="w-6 h-6 mb-1 text-pink-400" />
-                <span className="text-xs font-bold">{dict.bottomNav.gunMilan}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "गुण मिलान" : "Kundli Milan"}</span>
               </button>
 
               <button
@@ -79,15 +80,23 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 hover:bg-rose-500/20 active:scale-95 transition-all"
               >
                 <HeartCrack className="w-6 h-6 mb-1 text-rose-400" />
-                <span className="text-xs font-bold">{t("Love Radar", "लव समस्या")}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "प्रेम अनुकूलता" : "Love Radar"}</span>
               </button>
 
               <button
-                onClick={() => handleQuickNav({ page: "horoscope" })}
+                onClick={() => handleQuickNav({ page: "horoscope", initialTab: "rashifal" })}
+                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-500/10 border border-white/10 text-amber-300 hover:bg-amber-500/20 active:scale-95 transition-all"
+              >
+                <Moon className="w-6 h-6 mb-1 text-amber-400" />
+                <span className="notranslate text-xs font-bold">{isHi ? "दैनिक राशिफल" : "Horoscope"}</span>
+              </button>
+
+              <button
+                onClick={() => handleQuickNav({ page: "horoscope", initialTab: "panchang" })}
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-500/10 border border-white/10 text-amber-300 hover:bg-amber-500/20 active:scale-95 transition-all"
               >
                 <Sun className="w-6 h-6 mb-1 text-amber-400" />
-                <span className="text-xs font-bold">{dict.bottomNav.panchang}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "दैनिक पंचांग" : "Panchang"}</span>
               </button>
 
               <button
@@ -95,7 +104,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 hover:bg-amber-500/25 active:scale-95 transition-all"
               >
                 <Calendar className="w-6 h-6 mb-1 text-amber-400" />
-                <span className="text-xs font-bold">{t("Festivals", "व्रत-त्योहार")}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "व्रत-त्योहार" : "Festivals"}</span>
               </button>
 
               <button
@@ -103,7 +112,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-300 hover:bg-purple-500/20 active:scale-95 transition-all"
               >
                 <Sparkles className="w-6 h-6 mb-1 text-purple-400" />
-                <span className="text-xs font-bold">{dict.bottomNav.tarot}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "टैरो कार्ड" : "Tarot Cards"}</span>
               </button>
 
               <button
@@ -111,7 +120,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-orange-500/10 border border-orange-500/30 text-orange-300 hover:bg-orange-500/20 active:scale-95 transition-all"
               >
                 <Flame className="w-6 h-6 mb-1 text-orange-400" />
-                <span className="text-xs font-bold">{dict.bottomNav.remedies}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "ज्योतिषीय उपाय" : "Remedies"}</span>
               </button>
 
               <button
@@ -119,7 +128,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-300 hover:bg-blue-500/20 active:scale-95 transition-all"
               >
                 <Compass className="w-6 h-6 mb-1 text-blue-400" />
-                <span className="text-xs font-bold">{dict.bottomNav.archetype}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "व्यक्तित्व व स्वभाव" : "Cosmic Archetype"}</span>
               </button>
 
               <button
@@ -127,13 +136,13 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 active:scale-95 transition-all"
               >
                 <TrendingUp className="w-6 h-6 mb-1 text-emerald-400" />
-                <span className="text-xs font-bold">{dict.bottomNav.timeline}</span>
+                <span className="notranslate text-xs font-bold">{isHi ? "जीवन चक्र व भविष्य" : "Life Timeline"}</span>
               </button>
             </div>
 
             {/* Language Switcher in Drawer */}
             <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
-              <span className="text-xs text-slate-300 font-semibold">{t("Language / भाषा:", "भाषा चुनें:")}</span>
+              <span className="notranslate text-xs text-slate-300 font-semibold">{isHi ? "भाषा चुनें (Language):" : "Language:"}</span>
               <LanguageSelector />
             </div>
           </div>

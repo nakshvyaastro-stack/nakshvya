@@ -571,6 +571,19 @@ export function evaluateDynamicVivahMuhurat(date: Date): MuhuratEvaluationResult
   const reasonsEn: string[] = [];
   const reasonsHi: string[] = [];
 
+  // Check Chaturmas (Lord Vishnu in Yog Nidra: late July, August, September, October, early Nov)
+  const monthIdx = date.getMonth(); // 0-based: 7=Aug, 8=Sep, 9=Oct
+  const dayOfMonth = date.getDate();
+  const isChaturmas = (monthIdx === 7 || monthIdx === 8 || monthIdx === 9) || 
+                      (monthIdx === 6 && dayOfMonth >= 20) || 
+                      (monthIdx === 10 && dayOfMonth <= 18);
+
+  if (isChaturmas) {
+    score -= 45;
+    reasonsEn.push("Chaturmas Active (Harishayana Period): Solemn marriage ceremonies are classically prohibited during the 4 sacred months (August, September, October) while Lord Vishnu rests in Yog Nidra. Auspicious Vivah Muhurats resume in late November after Devutthana Ekadashi.");
+    reasonsHi.push("चातुर्मास काल सक्रिय (श्रीहरि हरिशयन): सनातन धर्म व मुहूर्त चिंतामणि अनुसार अगस्त, सितंबर एवं अक्टूबर में भगवान विष्णु के योगनिद्रा में होने के कारण विवाह संस्कार पूर्णतः वर्जित हैं। शुभ विवाह नवंबर में देवउठनी एकादशी उपरांत प्रारंभ होंगे।");
+  }
+
   // Check Kharmas (Sun in Sagittarius or Pisces)
   if (snap.sun.isKharmas) {
     score -= 40;
@@ -621,14 +634,18 @@ export function evaluateDynamicVivahMuhurat(date: Date): MuhuratEvaluationResult
   let verdictTextEn = "Moderate Muhurat (Consult Astrologer for Kundli alignment)";
   let verdictTextHi = "मध्यम मुहूर्त (विशिष्ट जातक की कुंडली अनुसार निर्णय लें)";
 
-  if (score >= 75) {
+  if (score >= 75 && !isChaturmas && !snap.sun.isKharmas) {
     verdict = "uttam";
     verdictTextEn = "Highly Auspicious Vivah Muhurat (सर्वश्रेष्ठ मुहूर्त)";
     verdictTextHi = "सर्वश्रेष्ठ शुभ विवाह मुहूर्त (उत्तम फलदायी)";
-  } else if (score < 50 || snap.sun.isKharmas) {
+  } else if (score < 50 || snap.sun.isKharmas || isChaturmas) {
     verdict = "varjya";
-    verdictTextEn = "Inauspicious / Prohibited Date for Wedding (अशुभ/वर्जित)";
-    verdictTextHi = "विवाह हेतु वर्जित / अशुभ तिथि (टालना श्रेयस्कर)";
+    verdictTextEn = isChaturmas
+      ? "Prohibited Wedding Window (Chaturmas / Harishayana Active)"
+      : "Inauspicious / Prohibited Date for Wedding (अशुभ/वर्जित)";
+    verdictTextHi = isChaturmas
+      ? "विवाह हेतु शास्त्रानुसार वर्जित (चातुर्मास / हरिशयन काल)"
+      : "विवाह हेतु वर्जित / अशुभ तिथि (टालना श्रेयस्कर)";
   }
 
   return {

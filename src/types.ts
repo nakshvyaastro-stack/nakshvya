@@ -60,6 +60,7 @@ export type KundliHouse = {
 
 export type WhyThisConclusionData = {
   claim: string;
+  claimHi?: string;
   category: "planet_rashi" | "nakshatra_pada" | "lagna" | "dasha" | "graha_drishti" | "manglik" | "remedy" | "ai_synthesis";
   astronomicalCalculation: {
     rawTropicalDeg?: string;
@@ -86,6 +87,7 @@ export type WhyThisConclusionData = {
     verse: string;
     sanskritSloka: string;
     englishPurport: string;
+    hindiPurport?: string;
     evidenceType: "CLASSICAL_RULE" | "MATHEMATICAL_AXIOM" | "SYNTHESIZED_PARASHARI";
     scriptureSlug?: string;
   };

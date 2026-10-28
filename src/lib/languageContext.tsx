@@ -21,21 +21,24 @@ const STORAGE_KEY = "astroguru_language";
 function getInitialLanguage(): SupportedLanguage {
   if (typeof window === "undefined") return "hi";
   try {
-    const saved = localStorage.getItem(STORAGE_KEY) as SupportedLanguage | null;
-    if (saved === "en" || saved === "hi") return saved;
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return saved === "hi" ? "hi" : "en";
+    }
 
-    const cookieMatch = document.cookie.match(/(?:^|;\s*)astroguru_language=(en|hi)/);
-    if (cookieMatch) return cookieMatch[1] as SupportedLanguage;
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)astroguru_language=([^;]+)/);
+    if (cookieMatch && cookieMatch[1]) {
+      return cookieMatch[1].trim() === "hi" ? "hi" : "en";
+    }
 
     // Check googtrans cookie if set
     const googleCookie = document.cookie.match(/(?:^|;\s*)googtrans=\/(?:en|auto)\/([^;]+)/);
     if (googleCookie && googleCookie[1]) {
-      const code = googleCookie[1].toLowerCase();
-      if (code === "hi") return "hi";
-      if (code === "en") return "en";
+      const code = googleCookie[1].trim().toLowerCase();
+      return code === "hi" ? "hi" : "en";
     }
 
-    // Timezone check: Indian region defaults to Hindi like kundlidarpan.in
+    // Timezone check: Only for brand-new visitors who have never selected a preference
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta" || tz.includes("India")) {
       return "hi";

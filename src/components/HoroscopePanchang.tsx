@@ -30,6 +30,12 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
 
   const [activeTab, setActiveTab] = useState<"panchang" | "rashifal" | "festivals">(initialTab);
 
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
+
   // Initial client calculation ensures zero layout shift & immediate dynamic data
   const initialHoroscope = useMemo(() => calculateDailyHoroscope(new Date()), []);
   const [horoscopeData, setHoroscopeData] = useState<DailyHoroscopeResult>(initialHoroscope);

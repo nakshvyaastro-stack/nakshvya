@@ -20,6 +20,7 @@ import { GrihaVahanModal } from "./GrihaVahanModal";
 import { NumerologyModal } from "./NumerologyModal";
 import { ShishuNamaksharModal } from "./ShishuNamaksharModal";
 import { IndividualRashifalModal } from "./IndividualRashifalModal";
+import { ZodiacFinderModal } from "../zodiac/ZodiacFinderModal";
 
 interface FreeVedicServicesProps {
   onNavigate: (route: PageRoute) => void;
@@ -37,6 +38,7 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
   // Active Modals state
   const [isAapkaAajOpen, setIsAapkaAajOpen] = useState(false);
   const [isRashifalOpen, setIsRashifalOpen] = useState(false);
+  const [isZodiacOpen, setIsZodiacOpen] = useState(false);
   const [isVivahOpen, setIsVivahOpen] = useState(false);
   const [isGrihaVahanOpen, setIsGrihaVahanOpen] = useState(false);
   const [grihaVahanInitialTab, setGrihaVahanInitialTab] = useState<"griha_pravesh" | "vahan">("griha_pravesh");
@@ -44,6 +46,16 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
   const [isShishuOpen, setIsShishuOpen] = useState(false);
 
   const services = [
+    {
+      id: "find_rashi",
+      icon: Moon,
+      iconEmoji: null,
+      titleEn: "Find Your Rashi",
+      titleHi: "अपनी राशि जानें",
+      descEn: "Discover your authentic Janma Moon sign and Sun sign by Date of Birth or Name letters.",
+      descHi: "जन्मतिथि या अपने नाम के पहले अक्षर से अपनी असली जन्म चंद्र राशि व सूर्य राशि जानें।",
+      action: () => setIsZodiacOpen(true),
+    },
     {
       id: "aapka_aaj",
       icon: Star,
@@ -217,6 +229,11 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
       <ShishuNamaksharModal
         isOpen={isShishuOpen}
         onClose={() => setIsShishuOpen(false)}
+      />
+
+      <ZodiacFinderModal
+        isOpen={isZodiacOpen}
+        onClose={() => setIsZodiacOpen(false)}
       />
     </section>
   );
