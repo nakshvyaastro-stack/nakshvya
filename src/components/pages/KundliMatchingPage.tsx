@@ -274,17 +274,26 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
           </div>
           <h1 className="font-serif text-2xl sm:text-4xl font-bold text-amber-200 mb-2">
             {matchingMode === "crush"
-              ? "Crush Vibe Check & Compatibility Radar"
+              ? t("Crush Vibe Check & Compatibility Radar", "क्रश वाइब एवं अनुकूलता रडार")
               : matchingMode === "bff"
-              ? "BFF Soulmate & Besties Synergy Meter"
-              : "Kundli Matching for Marriage"}
+              ? t("BFF Soulmate & Besties Synergy Meter", "बेस्टी सोलमैट एवं फ्रेंडशिप मीटर")
+              : t("Kundli Matching for Marriage", "विवाह हेतु कुंडली मिलान (36 गुण मिलान)")}
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
             {matchingMode === "crush"
-              ? "Discover if your crush is secretly your cosmic soulmate! Check situationship odds, butterflies score, and who breaks the ice first."
+              ? t(
+                  "Discover if your crush is secretly your cosmic soulmate! Check situationship odds, butterflies score, and who breaks the ice first.",
+                  "जानिए क्या आपका क्रश आपका कॉस्मिक जीवनसाथी है! अनुकूलता, आत्मीयता एवं रिश्ते की संभावनाओं का विश्लेषण।"
+                )
               : matchingMode === "bff"
-              ? "Are you and your bestie cosmically aligned chaos partners? Calculate ride-or-die loyalty, banter quotient, and bail-out reliability."
-              : "वैदिक ज्योतिष के महर्षि पराशर सिद्धांत के अनुसार चंद्र नक्षत्र आधारित 36 गुणों (वर्ण, वश्य, तारा, योनि, ग्रह मैत्री, गण, भकूट, नाड़ी) एवं मांगलिक दोष का सटीक विश्लेषण।"}
+              ? t(
+                  "Are you and your bestie cosmically aligned chaos partners? Calculate ride-or-die loyalty, banter quotient, and bail-out reliability.",
+                  "क्या आप और आपका बेस्टी ब्रह्मांडीय रूप से जुड़े हैं? मित्रता की गहराई, समझ और सामंजस्य का सटीक मीटर।"
+                )
+              : t(
+                  "वैदिक ज्योतिष के महर्षि पराशर सिद्धांत के अनुसार चंद्र नक्षत्र आधारित 36 गुणों (वर्ण, वश्य, तारा, योनि, ग्रह मैत्री, गण, भकूट, नाड़ी) एवं मांगलिक दोष का सटीक विश्लेषण।",
+                  "वैदिक ज्योतिष के महर्षि पराशर सिद्धांत के अनुसार चंद्र नक्षत्र आधारित 36 गुणों (वर्ण, वश्य, तारा, योनि, ग्रह मैत्री, गण, भकूट, नाड़ी) एवं मांगलिक दोष का सटीक विश्लेषण।"
+                )}
           </p>
         </div>
       </div>
@@ -301,7 +310,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                 : "text-slate-400 hover:text-white"
             }`}
           >
-            <span>💍 Vivah Match</span>
+            <span>💍 {t("Vivah Match", "विवाह मिलान")}</span>
           </button>
           <button
             type="button"
@@ -312,7 +321,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                 : "text-slate-400 hover:text-white"
             }`}
           >
-            <span>💖 Crush Vibe</span>
+            <span>💖 {t("Crush Vibe", "क्रश वाइब")}</span>
           </button>
           <button
             type="button"
@@ -323,7 +332,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                 : "text-slate-400 hover:text-white"
             }`}
           >
-            <span>🤝 BFF Meter</span>
+            <span>🤝 {t("BFF Meter", "बेस्टी मीटर")}</span>
           </button>
         </div>
 

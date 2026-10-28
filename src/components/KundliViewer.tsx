@@ -180,18 +180,21 @@ export default function KundliViewer({
           <Sparkles size={32} />
         </div>
         <h2 className="font-display text-2xl font-bold text-slate-100 mb-2">
-          Enter Your Birth Details
+          {t("Enter Your Birth Details", "अपना जन्म विवरण दर्ज करें")}
         </h2>
         <p className="text-sm text-slate-300 mb-6 leading-relaxed">
-          To calculate your accurate Janma Kundli, Lagna, Moon Sign, and Vimshottari Dasha transits, please set your Date of Birth, Time, and Birth Place.
+          {t(
+            "To calculate your accurate Janma Kundli, Lagna, Moon Sign, and Vimshottari Dasha transits, please set your Date of Birth, Time, and Birth Place.",
+            "सटीक जन्म कुंडली, लग्न, चंद्र राशि एवं विंशोत्तरी दशा की गणना हेतु अपनी जन्मतिथि, समय एवं जन्म स्थान दर्ज करें।"
+          )}
         </p>
         <button
           type="button"
           onClick={onEditProfile}
-          className="btn-saffron text-sm px-8 py-3 w-full flex items-center justify-center gap-2"
+          className="btn-saffron text-sm px-8 py-3 w-full flex items-center justify-center gap-2 cursor-pointer"
         >
           <Calendar size={18} />
-          Complete Birth Details Now
+          {t("Complete Birth Details Now", "जन्म विवरण अभी पूरा करें")}
         </button>
       </div>
     );
@@ -204,17 +207,17 @@ export default function KundliViewer({
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold uppercase tracking-wider">
-              Vedic Janam Kundli
+              {t("Vedic Janam Kundli", "वैदिक जन्म कुंडली")}
             </span>
             <span className="h-1 w-1 rounded-full bg-amber-500/60" />
             <span className="flex items-center gap-1 text-xs font-semibold text-emerald-400">
               <ShieldCheck size={14} className="text-emerald-400" />
-              Audit-Verified Engine V1.0.0
+              {t("Audit-Verified Engine V1.0.0", "प्रमाणित वैदिक इंजन V1.0.0")}
             </span>
           </div>
 
           <h2 className="font-display text-2xl font-bold text-slate-100 mt-1">
-            {userProfile.displayName || "Your Birth Chart"}
+            {userProfile.displayName || t("Your Birth Chart", "आपकी जन्म पत्रिका")}
           </h2>
 
           <div className="mt-2 flex items-center gap-3 text-xs text-slate-300 flex-wrap">
@@ -225,7 +228,7 @@ export default function KundliViewer({
             <span>•</span>
             <span className="flex items-center gap-1">
               <Clock size={13} className="text-amber-400" />
-              {userProfile.birthTimeUnknown ? "Time Unknown" : userProfile.birthTime || "12:00 PM"}
+              {userProfile.birthTimeUnknown ? t("Time Unknown", "समय अज्ञात") : userProfile.birthTime || "12:00 PM"}
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
@@ -241,11 +244,11 @@ export default function KundliViewer({
               id="btn-load-golden-fixture"
               type="button"
               onClick={onLoadGoldenFixture}
-              className="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition-colors flex items-center gap-1.5 cursor-pointer"
               title="Test Fixture-001: 21 Dec 2005 23:55 Delhi"
             >
               <TestTube size={14} />
-              Load Golden Fixture-001
+              {t("Load Golden Fixture-001", "गोल्डन टेस्ट चार्ट लोड करें")}
             </button>
           )}
 
@@ -256,26 +259,26 @@ export default function KundliViewer({
             className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/25 cursor-pointer transition-all active:scale-95"
           >
             <Sparkles size={14} className="fill-slate-950" />
-            <span>Cosmic Flex Card ✨</span>
+            <span>{t("Cosmic Flex Card ✨", "कॉस्मिक फ्लेक्स कार्ड ✨")}</span>
           </button>
 
           <button
             id="btn-edit-kundli-details"
             type="button"
             onClick={onEditProfile}
-            className="btn-outline text-xs px-3.5 py-1.5"
+            className="btn-outline text-xs px-3.5 py-1.5 cursor-pointer"
           >
-            Change Details
+            {t("Change Details", "विवरण बदलें")}
           </button>
 
           <button
             id="btn-consult-kundli"
             type="button"
             onClick={onConsultChart}
-            className="btn-saffron text-xs px-4 py-1.5 flex items-center gap-1.5"
+            className="btn-saffron text-xs px-4 py-1.5 flex items-center gap-1.5 cursor-pointer"
           >
             <MessageCircle size={14} />
-            Consult Astrologer
+            {t("Consult Astrologer", "ज्योतिषी से परामर्श लें")}
           </button>
         </div>
       </div>

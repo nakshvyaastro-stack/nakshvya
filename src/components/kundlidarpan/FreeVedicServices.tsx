@@ -19,6 +19,7 @@ import { VivahMuhuratModal } from "./VivahMuhuratModal";
 import { GrihaVahanModal } from "./GrihaVahanModal";
 import { NumerologyModal } from "./NumerologyModal";
 import { ShishuNamaksharModal } from "./ShishuNamaksharModal";
+import { IndividualRashifalModal } from "./IndividualRashifalModal";
 
 interface FreeVedicServicesProps {
   onNavigate: (route: PageRoute) => void;
@@ -35,6 +36,7 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
 
   // Active Modals state
   const [isAapkaAajOpen, setIsAapkaAajOpen] = useState(false);
+  const [isRashifalOpen, setIsRashifalOpen] = useState(false);
   const [isVivahOpen, setIsVivahOpen] = useState(false);
   const [isGrihaVahanOpen, setIsGrihaVahanOpen] = useState(false);
   const [grihaVahanInitialTab, setGrihaVahanInitialTab] = useState<"griha_pravesh" | "vahan">("griha_pravesh");
@@ -58,9 +60,9 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
       iconEmoji: null,
       titleEn: "Today's Rashifal",
       titleHi: "आज का राशिफल",
-      descEn: "12 signs daily horoscope, Chandra-bal, and practical astrological remedies for today.",
-      descHi: "12 राशियों का दैनिक फल, चंद्र-बल और आज का सुझाव।",
-      action: () => onNavigate({ page: "horoscope", initialTab: "rashifal" }),
+      descEn: "12 signs individual daily horoscope, Chandra-bal, and practical astrological remedies for today.",
+      descHi: "12 राशियों का व्यक्तिगत दैनिक राशिफल, करियर, प्रेम, धन व अचूक उपाय।",
+      action: () => setIsRashifalOpen(true),
     },
     {
       id: "sampoorna_panchang",
@@ -182,6 +184,12 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
       </div>
 
       {/* Interactive Modals */}
+      <IndividualRashifalModal
+        isOpen={isRashifalOpen}
+        onClose={() => setIsRashifalOpen(false)}
+        onNavigate={onNavigate}
+      />
+
       <AapkaAajModal
         isOpen={isAapkaAajOpen}
         onClose={() => setIsAapkaAajOpen(false)}

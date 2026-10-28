@@ -33,6 +33,9 @@ const MONTH_FILTER_TABS = [
   { num: 5, en: "May", hi: "मई" },
   { num: 6, en: "Jun", hi: "जून" },
   { num: 7, en: "Jul", hi: "जुलाई" },
+  { num: 8, en: "Aug", hi: "अगस्त" },
+  { num: 9, en: "Sep", hi: "सितंबर" },
+  { num: 10, en: "Oct", hi: "अक्टूबर" },
   { num: 11, en: "Nov", hi: "नवंबर" },
   { num: 12, en: "Dec", hi: "दिसंबर" },
 ];
@@ -143,43 +146,81 @@ export const VivahMuhuratModal: React.FC<VivahMuhuratModalProps> = ({ isOpen, on
 
             {/* List of Muhurats */}
             <div className="flex-1 overflow-y-auto space-y-3 pr-1 py-1">
-              {filteredMuhurats.map((m) => (
-                <div
-                  key={m.id}
-                  className="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/20 hover:border-amber-500/50 transition-all space-y-2.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-display font-bold text-base text-amber-300">
-                        {m.dateStr}
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        ({isHi ? m.dayHi : m.dayEn})
-                      </span>
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
-                      <Clock size={12} />
-                      <span>{isHi ? m.timeWindowHi : m.timeWindowEn}</span>
-                    </div>
+              {filteredMuhurats.length === 0 && (selectedMonth >= 8 && selectedMonth <= 10) ? (
+                <div className="p-5 sm:p-6 rounded-2xl bg-amber-950/25 border border-amber-500/40 text-center space-y-3.5 my-auto">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl">
+                    🕉️
                   </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-slate-500 block text-[10px]">{t("Tithi", "तिथि")}</span>
-                      <span className="text-slate-200 font-semibold">{isHi ? m.tithiHi : m.tithiEn}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block text-[10px]">{t("Nakshatra", "नक्षत्र")}</span>
-                      <span className="text-amber-300 font-semibold">{isHi ? m.nakshatraHi : m.nakshatraEn}</span>
-                    </div>
+                  <div>
+                    <h4 className="font-display font-bold text-base text-amber-300">
+                      {t("Chaturmas Period (चातुर्मास / हरिशयन काल)", "चातुर्मास / हरिशयन काल — विवाह मुहूर्त शास्त्रानुसार वर्जित")}
+                    </h4>
+                    <p className="text-xs text-slate-300 mt-2 leading-relaxed max-w-lg mx-auto">
+                      {t(
+                        "According to Brihat Parashara Hora Shastra & Muhurat Chintamani, Lord Sri Hari Vishnu rests in cosmic Yog Nidra from Ashadha Shukla Ekadashi (Devshayani) till Kartika Shukla Ekadashi (Devutthana). During these 4 sacred months (August, September, October), wedding muhurats are strictly prohibited in Sanatana Dharma.",
+                        "वैदिक ज्योतिष एवं मुहूर्त चिंतामणि के अनुसार आषाढ़ शुक्ल एकादशी (देवशयनी) से कार्तिक शुक्ल एकादशी (देवउठनी) तक भगवान श्री हरि विष्णु क्षीरसागर में योगनिद्रा में रहते हैं। इस 4 माह की अवधि (अगस्त, सितंबर, अक्टूबर) में सनातन धर्म में विवाह, उपनयन आदि मांगलिक कार्य पूर्णतः वर्जित (निषेध) माने गए हैं।"
+                      )}
+                    </p>
                   </div>
-
-                  <div className="p-2.5 rounded-xl bg-amber-950/20 border border-amber-500/15 text-xs text-slate-300 leading-relaxed">
-                    <strong className="text-amber-400">{t("Significance & Reason:", "शुभ कारण:")}</strong>{" "}
-                    {isHi ? m.reasonHi : m.reasonEn}
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-amber-500/20 text-xs text-amber-200">
+                    <span className="font-semibold block text-amber-300">
+                      {t("Next Auspicious Wedding Dates:", "अगले शुभ विवाह मुहूर्त:")}
+                    </span>
+                    <span>
+                      {t("Resume from 20 November 2026 (Devutthana Ekadashi / Tulsi Vivah) onwards in November & December 2026.", "20 नवंबर 2026 (देवउठनी एकादशी / तुलसी विवाह) के उपरांत नवंबर एवं दिसंबर 2026 में प्रारंभ।")}
+                    </span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMonth(11)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 hover:from-amber-400 hover:to-amber-500 transition-all cursor-pointer"
+                  >
+                    <span>{t("View November 2026 Muhurats →", "👉 नवंबर 2026 के शुभ विवाह मुहूर्त देखें")}</span>
+                  </button>
                 </div>
-              ))}
+              ) : filteredMuhurats.length === 0 ? (
+                <div className="p-6 rounded-2xl bg-slate-900/60 border border-white/5 text-center text-xs text-slate-400">
+                  {t("No auspicious Vivah Muhurats found for the selected month.", "चयनित महीने के लिए कोई शुभ विवाह मुहूर्त उपलब्ध नहीं है।")}
+                </div>
+              ) : (
+                filteredMuhurats.map((m) => (
+                  <div
+                    key={m.id}
+                    className="p-4 rounded-2xl bg-slate-900/90 border border-amber-500/20 hover:border-amber-500/50 transition-all space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-display font-bold text-base text-amber-300">
+                          {m.dateStr}
+                        </span>
+                        <span className="text-xs text-slate-400">
+                          ({isHi ? m.dayHi : m.dayEn})
+                        </span>
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                        <Clock size={12} />
+                        <span>{isHi ? m.timeWindowHi : m.timeWindowEn}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">{t("Tithi", "तिथि")}</span>
+                        <span className="text-slate-200 font-semibold">{isHi ? m.tithiHi : m.tithiEn}</span>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block text-[10px]">{t("Nakshatra", "नक्षत्र")}</span>
+                        <span className="text-amber-300 font-semibold">{isHi ? m.nakshatraHi : m.nakshatraEn}</span>
+                      </div>
+                    </div>
+
+                    <div className="p-2.5 rounded-xl bg-amber-950/20 border border-amber-500/15 text-xs text-slate-300 leading-relaxed">
+                      <strong className="text-amber-400">{t("Significance & Reason:", "शुभ कारण:")}</strong>{" "}
+                      {isHi ? m.reasonHi : m.reasonEn}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </>
         )}

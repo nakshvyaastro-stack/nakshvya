@@ -235,7 +235,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
               onClick={onOpenWallet}
               className="w-full sm:w-auto px-4 py-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-600 text-white text-xs font-bold hover:from-orange-600 hover:to-amber-700 transition-all shadow-xs cursor-pointer text-center"
             >
-              Add Funds
+              {t("Add Funds", "रिचार्ज करें")}
             </button>
           </div>
         </div>
@@ -311,10 +311,13 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
         {activeTab === "details" && (
           <div className="card-cosmic p-6 sm:p-8 max-w-2xl">
             <h2 className="font-display font-bold text-xl text-white mb-1">
-              Your Astrological Birth Details
+              {t("Your Astrological Birth Details", "आपका ज्योतिषीय जन्म विवरण")}
             </h2>
             <p className="text-xs text-slate-400 mb-6">
-              Used automatically to cast your Janma Kundli, D9 Navamsha, and transit alignments.
+              {t(
+                "Used automatically to cast your Janma Kundli, D9 Navamsha, and transit alignments.",
+                "आपकी जन्म कुंडली, नवांश एवं गोचर गणना हेतु उपयोग किया जाता है।"
+              )}
             </p>
 
             {savedSuccess && (
@@ -326,7 +329,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
 
             <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-300 font-medium mb-1">Full Name</label>
+                <label className="block text-slate-300 font-medium mb-1">{t("Full Name", "पूरा नाम")}</label>
                 <input
                   type="text"
                   value={displayName}
@@ -337,7 +340,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-300 font-medium mb-1">Gender</label>
+                <label className="block text-slate-300 font-medium mb-1">{t("Gender", "लिंग")}</label>
                 <div className="grid grid-cols-3 gap-3">
                   {(["male", "female", "other"] as const).map((g) => (
                     <button
@@ -350,7 +353,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
                           : "border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200"
                       }`}
                     >
-                      {g}
+                      {g === "male" ? t("Male", "पुरुष") : g === "female" ? t("Female", "महिला") : t("Other", "अन्य")}
                     </button>
                   ))}
                 </div>
@@ -358,7 +361,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Birth Date</label>
+                  <label className="block text-slate-300 font-medium mb-1">{t("Birth Date", "जन्मतिथि")}</label>
                   <input
                     type="date"
                     value={birthDate}
@@ -369,7 +372,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-medium mb-1">Birth Time</label>
+                  <label className="block text-slate-300 font-medium mb-1">{t("Birth Time", "जन्म समय")}</label>
                   <input
                     type="time"
                     value={birthTime}
@@ -381,7 +384,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
               </div>
 
               <div>
-                <label className="block text-slate-300 font-medium mb-1">Birth Place (City, State)</label>
+                <label className="block text-slate-300 font-medium mb-1">{t("Birth Place (City, State)", "जन्म स्थान (शहर, राज्य)")}</label>
                 <input
                   type="text"
                   value={birthPlace}
@@ -398,7 +401,7 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
                   onClick={() => onNavigate({ page: "kundli" })}
                   className="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center justify-center sm:justify-start gap-1 py-2 cursor-pointer"
                 >
-                  <span>Open Kundli with these details</span>
+                  <span>{t("Open Kundli with these details", "इन विवरणों के साथ कुंडली देखें")}</span>
                   <ExternalLink size={13} />
                 </button>
 

@@ -78,6 +78,103 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, []);
 
+  // Universal Native DOM Localizer: ensures inner pages (Kundli, Matching, Tarot, Profile, etc.)
+  // are translated automatically into Hindi when language === 'hi', without ugly third-party banners
+  useEffect(() => {
+    if (typeof window === "undefined" || !document.body) return;
+
+    if (language !== "hi") {
+      // Restore original English text when language is switched back to English
+      const elementsWithOrig = document.querySelectorAll("[data-orig-text]");
+      elementsWithOrig.forEach((el) => {
+        const orig = el.getAttribute("data-orig-text");
+        if (orig !== null) {
+          el.textContent = orig;
+          el.removeAttribute("data-orig-text");
+        }
+      });
+      return;
+    }
+
+    const translateTextNode = (node: Text) => {
+      const parent = node.parentElement;
+      if (!parent) return;
+
+      const tag = parent.tagName;
+      if (
+        tag === "SCRIPT" ||
+        tag === "STYLE" ||
+        tag === "NOSCRIPT" ||
+        tag === "TEXTAREA" ||
+        tag === "INPUT" ||
+        tag === "CODE" ||
+        tag === "PRE" ||
+        parent.hasAttribute("data-no-translate")
+      ) {
+        return;
+      }
+
+      const raw = node.nodeValue;
+      if (!raw) return;
+      const trimmed = raw.trim();
+      if (!trimmed || trimmed.length < 2) return;
+
+      // Skip if already written in Hindi (Devanagari Unicode range 0900-097F)
+      if (/[\u0900-\u097F]/.test(trimmed)) return;
+
+      // Check master dictionary lookup
+      const translated = lookupHindiTranslation(trimmed);
+      if (translated && translated !== trimmed) {
+        if (!parent.hasAttribute("data-orig-text")) {
+          parent.setAttribute("data-orig-text", raw);
+        }
+        node.nodeValue = raw.replace(trimmed, translated);
+      }
+    };
+
+    const walkAndTranslate = (root: Node = document.body) => {
+      try {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let curr = walker.nextNode();
+        while (curr) {
+          translateTextNode(curr as Text);
+          curr = walker.nextNode();
+        }
+      } catch (_) {}
+    };
+
+    // Initial walk of the document
+    walkAndTranslate(document.body);
+
+    // Watch for dynamically rendered content across page changes and modals
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === "childList") {
+          for (let i = 0; i < m.addedNodes.length; i++) {
+            const added = m.addedNodes[i];
+            if (added.nodeType === Node.TEXT_NODE) {
+              translateTextNode(added as Text);
+            } else if (added.nodeType === Node.ELEMENT_NODE) {
+              walkAndTranslate(added);
+            }
+          }
+        } else if (m.type === "characterData" && m.target.nodeType === Node.TEXT_NODE) {
+          translateTextNode(m.target as Text);
+        }
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [language]);
+
   const setLanguage = (lang: SupportedLanguage) => {
     setLanguageState(lang);
     if (typeof window !== "undefined") {
