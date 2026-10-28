@@ -157,7 +157,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="hi" className="overflow-x-hidden w-full max-w-full">
+    <html lang="en" suppressHydrationWarning className="overflow-x-hidden w-full max-w-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -178,7 +178,7 @@ export default function RootLayout({
           />
         ))}
       </head>
-      <body className="overflow-x-hidden w-full max-w-full">
+      <body suppressHydrationWarning className="overflow-x-hidden w-full max-w-full">
         <div id="root" className="overflow-x-hidden w-full max-w-full">{children}</div>
       </body>
     </html>

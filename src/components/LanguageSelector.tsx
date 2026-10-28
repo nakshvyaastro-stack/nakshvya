@@ -93,24 +93,39 @@ export default function LanguageSelector({ className = "", variant = "dropdown" 
     if (typeof window !== "undefined") {
       try {
         const domain = window.location.hostname;
+        const isLocal = domain === "localhost" || domain.includes("127.0.0.1");
+
         if (langCode === "en") {
           // Clear Google translate cookies for English
           document.cookie = `googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-          document.cookie = `googtrans=; path=/; domain=${domain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-          document.cookie = `googtrans=/en/en; path=/; domain=${domain};`;
           document.cookie = `googtrans=/en/en; path=/;`;
+          if (!isLocal) {
+            document.cookie = `googtrans=; path=/; domain=.${domain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
+            document.cookie = `googtrans=/en/en; path=/; domain=.${domain};`;
+          }
         } else {
           // Set Google translate cookie for selected language
-          document.cookie = `googtrans=/en/${langCode}; path=/; domain=${domain};`;
-          document.cookie = `googtrans=/en/${langCode}; path=/;`; // fallback for localhost
+          document.cookie = `googtrans=/en/${langCode}; path=/;`;
+          document.cookie = `googtrans=/auto/${langCode}; path=/;`;
+          if (!isLocal) {
+            document.cookie = `googtrans=/en/${langCode}; path=/; domain=.${domain};`;
+            document.cookie = `googtrans=/auto/${langCode}; path=/; domain=.${domain};`;
+          }
         }
 
         localStorage.setItem("astroguru_language", langCode);
 
-        // Reload so Google Translate background engine translates the complete DOM smoothly without any top toolbar
-        window.location.reload();
+        // Try instant live translation via Google hidden select combo if available
+        const combo = document.querySelector<HTMLSelectElement>(".goog-te-combo");
+        if (combo) {
+          combo.value = langCode;
+          combo.dispatchEvent(new Event("change"));
+        } else {
+          window.location.reload();
+        }
       } catch (err) {
         console.warn("Error changing language cookie:", err);
+        window.location.reload();
       }
     }
   };

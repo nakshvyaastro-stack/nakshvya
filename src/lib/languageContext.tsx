@@ -27,6 +27,14 @@ function getInitialLanguage(): SupportedLanguage {
     const cookieMatch = document.cookie.match(/(?:^|;\s*)astroguru_language=(en|hi)/);
     if (cookieMatch) return cookieMatch[1] as SupportedLanguage;
 
+    // Check googtrans cookie if set
+    const googleCookie = document.cookie.match(/(?:^|;\s*)googtrans=\/(?:en|auto)\/([^;]+)/);
+    if (googleCookie && googleCookie[1]) {
+      const code = googleCookie[1].toLowerCase();
+      if (code === "hi") return "hi";
+      if (code === "en") return "en";
+    }
+
     // Timezone check: Indian region defaults to Hindi like kundlidarpan.in
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta" || tz.includes("India")) {
@@ -64,14 +72,6 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setLanguageState(active);
         document.documentElement.lang = active;
         document.cookie = `astroguru_language=${active}; path=/; max-age=31536000; SameSite=Lax`;
-        // Strictly prevent any stale third-party translation cookies from altering styles
-        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-        try {
-          const host = window.location.hostname;
-          if (host && host !== "localhost") {
-            document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${host};`;
-          }
-        } catch (_) {}
       } catch (err) {
         console.warn("Language init notice:", err);
       }
@@ -182,7 +182,11 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         localStorage.setItem(STORAGE_KEY, lang);
         document.documentElement.lang = lang;
         document.cookie = `astroguru_language=${lang}; path=/; max-age=31536000; SameSite=Lax`;
-        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        if (lang === "en") {
+          document.cookie = "googtrans=/en/en; path=/;";
+        } else if (lang === "hi") {
+          document.cookie = "googtrans=/en/hi; path=/;";
+        }
         window.dispatchEvent(new CustomEvent("astroguru:languagechange", { detail: { language: lang } }));
       } catch (e) {
         console.warn("Could not save language preference:", e);
