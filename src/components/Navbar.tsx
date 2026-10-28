@@ -19,6 +19,7 @@ import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 import type { UserProfile, PageRoute } from "../types";
 import { isProfileFullySet } from "../lib/profileSanitizer";
 import { useLanguage } from "../lib/languageContext";
+import LanguageSelector from "./LanguageSelector";
 
 interface NavbarProps {
   currentRoute: PageRoute;
@@ -225,37 +226,8 @@ export default function Navbar({
 
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* KundliDarpan-style Language Switcher (EN | हिं) */}
-          <div
-            className="inline-flex items-center p-0.5 rounded-full bg-slate-900/90 border border-amber-500/30 shadow-xs"
-            role="group"
-            aria-label="Language selector"
-          >
-            <button
-              type="button"
-              onClick={() => setLanguage("en")}
-              className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                language === "en"
-                  ? "bg-amber-500 text-slate-950 shadow-sm"
-                  : "text-slate-400 hover:text-white"
-              }`}
-              title="English"
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage("hi")}
-              className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-                language === "hi"
-                  ? "bg-amber-500 text-slate-950 shadow-sm"
-                  : "text-slate-400 hover:text-white"
-              }`}
-              title="हिंदी"
-            >
-              हिं
-            </button>
-          </div>
+          {/* Custom Google Translate Language Selector (0 shift, 0 default toolbar) */}
+          <LanguageSelector />
 
           {/* Quick Chat History Link */}
           <button

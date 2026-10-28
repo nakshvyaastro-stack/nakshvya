@@ -18,6 +18,7 @@ import {
 import type { PageRoute } from "../types";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { useLanguage } from "../lib/languageContext";
+import LanguageSelector from "./LanguageSelector";
 
 interface BottomNavProps {
   currentRoute: PageRoute;
@@ -128,6 +129,12 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
                 <TrendingUp className="w-6 h-6 mb-1 text-emerald-400" />
                 <span className="text-xs font-bold">{dict.bottomNav.timeline}</span>
               </button>
+            </div>
+
+            {/* Language Switcher in Drawer */}
+            <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+              <span className="text-xs text-slate-300 font-semibold">{t("Language / भाषा:", "भाषा चुनें:")}</span>
+              <LanguageSelector />
             </div>
           </div>
         </div>
