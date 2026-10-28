@@ -123,8 +123,8 @@ export async function POST(req: Request) {
         user.aiCreditProfile.llmQueriesCount = (user.aiCreditProfile.llmQueriesCount ?? 3) + 1;
       }
 
-    } else if (action === "recharge" && payload?.amount) {
-      const amount = Number(payload.amount) || 100;
+    } else if (action === "recharge") {
+      const amount = 100; // Fixed canonical pass allocation: 100 AI credits per ₹10 pass
       const passCost = 10;
       if ((user.paidCredits || 0) < passCost) {
         return NextResponse.json(

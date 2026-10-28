@@ -45,7 +45,13 @@ export async function POST(req: NextRequest) {
 
     const { sessionId, ratePerMinute = 25 } = await req.json();
     const userId = authUserId;
-    const perMinuteCost = Number(ratePerMinute) || 25;
+    
+    // Strict Sanitization: Prevent negative number / underflow injection attacks
+    const parsedCost = Number(ratePerMinute);
+    if (isNaN(parsedCost) || parsedCost <= 0) {
+      return NextResponse.json({ error: "Invalid ratePerMinute: must be a positive number." }, { status: 400 });
+    }
+    const perMinuteCost = Math.max(1, Math.min(500, Math.round(parsedCost)));
 
     let remainingBalance = 0;
     await dbConnect();

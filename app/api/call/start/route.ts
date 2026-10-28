@@ -8,15 +8,20 @@ export async function POST(req: NextRequest) {
     const { userId: authUserId } = await auth();
     if (!authUserId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { counsellorSlug = "acharya", ratePerMinute = 25 } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const { counsellorSlug = "acharya", ratePerMinute = 25 } = body;
     const userId = authUserId;
+
+    // Strict Sanitization: Guarantee positive ratePerMinute
+    const numRate = Number(ratePerMinute);
+    const sanitizedRate = (!numRate || isNaN(numRate) || numRate <= 0) ? 25 : Math.max(1, Math.min(500, Math.round(numRate)));
 
     await dbConnect();
     if (isDbConnected()) {
       const session = await CallSessionModel.create({
         userId,
         counsellorSlug,
-        ratePerMinute,
+        ratePerMinute: sanitizedRate,
         startTime: new Date(),
         status: "active",
       });
