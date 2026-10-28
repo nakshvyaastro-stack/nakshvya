@@ -80,13 +80,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
             </div>
             <div>
               <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">
-                Gift Credits Claimed!
+                {t("Gift Credits Claimed!", "उपहार क्रेडिट्स प्राप्त हुए!")}
               </span>
               <h3 className="font-serif font-bold text-sm sm:text-base text-white">
-                ✨ {giftSender} gifted you 100 Free Vedic Credits!
+                ✨ {giftSender} {t("gifted you 100 Free Vedic Credits!", "ने आपको 100 मुफ़्त वैदिक क्रेडिट्स उपहार दिए हैं!")}
               </h3>
               <p className="text-xs text-slate-300">
-                Your complimentary credits are active in your account. Use them for your complete Janam Kundli, 36-Guna matching, or AI consultations.
+                {t(
+                  "Your complimentary credits are active in your account. Use them for your complete Janam Kundli, 36-Guna matching, or AI consultations.",
+                  "आपके मुफ़्त क्रेडिट्स खाते में जुड़ चुके हैं। इनका उपयोग जन्म कुंडली, 36-गुण मिलान या एआई परामर्श हेतु करें।"
+                )}
               </p>
             </div>
           </div>
@@ -94,7 +97,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
             onClick={() => setGiftSender(null)}
             className="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer shrink-0"
           >
-            Dismiss
+            {t("Dismiss", "हटाएं")}
           </button>
         </div>
       )}

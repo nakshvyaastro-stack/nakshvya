@@ -86,10 +86,10 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
       id: "vivah_muhurat",
       icon: null,
       iconEmoji: "💍",
-      titleEn: "Vivah Muhurat 2026",
+      titleEn: "Vivah Muhurat",
       titleHi: "विवाह मुहूर्त",
-      descEn: "Auspicious wedding dates and timings for 2026, with astrological reasoning for each day.",
-      descHi: "विवाह की शुभ तिथियाँ, हर दिन का कारण सहित।",
+      descEn: "Auspicious wedding dates & lifetime dynamic date evaluation engine.",
+      descHi: "विवाह की शुभ तिथियाँ एवं किसी भी तारीख की वैदिक जांच।",
       action: () => setIsVivahOpen(true),
     },
     {

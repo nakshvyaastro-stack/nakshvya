@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
 import { en } from "../locales/en";
 import { hi } from "../locales/hi";
+import { lookupHindiTranslation } from "../locales/masterHindiMap";
 
 export type SupportedLanguage = "en" | "hi";
 
@@ -47,7 +48,7 @@ const LanguageContext = createContext<LanguageContextType>({
   language: "hi",
   setLanguage: () => {},
   toggleLanguage: () => {},
-  t: (enText, hiText) => (hiText !== undefined ? hiText : enText),
+  t: (enText, hiText) => (hiText !== undefined ? hiText : (lookupHindiTranslation(enText) || enText)),
   dict: hi,
   isHi: true,
 });
@@ -63,7 +64,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setLanguageState(active);
         document.documentElement.lang = active;
         document.cookie = `astroguru_language=${active}; path=/; max-age=31536000; SameSite=Lax`;
-        // Ensure no stale third-party translation cookies persist
+        // Strictly prevent any stale third-party translation cookies from altering styles
         document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
         try {
           const host = window.location.hostname;
@@ -98,7 +99,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const t = (enText: string, hiText?: string): string => {
     if (language === "hi") {
-      return hiText !== undefined ? hiText : enText;
+      if (hiText !== undefined && hiText !== "") {
+        return hiText;
+      }
+      // Fallback to comprehensive dictionary lookup
+      const autoTranslated = lookupHindiTranslation(enText);
+      if (autoTranslated) {
+        return autoTranslated;
+      }
     }
     return enText;
   };

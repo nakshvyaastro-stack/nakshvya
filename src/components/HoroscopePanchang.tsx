@@ -18,6 +18,7 @@ import type { PanchangInfo, SignForecast, DailyHoroscopeResult } from "../types"
 import { useLanguage } from "../lib/languageContext";
 import { calculateDailyHoroscope, SIGN_METADATA } from "../lib/vedicEngine/dailyHoroscopeEngine";
 import { FestivalCalendar } from "./festivals/FestivalCalendar";
+import { ZodiacFinderModal } from "./zodiac/ZodiacFinderModal";
 
 interface HoroscopePanchangProps {
   initialTab?: "panchang" | "rashifal" | "festivals";
@@ -36,6 +37,7 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
   const [selectedSign, setSelectedSign] = useState<SignMeta>(SIGN_METADATA[0]);
   const [panchang, setPanchang] = useState<PanchangInfo | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isZodiacFinderOpen, setIsZodiacFinderOpen] = useState<boolean>(false);
 
   useEffect(() => {
     // 1. Fetch live Panchang
@@ -237,6 +239,31 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
           </div>
         </div>
 
+        {/* Don't know your sign? 1-Click Interactive Finder Banner */}
+        <div className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-indigo-950/40 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 font-bold">
+              🔮
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">
+                {t("100% Vedic Astrological Tool", "शत-प्रतिशत प्रामाणिक वैदिक टूल")}
+              </span>
+              <h4 className="text-xs sm:text-sm font-bold text-white">
+                {t("Don't know your Zodiac Sign? Find it in 1 minute", "अपनी राशि नहीं जानते? नाम या जन्म तिथि से तुरंत पता करें")}
+              </h4>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsZodiacFinderOpen(true)}
+            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20 transition-all cursor-pointer shrink-0"
+          >
+            <Compass size={14} />
+            <span>{t("Find My Zodiac Sign", "अपनी राशि जानें →")}</span>
+          </button>
+        </div>
+
         {/* 12 Signs Horizontal Scroll / Selector */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
           {SIGN_METADATA.map((sign) => {
@@ -385,6 +412,20 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
         </div>
       </section>
       )}
+
+      {/* Zodiac Sign Finder Modal */}
+      <ZodiacFinderModal
+        isOpen={isZodiacFinderOpen}
+        onClose={() => setIsZodiacFinderOpen(false)}
+        onSelectSign={(signName) => {
+          const matched = SIGN_METADATA.find(
+            (s) => s.name.toLowerCase() === signName.toLowerCase()
+          );
+          if (matched) {
+            setSelectedSign(matched);
+          }
+        }}
+      />
     </div>
   );
 }

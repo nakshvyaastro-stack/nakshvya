@@ -833,16 +833,16 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
-                      Welcome Bonus Active
+                      {t("Welcome Bonus Active", "स्वागत बोनस सक्रिय")}
                     </span>
                     <span className="h-1 w-1 rounded-full bg-amber-500/50" />
-                    <span className="text-xs text-slate-400">150 Free Starter Credits</span>
+                    <span className="text-xs text-slate-400">{t("150 Free Starter Credits", "150 मुफ़्त स्टार्टर क्रेडिट्स")}</span>
                   </div>
                   <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-100 mt-0.5">
-                    Consult India&rsquo;s Best Astrologers in Real-Time
+                    {t("Consult India’s Best Astrologers in Real-Time", "भारत के सर्वश्रेष्ठ ज्योतिषियों से तुरंत परामर्श लें")}
                   </h1>
                   <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                    Vedic Jyotish, Prashna Kundli, Tarot & Vastu guidance with live voice calls & chat.
+                    {t("Vedic Jyotish, Prashna Kundli, Tarot & Vastu guidance with live voice calls & chat.", "वैदिक ज्योतिष, प्रश्न कुंडली, टैरो व वास्तु मार्गदर्शन — लाइव ऑडियो कॉल और चैट द्वारा।")}
                   </p>
                 </div>
               </div>
