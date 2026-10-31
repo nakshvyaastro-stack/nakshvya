@@ -88,18 +88,40 @@ export default function OnboardingModal({
     e.preventDefault();
     setValidationError(null);
 
+    const cleanInputName = displayName.trim();
+    if (!cleanInputName || isDummyDisplayName(cleanInputName)) {
+      setValidationError(
+        t(
+          "Please enter your full name to generate your birth chart.",
+          "जन्म पत्रिका बनाने के लिए कृपया अपना नाम दर्ज करें।"
+        )
+      );
+      return;
+    }
+
     if (!birthDate) {
       setValidationError(dict.onboarding.errorDob);
       return;
     }
 
+    const cleanInputPlace = birthPlace.trim();
+    if (!cleanInputPlace) {
+      setValidationError(
+        t(
+          "Please enter your birth place (city, state).",
+          "कृपया अपना जन्म स्थान दर्ज करें।"
+        )
+      );
+      return;
+    }
+
     onSave({
-      displayName: displayName.trim() || t("Seeker", "जातक"),
+      displayName: cleanInputName,
       gender: gender || "male",
       birthDate,
       birthTime: birthTimeUnknown ? "12:00" : birthTime,
       birthTimeUnknown,
-      birthPlace: birthPlace.trim() || "India",
+      birthPlace: cleanInputPlace,
       lat,
       lng,
       isProfileComplete: true,

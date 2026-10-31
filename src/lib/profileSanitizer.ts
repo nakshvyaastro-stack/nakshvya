@@ -137,19 +137,21 @@ export function isDummyDisplayName(name?: string | null): boolean {
 }
 
 /**
- * Validates whether a user profile has all required astrological coordinates.
- * Allows residents of Delhi, Mumbai, or anywhere in India.
+ * Validates whether a user profile has all required astrological coordinates
+ * and an authentic user name (rejects dummy/test placeholders).
  */
 export function isProfileFullySet(profile?: {
+  displayName?: string;
+  name?: string;
   birthDate?: string;
   birthPlace?: string;
-  name?: string;
   isProfileComplete?: boolean;
 } | null): boolean {
   if (!profile) return false;
-  if (isDummyBirthDate(profile.birthDate)) return false;
+  const name = (profile.displayName || profile.name || "").trim();
+  if (!name || isDummyDisplayName(name)) return false;
+  if (!profile.birthDate || isDummyBirthDate(profile.birthDate)) return false;
   if (!profile.birthPlace || profile.birthPlace.trim() === "") return false;
   
-  // If explicitly flagged complete or has essential fields filled
-  return Boolean(profile.isProfileComplete || (profile.birthDate && profile.birthPlace));
+  return true;
 }

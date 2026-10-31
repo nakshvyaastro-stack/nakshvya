@@ -49,22 +49,25 @@ function loadSession(): SessionData {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed.profile) {
-        if (
+        const isNameBad =
+          !parsed.profile.displayName ||
+          !parsed.profile.displayName.trim() ||
           isDummyDisplayName(parsed.profile.displayName) ||
-          parsed.profile.displayName === "Golden Fixture Native"
-        ) {
+          parsed.profile.displayName === "Golden Fixture Native";
+        const isDateBad =
+          parsed.profile.birthDate === "2005-12-21" ||
+          isDummyBirthDate(parsed.profile.birthDate);
+
+        if (isNameBad || isDateBad) {
           parsed.profile.displayName = "";
-        }
-        if (
-          isDummyBirthDate(parsed.profile.birthDate) ||
-          (parsed.profile.birthDate === "2005-12-21" && parsed.profile.birthTime === "23:55")
-        ) {
           parsed.profile.birthDate = "";
           parsed.profile.birthPlace = "";
           parsed.profile.isProfileComplete = false;
         }
       }
       if (
+        !parsed.displayName ||
+        !parsed.displayName.trim() ||
         isDummyDisplayName(parsed.displayName) ||
         parsed.displayName === "Golden Fixture Native"
       ) {

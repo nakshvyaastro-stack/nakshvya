@@ -206,11 +206,11 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center font-bold text-2xl shadow-lg shadow-orange-500/20 border border-orange-400/40">
-              {displayName ? displayName.charAt(0).toUpperCase() : "A"}
+              {displayName ? displayName.charAt(0).toUpperCase() : <User size={24} />}
             </div>
             <div>
               <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
-                {displayName || t("Seeker", "जातक")}
+                {displayName || t("Guest User", "अतिथि उपयोगकर्ता")}
               </h1>
               <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
                 <MapPin size={13} className="text-cyan-400" /> {birthPlace || t("Location Not Set", "स्थान सेट नहीं")}

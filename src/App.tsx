@@ -178,24 +178,21 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       if (!saved) return DEFAULT_PROFILE;
       const parsed = JSON.parse(saved);
 
-      const hasDummyName = isDummyDisplayName(parsed.displayName);
-      const isGoldenFixture =
-        parsed.displayName === "Golden Fixture Native" ||
-        (parsed.birthDate === "2005-12-21" &&
-          parsed.birthTime === "23:55" &&
-          (parsed.birthPlace === "Delhi, India" || parsed.birthPlace === "New Delhi, India"));
+      const isNameMissingOrDummy =
+        !parsed.displayName ||
+        !parsed.displayName.trim() ||
+        isDummyDisplayName(parsed.displayName) ||
+        parsed.displayName === "Golden Fixture Native";
 
-      if (hasDummyName || isGoldenFixture) {
+      const isFixtureDate =
+        parsed.birthDate === "2005-12-21" ||
+        isDummyBirthDate(parsed.birthDate);
+
+      if (isNameMissingOrDummy || isFixtureDate) {
         parsed.displayName = "";
-      }
-      if (isGoldenFixture || isDummyBirthDate(parsed.birthDate)) {
         parsed.birthDate = "";
         parsed.birthPlace = "";
         parsed.isProfileComplete = false;
-      }
-
-      // If dummy/fixture data was purged, immediately overwrite localStorage so it never returns
-      if (hasDummyName || isGoldenFixture) {
         try {
           localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(parsed));
         } catch {}
@@ -213,24 +210,24 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       ...localProfile,
       ...(sessionProfile && sessionProfile.birthDate ? sessionProfile : {}),
     };
-    if (isDummyBirthDate(merged.birthDate)) {
-      merged.birthDate = "";
-      merged.isProfileComplete = false;
-    }
-    if (isDummyDisplayName(merged.displayName)) {
-      merged.displayName = "";
-    }
-    if (
-      merged.displayName === "Golden Fixture Native" ||
-      (merged.birthDate === "2005-12-21" &&
-        merged.birthTime === "23:55" &&
-        (merged.birthPlace === "Delhi, India" || merged.birthPlace === "New Delhi, India"))
-    ) {
+
+    const isNameMissingOrDummy =
+      !merged.displayName ||
+      !merged.displayName.trim() ||
+      isDummyDisplayName(merged.displayName) ||
+      merged.displayName === "Golden Fixture Native";
+
+    const isFixtureDate =
+      merged.birthDate === "2005-12-21" ||
+      isDummyBirthDate(merged.birthDate);
+
+    if (isNameMissingOrDummy || isFixtureDate) {
       merged.displayName = "";
       merged.birthDate = "";
       merged.birthPlace = "";
       merged.isProfileComplete = false;
     }
+
     return merged;
   }, [localProfile, sessionProfile]);
 
@@ -254,12 +251,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       requireAuth(() => {
         const chartPages = ["kundli", "archetype", "life-timeline", "remedies"];
         if (chartPages.includes(route.page) && !isProfileFullySet(userProfile)) {
-          const isDismissed =
-            typeof window !== "undefined" &&
-            sessionStorage.getItem("astroguru_onboarding_dismissed") === "true";
-          if (!isDismissed) {
-            setIsOnboardingOpen(true);
-          }
+          setIsOnboardingOpen(true);
         }
         setCurrentRoute(route);
         navigateTo(route);
@@ -269,12 +261,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
     const chartPages = ["archetype", "life-timeline", "remedies"];
     if (chartPages.includes(route.page) && !isProfileFullySet(userProfile)) {
-      const isDismissed =
-        typeof window !== "undefined" &&
-        sessionStorage.getItem("astroguru_onboarding_dismissed") === "true";
-      if (!isDismissed) {
-        setIsOnboardingOpen(true);
-      }
+      setIsOnboardingOpen(true);
     }
     setCurrentRoute(route);
     navigateTo(route);
@@ -360,16 +347,11 @@ export default function App({ isClerkConfigured = false }: AppProps) {
     });
   };
 
-  // Auto-prompt onboarding modal ONLY once if user is on a chart page and has not dismissed it
+  // Auto-prompt onboarding modal if user is on a chart page and profile is not fully set
   useEffect(() => {
     const chartPages = ["kundli", "archetype", "life-timeline", "remedies"];
     if (chartPages.includes(currentRoute.page) && !isProfileFullySet(userProfile)) {
-      try {
-        const isDismissed = sessionStorage.getItem("astroguru_onboarding_dismissed") === "true";
-        if (!isDismissed) {
-          setIsOnboardingOpen(true);
-        }
-      } catch {}
+      setIsOnboardingOpen(true);
     }
   }, [currentRoute.page, userProfile]);
 
@@ -1068,6 +1050,10 @@ export default function App({ isClerkConfigured = false }: AppProps) {
                 <KundliViewer
                   userProfile={userProfile}
                   onEditProfile={() => setIsOnboardingOpen(true)}
+                  onSaveProfile={(updated) => {
+                    setLocalProfile(updated);
+                    updateProfile(updated);
+                  }}
                   onConsultChart={() => handleNavigate({ page: "consult" })}
                 />
               </Show>
@@ -1083,6 +1069,10 @@ export default function App({ isClerkConfigured = false }: AppProps) {
             <KundliViewer
               userProfile={userProfile}
               onEditProfile={() => setIsOnboardingOpen(true)}
+              onSaveProfile={(updated) => {
+                setLocalProfile(updated);
+                updateProfile(updated);
+              }}
               onConsultChart={() => handleNavigate({ page: "consult" })}
             />
           )

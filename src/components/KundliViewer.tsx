@@ -38,16 +38,33 @@ import { ZodiacFinderModal } from "./zodiac/ZodiacFinderModal";
 import { IndividualRashifalModal } from "./kundlidarpan/IndividualRashifalModal";
 import { useLanguage } from "../lib/languageContext";
 import { getPlanetName, getRashiName, getNakshatraName } from "../lib/vedicLocales";
+import LocationAutocomplete from "./LocationAutocomplete";
+import { isDummyDisplayName, isDummyBirthDate } from "../lib/profileSanitizer";
+
+const POPULAR_CITIES = [
+  "New Delhi, India",
+  "Varanasi, UP, India",
+  "Mumbai, Maharashtra, India",
+  "Bengaluru, Karnataka, India",
+  "Jaipur, Rajasthan, India",
+  "Kolkata, West Bengal, India",
+  "Lucknow, UP, India",
+  "Pune, Maharashtra, India",
+  "Hyderabad, Telangana, India",
+  "Ahmedabad, Gujarat, India",
+];
 
 interface KundliViewerProps {
   userProfile: UserProfile;
   onEditProfile: () => void;
+  onSaveProfile?: (profile: UserProfile) => void;
   onConsultChart: () => void;
 }
 
 export default function KundliViewer({
   userProfile,
   onEditProfile,
+  onSaveProfile,
   onConsultChart,
 }: KundliViewerProps) {
   const { dict, t, isHi, language } = useLanguage();
@@ -62,19 +79,68 @@ export default function KundliViewer({
   const [isZodiacModalOpen, setIsZodiacModalOpen] = useState(false);
   const [isRashifalModalOpen, setIsRashifalModalOpen] = useState(false);
 
+  // Check if user has genuinely provided required details
+  const isProfileReady = Boolean(
+    userProfile.displayName &&
+    userProfile.displayName.trim() &&
+    !isDummyDisplayName(userProfile.displayName) &&
+    userProfile.birthDate &&
+    !isDummyBirthDate(userProfile.birthDate) &&
+    userProfile.birthDate !== "2005-12-21" &&
+    userProfile.birthPlace &&
+    userProfile.birthPlace.trim()
+  );
+
+  // Inline input form states when user profile details are not set
+  const [inputName, setInputName] = useState(
+    userProfile.displayName && !isDummyDisplayName(userProfile.displayName) ? userProfile.displayName : ""
+  );
+  const [inputGender, setInputGender] = useState<"male" | "female" | "other">(
+    (userProfile.gender as "male" | "female" | "other") || "male"
+  );
+  const [inputDob, setInputDob] = useState(
+    userProfile.birthDate && !isDummyBirthDate(userProfile.birthDate) && userProfile.birthDate !== "2005-12-21"
+      ? userProfile.birthDate
+      : ""
+  );
+  const [inputTob, setInputTob] = useState(userProfile.birthTime || "12:00");
+  const [inputTimeUnknown, setInputTimeUnknown] = useState(userProfile.birthTimeUnknown || false);
+  const [inputPob, setInputPob] = useState(
+    userProfile.birthPlace && userProfile.birthPlace !== "Delhi, India" && userProfile.birthPlace !== "New Delhi, India"
+      ? userProfile.birthPlace
+      : ""
+  );
+  const [inputLat, setInputLat] = useState<number | undefined>(userProfile.lat);
+  const [inputLng, setInputLng] = useState<number | undefined>(userProfile.lng);
+  const [inputError, setInputError] = useState<string | null>(null);
+
+  // Sync if parent userProfile updates
+  useEffect(() => {
+    if (userProfile.displayName && !isDummyDisplayName(userProfile.displayName)) {
+      setInputName(userProfile.displayName);
+    }
+    if (userProfile.birthDate && !isDummyBirthDate(userProfile.birthDate) && userProfile.birthDate !== "2005-12-21") {
+      setInputDob(userProfile.birthDate);
+    }
+    if (userProfile.birthPlace && userProfile.birthPlace !== "Delhi, India" && userProfile.birthPlace !== "New Delhi, India") {
+      setInputPob(userProfile.birthPlace);
+    }
+  }, [userProfile]);
+
   useEffect(() => {
     async function fetchKundli() {
-      if (!userProfile.birthDate) {
+      if (!isProfileReady) {
+        setKundli(null);
         setLoading(false);
         return;
       }
       setLoading(true);
       try {
         const data = await KundliService.fetchKundli({
-          name: userProfile.displayName || "Seeker",
+          name: userProfile.displayName.trim(),
           dob: userProfile.birthDate,
           time: userProfile.birthTime || "12:00",
-          place: userProfile.birthPlace || "India",
+          place: userProfile.birthPlace.trim(),
         });
         setKundli(data);
       } catch (err) {
@@ -85,7 +151,7 @@ export default function KundliViewer({
     }
 
     fetchKundli();
-  }, [userProfile]);
+  }, [userProfile, isProfileReady]);
 
   const loadGoldenReport = async () => {
     setGoldenLoading(true);
@@ -177,29 +243,221 @@ export default function KundliViewer({
     setSelectedConclusion(generateDashaConclusion(kundli));
   };
 
-  if (!userProfile.birthDate) {
+  const handleInlineSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setInputError(null);
+
+    const cleanName = inputName.trim();
+    if (!cleanName || isDummyDisplayName(cleanName)) {
+      setInputError(
+        t(
+          "Please enter your real full name to generate your birth chart.",
+          "जन्म पत्रिका बनाने के लिए कृपया अपना वास्तविक नाम दर्ज करें।"
+        )
+      );
+      return;
+    }
+
+    if (!inputDob || isDummyBirthDate(inputDob) || inputDob === "2005-12-21") {
+      setInputError(t("Please select your date of birth.", "कृपया अपनी जन्म तिथि चुनें।"));
+      return;
+    }
+
+    const cleanPob = inputPob.trim();
+    if (!cleanPob) {
+      setInputError(t("Please enter your birth place (city, state).", "कृपया अपना जन्म स्थान (शहर, राज्य) दर्ज करें।"));
+      return;
+    }
+
+    const updatedProfile: UserProfile = {
+      ...userProfile,
+      displayName: cleanName,
+      gender: inputGender,
+      birthDate: inputDob,
+      birthTime: inputTimeUnknown ? "12:00" : inputTob,
+      birthTimeUnknown: inputTimeUnknown,
+      birthPlace: cleanPob,
+      lat: inputLat,
+      lng: inputLng,
+      isProfileComplete: true,
+    };
+
+    if (onSaveProfile) {
+      onSaveProfile(updatedProfile);
+    } else {
+      onEditProfile();
+    }
+  };
+
+  if (!isProfileReady) {
     return (
-      <div id="kundli-viewer-page" className="max-w-xl mx-auto p-6 my-12 text-center card-paper border border-amber-500/40 shadow-2xl">
-        <div className="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4 border border-amber-500/40">
-          <Sparkles size={32} />
-        </div>
-        <h2 className="font-display text-2xl font-bold text-slate-100 mb-2">
-          {t("Enter Your Birth Details", "अपना जन्म विवरण दर्ज करें")}
-        </h2>
-        <p className="text-sm text-slate-300 mb-6 leading-relaxed">
-          {t(
-            "To calculate your accurate Janma Kundli, Lagna, Moon Sign, and Vimshottari Dasha transits, please set your Date of Birth, Time, and Birth Place.",
-            "सटीक जन्म कुंडली, लग्न, चंद्र राशि एवं विंशोत्तरी दशा की गणना हेतु अपनी जन्मतिथि, समय एवं जन्म स्थान दर्ज करें।"
+      <div id="kundli-viewer-page" className="max-w-2xl mx-auto p-4 sm:p-6 my-6 sm:my-10">
+        <div className="card-paper p-6 sm:p-8 border border-amber-500/40 shadow-2xl shadow-amber-950/30 rounded-3xl relative overflow-hidden">
+          <div className="absolute -top-24 -right-24 w-52 h-52 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+
+          <div className="text-center mb-6">
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3 border border-amber-500/40">
+              <Sparkles size={28} />
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-100 mb-1">
+              {t("Enter Birth Details to Generate Kundli", "वैदिक जन्म पत्रिका हेतु विवरण दर्ज करें")}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
+              {t(
+                "Please enter your genuine name and birth coordinates to calculate your authentic Vedic horoscope, Lagna, and Vimshottari Dasha.",
+                "सटीक लग्न, चंद्र राशि, नवग्रह भाव स्थिति और विंशोत्तरी दशा की गणना के लिए अपना वास्तविक नाम और जन्म विवरण भरें।"
+              )}
+            </p>
+          </div>
+
+          {inputError && (
+            <div className="mb-4 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs flex items-center gap-2">
+              <ShieldAlert size={16} className="shrink-0 text-red-400" />
+              <span>{inputError}</span>
+            </div>
           )}
-        </p>
-        <button
-          type="button"
-          onClick={onEditProfile}
-          className="btn-saffron text-sm px-8 py-3 w-full flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <Calendar size={18} />
-          {t("Complete Birth Details Now", "जन्म विवरण अभी पूरा करें")}
-        </button>
+
+          <form onSubmit={handleInlineSubmit} className="space-y-4 text-xs sm:text-sm">
+            {/* Full Name */}
+            <div>
+              <label className="font-semibold text-slate-300 uppercase tracking-wider block mb-1.5 text-xs">
+                {t("Your Full Name", "आपका पूरा नाम")} <span className="text-amber-400">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  required
+                  value={inputName}
+                  onChange={(e) => setInputName(e.target.value)}
+                  placeholder={t("e.g. Rahul Sharma", "उदा. राहुल शर्मा")}
+                  className="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-4 py-2.5 text-white placeholder-slate-500 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 focus:outline-none min-h-[44px]"
+                />
+                <User size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Gender */}
+            <div>
+              <label className="font-semibold text-slate-300 uppercase tracking-wider block mb-1.5 text-xs">
+                {t("Gender", "लिंग")}
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {(["male", "female", "other"] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setInputGender(g)}
+                    className={`py-2 px-3 rounded-xl border text-xs font-medium cursor-pointer transition-all ${
+                      inputGender === g
+                        ? "bg-amber-500/20 border-amber-400 text-amber-300 font-semibold"
+                        : "bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700"
+                    }`}
+                  >
+                    {g === "male" ? t("Male", "पुरुष") : g === "female" ? t("Female", "महिला") : t("Other", "अन्य")}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Date & Time */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="font-semibold text-slate-300 uppercase tracking-wider block mb-1.5 text-xs">
+                  {t("Date of Birth", "जन्म तिथि")} <span className="text-amber-400">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type="date"
+                    required
+                    max={new Date().toISOString().split("T")[0]}
+                    value={inputDob}
+                    onChange={(e) => setInputDob(e.target.value)}
+                    className="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-4 py-2.5 text-white focus:border-amber-400 focus:ring-1 focus:ring-amber-400 focus:outline-none [color-scheme:dark] min-h-[44px]"
+                  />
+                  <Calendar size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="font-semibold text-slate-300 uppercase tracking-wider text-xs">
+                    {t("Time of Birth", "जन्म समय")}
+                  </label>
+                  <label className="flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={inputTimeUnknown}
+                      onChange={(e) => setInputTimeUnknown(e.target.checked)}
+                      className="rounded accent-amber-500"
+                    />
+                    <span>{t("Time Unknown (12:00 PM)", "समय ज्ञात नहीं")}</span>
+                  </label>
+                </div>
+                <div className="relative">
+                  <input
+                    type="time"
+                    disabled={inputTimeUnknown}
+                    value={inputTob}
+                    onChange={(e) => setInputTob(e.target.value)}
+                    className="w-full rounded-xl bg-slate-900/90 border border-slate-700 px-4 py-2.5 text-white focus:border-amber-400 focus:ring-1 focus:ring-amber-400 focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed [color-scheme:dark] min-h-[44px]"
+                  />
+                  <Clock size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+                </div>
+              </div>
+            </div>
+
+            {/* Place of Birth */}
+            <div>
+              <label className="font-semibold text-slate-300 uppercase tracking-wider block mb-1.5 text-xs">
+                {t("Place of Birth", "जन्म स्थान")} <span className="text-amber-400">*</span>
+              </label>
+              <div className="mb-2">
+                <LocationAutocomplete
+                  value={inputPob}
+                  onChange={(val, lat, lng) => {
+                    setInputPob(val);
+                    if (lat !== undefined && lng !== undefined) {
+                      setInputLat(lat);
+                      setInputLng(lng);
+                    }
+                  }}
+                  placeholder={t("Enter city, state or country", "शहर, राज्य या देश दर्ज करें")}
+                  className="w-full"
+                />
+              </div>
+
+              {/* Quick Popular Cities */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 no-scrollbar sm:flex-wrap">
+                {POPULAR_CITIES.map((city) => {
+                  const isSelected = inputPob === city;
+                  return (
+                    <button
+                      key={city}
+                      type="button"
+                      onClick={() => setInputPob(city)}
+                      className={`text-[11px] px-3 py-1 rounded-full border whitespace-nowrap transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-amber-500/25 border-amber-400 text-amber-300 font-semibold"
+                          : "bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700"
+                      }`}
+                    >
+                      {city.split(",")[0]}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="btn-saffron w-full py-3.5 px-6 rounded-2xl font-bold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-amber-500/20 active:scale-[0.99] transition-all text-sm mt-3"
+            >
+              <Sparkles size={18} />
+              <span>{t("Generate My Janam Kundli", "वैदिक जन्म पत्रिका बनाएं")}</span>
+            </button>
+          </form>
+        </div>
       </div>
     );
   }
@@ -221,7 +479,7 @@ export default function KundliViewer({
           </div>
 
           <h2 className="font-display text-2xl font-bold text-slate-100 mt-1">
-            {userProfile.displayName || t("Your Birth Chart", "आपकी जन्म पत्रिका")}
+            {userProfile.displayName ? `${userProfile.displayName} — ${t("Janam Kundli", "जन्म पत्रिका")}` : t("Janam Kundli", "जन्म पत्रिका")}
           </h2>
 
           <div className="mt-2 flex items-center gap-3 text-xs text-slate-300 flex-wrap">
