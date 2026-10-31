@@ -210,10 +210,10 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             </div>
             <div>
               <h1 className="font-display text-xl sm:text-2xl font-bold text-white">
-                {displayName || "Astro Seeker"}
+                {displayName || t("Seeker", "जातक")}
               </h1>
               <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
-                <MapPin size={13} className="text-cyan-400" /> {birthPlace || "Location Not Set"}
+                <MapPin size={13} className="text-cyan-400" /> {birthPlace || t("Location Not Set", "स्थान सेट नहीं")}
               </p>
             </div>
           </div>

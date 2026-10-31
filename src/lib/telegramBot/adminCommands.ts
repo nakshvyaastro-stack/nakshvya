@@ -185,7 +185,7 @@ export async function getUsersList(query?: string): Promise<string> {
 
   const list = users
     .map((u: any) => {
-      const name = u.displayName || "Astro Seeker";
+      const name = u.displayName || "Seeker";
       const isTrial = u.activeTrial?.isActive ? "⚡ Trial Active" : "No Pass";
       return `👤 <b>${name}</b> (<code>${u._id}</code>)\n` +
         `   • Paid: <b>₹${u.paidCredits || 0}</b> | Free: <b>${u.freeCredits || 0}</b> | ${isTrial}`;
@@ -222,7 +222,7 @@ export async function getUserDetail(userId: string): Promise<string> {
     ? `Active until ${new Date(user.activeTrial.expiresAt).toLocaleTimeString("en-IN")}`
     : "Inactive";
 
-  return `👤 <b>User Profile: ${user.displayName || "Astro Seeker"}</b>\n` +
+  return `👤 <b>User Profile: ${user.displayName || "Seeker"}</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `• <b>ID:</b> <code>${user._id}</code>\n` +
     `• <b>Gender:</b> ${user.gender || "N/A"}\n` +
@@ -266,7 +266,7 @@ export async function addPaidCredits(
 
   return `✅ <b>Credits Successfully Added!</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
-    `• <b>User:</b> ${user.displayName || "Astro Seeker"} (<code>${user._id}</code>)\n` +
+    `• <b>User:</b> ${user.displayName || "Seeker"} (<code>${user._id}</code>)\n` +
     `• <b>Added:</b> +₹${amount} Paid Credits\n` +
     `• <b>New Paid Balance:</b> <b>₹${user.paidCredits}</b>\n` +
     `• <b>Free Balance:</b> ${user.freeCredits}`;
@@ -294,7 +294,7 @@ export async function deductPaidCredits(
 
   return `✂️ <b>Credits Deducted!</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
-    `• <b>User:</b> ${user.displayName || "Astro Seeker"} (<code>${user._id}</code>)\n` +
+    `• <b>User:</b> ${user.displayName || "Seeker"} (<code>${user._id}</code>)\n` +
     `• <b>Deducted:</b> -₹${amount}\n` +
     `• <b>Remaining Paid Balance:</b> <b>₹${user.paidCredits}</b>`;
 }
@@ -324,7 +324,7 @@ export async function grantTrialPass(
 
   return `⚡ <b>Trial Pass Activated!</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
-    `• <b>User:</b> ${user.displayName || "Astro Seeker"}\n` +
+    `• <b>User:</b> ${user.displayName || "Seeker"}\n` +
     `• <b>Pass Duration:</b> ${hours} Hours Free Chat Pass\n` +
     `• <b>Expires At:</b> ${expiresAt.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })} IST`;
 }

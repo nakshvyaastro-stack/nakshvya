@@ -7,9 +7,11 @@ export function generatePlanetConclusion(
   kundli: KundliData | null
 ): WhyThisConclusionData {
   const ayanamsaVal = kundli?.chartV1?.provenance?.ayanamsaValue?.toFixed(4) || "23.9311";
-  const jd = kundli?.chartV1?.provenance?.julianDate || 2453726.2674;
-  const utc = kundli?.chartV1?.provenance?.utcIso || "2005-12-21T18:25:00Z";
-  const coords = `${kundli?.chartV1?.birthDetails.cityName || "Delhi"} (Lat ${kundli?.chartV1?.birthDetails.latitude.toFixed(4) || "28.6139"}°, Lon ${kundli?.chartV1?.birthDetails.longitude.toFixed(4) || "77.2090"}°)`;
+  const jd = kundli?.chartV1?.provenance?.julianDate || 0;
+  const utc = kundli?.chartV1?.provenance?.utcIso || new Date().toISOString();
+  const coords = kundli?.chartV1?.birthDetails.cityName
+    ? `${kundli.chartV1.birthDetails.cityName} (Lat ${kundli.chartV1.birthDetails.latitude.toFixed(4)}°, Lon ${kundli.chartV1.birthDetails.longitude.toFixed(4)}°)`
+    : `${kundli?.pob || ""}`;
 
   const rashiHi = getRashiName(planet.rashi, "hi");
   const nakshatraHi = getNakshatraName(planet.nakshatra, "hi");
@@ -35,7 +37,7 @@ export function generatePlanetConclusion(
       julianDate: jd,
       utcTimestamp: utc,
       coordinates: coords,
-      auditStatus: "Verified against Golden Fixture & Parashari Shastra Standards",
+      auditStatus: "Verified against Shastric Ephemeris & Parashari Standards",
     },
     classicalShastra: {
       sourceBook: "Brihat Parashara Hora Shastra",
@@ -55,9 +57,11 @@ export function generateLagnaConclusion(
   kundli: KundliData | null
 ): WhyThisConclusionData {
   const ayanamsaVal = kundli?.chartV1?.provenance?.ayanamsaValue?.toFixed(4) || "23.9311";
-  const jd = kundli?.chartV1?.provenance?.julianDate || 2453726.2674;
-  const utc = kundli?.chartV1?.provenance?.utcIso || "2005-12-21T18:25:00Z";
-  const coords = `${kundli?.chartV1?.birthDetails.cityName || "Delhi"} (Lat ${kundli?.chartV1?.birthDetails.latitude.toFixed(4) || "28.6139"}°, Lon ${kundli?.chartV1?.birthDetails.longitude.toFixed(4) || "77.2090"}°)`;
+  const jd = kundli?.chartV1?.provenance?.julianDate || 0;
+  const utc = kundli?.chartV1?.provenance?.utcIso || new Date().toISOString();
+  const coords = kundli?.chartV1?.birthDetails.cityName
+    ? `${kundli.chartV1.birthDetails.cityName} (Lat ${kundli.chartV1.birthDetails.latitude.toFixed(4)}°, Lon ${kundli.chartV1.birthDetails.longitude.toFixed(4)}°)`
+    : `${kundli?.pob || ""}`;
 
   const rashiHi = getRashiName(lagna.rashi, "hi");
   const nakshatraHi = getNakshatraName(lagna.nakshatra, "hi");
@@ -83,7 +87,7 @@ export function generateLagnaConclusion(
       julianDate: jd,
       utcTimestamp: utc,
       coordinates: coords,
-      auditStatus: "Golden Fixture-001 Verified (Matches exact True Sidereal Ascendant)",
+      auditStatus: "Verified True Sidereal Ascendant Calculation",
     },
     classicalShastra: {
       sourceBook: "Brihat Parashara Hora Shastra",
@@ -121,9 +125,9 @@ export function generateDashaConclusion(
     provenance: {
       engine: "astroguru-calculation-engine",
       engineVersion: "1.0.0",
-      julianDate: kundli?.chartV1?.provenance?.julianDate || 2453726.2674,
-      utcTimestamp: kundli?.chartV1?.provenance?.utcIso || "2005-12-21T18:25:00Z",
-      coordinates: `${kundli?.pob || "Delhi, India"}`,
+      julianDate: kundli?.chartV1?.provenance?.julianDate || 0,
+      utcTimestamp: kundli?.chartV1?.provenance?.utcIso || new Date().toISOString(),
+      coordinates: `${kundli?.pob || ""}`,
       auditStatus: "Passes exact boundary condition tests & 120-year cycle invariant",
     },
     classicalShastra: {
@@ -151,9 +155,11 @@ export function generateRuleConclusion(
   kundli: KundliData | null
 ): WhyThisConclusionData {
   const ayanamsaVal = kundli?.chartV1?.provenance?.ayanamsaValue?.toFixed(4) || "23.9311";
-  const jd = kundli?.chartV1?.provenance?.julianDate || 2453726.2674;
-  const utc = kundli?.chartV1?.provenance?.utcIso || "2005-12-21T18:25:00Z";
-  const coords = `${kundli?.chartV1?.birthDetails.cityName || "Delhi"} (Lat ${kundli?.chartV1?.birthDetails.latitude.toFixed(4) || "28.6139"}°, Lon ${kundli?.chartV1?.birthDetails.longitude.toFixed(4) || "77.2090"}°)`;
+  const jd = kundli?.chartV1?.provenance?.julianDate || 0;
+  const utc = kundli?.chartV1?.provenance?.utcIso || new Date().toISOString();
+  const coords = kundli?.chartV1?.birthDetails.cityName
+    ? `${kundli.chartV1.birthDetails.cityName} (Lat ${kundli.chartV1.birthDetails.latitude.toFixed(4)}°, Lon ${kundli.chartV1.birthDetails.longitude.toFixed(4)}°)`
+    : `${kundli?.pob || ""}`;
 
   return {
     claim: `${rule.sourceText}: ${rule.purport}`,

@@ -31,7 +31,7 @@ interface SessionData {
 
 const DEFAULT_SESSION: SessionData = {
   userId: null,
-  displayName: "Astro Seeker",
+  displayName: "",
   freeCredits: INITIAL_FREE_CREDITS,
   paidCredits: 0,
   claimStreak: 0,
@@ -49,13 +49,26 @@ function loadSession(): SessionData {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed.profile) {
-        if (isDummyBirthDate(parsed.profile.birthDate)) {
-          parsed.profile.birthDate = "";
-          parsed.profile.isProfileComplete = false;
-        }
-        if (isDummyDisplayName(parsed.profile.displayName)) {
+        if (
+          isDummyDisplayName(parsed.profile.displayName) ||
+          parsed.profile.displayName === "Golden Fixture Native"
+        ) {
           parsed.profile.displayName = "";
         }
+        if (
+          isDummyBirthDate(parsed.profile.birthDate) ||
+          (parsed.profile.birthDate === "2005-12-21" && parsed.profile.birthTime === "23:55")
+        ) {
+          parsed.profile.birthDate = "";
+          parsed.profile.birthPlace = "";
+          parsed.profile.isProfileComplete = false;
+        }
+      }
+      if (
+        isDummyDisplayName(parsed.displayName) ||
+        parsed.displayName === "Golden Fixture Native"
+      ) {
+        parsed.displayName = "";
       }
       return { ...DEFAULT_SESSION, ...parsed };
     }

@@ -43,14 +43,12 @@ interface KundliViewerProps {
   userProfile: UserProfile;
   onEditProfile: () => void;
   onConsultChart: () => void;
-  onLoadGoldenFixture?: () => void;
 }
 
 export default function KundliViewer({
   userProfile,
   onEditProfile,
   onConsultChart,
-  onLoadGoldenFixture,
 }: KundliViewerProps) {
   const { dict, t, isHi, language } = useLanguage();
   const [kundli, setKundli] = useState<KundliData | null>(null);
@@ -150,9 +148,9 @@ export default function KundliViewer({
         provenance: {
           engine: "astroguru-calculation-engine",
           engineVersion: "1.0.0",
-          julianDate: 2453726.2674,
-          utcTimestamp: "2005-12-21T18:25:00Z",
-          coordinates: kundli.pob || "Delhi, India",
+          julianDate: kundli.chartV1?.provenance?.julianDate || 0,
+          utcTimestamp: kundli.chartV1?.provenance?.utcIso || new Date().toISOString(),
+          coordinates: kundli.pob || userProfile.birthPlace || "",
         },
         classicalShastra: {
           sourceBook: "Brihat Parashara Hora Shastra",
@@ -229,7 +227,7 @@ export default function KundliViewer({
           <div className="mt-2 flex items-center gap-3 text-xs text-slate-300 flex-wrap">
             <span className="flex items-center gap-1">
               <Calendar size={13} className="text-amber-400" />
-              {userProfile.birthDate || "15 May 1998"}
+              {userProfile.birthDate || t("Date not set", "तिथि अज्ञात")}
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
@@ -239,25 +237,12 @@ export default function KundliViewer({
             <span>•</span>
             <span className="flex items-center gap-1">
               <MapPin size={13} className="text-amber-400" />
-              {userProfile.birthPlace || "New Delhi, India"}
+              {userProfile.birthPlace || t("Place not set", "स्थान अज्ञात")}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {onLoadGoldenFixture && (
-            <button
-              id="btn-load-golden-fixture"
-              type="button"
-              onClick={onLoadGoldenFixture}
-              className="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition-colors flex items-center gap-1.5 cursor-pointer"
-              title="Test Fixture-001: 21 Dec 2005 23:55 Delhi"
-            >
-              <TestTube size={14} />
-              {t("Load Golden Fixture-001", "गोल्डन टेस्ट चार्ट लोड करें")}
-            </button>
-          )}
-
           <button
             id="btn-cosmic-flex"
             type="button"

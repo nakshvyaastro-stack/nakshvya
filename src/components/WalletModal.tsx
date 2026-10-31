@@ -123,7 +123,7 @@ export default function WalletModal({
           },
           prefill: {
             // Real user details when available — never send hardcoded fake data to Razorpay
-            name: userProfile?.displayName?.trim() || "Astro Seeker",
+            name: userProfile?.displayName?.trim() || "User",
           },
           theme: {
             color: "#f59e0b",

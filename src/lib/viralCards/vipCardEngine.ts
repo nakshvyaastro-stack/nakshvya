@@ -97,7 +97,7 @@ function resolveCoords(place?: string, userLat?: number, userLng?: number): { la
  * the user's Swiss Ephemeris Lahiri Janma Kundli calculation.
  */
 export function calculateVipPassData(userProfile: UserProfile): VipCardData {
-  const displayName = (userProfile.displayName || "Astro Seeker").trim();
+  const displayName = (userProfile.displayName || "Seeker").trim();
   const hasValidBirthDate = Boolean(userProfile.birthDate && !isDummyBirthDate(userProfile.birthDate));
 
   if (!hasValidBirthDate) {

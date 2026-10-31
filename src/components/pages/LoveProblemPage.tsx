@@ -69,7 +69,7 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
   );
   const [userDob, setUserDob] = useState(userProfile?.birthDate || "");
   const [userTob, setUserTob] = useState(userProfile?.birthTime || "12:00");
-  const [userPob, setUserPob] = useState(userProfile?.birthPlace || "New Delhi, India");
+  const [userPob, setUserPob] = useState(userProfile?.birthPlace || "");
 
   // Partner input states
   const [hasPartnerDetails, setHasPartnerDetails] = useState(false);
@@ -79,7 +79,7 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
   );
   const [partnerDob, setPartnerDob] = useState("");
   const [partnerTob, setPartnerTob] = useState("12:00");
-  const [partnerPob, setPartnerPob] = useState("Mumbai, India");
+  const [partnerPob, setPartnerPob] = useState("");
 
   // Problem configuration states
   const [category, setCategory] = useState<LoveProblemCategory>("breakup_nocontact");
@@ -116,7 +116,7 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
     if (userProfile?.displayName && !userName) setUserName(userProfile.displayName);
     if (userProfile?.birthDate && !userDob) setUserDob(userProfile.birthDate);
     if (userProfile?.birthTime && userTob === "12:00") setUserTob(userProfile.birthTime);
-    if (userProfile?.birthPlace && userPob === "New Delhi, India") setUserPob(userProfile.birthPlace);
+    if (userProfile?.birthPlace && !userPob) setUserPob(userProfile.birthPlace);
     if (userProfile?.gender && userProfile.gender !== userGender) setUserGender(userProfile.gender);
   }, [userProfile]);
 
@@ -241,7 +241,7 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
         userGender,
         userDob,
         userTob: userTob || "12:00",
-        userPob: userPob.trim() || "New Delhi, India",
+        userPob: userPob.trim() || userProfile?.birthPlace || "",
         hasPartnerDetails,
         partnerName: partnerName.trim() || "Partner",
         partnerGender,

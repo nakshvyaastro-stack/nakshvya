@@ -99,19 +99,41 @@ export function isDummyBirthDate(dob?: string | null): boolean {
   return normalized === null;
 }
 
+const DUMMY_NAMES = new Set([
+  "",
+  "guest",
+  "anonymous",
+  "unnamed",
+  "golden fixture native",
+  "golden fixture",
+  "fixture native",
+  "golden fixture 001",
+  "golden fixture-001",
+  "astro seeker",
+  "जिज्ञासु जातक",
+  "test user",
+  "dummy user",
+  "sample user",
+  "anonymous user",
+]);
+
 /**
- * Checks if a display name is completely empty or an unconfigured placeholder.
- * Genuine names like 'Rahul Sharma' are now 100% accepted!
+ * Checks if a display name is completely empty or an unconfigured placeholder/fixture name.
+ * Automatically catches and rejects "Golden Fixture Native" and test placeholders.
  */
 export function isDummyDisplayName(name?: string | null): boolean {
   if (!name || typeof name !== "string") return true;
   const clean = name.trim().toLowerCase();
-  return (
-    clean === "" ||
-    clean === "guest" ||
-    clean === "anonymous" ||
-    clean === "unnamed"
-  );
+  if (DUMMY_NAMES.has(clean)) return true;
+  if (
+    clean.includes("golden fixture") ||
+    clean.includes("fixture native") ||
+    clean.includes("test user") ||
+    clean.includes("dummy user")
+  ) {
+    return true;
+  }
+  return false;
 }
 
 /**

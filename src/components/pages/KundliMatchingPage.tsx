@@ -51,12 +51,12 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
   const [boyName, setBoyName] = useState("");
   const [boyDob, setBoyDob] = useState("");
   const [boyTob, setBoyTob] = useState("12:00");
-  const [boyPob, setBoyPob] = useState("New Delhi, India");
+  const [boyPob, setBoyPob] = useState(userProfile?.birthPlace || "");
 
   const [girlName, setGirlName] = useState("");
   const [girlDob, setGirlDob] = useState("");
   const [girlTob, setGirlTob] = useState("12:00");
-  const [girlPob, setGirlPob] = useState("Mumbai, India");
+  const [girlPob, setGirlPob] = useState("");
 
   const [result, setResult] = useState<GunMilanResult | null>(null);
   const [isCalculated, setIsCalculated] = useState(false);

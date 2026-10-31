@@ -3,6 +3,7 @@ import { X, Calendar, Clock, MapPin, User, Sparkles, Check, Compass } from "luci
 import type { UserProfile } from "../types";
 import LocationAutocomplete from "./LocationAutocomplete";
 import { useLanguage } from "../lib/languageContext";
+import { isDummyDisplayName } from "../lib/profileSanitizer";
 
 interface OnboardingModalProps {
   initialProfile: UserProfile;
@@ -29,24 +30,24 @@ export default function OnboardingModal({
   onSave,
 }: OnboardingModalProps) {
   const { dict, t } = useLanguage();
-  // Clean initial states — don't prefill dummy names like "Astro Seeker" or "Rahul Sharma"
+  // Clean initial states — don't prefill dummy names like "Golden Fixture Native", "Astro Seeker" or "Rahul Sharma"
   const cleanName =
-    initialProfile.displayName &&
-    initialProfile.displayName !== "Astro Seeker" &&
-    initialProfile.displayName !== "Rahul Sharma"
+    initialProfile.displayName && !isDummyDisplayName(initialProfile.displayName)
       ? initialProfile.displayName
       : "";
 
   const cleanDate =
     initialProfile.birthDate &&
     initialProfile.birthDate !== "1998-05-15" &&
-    initialProfile.birthDate !== "2000-01-01"
+    initialProfile.birthDate !== "2000-01-01" &&
+    initialProfile.birthDate !== "2005-12-21"
       ? initialProfile.birthDate
       : "";
 
   const cleanPlace =
     initialProfile.birthPlace &&
     initialProfile.birthPlace !== "New Delhi, India" &&
+    initialProfile.birthPlace !== "Delhi, India" &&
     initialProfile.birthPlace !== "India"
       ? initialProfile.birthPlace
       : "";
@@ -93,12 +94,12 @@ export default function OnboardingModal({
     }
 
     onSave({
-      displayName: displayName.trim() || t("Astro Seeker", "जिज्ञासु जातक"),
+      displayName: displayName.trim() || t("Seeker", "जातक"),
       gender: gender || "male",
       birthDate,
       birthTime: birthTimeUnknown ? "12:00" : birthTime,
       birthTimeUnknown,
-      birthPlace: birthPlace.trim() || "New Delhi, India",
+      birthPlace: birthPlace.trim() || "India",
       lat,
       lng,
       isProfileComplete: true,
