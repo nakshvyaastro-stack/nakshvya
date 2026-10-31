@@ -327,7 +327,7 @@ html, body {
   box-shadow: 0 0 21px rgba(245, 158, 11, 0.25), 0 0 55px rgba(245, 158, 11, 0.08);
 }
 
-/* ─── Anti-Ugly Google Translate Shield & Layout Stabilizer ─── */
+/* ─── Complete Google Translate Stealth Shield & Layout Stabilizer ─── */
 .goog-te-banner-frame.skiptranslate,
 .goog-te-banner-frame,
 iframe.goog-te-banner-frame,
@@ -339,27 +339,38 @@ iframe.goog-te-banner-frame,
 .VIpgJd-ZVi9od-aZ2wjd-OabDMe,
 .VIpgJd-ZVi9od-xl07Ob-OabDMe,
 .VIpgJd-ZVi9od-l4eHX-hSRGPd,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-yAWne-L7tKo,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-ZVi9od-v2WNKd,
+.VIpgJd-ZVi9od-SmfZ-OAEtQ,
+.VIpgJd-ZVi9od-xl07Ob-lTBxed,
+.goog-te-spinner-pos,
+.goog-te-spinner,
+.goog-te-menu-frame,
+.goog-te-menu2,
+iframe[class*="VIpgJd"],
 div[class*="VIpgJd"],
 div[class*="skiptranslate"],
 iframe[class*="skiptranslate"],
-.goog-te-spinner-pos,
-.goog-te-spinner {
+#google_translate_element {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
   height: 0 !important;
   width: 0 !important;
+  max-height: 0 !important;
+  max-width: 0 !important;
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  z-index: -9999 !important;
 }
 
 body {
   top: 0px !important;
   position: static !important;
-}
-
-/* Original ugly dropdown ko hide karna */
-#google_translate_element {
-  display: none !important;
 }
 
 .skiptranslate {

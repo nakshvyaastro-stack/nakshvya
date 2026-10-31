@@ -143,7 +143,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
             {/* Language Switcher in Drawer */}
             <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between">
               <span className="notranslate text-xs text-slate-300 font-semibold">{isHi ? "भाषा चुनें (Language):" : "Language:"}</span>
-              <LanguageSelector />
+              <LanguageSelector variant="drawer" />
             </div>
           </div>
         </div>

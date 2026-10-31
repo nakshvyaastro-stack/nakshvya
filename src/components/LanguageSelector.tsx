@@ -1,170 +1,279 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import Script from "next/script";
-import { Globe, ChevronDown } from "lucide-react";
-import { useLanguage } from "../lib/languageContext";
+import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { Globe, ChevronDown, Check, X } from "lucide-react";
+import { useLanguage, SUPPORTED_LANGUAGES, SupportedLanguageOption } from "../lib/languageContext";
 
-export interface SupportedLanguageOption {
-  code: string;
-  label: string;
-  nativeLabel: string;
-}
-
-export const SUPPORTED_LANGUAGES: SupportedLanguageOption[] = [
-  { code: "en", label: "English", nativeLabel: "English" },
-  { code: "hi", label: "Hindi", nativeLabel: "हिंदी" },
-  { code: "bn", label: "Bengali", nativeLabel: "বাংলা" },
-  { code: "mr", label: "Marathi", nativeLabel: "मराठी" },
-  { code: "gu", label: "Gujarati", nativeLabel: "ગુજરાતી" },
-  { code: "ta", label: "Tamil", nativeLabel: "தமிழ்" },
-  { code: "te", label: "Telugu", nativeLabel: "తెలుగు" },
-  { code: "kn", label: "Kannada", nativeLabel: "ಕನ್ನಡ" },
-  { code: "or", label: "Odia", nativeLabel: "ଓଡ଼ିଆ" },
-  { code: "pa", label: "Punjabi", nativeLabel: "ਪੰਜਾਬੀ" },
-];
-
-declare global {
-  interface Window {
-    google?: any;
-    googleTranslateElementInit?: () => void;
-  }
-}
+export { SUPPORTED_LANGUAGES };
+export type { SupportedLanguageOption };
 
 interface LanguageSelectorProps {
   className?: string;
-  variant?: "dropdown" | "pill";
+  variant?: "navbar" | "drawer" | "compact" | "dropdown";
 }
 
-export default function LanguageSelector({ className = "", variant = "dropdown" }: LanguageSelectorProps) {
-  const { language, setLanguage } = useLanguage();
-  const [selectedLang, setSelectedLang] = useState<string>("en");
-  const [isScriptLoaded, setIsScriptLoaded] = useState<boolean>(false);
+export default function LanguageSelector({ className = "", variant = "navbar" }: LanguageSelectorProps) {
+  const { language, setLanguage, t } = useLanguage();
+  const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // 1. Read existing saved language preference from localStorage first, then cookie
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("astroguru_language");
-      if (saved) {
-        setSelectedLang(saved);
-      } else {
-        const match = document.cookie.match(/googtrans=\/([^/]+)\/([^;]+)/);
-        if (match && match[2]) {
-          setSelectedLang(match[2]);
-        } else if (language) {
-          setSelectedLang(language);
-        }
-      }
-    }
+    setMounted(true);
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 640);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
-    // 2. Google Translate script callback setup
-    window.googleTranslateElementInit = () => {
-      try {
-        if (window.google && window.google.translate) {
-          new window.google.translate.TranslateElement(
-            {
-              pageLanguage: "en",
-              autoDisplay: false,
-              includedLanguages: "en,hi,bn,mr,gu,ta,te,kn,or,pa",
-              layout: window.google.translate.TranslateElement.InlineLayout?.SIMPLE,
-            },
-            "google_translate_element"
-          );
-        }
-      } catch (e) {
-        console.warn("Google Translate init caught:", e);
+  // Active language option derived directly from single source of truth in context
+  const activeLangOption =
+    SUPPORTED_LANGUAGES.find((lang) => lang.code === language) ||
+    SUPPORTED_LANGUAGES.find((lang) => lang.code === "hi") ||
+    SUPPORTED_LANGUAGES[0];
+
+  // Lock body scroll when mobile sheet is open
+  useEffect(() => {
+    if (!mounted || !isOpen) return;
+    const shouldLock = isMobile || variant === "drawer";
+    if (shouldLock) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [isOpen, isMobile, variant, mounted]);
+
+  // Close desktop dropdown on click outside or Escape
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      const clickedInsideContainer = containerRef.current && containerRef.current.contains(target);
+      const clickedInsideSheet = sheetRef.current && sheetRef.current.contains(target);
+      const clickedInsideDropdown = dropdownRef.current && dropdownRef.current.contains(target);
+
+      if (!clickedInsideContainer && !clickedInsideSheet && !clickedInsideDropdown) {
+        setIsOpen(false);
       }
     };
 
-    // If script is already in window, call callback immediately
-    if (window.google && window.google.translate) {
-      window.googleTranslateElementInit();
-    }
-  }, []);
-
-  const changeLanguage = (langCode: string) => {
-    setSelectedLang(langCode);
-
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("astroguru_language", langCode);
-
-        // Sync internal app context state
-        setLanguage(langCode === "hi" ? "hi" : "en", langCode);
-
-        const domain = window.location.hostname;
-        const isLocal = domain === "localhost" || domain.includes("127.0.0.1");
-
-        if (langCode === "en") {
-          // Clear translation cookies for pure English
-          document.cookie = `googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-          document.cookie = `googtrans=/en/en; path=/;`;
-          if (!isLocal) {
-            document.cookie = `googtrans=; path=/; domain=.${domain}; expires=Thu, 01 Jan 1970 00:00:00 UTC;`;
-            document.cookie = `googtrans=/en/en; path=/; domain=.${domain};`;
-          }
-        } else {
-          // Set Google translate cookie for selected language
-          document.cookie = `googtrans=/en/${langCode}; path=/;`;
-          document.cookie = `googtrans=/auto/${langCode}; path=/;`;
-          if (!isLocal) {
-            document.cookie = `googtrans=/en/${langCode}; path=/; domain=.${domain};`;
-            document.cookie = `googtrans=/auto/${langCode}; path=/; domain=.${domain};`;
-          }
-        }
-
-        // Always reload page to guarantee fresh, glitch-free translation rendering without reverting
-        window.location.reload();
-      } catch (err) {
-        console.warn("Error changing language:", err);
-        window.location.reload();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
       }
-    }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const handleSelectLanguage = (code: string) => {
+    setIsOpen(false);
+    setLanguage(code);
   };
 
+  const isDrawerVariant = variant === "drawer" || variant === "compact";
+  const showMobileSheet = isOpen && mounted && (isMobile || isDrawerVariant);
+  const showDesktopDropdown = isOpen && mounted && !isMobile && !isDrawerVariant;
+
   return (
-    <>
-      {/* Hidden placeholder required for background script */}
-      <div id="google_translate_element" className="hidden" style={{ display: "none" }} />
-
-      {/* Google Translate Script in background */}
-      <Script
-        id="google-translate-script"
-        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-        strategy="afterInteractive"
-        onLoad={() => {
-          setIsScriptLoaded(true);
-          if (window.googleTranslateElementInit) {
-            window.googleTranslateElementInit();
-          }
-        }}
-      />
-
-      {/* Custom Clean Tailwind UI Dropdown */}
-      <div className={`relative inline-flex items-center ${className}`}>
-        <div className="relative flex items-center">
-          <Globe
+    <div ref={containerRef} className={`relative inline-flex items-center ${className}`}>
+      {/* ─── TRIGGER BUTTONS ─── */}
+      {isDrawerVariant ? (
+        // Drawer / Inline Trigger
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-label={`Select Language, currently ${activeLangOption.label}`}
+          aria-expanded={isOpen}
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800/90 border border-amber-500/40 hover:border-amber-400 active:scale-95 text-slate-100 text-xs font-semibold shadow-xs transition-all cursor-pointer select-none"
+        >
+          <Globe size={14} className="text-amber-400 shrink-0" />
+          <span className="notranslate text-amber-200 font-bold">
+            {activeLangOption.nativeLabel} ({activeLangOption.label})
+          </span>
+          <ChevronDown
             size={13}
-            className="absolute left-2.5 text-amber-400 pointer-events-none z-10 opacity-90"
+            className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+              isOpen ? "rotate-180" : ""
+            }`}
           />
-          <select
-            value={selectedLang}
-            onChange={(e) => changeLanguage(e.target.value)}
-            aria-label="Select Language"
-            className="appearance-none bg-slate-900/90 hover:bg-slate-800/90 border border-amber-500/30 hover:border-amber-500/60 text-slate-100 pl-7 pr-6 py-1 rounded-full text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer shadow-sm transition-all"
-          >
-            {SUPPORTED_LANGUAGES.map((lang) => (
-              <option key={lang.code} value={lang.code} className="bg-[#0b101f] text-slate-100 py-1">
-                {lang.nativeLabel} ({lang.label})
-              </option>
-            ))}
-          </select>
+        </button>
+      ) : (
+        // Navbar Trigger: Single responsive pill button (never duplicates or collides)
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-label={`Select Language, currently ${activeLangOption.label}`}
+          aria-expanded={isOpen}
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800/90 border border-amber-500/35 hover:border-amber-400 active:scale-95 text-slate-100 text-xs font-semibold shadow-xs transition-all cursor-pointer select-none"
+        >
+          <Globe size={13} className="text-amber-400 shrink-0" />
+          {/* Mobile view short label: हिं / EN */}
+          <span className="notranslate font-bold text-amber-200 text-xs sm:hidden">
+            {activeLangOption.shortLabel}
+          </span>
+          {/* Desktop view native label: हिंदी / English */}
+          <span className="notranslate font-medium text-slate-100 text-xs hidden sm:inline">
+            {activeLangOption.nativeLabel}
+          </span>
+          {/* Desktop view English name in parentheses */}
+          <span className="notranslate text-slate-400 text-[11px] hidden md:inline">
+            ({activeLangOption.label})
+          </span>
           <ChevronDown
             size={12}
-            className="pointer-events-none absolute right-2 text-slate-400 z-10"
+            className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+              isOpen ? "rotate-180" : ""
+            }`}
           />
+        </button>
+      )}
+
+      {/* ─── DESKTOP FLOATING DROPDOWN MENU ─── */}
+      {showDesktopDropdown && (
+        <div
+          ref={dropdownRef}
+          className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-[#0b101f]/98 backdrop-blur-xl border border-amber-500/30 shadow-2xl shadow-black/80 z-50 py-2 animate-in fade-in zoom-in-95 duration-150"
+        >
+          <div className="px-3.5 py-1.5 border-b border-white/10 flex items-center justify-between">
+            <span className="notranslate text-xs font-bold text-amber-300">
+              {t("Choose Language", "भाषा चुनें")}
+            </span>
+            <span className="text-[10px] text-slate-400 font-medium">10 Languages</span>
+          </div>
+
+          <div className="max-h-72 overflow-y-auto py-1 no-scrollbar overscroll-contain">
+            {SUPPORTED_LANGUAGES.map((lang) => {
+              const isSelected = lang.code === language;
+              return (
+                <button
+                  key={lang.code}
+                  type="button"
+                  onClick={() => handleSelectLanguage(lang.code)}
+                  className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer text-left ${
+                    isSelected
+                      ? "bg-amber-500/20 text-amber-200 font-bold border-l-2 border-amber-400"
+                      : "text-slate-200 hover:bg-slate-800/70 hover:text-white"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="notranslate font-semibold text-xs">{lang.nativeLabel}</span>
+                    <span className="notranslate text-slate-400 text-[11px]">({lang.label})</span>
+                  </div>
+                  {isSelected && <Check size={14} className="text-amber-400 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </>
+      )}
+
+      {/* ─── MOBILE BOTTOM SHEET MODAL (Portaled to document.body) ─── */}
+      {showMobileSheet && typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex flex-col justify-end bg-black/80 backdrop-blur-sm animate-fade-in"
+            onClick={() => setIsOpen(false)}
+          >
+            {/* Sheet Content Card */}
+            <div
+              ref={sheetRef}
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              className="relative bg-[#0b101f] border-t border-amber-500/35 rounded-t-3xl p-5 pb-8 shadow-2xl max-h-[82vh] flex flex-col z-10 animate-in slide-in-from-bottom duration-200"
+            >
+              {/* Pill grab handle */}
+              <div className="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3" />
+
+              {/* Header */}
+              <div className="flex items-center justify-between pb-3.5 border-b border-white/10">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/35 flex items-center justify-center">
+                    <Globe size={15} className="text-amber-400" />
+                  </div>
+                  <div>
+                    <h3 className="notranslate text-sm font-bold text-white leading-tight">
+                      {t("Select Language", "अपनी भाषा चुनें")}
+                    </h3>
+                    <p className="notranslate text-[11px] text-slate-400 mt-0.5">
+                      10 भारतीय भाषाएं समर्थित हैं
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="p-1.5 rounded-full bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  aria-label="Close language selector"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Scrollable Language List */}
+              <div
+                className="overflow-y-auto py-3 space-y-2 overscroll-contain max-h-[58vh] no-scrollbar"
+                style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
+              >
+                {SUPPORTED_LANGUAGES.map((lang) => {
+                  const isSelected = lang.code === language;
+                  return (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      onClick={() => handleSelectLanguage(lang.code)}
+                      className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-left transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-amber-500/15 border border-amber-500/50 text-amber-200 font-bold shadow-md shadow-amber-500/10"
+                          : "bg-slate-900/70 hover:bg-slate-800/80 border border-white/5 text-slate-200 active:scale-[0.99]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="notranslate text-base font-semibold text-white">
+                          {lang.nativeLabel}
+                        </span>
+                        <span className="notranslate text-xs text-slate-400">
+                          ({lang.label})
+                        </span>
+                      </div>
+
+                      {isSelected ? (
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">
+                            {lang.code === "hi" ? "सक्रिय" : "Active"}
+                          </span>
+                          <div className="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center">
+                            <Check size={14} className="text-amber-400" />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="w-6 h-6 rounded-full border border-white/10" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
   );
 }

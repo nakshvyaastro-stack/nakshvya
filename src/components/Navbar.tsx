@@ -170,7 +170,7 @@ export default function Navbar({
   const isRouteActive = (route: PageRoute) => currentRoute.page === route.page;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-white/10 shadow-xl overflow-hidden">
+    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-white/10 shadow-xl">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo */}
         <div
