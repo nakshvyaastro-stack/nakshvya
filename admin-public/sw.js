@@ -1,4 +1,4 @@
-const ADMIN_CACHE = 'astroguru-admin-v1';
+const ADMIN_CACHE = 'nakshvya-admin-v1';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

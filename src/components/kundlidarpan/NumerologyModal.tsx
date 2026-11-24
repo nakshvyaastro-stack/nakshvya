@@ -45,7 +45,7 @@ export const NumerologyModal: React.FC<NumerologyModalProps> = ({
   }, [day, month, year]);
 
   const namankNumber: number = useMemo(() => {
-    return calculateNamank(nameInput || "Astroguru");
+    return calculateNamank(nameInput || "Nakshvya");
   }, [nameInput]);
 
   if (!isOpen) return null;

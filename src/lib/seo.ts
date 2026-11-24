@@ -14,9 +14,9 @@ export function updateSEO(options: {
   if (typeof document === "undefined") return;
 
   // Title
-  document.title = options.title.includes("Astroguru")
+  document.title = options.title.includes("Nakshvya")
     ? options.title
-    : `${options.title} — Astroguru`;
+    : `${options.title} — Nakshvya`;
 
   // Standard Meta Description
   setMetaTag("description", options.description);
@@ -30,12 +30,12 @@ export function updateSEO(options: {
   setMetaProperty("og:description", options.description);
   setMetaProperty("og:type", options.type || "website");
 
-  const appUrl = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+  const appUrl = typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in";
   const canonicalUrl = options.canonicalPath ? `${appUrl}${options.canonicalPath}` : window.location.href;
 
   setMetaProperty("og:url", canonicalUrl);
-  setMetaProperty("og:image", options.ogImage || `${appUrl}/og-astroguru.png`);
-  setMetaProperty("og:site_name", "Astroguru");
+  setMetaProperty("og:image", options.ogImage || `${appUrl}/og-nakshvya.png`);
+  setMetaProperty("og:site_name", "Nakshvya");
 
   // Twitter Cards
   setMetaTag("twitter:card", "summary_large_image");
@@ -95,15 +95,15 @@ export function injectOrganizationAndWebsiteSchema() {
   injectJsonLd("schema-organization", {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Astroguru",
-    alternateName: "Astroguru Vedic Astrology Services",
-    url: typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev",
-    logo: "https://astroguru.sitekraft.dev/logo.png",
+    name: "Nakshvya",
+    alternateName: "Nakshvya Vedic Astrology Services",
+    url: typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in",
+    logo: "https://nakshvya.in/logo.png",
     sameAs: [
-      "https://www.facebook.com/astroguru",
-      "https://www.instagram.com/astroguru",
-      "https://twitter.com/astroguru",
-      "https://www.youtube.com/c/astroguru"
+      "https://www.facebook.com/nakshvya",
+      "https://www.instagram.com/nakshvya",
+      "https://twitter.com/nakshvya",
+      "https://www.youtube.com/c/nakshvya"
     ],
     contactPoint: {
       "@type": "ContactPoint",
@@ -116,13 +116,13 @@ export function injectOrganizationAndWebsiteSchema() {
   injectJsonLd("schema-website", {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Astroguru",
-    url: typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev",
+    name: "Nakshvya",
+    url: typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/consult?q={search_term_string}`
+        urlTemplate: `${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}/consult?q={search_term_string}`
       },
       "query-input": "required name=search_term_string"
     }
@@ -205,10 +205,10 @@ export function injectArticleSchema(article: AstrologyArticle) {
     },
     publisher: {
       "@type": "Organization",
-      name: "Astroguru",
+      name: "Nakshvya",
       logo: {
         "@type": "ImageObject",
-        url: "https://astroguru.sitekraft.dev/logo.png",
+        url: "https://nakshvya.in/logo.png",
       },
     },
     keywords: article.tags.join(", "),

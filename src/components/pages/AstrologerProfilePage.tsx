@@ -34,8 +34,8 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
 
   useEffect(() => {
     updateSEO({
-      title: `${counsellor.name} — Consult Live on Call & Chat | Astroguru`,
-      description: `Consult ${counsellor.name} on Astroguru. ${counsellor.experienceYears}+ years experience in ${counsellor.specialties.join(", ")}. Rated ${counsellor.rating}★ with ${counsellor.ordersCount.toLocaleString()}+ consultations.`,
+      title: `${counsellor.name} — Consult Live on Call & Chat | Nakshvya`,
+      description: `Consult ${counsellor.name} on Nakshvya. ${counsellor.experienceYears}+ years experience in ${counsellor.specialties.join(", ")}. Rated ${counsellor.rating}★ with ${counsellor.ordersCount.toLocaleString()}+ consultations.`,
       canonicalPath: `/astrologer/${counsellor.slug}`,
       type: "profile",
       keywords: [
@@ -43,7 +43,7 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
         "astrology consultation",
         ...counsellor.specialties,
         "vedic astrologer",
-        "astroguru",
+        "nakshvya",
       ],
     });
 

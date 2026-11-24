@@ -133,7 +133,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     const token =
       sessionToken ||
       (typeof window !== "undefined"
-        ? sessionStorage.getItem("astroguru_admin_token") || ""
+        ? sessionStorage.getItem("nakshvya_admin_token") || ""
         : "");
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
@@ -148,7 +148,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
       try {
         const storedToken =
           typeof window !== "undefined"
-            ? sessionStorage.getItem("astroguru_admin_token")
+            ? sessionStorage.getItem("nakshvya_admin_token")
             : null;
         if (storedToken) {
           setSessionToken(storedToken);
@@ -290,7 +290,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
         if (data.token) {
           setSessionToken(data.token);
           if (typeof window !== "undefined") {
-            sessionStorage.setItem("astroguru_admin_token", data.token);
+            sessionStorage.setItem("nakshvya_admin_token", data.token);
           }
         }
         setIsAuthenticated(true);
@@ -317,8 +317,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     }
 
     if (typeof window !== "undefined") {
-      sessionStorage.removeItem("astroguru_admin_token");
-      sessionStorage.removeItem("astroguru_admin_auth");
+      sessionStorage.removeItem("nakshvya_admin_token");
+      sessionStorage.removeItem("nakshvya_admin_auth");
     }
     setSessionToken("");
     setIsAuthenticated(false);
@@ -425,7 +425,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
           const res = await fetch("/api/upload", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ file: base64, folder: "astroguru_astrologers" }),
+            body: JSON.stringify({ file: base64, folder: "nakshvya_astrologers" }),
           });
           const data = await res.json();
           if (data.url) {
@@ -633,7 +633,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-bold uppercase tracking-wider mt-2">
               <ShieldCheck size={13} className="text-indigo-400" />
-              <span>AstroGuru Master Command Center</span>
+              <span>Nakshvya Master Command Center</span>
             </div>
 
             <h1 className="text-2xl font-extrabold text-white font-display mt-2">
@@ -751,7 +751,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                 <ShieldCheck size={22} />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white font-display">AstroGuru</h2>
+                <h2 className="text-base font-bold text-white font-display">Nakshvya</h2>
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="text-[10px] text-indigo-400 font-semibold uppercase tracking-wider">
@@ -1559,7 +1559,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                     required
                     value={newAstroForm.email}
                     onChange={(e) => setNewAstroForm({ ...newAstroForm, email: e.target.value })}
-                    placeholder="dharmendra@astroguru.com"
+                    placeholder="dharmendra@nakshvya.com"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-indigo-500"
                   />
                 </div>

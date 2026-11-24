@@ -78,7 +78,7 @@ import { ShastraModal } from "./components/shastra/ShastraModal";
 
 import { useUser, Show, SignInButton } from "@clerk/nextjs";
 
-const STORAGE_PROFILE_KEY = "astroguru_user_profile";
+const STORAGE_PROFILE_KEY = "nakshvya_user_profile";
 
 const DEFAULT_PROFILE: UserProfile = {
   displayName: "",
@@ -1267,14 +1267,14 @@ export default function App({ isClerkConfigured = false }: AppProps) {
             setIsOnboardingOpen(false);
             setPendingSession(null);
             try {
-              sessionStorage.setItem("astroguru_onboarding_dismissed", "true");
+              sessionStorage.setItem("nakshvya_onboarding_dismissed", "true");
             } catch {}
           }}
           onSave={(updated) => {
             setLocalProfile(updated);
             updateProfile(updated);
             try {
-              sessionStorage.removeItem("astroguru_onboarding_dismissed");
+              sessionStorage.removeItem("nakshvya_onboarding_dismissed");
             } catch {}
           }}
         />

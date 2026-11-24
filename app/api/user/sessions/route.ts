@@ -13,7 +13,7 @@ function portraitFor(slug: string): string {
 }
 
 function nameFor(slug: string): string {
-  return SEED_COUNSELLORS.find((c) => c.slug === slug)?.name || "AstroGuru AI";
+  return SEED_COUNSELLORS.find((c) => c.slug === slug)?.name || "Nakshvya AI";
 }
 
 export async function GET(_req: NextRequest) {

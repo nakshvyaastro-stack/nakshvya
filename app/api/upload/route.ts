@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { file, folder = "astroguru_vip_passes" } = body;
+    const { file, folder = "nakshvya_vip_passes" } = body;
 
     if (!file) {
       return NextResponse.json({ error: "Missing file payload" }, { status: 400 });

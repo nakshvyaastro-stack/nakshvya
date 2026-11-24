@@ -85,7 +85,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const getAstroToken = useCallback(() => {
-    return typeof window !== "undefined" ? localStorage.getItem("astroguru_astrologer_token") || "" : "";
+    return typeof window !== "undefined" ? localStorage.getItem("nakshvya_astrologer_token") || "" : "";
   }, []);
 
   const getAstroHeaders = useCallback(() => {
@@ -168,7 +168,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   // Check saved session in localStorage
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("astroguru_astrologer_session");
+      const saved = localStorage.getItem("nakshvya_astrologer_session");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
@@ -270,9 +270,9 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
         setBankName(data.astrologer.bankDetails?.bankName || "");
         setAccountHolder(data.astrologer.bankDetails?.accountHolderName || data.astrologer.name || "");
         setIsLoggedIn(true);
-        localStorage.setItem("astroguru_astrologer_session", JSON.stringify(data.astrologer));
+        localStorage.setItem("nakshvya_astrologer_session", JSON.stringify(data.astrologer));
         if (data.token) {
-          localStorage.setItem("astroguru_astrologer_token", data.token);
+          localStorage.setItem("nakshvya_astrologer_token", data.token);
         }
         fetchPayoutHistory(data.astrologer.slug);
         fetchChatThreads(data.astrologer.slug);
@@ -292,8 +292,8 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     }
     setIsLoggedIn(false);
     setAstro(null);
-    localStorage.removeItem("astroguru_astrologer_session");
-    localStorage.removeItem("astroguru_astrologer_token");
+    localStorage.removeItem("nakshvya_astrologer_session");
+    localStorage.removeItem("nakshvya_astrologer_token");
   };
 
   const fetchPayoutHistory = async (slug: string) => {
@@ -322,7 +322,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       });
       const updated = { ...astro, isOnline: nextStatus };
       setAstro(updated);
-      localStorage.setItem("astroguru_astrologer_session", JSON.stringify(updated));
+      localStorage.setItem("nakshvya_astrologer_session", JSON.stringify(updated));
     } catch {
       setIsOnline(!nextStatus);
     }
@@ -339,7 +339,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       });
       const updated = { ...astro, pricePerMin: customPrice };
       setAstro(updated);
-      localStorage.setItem("astroguru_astrologer_session", JSON.stringify(updated));
+      localStorage.setItem("nakshvya_astrologer_session", JSON.stringify(updated));
       alert(`Fee successfully updated to ₹${customPrice}/min!`);
     } catch {
       alert("Failed to update rate");
@@ -367,7 +367,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       });
       const updated = { ...astro, bankDetails };
       setAstro(updated);
-      localStorage.setItem("astroguru_astrologer_session", JSON.stringify(updated));
+      localStorage.setItem("nakshvya_astrologer_session", JSON.stringify(updated));
       alert("Bank & UPI settings saved!");
     } catch {
       alert("Failed to save bank details");
@@ -464,7 +464,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
             </div>
             <h1 className="text-2xl font-bold text-white font-display">Astrologer Partner Portal</h1>
             <p className="text-xs text-slate-400">
-              Sign in with credentials provided by AstroGuru Admin to manage your live consultations, pricing &amp; payouts.
+              Sign in with credentials provided by Nakshvya Admin to manage your live consultations, pricing &amp; payouts.
             </p>
           </div>
 
@@ -483,7 +483,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                 required
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="उदा. dharmendra@astroguru.com"
+                placeholder="उदा. dharmendra@nakshvya.com"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-purple-500 text-sm"
               />
             </div>

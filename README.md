@@ -1,6 +1,6 @@
-# 🔮 AstroGuru — AI-Powered Vedic Astrology Platform
+# 🔮 Nakshvya — AI-Powered Vedic Astrology Platform
 
-AstroGuru is a modern full-stack Vedic Astrology platform combining classical Jyotish Shastra algorithms with multi-LLM orchestration, real-time voice & chat consultations, daily Panchang, Kundli matching, and automated remedies.
+Nakshvya is a modern full-stack Vedic Astrology platform combining classical Jyotish Shastra algorithms with multi-LLM orchestration, real-time voice & chat consultations, daily Panchang, Kundli matching, and automated remedies.
 
 ---
 
@@ -86,7 +86,7 @@ npm run dev:server
 ## 📁 Project Structure
 
 ```
-astroguru/
+nakshvya/
 ├── app/                  # Next.js App Router pages & API routes
 │   └── api/              # API Endpoints (chat, kundli, user, wallet, payments, stt, tts)
 ├── src/

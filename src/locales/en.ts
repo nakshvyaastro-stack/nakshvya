@@ -1,6 +1,6 @@
 export const en = {
   common: {
-    appName: "AstroGuru",
+    appName: "Nakshvya",
     tagline: "India's #1 AI Vedic Astrologer",
     save: "Save",
     cancel: "Cancel",
@@ -85,7 +85,7 @@ export const en = {
     feature3Title: "24/7 Multi-LLM AI Vedic Scholars",
     feature3Desc: "Consult specialised AI astrologers for Career, Marriage, Finance, and Remedies with instant answers and zero queue time.",
     faqTitle: "Frequently Asked Questions",
-    faqSubtitle: "Everything you need to know about AstroGuru consultations and calculations",
+    faqSubtitle: "Everything you need to know about Nakshvya consultations and calculations",
   },
   home: {
     welcomeBanner: "Connect with India's Premier Vedic Astrologers",
@@ -121,7 +121,7 @@ export const en = {
     errorDob: "Please select your birth date for accurate astrological calculation.",
   },
   wallet: {
-    title: "AstroGuru Wallet",
+    title: "Nakshvya Wallet",
     subtitle: "Transparent billing with zero hidden costs. 100% money-back guarantee.",
     currentBalance: "Current Balance",
     starterBalance: "Starter Bonus",
@@ -244,7 +244,7 @@ export const en = {
     privacy: "Privacy Policy",
     refunds: "Refund Policy",
     disclaimer:
-      "Disclaimer: Vedic astrology predictions and consultations on AstroGuru are advisory in nature. Astrological insights are based on classical texts and planetary calculations.",
-    copyright: "© 2026 AstroGuru. All rights reserved.",
+      "Disclaimer: Vedic astrology predictions and consultations on Nakshvya are advisory in nature. Astrological insights are based on classical texts and planetary calculations.",
+    copyright: "© 2026 Nakshvya. All rights reserved.",
   },
 };

@@ -18,11 +18,11 @@ export const GiftCreditsModal: React.FC<GiftCreditsModalProps> = ({
   if (!isOpen) return null;
 
   const senderName = userProfile?.displayName ? userProfile.displayName.split(" ")[0] : "Your Friend";
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in";
   const giftUrl = `${origin}/?giftFrom=${encodeURIComponent(senderName)}&credits=100`;
 
   const shareText = `🎁 *SPECIAL GIFT FOR YOU!* 🎁\n\n` +
-    `Hey! ✨ I just gifted you 100 Free Vedic AI Credits on AstroGuru.\n\n` +
+    `Hey! ✨ I just gifted you 100 Free Vedic AI Credits on Nakshvya.\n\n` +
     `You can use it to generate your complete Janam Kundli, check 36-Guna matching, or chat live with AI Vedic Astrologers!\n\n` +
     `Tap here to claim your 100 Credits:\n${giftUrl}`;
 
@@ -70,7 +70,7 @@ export const GiftCreditsModal: React.FC<GiftCreditsModalProps> = ({
             <div className="flex items-center gap-2">
               <Gift size={16} className="text-amber-400" />
               <span className="font-serif font-bold text-xs uppercase tracking-wider text-amber-300">
-                AstroGuru Gift Pass
+                Nakshvya Gift Pass
               </span>
             </div>
             <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/40 px-2 py-0.5 rounded-full">

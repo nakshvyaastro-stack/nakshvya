@@ -29,7 +29,7 @@ export const SEOArticleHubPage: React.FC<SEOArticleHubPageProps> = ({ slug, onNa
   useEffect(() => {
     if (currentArticle) {
       updateSEO({
-        title: `${currentArticle.title} — Astroguru`,
+        title: `${currentArticle.title} — Nakshvya`,
         description: currentArticle.excerpt,
         canonicalPath: `/blog/${currentArticle.slug}`,
         type: "article",
@@ -39,8 +39,8 @@ export const SEOArticleHubPage: React.FC<SEOArticleHubPageProps> = ({ slug, onNa
       injectFaqSchema(currentArticle.faqs);
     } else {
       updateSEO({
-        title: "Vedic Astrology Articles, Nakshatra Insights & Shastric Guides — Astroguru",
-        description: "Explore in-depth articles on 27 Nakshatras, Sade Sati phases, Raj Yogas, gemstones, and planetary transits written by certified Banaras Sanskrit scholars on Astroguru.",
+        title: "Vedic Astrology Articles, Nakshatra Insights & Shastric Guides — Nakshvya",
+        description: "Explore in-depth articles on 27 Nakshatras, Sade Sati phases, Raj Yogas, gemstones, and planetary transits written by certified Banaras Sanskrit scholars on Nakshvya.",
         canonicalPath: "/blogs",
         keywords: [
           "astrology articles",

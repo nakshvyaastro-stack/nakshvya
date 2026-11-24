@@ -23,10 +23,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ activeTab, onTabChange
         <div>
           <div className="flex items-center gap-3 mb-8">
             <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg shadow-indigo-500/30 border border-indigo-500/50">
-              <img src="/logo.png" alt="AstroGuru Admin" className="w-full h-full object-cover" />
+              <img src="/logo.png" alt="Nakshvya Admin" className="w-full h-full object-cover" />
             </div>
             <div>
-              <h1 className="font-bold text-base text-white">AstroGuru Admin</h1>
+              <h1 className="font-bold text-base text-white">Nakshvya Admin</h1>
               <span className="text-[10px] text-indigo-400 font-semibold uppercase tracking-wider">
                 Control Panel
               </span>

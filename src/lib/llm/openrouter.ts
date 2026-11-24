@@ -24,8 +24,8 @@ export async function callOpenRouter(
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
-      'HTTP-Referer': 'https://astroguru247.com',
-      'X-Title': 'AstroGuru 247',
+      'HTTP-Referer': 'https://nakshvya247.com',
+      'X-Title': 'Nakshvya',
     },
     body: JSON.stringify({
       model,

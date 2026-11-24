@@ -138,7 +138,7 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
     ctx.textAlign = "center";
     ctx.fillStyle = "#f59e0b";
     ctx.font = "bold 24px sans-serif";
-    ctx.fillText(`✦ ASTROGURU • DAILY COSMIC COFFEE (${dateStr.toUpperCase()}) ✦`, width / 2, 110);
+    ctx.fillText(`✦ NAKSHVYA • DAILY COSMIC COFFEE (${dateStr.toUpperCase()}) ✦`, width / 2, 110);
 
     // Energy Metric
     ctx.fillStyle = "#ffffff";
@@ -202,7 +202,7 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
     // Watermark
     ctx.fillStyle = "#f59e0b";
     ctx.font = "bold 26px sans-serif";
-    ctx.fillText("astroguru.sitekraft.dev", width / 2, height - 75);
+    ctx.fillText("nakshvya.in", width / 2, height - 75);
 
     return canvas;
   };
@@ -214,7 +214,7 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
     `🔴 *Red Flag:* ${current.redFlag}\n` +
     `💎 *Lucky Color:* ${current.luckyColor}\n` +
     `⏳ *Power Hour:* ${current.luckyHour}\n\n` +
-    `✨ Get your daily cosmic card at: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}`;
+    `✨ Get your daily cosmic card at: ${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}`;
 
   // Universal 1-Tap Share: Native mobile share sheet or destination picker modal
   const handleUniversalShare = async () => {
@@ -222,10 +222,10 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
     setStatusMessage("Generating high-res transit card...");
     try {
       const canvas = buildDailyCanvas(true); // 9:16 vertical card for story
-      const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in";
       const { sharedNative, blob } = await exportAndShareCard({
         canvas,
-        filename: `AstroGuru_Daily_Cosmic_${dayName}_Story.png`,
+        filename: `Nakshvya_Daily_Cosmic_${dayName}_Story.png`,
         title: `Daily Cosmic Transit • ${dateStr}`,
         captionText: getViralCaption(),
         shareUrl: origin,
@@ -254,7 +254,7 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
     try {
       const canvas = buildDailyCanvas(false);
       const blob = await canvasToBlob(canvas);
-      downloadBlob(blob, `AstroGuru_Daily_Cosmic_${dayName}.png`);
+      downloadBlob(blob, `Nakshvya_Daily_Cosmic_${dayName}.png`);
       setStatusMessage("Transit card saved to photos/downloads! ✨");
       setTimeout(() => setStatusMessage(null), 3500);
     } catch (e) {
@@ -352,10 +352,10 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
         imageBlob={fallbackBlob}
-        filename={`AstroGuru_Daily_Cosmic_${dayName}_Story.png`}
+        filename={`Nakshvya_Daily_Cosmic_${dayName}_Story.png`}
         title={`Daily Cosmic Transit • ${dateStr}`}
         captionText={getViralCaption()}
-        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}`}
+        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}`}
       />
     </div>
   );

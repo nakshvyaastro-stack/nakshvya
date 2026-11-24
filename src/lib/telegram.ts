@@ -1,5 +1,5 @@
 /**
- * AstroGuru Telegram Alert Sentinel
+ * Nakshvya Telegram Alert Sentinel
  * 
  * Delivers real-time notifications for:
  * 1. LLM Quota Exhaustion / Rate Limits / Fallback Triggered (actionable replacement alert)
@@ -84,7 +84,7 @@ export function notifyLLMQuotaWarning(params: {
   const cooldownKey = `llm_quota_${params.failedProvider}`;
   const timestamp = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
 
-  const message = `🚨 <b>[AstroGuru LLM Alert] Quota Limit / Error Hit!</b>\n` +
+  const message = `🚨 <b>[Nakshvya LLM Alert] Quota Limit / Error Hit!</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `• <b>Failed Provider:</b> <code>${escapeHtml(params.failedProvider)}</code>\n` +
     `• <b>Error Details:</b> <i>${escapeHtml(params.error.slice(0, 180))}</i>\n` +
@@ -120,7 +120,7 @@ export function notifyTrafficEvent(params: {
     .map(([k, v]) => `• <b>${formatKey(k)}:</b> ${escapeHtml(String(v))}`)
     .join("\n");
 
-  const message = `${icon} <b>[AstroGuru Traffic] ${escapeHtml(params.title)}</b>\n` +
+  const message = `${icon} <b>[Nakshvya Traffic] ${escapeHtml(params.title)}</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     detailLines + "\n" +
     `• <b>Time:</b> ${timestamp} IST`;
@@ -140,7 +140,7 @@ export function notifyPaymentReceived(params: {
 }): Promise<boolean> {
   const timestamp = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
 
-  const message = `💰 <b>[AstroGuru Payment] Recharge Successful!</b>\n` +
+  const message = `💰 <b>[Nakshvya Payment] Recharge Successful!</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `• <b>Amount:</b> ₹${params.amount}\n` +
     `• <b>Pack:</b> <b>${escapeHtml(params.packName)}</b>\n` +
@@ -165,7 +165,7 @@ export function notifyCriticalSystemIssue(params: {
   const cooldownKey = `crit_err_${params.module}`;
   const timestamp = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
 
-  const message = `🔥 <b>[AstroGuru System Alert] Critical Exception</b>\n` +
+  const message = `🔥 <b>[Nakshvya System Alert] Critical Exception</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `• <b>Module:</b> <code>${escapeHtml(params.module)}</code>\n` +
     `• <b>Error:</b> <i>${escapeHtml(params.error.slice(0, 220))}</i>\n` +

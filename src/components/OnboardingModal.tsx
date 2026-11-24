@@ -64,6 +64,7 @@ export default function OnboardingModal({
   const [birthPlace, setBirthPlace] = useState(cleanPlace);
   const [lat, setLat] = useState<number | undefined>(initialProfile.lat);
   const [lng, setLng] = useState<number | undefined>(initialProfile.lng);
+  const [dpdpConsent, setDpdpConsent] = useState(true);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   // Lock background body scrolling when modal is open
@@ -110,6 +111,16 @@ export default function OnboardingModal({
         t(
           "Please enter your birth place (city, state).",
           "कृपया अपना जन्म स्थान दर्ज करें।"
+        )
+      );
+      return;
+    }
+
+    if (!dpdpConsent) {
+      setValidationError(
+        t(
+          "Affirmative consent under DPDP Act 2023 is required to compute your Janam Kundli.",
+          "जन्म पत्रिका की गणना के लिए DPDP अधिनियम 2023 के तहत सहमति आवश्यक है।"
         )
       );
       return;
@@ -334,6 +345,23 @@ export default function OnboardingModal({
                   );
                 })}
               </div>
+            </div>
+
+            {/* DPDP Act 2023 Affirmative Consent Checkbox */}
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-xs text-slate-300 mt-4">
+              <input
+                type="checkbox"
+                id="dpdp-consent-box"
+                checked={dpdpConsent}
+                onChange={(e) => setDpdpConsent(e.target.checked)}
+                className="mt-0.5 accent-amber-500 w-4 h-4 rounded cursor-pointer shrink-0"
+              />
+              <label htmlFor="dpdp-consent-box" className="cursor-pointer text-[11px] leading-relaxed text-slate-300 select-none">
+                {t(
+                  "I grant affirmative consent under DPDP Act 2023 to compute my Vedic birth chart and agree to the Terms & Privacy Policy.",
+                  "मैं DPDP अधिनियम 2023 के तहत अपनी जन्म पत्रिका की गणना हेतु स्पष्ट सहमति देता/देती हूँ तथा नियमों व नीतियों से सहमत हूँ।"
+                )}
+              </label>
             </div>
           </div>
         </form>

@@ -188,7 +188,7 @@ export const KundliAuthGatekeeper: React.FC<KundliAuthGatekeeperProps> = ({
         <div className="relative z-10 mt-8 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <ShieldCheck size={16} className="text-emerald-400" />
-            <span>100% Private & Confidential • We never sell your birth data</span>
+            <span>DPDP Act 2023 Compliant • 100% Private & Confidential • Bank-Grade Security</span>
           </div>
 
           {onNavigate && (

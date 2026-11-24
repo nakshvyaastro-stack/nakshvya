@@ -102,8 +102,8 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
 
   useEffect(() => {
     updateSEO({
-      title: "My Profile & Saved Kundli Charts — Astroguru",
-      description: "Manage your birth details, saved family Kundlis, consultation history, and Razorpay wallet balance on Astroguru.",
+      title: "My Profile & Saved Kundli Charts — Nakshvya",
+      description: "Manage your birth details, saved family Kundlis, consultation history, and Razorpay wallet balance on Nakshvya.",
       canonicalPath: "/profile",
     });
   }, []);

@@ -41,7 +41,7 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
       `🔥 *Aura Rizz:* ${flexData.auraRizz}\n` +
       `🚩 *Toxic Red Flag:* ${flexData.toxicRedFlag}\n` +
       `🚀 *Karmic Peak:* ${flexData.karmicPeakEra}\n\n` +
-      `✨ Calculate your free Cosmic Flex here: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli`
+      `✨ Calculate your free Cosmic Flex here: ${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}/kundli`
     );
   };
 
@@ -51,7 +51,7 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
     setStatusMessage("Generating 9:16 high-res story card...");
     try {
       const canvas = await generateKundliFlexCanvas(flexData);
-      const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in";
       const { sharedNative, blob } = await exportAndShareCard({
         canvas,
         filename: `${kundli.name.replace(/\s+/g, "_")}_Cosmic_Flex.png`,
@@ -129,7 +129,7 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
 
           {/* Header */}
           <div className="text-[11px] font-bold text-amber-400/90 tracking-widest uppercase">
-            ✦ Astroguru Vedic AI • Cosmic Flex ✦
+            ✦ Nakshvya Vedic AI • Cosmic Flex ✦
           </div>
 
           {/* Avatar & Name */}
@@ -213,7 +213,7 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
           {/* Card Footer Watermark */}
           <div className="pt-1 text-[11px] text-slate-400">
             ✨ Calculate your Cosmic Flex free at <br />
-            <strong className="text-amber-300">astroguru.sitekraft.dev</strong>
+            <strong className="text-amber-300">nakshvya.in</strong>
           </div>
         </div>
 
@@ -269,7 +269,7 @@ export const CosmicFlexModal: React.FC<CosmicFlexModalProps> = ({ isOpen, onClos
         filename={`${kundli.name.replace(/\s+/g, "_")}_Cosmic_Flex.png`}
         title={`${flexData.userName}'s Cosmic Flex Card`}
         captionText={getViralCaption()}
-        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli`}
+        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}/kundli`}
       />
     </div>
   );

@@ -34,7 +34,7 @@ export function SeoContentShell({ path }: SeoContentShellProps) {
               <span className="text-xl">✨</span>
             </div>
             <div>
-              <span className="text-lg font-bold tracking-wider uppercase font-serif text-amber-200">AstroGuru</span>
+              <span className="text-lg font-bold tracking-wider uppercase font-serif text-amber-200">Nakshvya</span>
               <span className="text-[10px] block text-amber-400/80 tracking-widest uppercase">Vedic Jyotish AI</span>
             </div>
           </a>
@@ -87,7 +87,7 @@ export function SeoContentShell({ path }: SeoContentShellProps) {
           <div>
             <div className="flex items-center gap-2 mb-3">
               <span className="text-xl">✨</span>
-              <span className="text-base font-bold text-amber-300 font-serif">AstroGuru</span>
+              <span className="text-base font-bold text-amber-300 font-serif">Nakshvya</span>
             </div>
             <p className="text-slate-400 leading-relaxed">
               India&apos;s authoritative Vedic Jyotish &amp; AI Astrology platform. Real-time Swiss Ephemeris calculations, 
@@ -133,7 +133,7 @@ export function SeoContentShell({ path }: SeoContentShellProps) {
         </div>
 
         <div className="max-w-6xl mx-auto border-t border-slate-900 mt-8 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-slate-500">
-          <p>© 2026 AstroGuru. All rights reserved. Sub-arcminute precision Vedic Jyotish calculations.</p>
+          <p>© 2026 Nakshvya. All rights reserved. Sub-arcminute precision Vedic Jyotish calculations.</p>
           <p>Canonical Lahiri (Chitrapaksha) Ayanamsha.</p>
         </div>
       </footer>
@@ -155,7 +155,7 @@ function HomeShell() {
           #1 AI Vedic Astrologer, Free Janam Kundli &amp; 36-Guna Matching
         </h1>
         <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-300 leading-relaxed">
-          Welcome to AstroGuru — India&apos;s premier platform blending canonical Vedic Jyotish with cutting-edge AI.
+          Welcome to Nakshvya — India&apos;s premier platform blending canonical Vedic Jyotish with cutting-edge AI.
           Get instant, sub-arcminute accurate birth charts, 36-Guna marriage compatibility, and 24/7 Shastric guidance.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
@@ -284,9 +284,9 @@ function HomeShell() {
         <h2 className="text-2xl font-bold text-white font-serif">Frequently Asked Questions</h2>
         <div className="space-y-4 text-sm text-slate-300">
           <div>
-            <h3 className="font-bold text-amber-200">How accurate is AstroGuru compared to human astrologers?</h3>
+            <h3 className="font-bold text-amber-200">How accurate is Nakshvya compared to human astrologers?</h3>
             <p className="text-slate-400 text-xs mt-1 leading-relaxed">
-              AstroGuru calculates planetary coordinates with sub-arcminute Swiss Ephemeris accuracy based on True Lahiri (Chitrapaksha) Ayanamsha. 
+              Nakshvya calculates planetary coordinates with sub-arcminute Swiss Ephemeris accuracy based on True Lahiri (Chitrapaksha) Ayanamsha. 
               Our predictive algorithms synthesize canonical Brihat Parashara Hora Shastra rules, ensuring unbiased, mathematically verified predictions.
             </p>
           </div>
@@ -390,7 +390,7 @@ function KundliShell() {
           </div>
         </div>
 
-        <h3 className="text-xl font-bold text-amber-200 font-serif mt-6">Key Predictions Included in AstroGuru Janam Kundli</h3>
+        <h3 className="text-xl font-bold text-amber-200 font-serif mt-6">Key Predictions Included in Nakshvya Janam Kundli</h3>
         <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-300">
           <li><strong>Planetary Positions &amp; Dignity:</strong> Exaltation (Uccha), Debilitation (Neecha), Combustion (Asta), and Retrograde (Vakri) status.</li>
           <li><strong>Vimshottari Dasha Hierarchy:</strong> 120-year cycle breaking down Mahadasha, Antardasha, and Pratyantardasha timings.</li>
@@ -410,9 +410,9 @@ function KundliShell() {
             </p>
           </div>
           <div>
-            <h3 className="font-bold text-amber-300">Which Ayanamsha does AstroGuru use?</h3>
+            <h3 className="font-bold text-amber-300">Which Ayanamsha does Nakshvya use?</h3>
             <p className="text-slate-400 mt-0.5">
-              AstroGuru employs the Chitrapaksha (Lahiri) Ayanamsha, the official standard recognized by the Government of India and the majority of traditional Vedic Jyotish scholars.
+              Nakshvya employs the Chitrapaksha (Lahiri) Ayanamsha, the official standard recognized by the Government of India and the majority of traditional Vedic Jyotish scholars.
             </p>
           </div>
         </div>
@@ -720,7 +720,7 @@ function ArchetypeShell() {
           <a href="/" className="hover:underline">Home</a> &gt; <span>Cosmic Archetype</span>
         </div>
         <h1 className="text-3xl font-bold font-serif text-white">
-          Cosmic Archetype &amp; Astral Persona Calculator | AstroGuru
+          Cosmic Archetype &amp; Astral Persona Calculator | Nakshvya
         </h1>
         <p className="text-slate-300 text-sm">
           Discover your dominant Vedic planetary energy (Surya Sovereign, Chandra Empath, Mangala Warrior, Budha Alchemist, Guru Mentor, Shukra Artist, Shani Ascetic).
@@ -741,7 +741,7 @@ function LifeTimelineShell() {
           <a href="/" className="hover:underline">Home</a> &gt; <span>Life Timeline</span>
         </div>
         <h1 className="text-3xl font-bold font-serif text-white">
-          Vedic Life Timeline &amp; Dasha Prediction Calculator | AstroGuru
+          Vedic Life Timeline &amp; Dasha Prediction Calculator | Nakshvya
         </h1>
         <p className="text-slate-300 text-sm">
           Navigate your 120-year Vimshottari Mahadasha progression, transit cycles, career breakthroughs, and transformative karmic phases.
@@ -956,11 +956,11 @@ function LegalShell({ path }: { path: string }) {
       <h1 className="text-3xl font-bold font-serif text-white">{title}</h1>
       <div className="text-slate-300 text-sm space-y-4 leading-relaxed">
         <p>
-          At AstroGuru (astroguru.sitekraft.dev), customer privacy and Shastric authenticity are paramount. 
+          At Nakshvya (nakshvya.in), customer privacy and Shastric authenticity are paramount. 
           All birth chart computations and consultation transcripts are encrypted and never sold to third parties.
         </p>
         <p>
-          For queries or grievance redressal, contact our Vedic Research Council support team at support@astroguru.sitekraft.dev.
+          For queries or grievance redressal, contact our Vedic Research Council support team at support@nakshvya.in.
         </p>
       </div>
     </article>
@@ -1013,7 +1013,7 @@ function ShastraHubShell({ currentScripture }: { currentScripture?: (typeof SHAS
 
         {/* Mathematical Engine Proof */}
         <div className="p-4 bg-blue-950/20 border border-blue-500/30 rounded-xl text-xs space-y-1">
-          <strong className="text-blue-300 block">AstroGuru Mathematical Implementation</strong>
+          <strong className="text-blue-300 block">Nakshvya Mathematical Implementation</strong>
           <p className="text-slate-300">{currentScripture.mathematicalRule}</p>
           <span className="text-blue-400 font-mono text-[10px] block mt-1">Engine Module: {currentScripture.engineModule}</span>
         </div>
@@ -1031,8 +1031,8 @@ function ShastraHubShell({ currentScripture }: { currentScripture?: (typeof SHAS
           Canonical Vedic Shastras &amp; Sanskrit Manuscripts
         </h1>
         <p className="text-slate-300 text-sm">
-          Every calculation and prediction on AstroGuru is rooted in canonical Sanskrit treatises. 
-          Explore authentic shlokas, English/Hindi translations, and mathematical derivations—100% self-hosted on AstroGuru.
+          Every calculation and prediction on Nakshvya is rooted in canonical Sanskrit treatises. 
+          Explore authentic shlokas, English/Hindi translations, and mathematical derivations—100% self-hosted on Nakshvya.
         </p>
       </header>
 

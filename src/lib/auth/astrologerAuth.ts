@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { verifyAdminRequest } from "@/src/lib/auth/adminAuth";
 
-export const ASTRO_SESSION_COOKIE = "astroguru_astro_session";
-const SESSION_SECRET = process.env.SESSION_SECRET || "astroguru-astrologer-portal-secret-key-2026";
+export const ASTRO_SESSION_COOKIE = "nakshvya_astro_session";
+const SESSION_SECRET = process.env.SESSION_SECRET || "nakshvya-astrologer-portal-secret-key-2026";
 
 /**
  * Creates an HMAC-SHA256 signed astrologer session token.

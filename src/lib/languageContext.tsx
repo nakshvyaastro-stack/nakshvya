@@ -46,7 +46,7 @@ interface LanguageContextType {
   isHi: boolean;
 }
 
-const STORAGE_KEY = "astroguru_language";
+const STORAGE_KEY = "nakshvya_language";
 
 export const clearGoogleTranslateCookies = () => {
   if (typeof document === "undefined") return;
@@ -78,7 +78,7 @@ function getInitialLanguage(): string {
       return saved;
     }
 
-    const cookieMatch = document.cookie.match(/(?:^|;\s*)astroguru_language=([^;]+)/);
+    const cookieMatch = document.cookie.match(/(?:^|;\s*)nakshvya_language=([^;]+)/);
     if (cookieMatch && cookieMatch[1]) {
       const code = cookieMatch[1].trim();
       if (SUPPORTED_LANGUAGES.some((l) => l.code === code)) {
@@ -132,7 +132,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setLanguageState(active);
         localStorage.setItem(STORAGE_KEY, active);
         document.documentElement.lang = active;
-        document.cookie = `astroguru_language=${active}; path=/; max-age=31536000; SameSite=Lax`;
+        document.cookie = `nakshvya_language=${active}; path=/; max-age=31536000; SameSite=Lax`;
         
         if (active !== "en" && active !== "hi") {
           document.cookie = `googtrans=/en/${active}; path=/; SameSite=Lax`;
@@ -276,8 +276,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       try {
         localStorage.setItem(STORAGE_KEY, code);
         document.documentElement.lang = code;
-        document.cookie = `astroguru_language=${code}; path=/; max-age=31536000; SameSite=Lax`;
-        window.dispatchEvent(new CustomEvent("astroguru:languagechange", { detail: { language: code } }));
+        document.cookie = `nakshvya_language=${code}; path=/; max-age=31536000; SameSite=Lax`;
+        window.dispatchEvent(new CustomEvent("nakshvya:languagechange", { detail: { language: code } }));
 
         clearGoogleTranslateCookies();
 

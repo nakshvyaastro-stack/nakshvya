@@ -32,7 +32,7 @@ export const PartnerInviteModal: React.FC<PartnerInviteModalProps> = ({
 
   if (!isOpen) return null;
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in";
   const defaultInviterName =
     mode === "crush"
       ? "Your Admirer"
@@ -57,14 +57,14 @@ export const PartnerInviteModal: React.FC<PartnerInviteModalProps> = ({
 
   const messageText =
     mode === "crush"
-      ? `Hey! ✨ Someone wants to check our 36-Guna crush compatibility on AstroGuru!\n\n` +
+      ? `Hey! ✨ Someone wants to check our 36-Guna crush compatibility on Nakshvya!\n\n` +
         `Tap here to pick your celestial avatar, enter your birth details, and reveal our crush vibe card 🔮💖:\n` +
         `${inviteUrl}`
       : mode === "bff"
-      ? `Hey! ✨ Someone wants to test our BFF soulmate chemistry on AstroGuru!\n\n` +
+      ? `Hey! ✨ Someone wants to test our BFF soulmate chemistry on Nakshvya!\n\n` +
         `Tap here to pick your avatar, enter your birth details, and reveal our besties synergy card 🔮🤝:\n` +
         `${inviteUrl}`
-      : `Hey! ✨ Someone wants to see our 36-Guna cosmic vibe on AstroGuru!\n\n` +
+      : `Hey! ✨ Someone wants to see our 36-Guna cosmic vibe on Nakshvya!\n\n` +
         `Tap here to pick your celestial avatar, enter your birth details, and reveal our couple compatibility card 🔮💖:\n` +
         `${inviteUrl}`;
 
@@ -113,10 +113,10 @@ export const PartnerInviteModal: React.FC<PartnerInviteModalProps> = ({
 
   const previewQuote =
     mode === "crush"
-      ? `“Hey! ✨ ${safeName} wants to check your crush compatibility on AstroGuru. Pick your avatar & enter your birth details to reveal your vibe card! 🔮”`
+      ? `“Hey! ✨ ${safeName} wants to check your crush compatibility on Nakshvya. Pick your avatar & enter your birth details to reveal your vibe card! 🔮”`
       : mode === "bff"
-      ? `“Hey! ✨ ${safeName} wants to test your BFF soulmate synergy on AstroGuru. Pick your avatar & enter your birth details to reveal your bestie card! 🤝”`
-      : `“Hey! ✨ ${safeName} wants to reveal your 36-Guna cosmic vibe on AstroGuru. Pick your avatar & enter your birth details to unlock your couple story card! 🔮”`;
+      ? `“Hey! ✨ ${safeName} wants to test your BFF soulmate synergy on Nakshvya. Pick your avatar & enter your birth details to reveal your bestie card! 🤝”`
+      : `“Hey! ✨ ${safeName} wants to reveal your 36-Guna cosmic vibe on Nakshvya. Pick your avatar & enter your birth details to unlock your couple story card! 🔮”`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">

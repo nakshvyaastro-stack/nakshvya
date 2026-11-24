@@ -554,10 +554,23 @@ export default function AiChatClient({
 
           {/* Right Header Controls */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
-              <Clock size={12} className="text-amber-400" />
-              <span>{formatTimer(sessionDuration)}</span>
-            </div>
+            {sessionDuration < 120 ? (
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[11px] sm:text-xs font-semibold text-emerald-300 shadow-sm animate-pulse">
+                <Sparkles size={12} className="text-emerald-400" />
+                <span>
+                  {t(
+                    `Free: ${formatTimer(120 - sessionDuration)} left`,
+                    `मुफ़्त: ${formatTimer(120 - sessionDuration)} शेष`
+                  )}
+                </span>
+              </div>
+            ) : (
+              <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
+                <Clock size={12} className="text-amber-400" />
+                <span>{formatTimer(sessionDuration)}</span>
+                <span className="text-[10px] text-amber-400/90 font-sans ml-1">₹10/min</span>
+              </div>
+            )}
 
             <button
               id="chat-header-wallet-btn"

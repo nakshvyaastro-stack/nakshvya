@@ -212,7 +212,7 @@ export default function KundliViewer({
           formula: "LST + RAMC - Lahiri Ayanamsha",
         },
         provenance: {
-          engine: "astroguru-calculation-engine",
+          engine: "nakshvya-calculation-engine",
           engineVersion: "1.0.0",
           julianDate: kundli.chartV1?.provenance?.julianDate || 0,
           utcTimestamp: kundli.chartV1?.provenance?.utcIso || new Date().toISOString(),

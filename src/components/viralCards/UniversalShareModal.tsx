@@ -19,7 +19,7 @@ export const UniversalShareModal: React.FC<UniversalShareModalProps> = ({
   filename,
   title,
   captionText,
-  shareUrl = "https://astroguru.sitekraft.dev",
+  shareUrl = "https://nakshvya.in",
 }) => {
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);

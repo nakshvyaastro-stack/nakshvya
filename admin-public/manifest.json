@@ -1,7 +1,7 @@
 {
-  "name": "AstroGuru Admin — Control Panel",
+  "name": "Nakshvya Admin — Control Panel",
   "short_name": "AG Admin",
-  "description": "AstroGuru 247 Admin Management & Multi-LLM Quota Control Panel",
+  "description": "Nakshvya Admin Management & Multi-LLM Quota Control Panel",
   "start_url": "/admin",
   "scope": "/admin",
   "display": "standalone",

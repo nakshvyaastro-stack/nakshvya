@@ -33,13 +33,13 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
   const [girlAvatarId, setGirlAvatarId] = useState(initialGirlAvatarId);
   const [boyPhoto, setBoyPhoto] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("astroguru_couple_boy_photo") || null;
+      return localStorage.getItem("nakshvya_couple_boy_photo") || null;
     }
     return null;
   });
   const [girlPhoto, setGirlPhoto] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("astroguru_couple_girl_photo") || null;
+      return localStorage.getItem("nakshvya_couple_girl_photo") || null;
     }
     return null;
   });
@@ -67,10 +67,10 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
       const resultData = reader.result as string;
       if (target === "boy") {
         setBoyPhoto(resultData);
-        try { localStorage.setItem("astroguru_couple_boy_photo", resultData); } catch {}
+        try { localStorage.setItem("nakshvya_couple_boy_photo", resultData); } catch {}
       } else {
         setGirlPhoto(resultData);
-        try { localStorage.setItem("astroguru_couple_girl_photo", resultData); } catch {}
+        try { localStorage.setItem("nakshvya_couple_girl_photo", resultData); } catch {}
       }
 
       // Backup to Cloudinary in background
@@ -78,17 +78,17 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
         const res = await fetch("/api/upload", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ file: resultData, folder: "astroguru_couple_cards" }),
+          body: JSON.stringify({ file: resultData, folder: "nakshvya_couple_cards" }),
         });
         if (res.ok) {
           const data = await res.json();
           if (data.url) {
             if (target === "boy") {
               setBoyPhoto(data.url);
-              try { localStorage.setItem("astroguru_couple_boy_photo", data.url); } catch {}
+              try { localStorage.setItem("nakshvya_couple_boy_photo", data.url); } catch {}
             } else {
               setGirlPhoto(data.url);
-              try { localStorage.setItem("astroguru_couple_girl_photo", data.url); } catch {}
+              try { localStorage.setItem("nakshvya_couple_girl_photo", data.url); } catch {}
             }
           }
         }
@@ -102,11 +102,11 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
   const handleRemovePhoto = (target: "boy" | "girl") => {
     if (target === "boy") {
       setBoyPhoto(null);
-      try { localStorage.removeItem("astroguru_couple_boy_photo"); } catch {}
+      try { localStorage.removeItem("nakshvya_couple_boy_photo"); } catch {}
       if (boyFileRef.current) boyFileRef.current.value = "";
     } else {
       setGirlPhoto(null);
-      try { localStorage.removeItem("astroguru_couple_girl_photo"); } catch {}
+      try { localStorage.removeItem("nakshvya_couple_girl_photo"); } catch {}
       if (girlFileRef.current) girlFileRef.current.value = "";
     }
   };
@@ -130,7 +130,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
     `✨ *${vibeData.wealthMultiplierTitle.replace(/^[^\w]+/, "")}:* ${vibeData.wealthMultiplier}\n` +
     `🚩 *${vibeData.silentTreatmentTitle.replace(/^[^\w]+/, "")}:* ${vibeData.silentTreatmentRoast}\n` +
     `🏆 *${vibeData.weddingProbabilityTitle.replace(/^[^\w]+/, "")}:* ${vibeData.weddingProbability}%\n\n` +
-    `✨ Test your cosmic chemistry free here: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli-matching`;
+    `✨ Test your cosmic chemistry free here: ${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}/kundli-matching`;
 
   // Universal 1-Tap Share: Native mobile share sheet or destination picker modal
   const handleUniversalShare = async () => {
@@ -138,7 +138,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
     setStatusMessage(`Generating high-res ${modeTitle} card...`);
     try {
       const canvas = await generateCoupleVibeCanvas(vibeData);
-      const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in";
       const { sharedNative, blob } = await exportAndShareCard({
         canvas,
         filename: `${vibeData.boyName}_and_${vibeData.girlName}_${mode}_Vibe.png`,
@@ -207,7 +207,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
 
           {/* Header */}
           <div className="text-[11px] font-bold text-pink-400/90 tracking-widest uppercase">
-            ✦ Astroguru • {modeTitle.toUpperCase()} ✦
+            ✦ Nakshvya • {modeTitle.toUpperCase()} ✦
           </div>
 
           {/* Hidden File Inputs for Dual Photo Upload */}
@@ -400,7 +400,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
           {/* Footer Watermark */}
           <div className="pt-1 text-[11px] text-slate-400">
             ✨ Calculate your couple vibe free at <br />
-            <strong className="text-pink-300">astroguru.sitekraft.dev</strong>
+            <strong className="text-pink-300">nakshvya.in</strong>
           </div>
         </div>
 
@@ -459,7 +459,7 @@ export const CoupleVibeModal: React.FC<CoupleVibeModalProps> = ({
         filename={`${vibeData.boyName}_and_${vibeData.girlName}_${mode}_Vibe.png`}
         title={`${vibeData.boyName} & ${vibeData.girlName}'s ${modeTitle}`}
         captionText={getViralCaption()}
-        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/kundli-matching`}
+        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}/kundli-matching`}
       />
     </div>
   );

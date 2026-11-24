@@ -117,7 +117,7 @@ export async function generateKundliFlexCanvas(data: KundliCosmicFlexData): Prom
   ctx.textAlign = "center";
   ctx.fillStyle = "#f59e0b";
   ctx.font = "bold 26px sans-serif";
-  ctx.fillText("✦ ASTROGURU VEDIC AI • COSMIC FLEX ✦", width / 2, 120);
+  ctx.fillText("✦ NAKSHVYA VEDIC AI • COSMIC FLEX ✦", width / 2, 120);
 
   // 5. Avatar Badge
   const avatarY = 220;
@@ -226,7 +226,7 @@ export async function generateKundliFlexCanvas(data: KundliCosmicFlexData): Prom
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 32px sans-serif";
-  ctx.fillText("astroguru.sitekraft.dev", width / 2, height - 75);
+  ctx.fillText("nakshvya.in", width / 2, height - 75);
 
   return canvas;
 }
@@ -285,10 +285,10 @@ export async function generateCoupleVibeCanvas(data: CoupleVibeCheckData): Promi
   ctx.font = "bold 26px sans-serif";
   const headerBadge =
     data.mode === "crush"
-      ? "✦ ASTROGURU • CRUSH VIBE RADAR ✦"
+      ? "✦ NAKSHVYA • CRUSH VIBE RADAR ✦"
       : data.mode === "bff"
-      ? "✦ ASTROGURU • BFF SOULMATE METER ✦"
-      : "✦ ASTROGURU • 36-GUNA COUPLE VIBE CHECK ✦";
+      ? "✦ NAKSHVYA • BFF SOULMATE METER ✦"
+      : "✦ NAKSHVYA • 36-GUNA COUPLE VIBE CHECK ✦";
   ctx.fillText(headerBadge, width / 2, 120);
 
   // 5. Duo Avatars (Boy & Girl Facing each other with a heart in middle)
@@ -478,7 +478,7 @@ export async function generateCoupleVibeCanvas(data: CoupleVibeCheckData): Promi
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 32px sans-serif";
-  ctx.fillText("astroguru.sitekraft.dev", width / 2, height - 75);
+  ctx.fillText("nakshvya.in", width / 2, height - 75);
 
   return canvas;
 }
@@ -551,7 +551,7 @@ export async function shareToInstagramStory(
   canvas: HTMLCanvasElement,
   filename: string,
   title: string = "Cosmic Flex Story",
-  storyLink: string = "https://astroguru.sitekraft.dev"
+  storyLink: string = "https://nakshvya.in"
 ): Promise<ShareCardResult> {
   try {
     const blob = await canvasToBlob(canvas);
@@ -562,7 +562,7 @@ export async function shareToInstagramStory(
       try {
         await navigator.share({
           title,
-          text: `My Vedic Horoscope on AstroGuru 🌌 Check yours: ${storyLink}`,
+          text: `My Vedic Horoscope on Nakshvya 🌌 Check yours: ${storyLink}`,
           files: [file],
         });
         return {

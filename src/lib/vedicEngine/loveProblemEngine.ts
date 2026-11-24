@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * Astroguru Love Problem & Relationship Diagnosis Engine V1.0.0
+ * Nakshvya Love Problem & Relationship Diagnosis Engine V1.0.0
  * Canonical Vedic Jyotish Implementation (Parashari Bhavas, Synastry, Dasha, Transits & Prashna)
  */
 
@@ -196,7 +196,7 @@ function computeAstroDetails(
   let currentAntardasha = "Jupiter";
   try {
     const dummyProvenance: ProvenanceRecord = {
-      engine: "astroguru-calculation-engine",
+      engine: "nakshvya-calculation-engine",
       engineVersion: "1.0.0",
       ayanamsa: "LAHIRI",
       ayanamsaValue: ayanamsa,

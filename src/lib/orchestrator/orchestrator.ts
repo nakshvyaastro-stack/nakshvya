@@ -17,7 +17,7 @@ export interface PipelineExecutionResult {
 }
 
 /**
- * Astroguru AI Orchestrator Master Pipeline
+ * Nakshvya AI Orchestrator Master Pipeline
  */
 export async function executeOrchestratorPipeline(
   userQuestion: string,

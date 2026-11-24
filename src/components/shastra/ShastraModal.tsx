@@ -36,7 +36,7 @@ export const ShastraModal: React.FC<ShastraModalProps> = ({
       `✍️ Author: ${selectedScripture.author}\n\n` +
       `${selectedScripture.sanskritShloka}\n\n` +
       `✨ Purport: ${selectedScripture.englishPurport}\n\n` +
-      `Verified on AstroGuru Vedic Platform: ${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}`;
+      `Verified on Nakshvya Vedic Platform: ${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}`;
 
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -152,7 +152,7 @@ export const ShastraModal: React.FC<ShastraModalProps> = ({
             <ShieldCheck className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
             <div>
               <strong className="text-blue-300 block text-xs">
-                AstroGuru Mathematical Implementation
+                Nakshvya Mathematical Implementation
               </strong>
               <p className="text-slate-300 text-[11px] mt-0.5 leading-relaxed">
                 {selectedScripture.mathematicalRule}

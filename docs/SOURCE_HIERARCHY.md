@@ -38,7 +38,7 @@ Every calculated entity must carry an immutable `ProvenanceRecord`:
 
 ```typescript
 export type ProvenanceRecord = {
-  engine: "astroguru-calculation-engine";
+  engine: "nakshvya-calculation-engine";
   engineVersion: "1.0.0";
   ayanamsa: "LAHIRI";
   ayanamsaValue: number;

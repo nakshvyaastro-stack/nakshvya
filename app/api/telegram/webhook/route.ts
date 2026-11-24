@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
       if (!isAuthorizedAdmin(chatId)) {
         await sendTelegramMessage(
           chatId,
-          `⛔ <b>Access Denied</b>\nThis bot is private to authorized AstroGuru administrators. Your Chat ID is: <code>${chatId}</code>`
+          `⛔ <b>Access Denied</b>\nThis bot is private to authorized Nakshvya administrators. Your Chat ID is: <code>${chatId}</code>`
         );
         return NextResponse.json({ ok: true });
       }
@@ -239,7 +239,7 @@ export async function GET(req: NextRequest) {
 
   if (action === "setup") {
     const origin =
-      process.env.NEXT_PUBLIC_APP_URL || "https://astroguru.sitekraft.dev";
+      process.env.NEXT_PUBLIC_APP_URL || "https://nakshvya.in";
     const webhookUrl = `${origin}/api/telegram/webhook`;
     const result = await setTelegramWebhook(webhookUrl);
     return NextResponse.json({ webhookUrl, result });

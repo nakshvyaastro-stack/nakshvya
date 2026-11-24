@@ -9,7 +9,7 @@ import { quotaManager } from "../llm/quotaManager";
 import type { LLMProviderId } from "../llm/types";
 
 /**
- * AstroGuru Telegram Admin Controller
+ * Nakshvya Telegram Admin Controller
  * Provides all web admin dashboard functions directly via Telegram.
  */
 
@@ -22,9 +22,9 @@ export function isAuthorizedAdmin(chatId: string | number): boolean {
 
 // 1. Interactive Main Menu
 export function getMainMenuPayload() {
-  const text = `🌟 <b>AstroGuru Master Admin Sentinel</b> 🌟\n` +
+  const text = `🌟 <b>Nakshvya Master Admin Sentinel</b> 🌟\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
-    `Welcome to the unified AstroGuru backend command center. Select an option below or type a slash command to control platform operations in real time.\n\n` +
+    `Welcome to the unified Nakshvya backend command center. Select an option below or type a slash command to control platform operations in real time.\n\n` +
     `<i>Tap any action button below:</i>`;
 
   const replyMarkup = {
@@ -42,7 +42,7 @@ export function getMainMenuPayload() {
         { text: "📜 Command Guide", callback_data: "admin_help" },
       ],
       [
-        { text: "🌐 Open Live App", url: "https://astroguru.sitekraft.dev" },
+        { text: "🌐 Open Live App", url: "https://nakshvya.in" },
         { text: "🔄 Refresh Menu", callback_data: "admin_menu" },
       ],
     ],
@@ -92,7 +92,7 @@ export async function getPlatformStats(): Promise<string> {
 
   const timestamp = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" });
 
-  return `📊 <b>[AstroGuru Platform Telemetry]</b>\n` +
+  return `📊 <b>[Nakshvya Platform Telemetry]</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `👥 <b>Users & Growth:</b>\n` +
     `• Total Registered: <b>${totalUsers.toLocaleString()}</b>\n` +
@@ -148,7 +148,7 @@ export async function getRevenueDetails(): Promise<string> {
       .join("\n");
   }
 
-  return `💰 <b>[AstroGuru Revenue & Sales]</b>\n` +
+  return `💰 <b>[Nakshvya Revenue & Sales]</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `• <b>All-Time Gross:</b> ₹${gross.toLocaleString()}\n` +
     `• <b>Today's Revenue:</b> ₹${todayRevenue.toLocaleString()} (${todayPaid.length} orders)\n\n` +
@@ -192,7 +192,7 @@ export async function getUsersList(query?: string): Promise<string> {
     })
     .join("\n\n");
 
-  return `👥 <b>[AstroGuru User Directory]</b>\n` +
+  return `👥 <b>[Nakshvya User Directory]</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     list + "\n\n" +
     `<i>Commands:\n` +
@@ -376,7 +376,7 @@ export async function getSystemHealth(): Promise<string> {
   const hours = Math.floor(uptimeSec / 3600);
   const mins = Math.floor((uptimeSec % 3600) / 60);
 
-  return `⚡ <b>[AstroGuru System Diagnostics]</b>\n` +
+  return `⚡ <b>[Nakshvya System Diagnostics]</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `• <b>Database:</b> ${dbStatus}\n` +
     `• <b>Node Environment:</b> <code>${process.env.NODE_ENV || "production"}</code>\n` +
@@ -389,7 +389,7 @@ export async function getSystemHealth(): Promise<string> {
 
 // 12. Full Command Help
 export function getHelpMessage(): string {
-  return `📜 <b>AstroGuru Admin Command Reference</b>\n` +
+  return `📜 <b>Nakshvya Admin Command Reference</b>\n` +
     `━━━━━━━━━━━━━━━━━━━━\n` +
     `<b>📊 Analytics:</b>\n` +
     `• <code>/stats</code> — Real-time platform users, revenue, calls\n` +

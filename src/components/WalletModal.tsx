@@ -97,7 +97,7 @@ export default function WalletModal({
           key: orderData.keyId,
           amount: orderData.amount,
           currency: orderData.currency || "INR",
-          name: "Astroguru Vedic Consult",
+          name: "Nakshvya Vedic Consult",
           description: isTrial ? "5-Hour Unlimited Chat Pass" : `₹${amount} Wallet Recharge (+₹${bonus} Bonus)`,
           order_id: orderData.orderId,
           handler: async (response: any) => {

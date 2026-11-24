@@ -132,7 +132,7 @@ export default function OrchestratorHUD({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="font-display font-bold text-base sm:text-lg text-[#f8fafc]">
-                  Astroguru AI Orchestrator & Evidence Pipeline
+                  Nakshvya AI Orchestrator & Evidence Pipeline
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#10b981]/20 text-[#34d399] border border-[#10b981]/40 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse" />
@@ -237,7 +237,7 @@ export default function OrchestratorHUD({
                 {/* Diagram */}
                 <div className="p-4 rounded-lg bg-[#0a101e] border border-[#1c2740] font-mono text-[11px] text-[#dbe3ee] overflow-x-auto">
                   <pre className="leading-relaxed text-[#c3cddd]">
-{`                   ASTROGURU CLIENT (Question: "${currentDisplayTrace?.userQuestion || "Career kaisa rahega?"}")
+{`                   NAKSHVYA CLIENT (Question: "${currentDisplayTrace?.userQuestion || "Career kaisa rahega?"}")
                                       │
                          DETERMINISTIC ENGINE CHECK
                            ├── Can answer? (Lagna, Nakshatra, Dasha, Manglik, Shastra Defs)
@@ -704,7 +704,7 @@ export default function OrchestratorHUD({
         <div className="px-5 py-3 bg-[#0b1220] border-t border-[#1c2740] flex items-center justify-between text-xs text-[#5c6b85]">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#10b981]" />
-            <span>Astroguru Multi-Provider Gateway • Quota-Shielded</span>
+            <span>Nakshvya Multi-Provider Gateway • Quota-Shielded</span>
           </div>
           <button
             type="button"

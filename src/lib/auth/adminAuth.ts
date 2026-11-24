@@ -6,8 +6,8 @@ import { connectToDatabase } from "@/src/lib/db/connect";
 import { SystemSettingModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { hashPassword, verifyPassword } from "@/src/lib/auth/passwords";
 
-export const ADMIN_SESSION_COOKIE = "astroguru_admin_session";
-const SESSION_SECRET = process.env.SESSION_SECRET || "astroguru-super-secret-admin-key-2026";
+export const ADMIN_SESSION_COOKIE = "nakshvya_admin_session";
+const SESSION_SECRET = process.env.SESSION_SECRET || "nakshvya-super-secret-admin-key-2026";
 const ADMIN_USER_IDS = (process.env.ADMIN_CLERK_USER_IDS || "").split(",").filter(Boolean);
 
 /**

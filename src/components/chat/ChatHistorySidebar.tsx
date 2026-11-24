@@ -1,7 +1,7 @@
 /**
  * ChatHistorySidebar.tsx
  *
- * ChatGPT-style sleek consultation history sidebar and mobile drawer for AstroGuru.
+ * ChatGPT-style sleek consultation history sidebar and mobile drawer for Nakshvya.
  * Features:
  *  - "+ New Consultation" button
  *  - Search bar to filter past consultations

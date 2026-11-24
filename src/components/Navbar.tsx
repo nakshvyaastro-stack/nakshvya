@@ -183,19 +183,19 @@ export default function Navbar({
         >
           <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex-shrink-0 p-0.5 bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 shadow-[0_0_16px_rgba(245,158,11,0.25)] group-hover:shadow-[0_0_22px_rgba(245,158,11,0.45)] group-hover:scale-105 transition-all">
             <div className="w-full h-full rounded-full overflow-hidden bg-[#070b18]">
-              <img src="/logo.png" alt="AstroGuru Logo" className="w-full h-full object-cover" />
+              <img src="/logo.png" alt="Nakshvya Logo" className="w-full h-full object-cover" />
             </div>
           </div>
           {/* Tailwind v4 has no `xs` breakpoint — use an arbitrary 400px variant so the brand shows on ≥400px screens */}
           <div className="hidden min-[400px]:block">
             <div className="flex items-center gap-1.5">
               <span className="font-serif text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
-                ASTROGURU
+                NAKSHVYA
               </span>
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#f59e0b]" />
             </div>
-            <span className="text-[10px] text-slate-400 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
-              Vedic AI &amp; Cosmic Counsel
+            <span className="text-[10px] text-amber-200/80 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
+              {t("Astrology • Discover Your Destiny", "सटीक वैदिक मार्गदर्शन")}
             </span>
           </div>
         </div>

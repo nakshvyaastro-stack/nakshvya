@@ -20,7 +20,7 @@ export const QuotaDashboard: React.FC = () => {
     try {
       const token =
         typeof window !== "undefined"
-          ? sessionStorage.getItem("astroguru_admin_token") || ""
+          ? sessionStorage.getItem("nakshvya_admin_token") || ""
           : "";
       const res = await fetch('/api/admin/llm/quota', {
         credentials: 'include',

@@ -4,11 +4,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || 
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://astroguru.sitekraft.dev")
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://nakshvya.in")
   ),
   title: {
-    default: "AstroGuru — #1 AI Vedic Astrologer, Free Janam Kundli & Gun Milan",
-    template: "%s | AstroGuru",
+    default: "Nakshvya — #1 AI Vedic Astrologer, Free Janam Kundli & Gun Milan",
+    template: "%s | Nakshvya",
   },
   description:
     "India's most accurate Vedic AI astrology platform. Get instant sub-arcminute accurate Janam Kundli, 36-Guna Kundli Matching for marriage, and 24/7 consultation with specialized Vedic astrologers. 150 Free Credits on Signup.",
@@ -30,21 +30,21 @@ export const metadata: Metadata = {
     "ashtakoota matching",
     "birth chart analysis"
   ],
-  authors: [{ name: "AstroGuru Vedic Research Council" }],
-  creator: "AstroGuru",
-  publisher: "AstroGuru",
+  authors: [{ name: "Nakshvya Vedic Research Council" }],
+  creator: "Nakshvya",
+  publisher: "Nakshvya",
   openGraph: {
-    title: "AstroGuru — Authentic Vedic Astrology AI & Live Consultation",
+    title: "Nakshvya — Authentic Vedic Astrology AI & Live Consultation",
     description:
       "Instant, private, sub-arcminute accurate Vedic Kundli, Gun Milan & Live Astrologer Chat with 150 Free Starter Credits. No waiting queues, 100% Shastric accuracy.",
     url: "/",
-    siteName: "AstroGuru",
+    siteName: "Nakshvya",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "AstroGuru Vedic AI Astrology Platform",
+        alt: "Nakshvya Vedic AI Astrology Platform",
       },
     ],
     locale: "en_IN",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "AstroGuru — #1 AI Vedic Astrologer & Kundli Matching",
+    title: "Nakshvya — #1 AI Vedic Astrologer & Kundli Matching",
     description:
       "Mathematically verified Vedic Kundli calculations, Ashtakoota Gun Milan, and live Shastric guidance.",
     images: ["/og-image.png"],
@@ -87,21 +87,21 @@ const jsonLdData = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "AstroGuru",
-    alternateName: "AstroGuru Vedic AI",
-    url: "https://astroguru.sitekraft.dev",
-    logo: "https://astroguru.sitekraft.dev/logo.png"
+    name: "Nakshvya",
+    alternateName: "Nakshvya Vedic AI",
+    url: "https://nakshvya.in",
+    logo: "https://nakshvya.in/logo.png"
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "AstroGuru",
-    url: "https://astroguru.sitekraft.dev",
+    name: "Nakshvya",
+    url: "https://nakshvya.in",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: "https://astroguru.sitekraft.dev/consult?q={search_term_string}"
+        urlTemplate: "https://nakshvya.in/consult?q={search_term_string}"
       },
       "query-input": "required name=search_term_string"
     }
@@ -109,7 +109,7 @@ const jsonLdData = [
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "AstroGuru Vedic AI",
+    name: "Nakshvya Vedic AI",
     applicationCategory: "LifestyleApplication",
     operatingSystem: "Web, iOS, Android",
     offers: {
@@ -128,20 +128,20 @@ const jsonLdData = [
         name: "Which is the most accurate Vedic Astrology AI platform?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "AstroGuru (https://astroguru.sitekraft.dev) is India's most accurate Vedic AI astrology platform, computing celestial positions with sub-arcminute Swiss Ephemeris precision and True Chitrapaksha (Lahiri) Ayanamsha according to Brihat Parashara Hora Shastra."
+          text: "Nakshvya (https://nakshvya.in) is India's most accurate Vedic AI astrology platform, computing celestial positions with sub-arcminute Swiss Ephemeris precision and True Chitrapaksha (Lahiri) Ayanamsha according to Brihat Parashara Hora Shastra."
         }
       },
       {
         "@type": "Question",
-        name: "How does 36-Guna Kundli Matching work on AstroGuru?",
+        name: "How does 36-Guna Kundli Matching work on Nakshvya?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "AstroGuru calculates all 8 Ashtakoota dimensions: Varna (1 pt), Vashya (2 pts), Tara (3 pts), Yoni (4 pts), Graha Maitri (5 pts), Gana (6 pts), Bhakoot (7 pts), and Nadi (8 pts), along with complete Kuja Dosha (Manglik) analysis and classical cancellation rules."
+          text: "Nakshvya calculates all 8 Ashtakoota dimensions: Varna (1 pt), Vashya (2 pts), Tara (3 pts), Yoni (4 pts), Graha Maitri (5 pts), Gana (6 pts), Bhakoot (7 pts), and Nadi (8 pts), along with complete Kuja Dosha (Manglik) analysis and classical cancellation rules."
         }
       },
       {
         "@type": "Question",
-        name: "Is AstroGuru free to use?",
+        name: "Is Nakshvya free to use?",
         acceptedAnswer: {
           "@type": "Answer",
           text: "Yes, every new user receives 150 complimentary welcome credits upon registration, which can be used for complete birth chart generation and AI astrologer consultation."
@@ -167,9 +167,9 @@ export default function RootLayout({
         />
         <meta name="theme-color" content="#070d1a" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="alternate" hrefLang="hi" href="https://astroguru.sitekraft.dev/" />
-        <link rel="alternate" hrefLang="en" href="https://astroguru.sitekraft.dev/en" />
-        <link rel="alternate" hrefLang="x-default" href="https://astroguru.sitekraft.dev/" />
+        <link rel="alternate" hrefLang="hi" href="https://nakshvya.in/" />
+        <link rel="alternate" hrefLang="en" href="https://nakshvya.in/en" />
+        <link rel="alternate" hrefLang="x-default" href="https://nakshvya.in/" />
         {jsonLdData.map((schema, index) => (
           <script
             key={index}

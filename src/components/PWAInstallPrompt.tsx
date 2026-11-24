@@ -19,16 +19,16 @@ export const PWAInstallPrompt: React.FC = () => {
       if (deferredPrompt) {
         handleInstallClick();
       } else {
-        alert('To install AstroGuru 247: tap your browser menu (⋮ or Share icon) and select "Add to Home Screen"');
+        alert('To install Nakshvya: tap your browser menu (⋮ or Share icon) and select "Add to Home Screen"');
       }
     };
 
     window.addEventListener('beforeinstallprompt', handler);
-    window.addEventListener('astroguru:pwa-install-request', externalTrigger);
+    window.addEventListener('nakshvya:pwa-install-request', externalTrigger);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
-      window.removeEventListener('astroguru:pwa-install-request', externalTrigger);
+      window.removeEventListener('nakshvya:pwa-install-request', externalTrigger);
     };
   }, [deferredPrompt]);
 
@@ -59,7 +59,7 @@ export const PWAInstallPrompt: React.FC = () => {
         </div>
 
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-semibold text-white truncate">Install AstroGuru 247</h4>
+          <h4 className="text-sm font-semibold text-white truncate">Install Nakshvya</h4>
           <p className="text-xs text-slate-400 line-clamp-1">Get 24/7 AI Jyotish guidance on your home screen</p>
         </div>
 

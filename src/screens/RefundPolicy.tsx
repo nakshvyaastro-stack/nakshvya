@@ -19,7 +19,7 @@ export const RefundPolicy: React.FC<{ onNavigate: (r: PageRoute) => void }> = ({
           <p>Due to the digital and instantaneous nature of our services (Live Consultations, Chat, AI insights), all payments are generally final and non-refundable once the service has been rendered.</p>
           
           <h2 className="text-xl font-bold text-amber-500 mt-4">2. Technical Failures</h2>
-          <p>If a consultation gets disconnected due to technical issues on our platform's side (not user network issues), you may request a refund for the unconsumed minutes. The credited amount will be added back to your Astroguru Wallet, not your original payment method.</p>
+          <p>If a consultation gets disconnected due to technical issues on our platform's side (not user network issues), you may request a refund for the unconsumed minutes. The credited amount will be added back to your Nakshvya Wallet, not your original payment method.</p>
 
           <h2 className="text-xl font-bold text-amber-500 mt-4">3. Payment Gateway Errors</h2>
           <p>If your account was debited but the wallet balance was not updated, our system will automatically reconcile the transaction within 24-48 hours. If the reconciliation fails, the amount will be refunded to the original payment source within 5-7 business days.</p>

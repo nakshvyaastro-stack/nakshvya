@@ -1,5 +1,5 @@
 /**
- * AstroGuru Telegram Bot API Wrapper
+ * Nakshvya Telegram Bot API Wrapper
  * Full support for sending messages, inline keyboard markup, editing messages, and managing webhooks.
  */
 

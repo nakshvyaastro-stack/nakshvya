@@ -73,8 +73,8 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
 
   useEffect(() => {
     updateSEO({
-      title: "Kundli Matching (Gun Milan) Online: 36 Gunas & Manglik Report — Astroguru",
-      description: "Free Kundli Matching for Marriage. Check 36 Guna Ashta Koota score (Varna, Vashya, Tara, Yoni, Maitri, Gana, Bhakoot, Nadi) and Manglik Dosha compatibility on Astroguru.",
+      title: "Kundli Matching (Gun Milan) Online: 36 Gunas & Manglik Report — Nakshvya",
+      description: "Free Kundli Matching for Marriage. Check 36 Guna Ashta Koota score (Varna, Vashya, Tara, Yoni, Maitri, Gana, Bhakoot, Nadi) and Manglik Dosha compatibility on Nakshvya.",
       canonicalPath: "/kundli-matching",
       keywords: [
         "kundli matching",
@@ -223,7 +223,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
     }
 
     // Quota Management: 1st Match is 100% Free! 2nd match onwards requires 50 credits or Vivah Pass
-    const savedCount = Number(localStorage.getItem("astroguru_matching_count") || "0");
+    const savedCount = Number(localStorage.getItem("nakshvya_matching_count") || "0");
     if (savedCount >= 1) {
       const hasEnough = (freeCredits + paidCredits) >= 50;
       if (!hasEnough) {
@@ -242,7 +242,7 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
       }
     }
 
-    localStorage.setItem("astroguru_matching_count", String(savedCount + 1));
+    localStorage.setItem("nakshvya_matching_count", String(savedCount + 1));
 
     const defaultBoyName =
       matchingMode === "crush" || matchingMode === "bff" ? "You" : "Groom (वर)";

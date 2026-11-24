@@ -1,5 +1,5 @@
 # ==============================================================================
-# AstroGuru Robots.txt - Optimized for Google Search & AI/LLM Generative Crawlers
+# Nakshvya Robots.txt - Optimized for Google Search & AI/LLM Generative Crawlers
 # ==============================================================================
 
 User-agent: *
@@ -56,4 +56,4 @@ User-agent: Meta-ExternalAgent
 Allow: /
 
 # Sitemaps and AI Documentation
-Sitemap: https://astroguru.sitekraft.dev/sitemap.xml
+Sitemap: https://nakshvya.in/sitemap.xml

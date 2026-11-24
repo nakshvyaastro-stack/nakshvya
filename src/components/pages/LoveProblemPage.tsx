@@ -96,7 +96,7 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
 
   useEffect(() => {
     updateSEO({
-      title: "Love Problems & Relationship Fact-Check Online: Vedic Astrology Diagnosis — AstroGuru",
+      title: "Love Problems & Relationship Fact-Check Online: Vedic Astrology Diagnosis — Nakshvya",
       description:
         "Accurate Vedic Relationship Diagnosis & Breakup Fact-Check. Get real Parashari calculations on 5th & 7th bhavas, Dasha timing, and authentic remedies.",
       canonicalPath: "/love-problem",
@@ -106,7 +106,7 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
         "love dispute vedic check",
         "patch up timing",
         "prashna kundli love",
-        "astroguru love radar",
+        "nakshvya love radar",
       ],
     });
   }, []);

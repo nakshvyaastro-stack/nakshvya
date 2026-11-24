@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
       try {
         const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(pob)}&format=json&limit=1`, {
           headers: {
-            "User-Agent": "Astroguru-Vedic-App/1.0"
+            "User-Agent": "Nakshvya-Vedic-App/1.0"
           }
         });
         const geoData = await geoRes.json();

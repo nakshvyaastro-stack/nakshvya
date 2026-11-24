@@ -34,7 +34,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
   // Custom User Photo for VIP Card
   const [customPhoto, setCustomPhoto] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("astroguru_vip_custom_photo") || null;
+      return localStorage.getItem("nakshvya_vip_custom_photo") || null;
     }
     return null;
   });
@@ -58,7 +58,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
       const result = reader.result as string;
       setCustomPhoto(result);
       try {
-        localStorage.setItem("astroguru_vip_custom_photo", result);
+        localStorage.setItem("nakshvya_vip_custom_photo", result);
       } catch {
         // Quota exceeded if image is huge
       }
@@ -68,14 +68,14 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
         const res = await fetch("/api/upload", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ file: result, folder: "astroguru_vip_passes" }),
+          body: JSON.stringify({ file: result, folder: "nakshvya_vip_passes" }),
         });
         if (res.ok) {
           const data = await res.json();
           if (data.url) {
             setCustomPhoto(data.url);
             try {
-              localStorage.setItem("astroguru_vip_custom_photo", data.url);
+              localStorage.setItem("nakshvya_vip_custom_photo", data.url);
             } catch {}
           }
         }
@@ -89,7 +89,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
   const handleRemovePhoto = () => {
     setCustomPhoto(null);
     try {
-      localStorage.removeItem("astroguru_vip_custom_photo");
+      localStorage.removeItem("nakshvya_vip_custom_photo");
     } catch {}
   };
 
@@ -171,7 +171,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     ctx.textAlign = "left";
     ctx.fillStyle = "#f59e0b";
     ctx.font = "bold 24px sans-serif";
-    ctx.fillText("✦ ASTROGURU • VERIFIED VEDIC IDENTITY PASS ✦", 80, 115);
+    ctx.fillText("✦ NAKSHVYA • VERIFIED VEDIC IDENTITY PASS ✦", 80, 115);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#cbd5e1";
@@ -288,7 +288,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     ctx.textAlign = "right";
     ctx.fillStyle = "#f59e0b";
     ctx.font = "bold 22px sans-serif";
-    ctx.fillText("astroguru.sitekraft.dev", width - 80, height - 75);
+    ctx.fillText("nakshvya.in", width - 80, height - 75);
 
     return canvas;
   };
@@ -298,8 +298,8 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
       return (
         `👑 *VEDIC COSMIC VIP PASS* 👑\n\n` +
         `👤 *Name:* ${displayName}\n` +
-        `✨ Generate your authentic holographic Vedic VIP Identity Pass free on AstroGuru: ` +
-        `${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/profile`
+        `✨ Generate your authentic holographic Vedic VIP Identity Pass free on Nakshvya: ` +
+        `${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}/profile`
       );
     }
     return (
@@ -311,8 +311,8 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
       `💰 *Wealth Karma:* ${meters[0].val} (${meters[0].desc})\n` +
       `🔥 *Aura Rizz:* ${meters[1].val} (${meters[1].desc})\n` +
       `🧠 *Chanakya Wit:* ${meters[2].val} (${meters[2].desc})\n\n` +
-      `✦ Get your holographic Cosmic ID card free on AstroGuru: ${
-        typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"
+      `✦ Get your holographic Cosmic ID card free on Nakshvya: ${
+        typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"
       }/profile`
     );
   };
@@ -326,7 +326,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
     setIsExporting(true);
     try {
       const canvas = await buildVipCanvas();
-      const origin = typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev";
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in";
       await exportAndShareCard({
         canvas,
         filename: `${displayName.replace(/\s+/g, "_")}_Vedic_Cosmic_Card.png`,
@@ -453,7 +453,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
                 </div>
               </div>
               <span className="text-[9px] sm:text-[11px] font-bold tracking-widest text-amber-400 uppercase truncate">
-                ✦ Astroguru Sovereign ✦
+                ✦ Nakshvya Sovereign ✦
               </span>
             </div>
 
@@ -612,7 +612,7 @@ export const CosmicHolographicCard: React.FC<CosmicHolographicCardProps> = ({
         filename={`${displayName.replace(/\s+/g, "_")}_Vedic_Cosmic_Card.png`}
         title={`${displayName}'s Vedic Cosmic Pass`}
         captionText={getViralCaption()}
-        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://astroguru.sitekraft.dev"}/profile`}
+        shareUrl={`${typeof window !== "undefined" ? window.location.origin : "https://nakshvya.in"}/profile`}
       />
     </div>
   );

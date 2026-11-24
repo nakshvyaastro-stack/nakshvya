@@ -4,7 +4,7 @@
  * 
  * Canonical Vedic Scriptures Database
  * Authoritative Sanskrit Shlokas, Translations, and Mathematical Rule Derivations.
- * Zero 3rd-party dependencies — 100% self-hosted on AstroGuru.
+ * Zero 3rd-party dependencies — 100% self-hosted on Nakshvya.
  */
 
 export interface ShastricScripture {

@@ -5,7 +5,7 @@ export async function GET() {
   await dbConnect();
   return NextResponse.json({
     status: "ok",
-    service: "astroguru",
+    service: "nakshvya",
     time: new Date().toISOString(),
   });
 }

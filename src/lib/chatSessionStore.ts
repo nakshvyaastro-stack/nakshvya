@@ -1,7 +1,7 @@
 /**
  * chatSessionStore.ts
  *
- * Client-side ChatGPT-style session management & persistence for AstroGuru.
+ * Client-side ChatGPT-style session management & persistence for Nakshvya.
  * Supports multiple threads per astrologer, auto-title generation, chronological grouping,
  * instant local switching (<5ms), and backwards-compatibility migration.
  */
@@ -26,8 +26,8 @@ export interface DateGroupedSessions {
   sessions: ChatSessionSummary[];
 }
 
-const SESSIONS_INDEX_PREFIX = "astroguru_chat_sessions_v2";
-const SESSION_MSGS_PREFIX = "astroguru_chat_msgs_v2_";
+const SESSIONS_INDEX_PREFIX = "nakshvya_chat_sessions_v2";
+const SESSION_MSGS_PREFIX = "nakshvya_chat_msgs_v2_";
 
 function getSessionsIndexKey(userId?: string): string {
   return `${SESSIONS_INDEX_PREFIX}_${userId || "guest"}`;

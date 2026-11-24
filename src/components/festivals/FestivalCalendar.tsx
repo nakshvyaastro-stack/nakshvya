@@ -108,7 +108,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
   }, [yearFestivals, selectedMonth, selectedCategory, searchQuery]);
 
   const handleShare = (fest: HinduFestival) => {
-    const text = `${isHi ? fest.nameHi : fest.nameEn} - ${fest.dayOfMonth} ${isHi ? activeMonthMeta.hi : activeMonthMeta.en} ${selectedYear}\n${t("Muhurat", "शुभ मुहूर्त")}: ${isHi ? fest.muhuratHi : fest.muhuratEn}\nVia AstroGuru 247`;
+    const text = `${isHi ? fest.nameHi : fest.nameEn} - ${fest.dayOfMonth} ${isHi ? activeMonthMeta.hi : activeMonthMeta.en} ${selectedYear}\n${t("Muhurat", "शुभ मुहूर्त")}: ${isHi ? fest.muhuratHi : fest.muhuratEn}\nVia Nakshvya`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
       setCopiedId(fest.id);

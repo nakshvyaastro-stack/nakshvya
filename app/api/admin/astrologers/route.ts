@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
       _id: c.slug,
       slug: c.slug,
       name: c.name,
-      email: `${c.slug}@astroguru.com`,
+      email: `${c.slug}@nakshvya.com`,
       phone: "+91 98765 43210",
       portrait: c.portrait,
       bio: c.bio,

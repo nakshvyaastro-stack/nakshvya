@@ -17,13 +17,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div className="lg:col-span-2">
             <div
               onClick={() => onNavigate({ page: "landing" })}
-              className="flex items-center gap-2 cursor-pointer mb-3"
+              className="flex items-center gap-2.5 cursor-pointer mb-3"
             >
-              <div className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white">
-                <Sparkles size={16} />
+              <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-amber-500/10 p-0.5 border border-amber-500/40">
+                <img src="/logo.png" alt="Nakshvya Logo" className="w-full h-full object-contain" />
               </div>
               <span className="font-serif text-lg font-bold text-white tracking-wider">
-                ASTROGURU
+                NAKSHVYA
               </span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm mb-4">
@@ -182,8 +182,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
-          <div>
-            {dict.footer.copyright} {t("Calculations verified via Lahiri Ephemeris.", "लाहिड़ी एफिमेरिस द्वारा गणना सत्यापित।")}
+          <div className="flex flex-wrap items-center gap-2">
+            <span>{dict.footer.copyright} {t("Calculations verified via Lahiri Ephemeris.", "लाहिड़ी एफिमेरिस द्वारा गणना सत्यापित।")}</span>
+            <span className="hidden sm:inline text-slate-600">•</span>
+            <span className="text-[10px] text-slate-400/80">
+              Engineered by{" "}
+              <a
+                href="https://sitekraft.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400 hover:text-amber-500 transition-colors underline decoration-slate-600 underline-offset-2"
+              >
+                sitekraft.dev
+              </a>
+            </span>
           </div>
           <div className="flex items-center gap-4">
             <button

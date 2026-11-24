@@ -37,10 +37,10 @@ interface LandingPageProps {
 
 const FAQ_ITEMS_LOCALIZED = [
   {
-    question_en: "Why should I consult AstroGuru 247 for online Vedic astrology?",
-    question_hi: "ऑनलाइन वैदिक ज्योतिष परामर्श के लिए एस्ट्रोगुरु 247 को क्यों चुनें?",
-    answer_en: "AstroGuru 247 combines canonical Parashari Vedic Jyotish with high-speed Multi-LLM AI orchestration. Get instant predictions, daily horoscopes, true sidereal Kundli calculations, and live certified astrologer consultations 24 hours a day.",
-    answer_hi: "एस्ट्रोगुरु 247 प्रामाणिक पराशरी ज्योतिष को अत्याधुनिक एआई से जोड़ता है। तुरंत भविष्यफल, दैनिक राशिफल, सटीक कुंडली गणना और प्रमाणित ज्योतिषियों से 24 घंटे परामर्श प्राप्त करें।",
+    question_en: "Why should I consult Nakshvya for online Vedic astrology?",
+    question_hi: "ऑनलाइन वैदिक ज्योतिष परामर्श के लिए नक्षव्या को क्यों चुनें?",
+    answer_en: "Nakshvya combines canonical Parashari Vedic Jyotish with high-speed Multi-LLM AI orchestration. Get instant predictions, daily horoscopes, true sidereal Kundli calculations, and live certified astrologer consultations 24 hours a day.",
+    answer_hi: "नक्षव्या प्रामाणिक पराशरी ज्योतिष को अत्याधुनिक एआई से जोड़ता है। तुरंत भविष्यफल, दैनिक राशिफल, सटीक कुंडली गणना और प्रमाणित ज्योतिषियों से 24 घंटे परामर्श प्राप्त करें।",
   },
   {
     question_en: "How accurate are the free AI Kundli and Life Timeline reports?",
@@ -49,10 +49,10 @@ const FAQ_ITEMS_LOCALIZED = [
     answer_hi: "हमारा गणना इंजन उच्च परिशुद्धता वाले स्विस एफिमेरिस और लाहिड़ी अयनांश (चित्रापक्ष) पर आधारित है, जो 100% गणितीय शुद्धता के साथ सटीक ग्रह स्थिति प्रदान करता है।",
   },
   {
-    question_en: "How does the AstroGuru PWA app installation work?",
-    question_hi: "एस्ट्रोगुरु PWA ऐप कैसे इंस्टॉल करें?",
-    answer_en: "You can install AstroGuru 247 directly on your Android, iOS, or Desktop home screen without searching through app stores! Simply click the 'Install App' button to get a full native app experience with offline wisdom access.",
-    answer_hi: "आप ऐप स्टोर पर खोजे बिना सीधे अपने एंड्रॉइड, आईफोन या डेस्कटॉप पर 'Install App' बटन दबाकर एस्ट्रोगुरु को तुरंत एक नेटिव ऐप की तरह इंस्टॉल कर सकते हैं।",
+    question_en: "How does the Nakshvya PWA app installation work?",
+    question_hi: "नक्षव्या PWA ऐप कैसे इंस्टॉल करें?",
+    answer_en: "You can install Nakshvya directly on your Android, iOS, or Desktop home screen without searching through app stores! Simply click the 'Install App' button to get a full native app experience with offline wisdom access.",
+    answer_hi: "आप ऐप स्टोर पर खोजे बिना सीधे अपने एंड्रॉइड, आईफोन या डेस्कटॉप पर 'Install App' बटन दबाकर नक्षव्या को तुरंत एक नेटिव ऐप की तरह इंस्टॉल कर सकते हैं।",
   },
   {
     question_en: "Is my personal birth data and conversation history private?",
@@ -63,8 +63,8 @@ const FAQ_ITEMS_LOCALIZED = [
   {
     question_en: "What languages are supported for AI consultation?",
     question_hi: "एआई परामर्श के लिए कौन-कौन सी भाषाएं उपलब्ध हैं?",
-    answer_en: "AstroGuru 247 supports consultation in Hindi, Hinglish, English, Tamil, Telugu, Kannada, Bengali, Marathi, and Gujarati.",
-    answer_hi: "एस्ट्रोगुरु 247 हिंदी, हिंग्लिश, इंग्लिश, तमिल, तेलुगु, कन्नड़, बंगाली, मराठी एवं गुजराती में पूर्ण परामर्श का समर्थन करता है।",
+    answer_en: "Nakshvya supports consultation in Hindi, Hinglish, English, Tamil, Telugu, Kannada, Bengali, Marathi, and Gujarati.",
+    answer_hi: "नक्षव्या हिंदी, हिंग्लिश, इंग्लिश, तमिल, तेलुगु, कन्नड़, बंगाली, मराठी एवं गुजराती में पूर्ण परामर्श का समर्थन करता है।",
   },
 ];
 
@@ -89,11 +89,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   useEffect(() => {
     updateSEO({
-      title: "AstroGuru 247 — AI Vedic Astrologer & Live Jyotish Consultations",
+      title: "Nakshvya — AI Vedic Astrologer & Live Jyotish Consultations",
       description: "Consult India's top verified AI & human Vedic astrologers, tarot readers, and numerologists on call and chat. Free online Kundli, Gun Milan, and daily horoscopes.",
       canonicalPath: "/",
       keywords: [
-        "astroguru 247",
+        "nakshvya 247",
         "ai astrologer",
         "talk to astrologer",
         "vedic astrology app",
@@ -110,6 +110,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   return (
     <div className="w-full text-slate-100 pb-28 sm:pb-20">
+      {/* FREE UNLIMITED SOLUTIONS & MULTILINGUAL ANNOUNCEMENT BANNER */}
+      <div className="w-full bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-amber-500/15 border-b border-amber-500/30 py-2.5 px-3 text-center">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs">
+          <span className="inline-flex items-center gap-1.5 font-bold text-amber-300">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            {t("✦ मुफ़्त असीमित समाधान — 1 Free Kundli + 2 Min Free AI Chat ✦", "✦ मुफ़्त असीमित समाधान — 1 फ्री जन्म कुंडली + 2 मिनट फ्री एआई परामर्श ✦")}
+          </span>
+          <span className="hidden md:inline text-slate-500">•</span>
+          <span className="text-slate-300 text-[11px]">
+            {t("🌐 Available in 8+ Languages: हिन्दी • English • मराठी • ગુજરાતી • বাংলা • தமிழ்", "🌐 उपलब्ध 8+ भाषाओं में: हिन्दी • English • मराठी • ગુજરાતી • বাংলা • தமிழ்")}
+          </span>
+        </div>
+      </div>
+
       {/* 1. HERO SECTION */}
       <section className="relative pt-12 pb-20 px-4 overflow-hidden border-b border-cyan-500/20">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12">
@@ -362,12 +376,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
-      {/* 4. THE ASTROGURU AI */}
+      {/* 4. THE NAKSHVYA AI */}
       <section className="py-16 px-4 border-y border-slate-800 bg-slate-950/60">
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-8">
             <h2 className="font-display text-3xl font-bold text-white mb-2">
-              {t("Meet AstroGuru AI", "मिलिए एस्ट्रोगुरु वैदिक AI से")}
+              {t("Meet Nakshvya AI", "मिलिए नक्षव्या वैदिक AI से")}
             </h2>
             <p className="text-sm text-slate-400">
               {t("The world's most advanced Vedic Jyotish intelligence, trained on thousands of years of Shastras.", "सैकड़ों वर्षों के शास्त्रीय ग्रंथों के सूक्ष्म नियमों पर आधारित विश्व का सबसे सटीक वैदिक AI।")}
@@ -377,11 +391,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="card-cosmic p-8 max-w-2xl mx-auto flex flex-col md:flex-row items-center gap-8">
             <img
               src="/logo.png"
-              alt="AstroGuru AI"
+              alt="Nakshvya AI"
               className="w-32 h-32 rounded-full object-cover shadow-[0_0_35px_rgba(245,158,11,0.3)] border-2 border-amber-500/50 hover:scale-105 transition-transform shrink-0"
             />
             <div className="flex-1 text-center md:text-left">
-              <h3 className="font-bold text-2xl text-white mb-2">{t("AstroGuru AI", "एस्ट्रोगुरु AI")}</h3>
+              <h3 className="font-bold text-2xl text-white mb-2">{t("Nakshvya AI", "नक्षव्या AI")}</h3>
               <p className="text-sm text-slate-300 mb-6">
                 {t("Instant, hyper-accurate readings synthesizing Vedic astrology, Tarot, and Numerology.", "वैदिक ज्योतिष, अंक ज्योतिष एवं प्रश्न शास्त्र का अत्यंत सटीक व त्वरित समन्वय।")}
               </p>
@@ -419,7 +433,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span>{t("Install Mobile PWA App", "मोबाइल ऐप इंस्टॉल करें")}</span>
             </div>
             <h2 className="font-display text-3xl font-bold text-white mb-3">
-              {t("Get AstroGuru 247 on Your Home Screen", "एस्ट्रोगुरु 247 को अपनी होम स्क्रीन पर जोड़ें")}
+              {t("Get Nakshvya on Your Home Screen", "नक्षव्या को अपनी होम स्क्रीन पर जोड़ें")}
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
               {t("Enjoy 1-click access, instant notifications for Rahu Kaal, daily horoscope alerts, and smooth offline Kundli browsing. No App Store download required!", "1-क्लिक एक्सेस, राहुकाल और दैनिक राशिफल की सूचनाएं और ऑफ़लाइन कुंडली ब्राउज़िंग। ऐप स्टोर सर्च की आवश्यकता नहीं!")}
@@ -429,7 +443,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
             <button
               onClick={() => {
-                window.dispatchEvent(new CustomEvent('astroguru:pwa-install-request'));
+                window.dispatchEvent(new CustomEvent('nakshvya:pwa-install-request'));
               }}
               className="btn-cosmic-primary text-sm px-8 py-4 flex items-center gap-2 shadow-xl shadow-orange-500/20"
             >

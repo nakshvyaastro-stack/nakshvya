@@ -1,4 +1,4 @@
-const CACHE_NAME = 'astroguru-user-v1';
+const CACHE_NAME = 'nakshvya-user-v1';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',

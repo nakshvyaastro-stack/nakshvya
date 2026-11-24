@@ -15,7 +15,7 @@ import { UserService } from "../services/user.service";
 
 // ─── localStorage keys ────────────────────────────────────────────────────────
 const LS_SESSION_KEY = "ag_session_v2";      // { userId, freeCredits, paidCredits, claimStreak, activeTrial, profile }
-const LS_PROFILE_KEY = "astroguru_user_profile";  // legacy key (still used by profile editor)
+const LS_PROFILE_KEY = "nakshvya_user_profile";  // legacy key (still used by profile editor)
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface SessionData {
