@@ -193,11 +193,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className="space-y-2.5 mb-5 text-xs">
               <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-900/10 flex items-center justify-between">
-                <span className="text-slate-400">{t("Ayanamsa", "अयनांश")}</span>
+                <span className="text-[#5A5266]">{t("Ayanamsa", "अयनांश")}</span>
                 <span className="font-semibold text-[#3B0759]">{t("Lahiri (Chitra Paksha)", "लाहिड़ी (चित्रा पक्ष)")}</span>
               </div>
               <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-900/10 flex items-center justify-between">
-                <span className="text-slate-400">{t("Vedic Shastra Core", "वैदिक शास्त्र आधार")}</span>
+                <span className="text-[#5A5266]">{t("Vedic Shastra Core", "वैदिक शास्त्र आधार")}</span>
                 <span className="font-semibold text-amber-700">{t("Parashari & Jaimini Engine", "पाराशरी एवं जैमिनी इंजन")}</span>
               </div>
             </div>

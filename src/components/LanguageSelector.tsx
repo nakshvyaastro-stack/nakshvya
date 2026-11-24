@@ -101,15 +101,15 @@ export default function LanguageSelector({ className = "", variant = "navbar" }:
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={`Select Language, currently ${activeLangOption.label}`}
           aria-expanded={isOpen}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800/90 border border-amber-500/40 hover:border-amber-400 active:scale-95 text-slate-100 text-xs font-semibold shadow-xs transition-all cursor-pointer select-none"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 border border-amber-900/15 hover:border-amber-400 active:scale-95 text-[#1A1024] text-xs font-semibold shadow-xs transition-all cursor-pointer select-none notranslate" translate="no"
         >
-          <Globe size={14} className="text-amber-400 shrink-0" />
-          <span className="notranslate text-amber-200 font-bold">
+          <Globe size={14} className="text-amber-600 shrink-0" />
+          <span className="notranslate text-[#3B0759] font-bold">
             {activeLangOption.nativeLabel} ({activeLangOption.label})
           </span>
           <ChevronDown
             size={13}
-            className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+            className={`text-slate-500 shrink-0 transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
@@ -121,24 +121,24 @@ export default function LanguageSelector({ className = "", variant = "navbar" }:
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={`Select Language, currently ${activeLangOption.label}`}
           aria-expanded={isOpen}
-          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800/90 border border-amber-500/35 hover:border-amber-400 active:scale-95 text-slate-100 text-xs font-semibold shadow-xs transition-all cursor-pointer select-none"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white hover:bg-amber-50 border border-amber-900/15 hover:border-amber-400 active:scale-95 text-[#1A1024] text-xs font-semibold shadow-xs transition-all cursor-pointer select-none notranslate" translate="no"
         >
-          <Globe size={13} className="text-amber-400 shrink-0" />
+          <Globe size={13} className="text-amber-600 shrink-0" />
           {/* Mobile view short label: हिं / EN */}
-          <span className="notranslate font-bold text-amber-200 text-xs sm:hidden">
+          <span className="notranslate font-bold text-[#3B0759] text-xs sm:hidden">
             {activeLangOption.shortLabel}
           </span>
           {/* Desktop view native label: हिंदी / English */}
-          <span className="notranslate font-medium text-slate-100 text-xs hidden sm:inline">
+          <span className="notranslate font-medium text-[#1A1024] text-xs hidden sm:inline">
             {activeLangOption.nativeLabel}
           </span>
           {/* Desktop view English name in parentheses */}
-          <span className="notranslate text-slate-400 text-[11px] hidden md:inline">
+          <span className="notranslate text-[#5A5266] text-[11px] hidden md:inline">
             ({activeLangOption.label})
           </span>
           <ChevronDown
             size={12}
-            className={`text-slate-400 shrink-0 transition-transform duration-200 ${
+            className={`text-slate-500 shrink-0 transition-transform duration-200 ${
               isOpen ? "rotate-180" : ""
             }`}
           />
@@ -149,13 +149,13 @@ export default function LanguageSelector({ className = "", variant = "navbar" }:
       {showDesktopDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-[#0b101f]/98 backdrop-blur-xl border border-amber-500/30 shadow-2xl shadow-black/80 z-50 py-2 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white border border-amber-500/30 shadow-2xl z-50 py-2 animate-in fade-in zoom-in-95 duration-150 notranslate text-[#1A1024]" translate="no"
         >
-          <div className="px-3.5 py-1.5 border-b border-white/10 flex items-center justify-between">
-            <span className="notranslate text-xs font-bold text-amber-300">
+          <div className="px-3.5 py-1.5 border-b border-amber-900/10 flex items-center justify-between">
+            <span className="notranslate text-xs font-bold text-[#3B0759]">
               {t("Choose Language", "भाषा चुनें")}
             </span>
-            <span className="text-[10px] text-slate-400 font-medium">10 Languages</span>
+            <span className="text-[10px] text-[#5A5266] font-medium">10 Languages</span>
           </div>
 
           <div className="max-h-72 overflow-y-auto py-1 no-scrollbar overscroll-contain">
@@ -168,15 +168,15 @@ export default function LanguageSelector({ className = "", variant = "navbar" }:
                   onClick={() => handleSelectLanguage(lang.code)}
                   className={`w-full flex items-center justify-between px-3.5 py-2 text-xs transition-colors cursor-pointer text-left ${
                     isSelected
-                      ? "bg-amber-500/20 text-amber-200 font-bold border-l-2 border-amber-400"
-                      : "text-slate-200 hover:bg-slate-800/70 hover:text-white"
+                      ? "bg-amber-100 text-[#3B0759] font-bold border-l-2 border-amber-500"
+                      : "text-[#1A1024] hover:bg-amber-50 hover:text-[#3B0759]"
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span className="notranslate font-semibold text-xs">{lang.nativeLabel}</span>
-                    <span className="notranslate text-slate-400 text-[11px]">({lang.label})</span>
+                    <span className="notranslate text-[#5A5266] text-[11px]">({lang.label})</span>
                   </div>
-                  {isSelected && <Check size={14} className="text-amber-400 shrink-0" />}
+                  {isSelected && <Check size={14} className="text-[#D97706] shrink-0" />}
                 </button>
               );
             })}
@@ -188,7 +188,7 @@ export default function LanguageSelector({ className = "", variant = "navbar" }:
       {showMobileSheet && typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex flex-col justify-end bg-black/80 backdrop-blur-sm animate-fade-in"
+            className="fixed inset-0 z-[9999] flex flex-col justify-end bg-black/60 backdrop-blur-sm animate-fade-in notranslate" translate="no"
             onClick={() => setIsOpen(false)}
           >
             {/* Sheet Content Card */}
@@ -196,22 +196,22 @@ export default function LanguageSelector({ className = "", variant = "navbar" }:
               ref={sheetRef}
               onClick={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
-              className="relative bg-[#0b101f] border-t border-amber-500/35 rounded-t-3xl p-5 pb-8 shadow-2xl max-h-[82vh] flex flex-col z-10 animate-in slide-in-from-bottom duration-200"
+              className="relative bg-[#FAF7F2] border-t border-amber-900/15 rounded-t-3xl p-5 pb-8 shadow-2xl max-h-[82vh] flex flex-col z-10 animate-in slide-in-from-bottom duration-200 text-[#1A1024]"
             >
               {/* Pill grab handle */}
-              <div className="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-3" />
+              <div className="w-10 h-1 bg-amber-900/20 rounded-full mx-auto mb-3" />
 
               {/* Header */}
-              <div className="flex items-center justify-between pb-3.5 border-b border-white/10">
+              <div className="flex items-center justify-between pb-3.5 border-b border-amber-900/10">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/35 flex items-center justify-center">
-                    <Globe size={15} className="text-amber-400" />
+                    <Globe size={15} className="text-amber-600" />
                   </div>
                   <div>
-                    <h3 className="notranslate text-sm font-bold text-white leading-tight">
+                    <h3 className="notranslate text-sm font-bold text-[#1A1024] leading-tight">
                       {t("Select Language", "अपनी भाषा चुनें")}
                     </h3>
-                    <p className="notranslate text-[11px] text-slate-400 mt-0.5">
+                    <p className="notranslate text-[11px] text-[#5A5266] mt-0.5">
                       10 भारतीय भाषाएं समर्थित हैं
                     </p>
                   </div>
@@ -220,7 +220,7 @@ export default function LanguageSelector({ className = "", variant = "navbar" }:
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="p-1.5 rounded-full bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full bg-amber-100 text-[#3B0759] hover:bg-amber-200 transition-colors cursor-pointer"
                   aria-label="Close language selector"
                 >
                   <X size={18} />
@@ -241,30 +241,30 @@ export default function LanguageSelector({ className = "", variant = "navbar" }:
                       onClick={() => handleSelectLanguage(lang.code)}
                       className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl text-left transition-all cursor-pointer ${
                         isSelected
-                          ? "bg-amber-500/15 border border-amber-500/50 text-amber-200 font-bold shadow-md shadow-amber-500/10"
-                          : "bg-slate-900/70 hover:bg-slate-800/80 border border-white/5 text-slate-200 active:scale-[0.99]"
+                          ? "bg-amber-100 border border-amber-400 text-[#3B0759] font-bold shadow-xs"
+                          : "bg-white hover:bg-amber-50 border border-amber-900/10 text-[#1A1024] active:scale-[0.99]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <span className="notranslate text-base font-semibold text-white">
+                        <span className="notranslate text-base font-semibold text-[#1A1024]">
                           {lang.nativeLabel}
                         </span>
-                        <span className="notranslate text-xs text-slate-400">
+                        <span className="notranslate text-xs text-[#5A5266]">
                           ({lang.label})
                         </span>
                       </div>
 
                       {isSelected ? (
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-200 text-[#3B0759] font-bold border border-amber-400">
                             {lang.code === "hi" ? "सक्रिय" : "Active"}
                           </span>
-                          <div className="w-6 h-6 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center">
-                            <Check size={14} className="text-amber-400" />
+                          <div className="w-6 h-6 rounded-full bg-amber-200 border border-amber-400 flex items-center justify-center">
+                            <Check size={14} className="text-[#3B0759]" />
                           </div>
                         </div>
                       ) : (
-                        <div className="w-6 h-6 rounded-full border border-white/10" />
+                        <div className="w-6 h-6 rounded-full border border-amber-900/20" />
                       )}
                     </button>
                   );

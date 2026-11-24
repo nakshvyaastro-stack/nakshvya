@@ -105,18 +105,18 @@ function ClerkAuthSection({
   }
 
   return (
-    <div className="flex items-center gap-1.5 sm:gap-2">
+    <div className="flex items-center gap-1.5 sm:gap-2 notranslate" translate="no">
       <Show when="signed-in">
         <div className="flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-white border border-amber-500/30 shadow-xs">
           <UserButton />
         </div>
       </Show>
       <Show when="signed-out">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 notranslate" translate="no">
           <SignInButton mode="modal">
             <button
               type="button"
-              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 text-[#3B0759] border border-amber-500/30 hover:border-amber-400 text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 text-[#3B0759] border border-amber-500/30 hover:border-amber-400 text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer notranslate"
             >
               <LogIn size={13} className="text-[#3B0759] hidden sm:inline-block" />
               <span>{t("Log In", "लॉग इन")}</span>
@@ -125,7 +125,7 @@ function ClerkAuthSection({
           <SignUpButton mode="modal">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-[11px] sm:text-xs font-bold shadow-md shadow-amber-500/25 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-[11px] sm:text-xs font-bold shadow-md shadow-amber-500/25 transition-all cursor-pointer notranslate"
             >
               <span>{t("Sign Up", "साइन अप")}</span>
             </button>
@@ -149,7 +149,7 @@ export default function Navbar({
   aiCredits = 86,
   isClerkConfigured = false,
 }: NavbarProps) {
-  const { language, setLanguage, toggleLanguage, t } = useLanguage();
+  const { language, setLanguage, toggleLanguage, t, isHi } = useLanguage();
 
   const navItems: {
     id: string;
@@ -179,7 +179,8 @@ export default function Navbar({
           aria-label="Home"
           onClick={() => onNavigate({ page: "landing" })}
           onKeyDown={(e) => e.key === "Enter" && onNavigate({ page: "landing" })}
-          className="flex items-center gap-2 cursor-pointer select-none group shrink-0"
+          className="flex items-center gap-2.5 cursor-pointer select-none group shrink-0 notranslate"
+          translate="no"
         >
           <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex-shrink-0 p-0.5 bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 shadow-[0_0_16px_rgba(245,158,11,0.25)] group-hover:shadow-[0_0_22px_rgba(245,158,11,0.45)] group-hover:scale-105 transition-all">
             <div className="w-full h-full rounded-full overflow-hidden bg-[#FAF7F2]">
@@ -187,15 +188,15 @@ export default function Navbar({
             </div>
           </div>
           {/* Tailwind v4 has no `xs` breakpoint — use an arbitrary 400px variant so the brand shows on ≥400px screens */}
-          <div className="hidden min-[400px]:block">
-            <div className="flex items-center gap-1.5">
-              <span className="font-serif text-base sm:text-lg font-extrabold tracking-wider text-[#3B0759]">
-                NAKSHVYA
+          <div className="hidden min-[400px]:block notranslate" translate="no">
+            <div className="flex items-center gap-1.5 notranslate" translate="no">
+              <span className="font-serif text-base sm:text-lg font-extrabold tracking-wider text-[#3B0759] notranslate" translate="no">
+                {isHi ? "नक्षव्या" : "NAKSHVYA"}
               </span>
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_#f59e0b]" />
             </div>
-            <span className="text-[10px] text-amber-800 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
-              {t("Astrology • Discover Your Destiny", "सटीक वैदिक मार्गदर्शन")}
+            <span className="text-[10px] text-amber-800 tracking-wide block -mt-1 font-display font-medium hidden sm:block notranslate" translate="no">
+              {isHi ? "प्रामाणिक वैदिक ज्योतिष" : "Authentic Vedic Astrology"}
             </span>
           </div>
         </div>

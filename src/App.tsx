@@ -549,7 +549,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
   }
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[#070d1a] text-slate-100 relative overflow-x-hidden w-full max-w-full">
+    <div className="min-h-[100dvh] flex flex-col bg-[#FAF7F2] text-[#1A1024] relative overflow-x-hidden w-full max-w-full">
       {isClerkConfigured && (
         <ClerkDataSyncer
           onUserLoaded={handleClerkUserLoaded}
@@ -1129,22 +1129,22 @@ export default function App({ isClerkConfigured = false }: AppProps) {
 
       {/* Floating First Recharge Offer Bar (High-Converting Conversion Hook) */}
       {!isSpecialPortal && paidCredits < 25 && !activeChatCounsellor && !activeCallCounsellor && (
-        <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg p-2 px-3.5 rounded-full bg-[#0d1527]/95 border border-amber-500/50 backdrop-blur-md shadow-[0_4px_25px_rgba(245,158,11,0.25)] flex items-center justify-between gap-2.5 animate-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-lg p-2 px-3.5 rounded-full card-paper bg-white/95 border border-amber-500/40 backdrop-blur-md shadow-xl flex items-center justify-between gap-2.5 animate-in slide-in-from-bottom duration-300">
           <div className="flex items-center gap-2 truncate">
             <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 flex items-center justify-center shrink-0">
               <Sparkles size={11} strokeWidth={2.5} />
             </span>
             <div className="text-[11px] truncate">
-              <strong className="text-amber-300 hidden xs:inline sm:inline">शुभ शुरुआत ऑफर: </strong>
-              <span className="text-slate-200 font-medium">Recharge ₹50, Get ₹75 (+50% Extra)</span>
+              <strong className="text-[#3B0759] font-bold hidden xs:inline sm:inline">{t("First Recharge Offer: ", "शुभ शुरुआत ऑफर: ")}</strong>
+              <span className="text-[#5A5266] font-medium">{t("Recharge ₹50, Get ₹75 (+50% Extra)", "₹50 का रिचार्ज करें, ₹75 पाएं (+50% अतिरिक्त)")}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => requireAuth(() => setIsWalletOpen(true))}
-            className="shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs shadow-sm cursor-pointer transition-all active:scale-95"
+            className="shrink-0 min-h-[44px] px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs shadow-sm cursor-pointer transition-all active:scale-95 notranslate"
           >
-            Recharge
+            {t("Recharge", "रिचार्ज")}
           </button>
         </div>
       )}

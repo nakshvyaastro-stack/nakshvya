@@ -136,10 +136,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         
         if (active !== "en" && active !== "hi") {
           document.cookie = `googtrans=/en/${active}; path=/; SameSite=Lax`;
-        } else if (active === "hi") {
-          document.cookie = `googtrans=/en/hi; path=/; SameSite=Lax`;
         } else {
-          document.cookie = `googtrans=/en/en; path=/; SameSite=Lax`;
+          // For English and Hindi, never set googtrans cookie to prevent machine translation corruption
+          clearGoogleTranslateCookies();
         }
       } catch (err) {
         console.warn("Language init notice:", err);
@@ -284,16 +283,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const domain = window.location.hostname;
         const isLocal = domain === "localhost" || domain.includes("127.0.0.1");
 
-        if (code === "en") {
-          document.cookie = "googtrans=/en/en; path=/; SameSite=Lax";
-          if (!isLocal) {
-            document.cookie = `googtrans=/en/en; path=/; domain=.${domain}; SameSite=Lax`;
-          }
-        } else if (code === "hi") {
-          document.cookie = "googtrans=/en/hi; path=/; SameSite=Lax";
-          if (!isLocal) {
-            document.cookie = `googtrans=/en/hi; path=/; domain=.${domain}; SameSite=Lax`;
-          }
+        if (code === "en" || code === "hi") {
+          // Native handcrafted dictionaries exist for Hindi and English; clear Google Translate
+          clearGoogleTranslateCookies();
         } else {
           document.cookie = `googtrans=/en/${code}; path=/; SameSite=Lax`;
           document.cookie = `googtrans=/auto/${code}; path=/; SameSite=Lax`;
@@ -356,16 +348,18 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <LanguageContext.Provider value={contextValue}>
       {/* Hidden placeholder required for background Google Translate engine */}
       <div id="google_translate_element" style={{ display: "none" }} aria-hidden="true" />
-      <Script
-        id="google-translate-script"
-        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-        strategy="afterInteractive"
-        onLoad={() => {
-          if (typeof window !== "undefined" && window.googleTranslateElementInit) {
-            window.googleTranslateElementInit();
-          }
-        }}
-      />
+      {language !== "hi" && language !== "en" && (
+        <Script
+          id="google-translate-script"
+          src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+          strategy="afterInteractive"
+          onLoad={() => {
+            if (typeof window !== "undefined" && window.googleTranslateElementInit) {
+              window.googleTranslateElementInit();
+            }
+          }}
+        />
+      )}
       {children}
     </LanguageContext.Provider>
   );

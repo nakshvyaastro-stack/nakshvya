@@ -8,22 +8,23 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
-  const { dict, t } = useLanguage();
+  const { dict, t, isHi } = useLanguage();
   return (
-    <footer className="bg-[#210636] text-slate-200 border-t border-amber-500/25 pt-12 pb-16 md:pb-12 text-xs">
+    <footer className="bg-[#210636] text-slate-200 border-t border-amber-500/25 pt-12 pb-16 md:pb-12 text-xs notranslate">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-purple-900/60">
           {/* Brand Col */}
           <div className="lg:col-span-2">
             <div
               onClick={() => onNavigate({ page: "landing" })}
-              className="flex items-center gap-2.5 cursor-pointer mb-3"
+              className="flex items-center gap-2.5 cursor-pointer mb-3 notranslate"
+              translate="no"
             >
               <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-amber-500/10 p-0.5 border border-amber-500/40">
                 <img src="/logo.png" alt="Nakshvya Logo" className="w-full h-full object-contain" />
               </div>
-              <span className="font-serif text-lg font-bold text-amber-300 tracking-wider">
-                NAKSHVYA
+              <span className="font-serif text-lg font-bold text-amber-300 tracking-wider notranslate" translate="no">
+                {isHi ? "नक्षव्या" : "NAKSHVYA"}
               </span>
             </div>
             <p className="text-xs text-purple-200/80 leading-relaxed max-w-sm mb-4">

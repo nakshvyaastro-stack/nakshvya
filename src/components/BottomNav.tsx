@@ -150,7 +150,7 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
       )}
 
       {/* Main Bottom Nav Bar */}
-      <nav className="fixed bottom-0 left-0 w-full z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-amber-900/10 shadow-[0_-4px_20px_rgba(59,7,89,0.06)] lg:hidden" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)' }}>
+      <nav className="fixed bottom-0 left-0 w-full z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-amber-900/10 shadow-[0_-4px_20px_rgba(59,7,89,0.06)] lg:hidden notranslate" translate="no" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 0.5rem)' }}>
         <div className="flex items-center justify-around px-1 py-2">
           <button
             onClick={() => onNavigate({ page: "landing" })}
