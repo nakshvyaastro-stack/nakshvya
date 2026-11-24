@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { PageRoute, UserProfile } from "../../types";
 import { useLanguage } from "../../lib/languageContext";
+import { getFeatureRuleSync } from "../../lib/featurePricingStore";
 import { AapkaAajModal } from "./AapkaAajModal";
 import { VivahMuhuratModal } from "./VivahMuhuratModal";
 import { GrihaVahanModal } from "./GrihaVahanModal";
@@ -34,6 +35,7 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
   onOpenOnboarding,
 }) => {
   const { t, isHi } = useLanguage();
+  const vedicRule = getFeatureRuleSync("vedic_tools");
 
   // Active Modals state
   const [isAapkaAajOpen, setIsAapkaAajOpen] = useState(false);
@@ -145,9 +147,16 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
     <section className="w-full py-12 px-4 max-w-6xl mx-auto">
       {/* Top Banner inspired directly by kundlidarpan.in */}
       <div className="text-center max-w-2xl mx-auto mb-10">
-        <span className="text-xs sm:text-sm font-bold tracking-wide text-[#D97706] font-bold block mb-2 uppercase">
-          {t("Free — No Login Required", "मुफ़्त — लॉगिन की ज़रूरत नहीं")}
-        </span>
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <span className="text-xs sm:text-sm font-bold tracking-wide text-[#D97706] uppercase">
+            {t("Free — No Login Required", "मुफ़्त — लॉगिन की ज़रूरत नहीं")}
+          </span>
+          {vedicRule.badgeText && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              {vedicRule.badgeText}
+            </span>
+          )}
+        </div>
         <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#1A1024] tracking-tight mb-3">
           {t("Free Vedic Astrology Services", "मुफ़्त ज्योतिष सेवाएँ")}
         </h2>
@@ -166,7 +175,17 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
           return (
             <div
               key={item.id}
-              onClick={item.action}
+              onClick={() => {
+                if (!vedicRule.isEnabled) {
+                  alert(
+                    isHi
+                      ? "यह सेवा वर्तमान में प्रशासनिक रखरखाव के अधीन है।"
+                      : "This feature is temporarily under administrative maintenance."
+                  );
+                  return;
+                }
+                item.action();
+              }}
               className="card-paper p-5 sm:p-6 text-left flex flex-col justify-between group cursor-pointer border border-amber-900/10 hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-500/10 transition-all rounded-2xl"
             >
               <div>

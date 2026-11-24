@@ -1092,7 +1092,24 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         )}
 
         {/* 9. TAROT CARD READING (/tarot) */}
-        {currentRoute.page === "tarot" && <TarotReader />}
+        {currentRoute.page === "tarot" && (
+          <TarotReader
+            userProfile={userProfile}
+            credits={freeCredits + paidCredits}
+            onOpenWallet={() => requireAuth(() => setIsWalletOpen(true))}
+            onDeductCredits={(amount, _reason) => {
+              if (freeCredits >= amount) {
+                setFreeCredits((c) => c - amount);
+                return true;
+              }
+              if (paidCredits >= amount) {
+                setPaidCredits((c) => c - amount);
+                return true;
+              }
+              return false;
+            }}
+          />
+        )}
 
         {/* 10. WALLET / LEDGER (/wallet) */}
         {currentRoute.page === "wallet" && (

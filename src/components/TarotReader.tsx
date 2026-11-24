@@ -1,6 +1,13 @@
 import { useState } from "react";
-import { Sparkles, RotateCcw, Eye, Compass, Moon, Sun, Star } from "lucide-react";
+import { Sparkles, RotateCcw, Eye, Compass, Moon, Sun, Star, Lock, AlertCircle } from "lucide-react";
 import { useLanguage } from "../lib/languageContext";
+import type { UserProfile } from "../types";
+import {
+  evaluateFeatureAccess,
+  recordUserGeneration,
+  getFeatureRuleSync,
+  getUserGenerationCount,
+} from "../lib/featurePricingStore";
 
 interface TarotCard {
   nameEn: string;
@@ -49,42 +56,55 @@ const TAROT_DECK: TarotCard[] = [
     arcanaEn: "Major Arcana X",
     arcanaHi: "मेजर अरकाना X",
     symbol: "☸️",
-    planetaryAssociationEn: "Guru (Jupiter) in Sagittarius",
-    planetaryAssociationHi: "गुरु बृहस्पति — धनु राशि",
-    meaningEn: "Karmic turning points, destiny, unexpected good fortune, and cycles of evolution.",
-    meaningHi: "कर्म चक्र में सकारात्मक परिवर्तन, भाग्य का साथ, अप्रत्याशित उन्नति और नए अवसर।",
-    adviceEn: "Embrace the shift willingly; what felt stalled is suddenly set into motion.",
-    adviceHi: "परिवर्तन का सहर्ष स्वागत करें; रुके हुए कार्य अब तीव्र गति से आगे बढ़ेंगे।",
+    planetaryAssociationEn: "Brihaspati (Jupiter) in Sagittarius",
+    planetaryAssociationHi: "देवगुरु बृहस्पति — धनु राशि",
+    meaningEn: "Karmic turning points, destiny's pivot, cyclic evolution, and fortuitous elevation.",
+    meaningHi: "कर्म चक्र का परिवर्तन, भाग्य का साथ, जीवन में नया मोड़ और अप्रत्याशित सफलता।",
+    adviceEn: "Accept destiny's ebb and flow with calm equanimity. When fortune smiles, act decisively.",
+    adviceHi: "समय के बदलाव को सहजता से स्वीकारें; जब शुभ अवसर आए, पूरे विश्वास से आगे बढ़ें।",
   },
   {
     nameEn: "The Magician",
-    nameHi: "द मैजिशियन (संकल्प शक्ति)",
+    nameHi: "द मैजिशियन (सामर्थ्य व संकल्प)",
     arcanaEn: "Major Arcana I",
     arcanaHi: "मेजर अरकाना I",
     symbol: "✨",
-    planetaryAssociationEn: "Budh (Mercury) in Gemini",
+    planetaryAssociationEn: "Budha (Mercury) in Gemini",
     planetaryAssociationHi: "बुध देव — मिथुन राशि",
-    meaningEn: "Manifestation power, resourcefulness, articulate skill, and inspired creation.",
-    meaningHi: "इच्छाशक्ति की सिद्धि, बुद्धि कौशल, वाकपटुता और रचनात्मक ऊर्जा का प्रकटीकरण।",
-    adviceEn: "You hold all four elemental tools. Concentrate your will upon a single objective.",
-    adviceHi: "आपके पास सभी आवश्यक साधन उपलब्ध हैं। अपनी ऊर्जा को एकाग्र कर लक्ष्य की ओर बढ़ें।",
+    meaningEn: "Mastery of elemental skills, focused intention, inventive genius, and manifest reality.",
+    meaningHi: "कौशल, दृढ़ संकल्प, बौद्धिक कुशलता और विचारों को वास्तविकता में बदलने की शक्ति।",
+    adviceEn: "All the instruments you require are already at your command. Concentrate your will.",
+    adviceHi: "लक्ष्य प्राप्ति के सारे साधन आपके पास हैं; अपनी एकाग्रता और सामर्थ्य पर विश्वास रखें।",
   },
   {
     nameEn: "The Star",
-    nameHi: "द स्टार (दिव्य आशा)",
+    nameHi: "द स्टार (आशा व मार्गदर्शन)",
     arcanaEn: "Major Arcana XVII",
     arcanaHi: "मेजर अरकाना XVII",
-    symbol: "⭐",
-    planetaryAssociationEn: "Shani (Saturn) in Aquarius",
-    planetaryAssociationHi: "शनि देव — कुंभ राशि",
-    meaningEn: "Hope, divine renewal, serene healing, and faith after passing through a storm.",
-    meaningHi: "आशा की नई किरण, मानसिक शांति, कष्टों का निवारण और ईश्वर में अटूट विश्वास।",
-    adviceEn: "Pour your heart out with generosity. The universe is recharging your spiritual battery.",
-    adviceHi: "मन में सकारात्मक भाव रखें। ईश्वर आपकी प्रार्थनाओं को स्वीकार कर रहे हैं।",
+    symbol: "🌟",
+    planetaryAssociationEn: "Shani (Saturn) & Rahu in Aquarius",
+    planetaryAssociationHi: "शनि व राहु — कुंभ राशि",
+    meaningEn: "Restored hope, serene inspiration, celestial blessing, and healing after stormy trials.",
+    meaningHi: "आशा की नई किरण, मानसिक शांति, ईश्वरीय अनुकंपा और कठिनाइयों के बाद सुखद समय।",
+    adviceEn: "Keep unwavering faith in the universe's design; your path is quietly blessed.",
+    adviceHi: "ईश्वर और समय पर पूर्ण विश्वास रखें; आपका भविष्य सुरक्षित और उज्ज्वल है।",
+  },
+  {
+    nameEn: "The Hermit",
+    nameHi: "द हरमिट (आत्मचिंतन व एकांत)",
+    arcanaEn: "Major Arcana IX",
+    arcanaHi: "मेजर अरकाना IX",
+    symbol: "🕯️",
+    planetaryAssociationEn: "Budha (Mercury) in Virgo",
+    planetaryAssociationHi: "बुध देव — कन्या राशि",
+    meaningEn: "Introspective wisdom, solitary quest for truth, inner lamp of guidance, and measured counsel.",
+    meaningHi: "गहन आत्मचिंतन, सत्य की खोज, एकांत में विचार और विवेकपूर्ण मार्ग की पहचान।",
+    adviceEn: "Withdraw temporarily from noise to hear your inner voice; truth resides within quiet depths.",
+    adviceHi: "बाहरी कोलाहल से दूर रहकर अपनी आत्मा की सुनें; सही दिशा आपको अपने विवेक से ही मिलेगी।",
   },
   {
     nameEn: "The Empress",
-    nameHi: "द एम्प्रेस (समृद्धि व मातृत्व)",
+    nameHi: "द एम्प्रेस (समृद्धि व सृजन)",
     arcanaEn: "Major Arcana III",
     arcanaHi: "मेजर अरकाना III",
     symbol: "🌸",
@@ -123,13 +143,74 @@ const TAROT_DECK: TarotCard[] = [
   },
 ];
 
-export default function TarotReader() {
+interface TarotReaderProps {
+  userProfile?: UserProfile;
+  credits?: number;
+  onOpenWallet?: () => void;
+  onDeductCredits?: (amount: number, reason: string) => boolean;
+}
+
+export default function TarotReader({
+  userProfile,
+  credits = 100,
+  onOpenWallet,
+  onDeductCredits,
+}: TarotReaderProps) {
   const { t, isHi } = useLanguage();
   const [spreadMode, setSpreadMode] = useState<"one" | "three">("one");
   const [drawnCards, setDrawnCards] = useState<TarotCard[]>([]);
   const [isShuffling, setIsShuffling] = useState(false);
+  const [accessError, setAccessError] = useState<string | null>(null);
+
+  const rule = getFeatureRuleSync("tarot");
+  const access = evaluateFeatureAccess("tarot", userProfile?.id, credits);
+  const usedCount = getUserGenerationCount("tarot", userProfile?.id);
 
   const drawCards = () => {
+    setAccessError(null);
+
+    // 1. Check feature status
+    if (!rule.isEnabled) {
+      setAccessError(
+        isHi
+          ? "यह सेवा वर्तमान में प्रशासनिक रखरखाव के अधीन है।"
+          : "This feature is temporarily under maintenance."
+      );
+      return;
+    }
+
+    // 2. Evaluate access
+    const check = evaluateFeatureAccess("tarot", userProfile?.id, credits);
+    if (!check.allowed) {
+      setAccessError(
+        isHi
+          ? `आपके पास पर्याप्त क्रेडिट नहीं हैं। इसके लिए ${check.cost} क्रेडिट की आवश्यकता है।`
+          : check.reason || `Requires ${check.cost} credits.`
+      );
+      if (onOpenWallet) {
+        onOpenWallet();
+      }
+      return;
+    }
+
+    // Deduct credits if paid
+    if (!check.isFree && check.cost > 0) {
+      if (onDeductCredits) {
+        const success = onDeductCredits(check.cost, "Tarot Reading");
+        if (!success) {
+          setAccessError(
+            isHi
+              ? "क्रेडिट कटौती में त्रुटि हुई। कृपया वॉलेट रीचार्ज करें।"
+              : "Failed to deduct credits. Please recharge your wallet."
+          );
+          return;
+        }
+      }
+    }
+
+    // Record usage
+    recordUserGeneration("tarot", userProfile?.id);
+
     setIsShuffling(true);
     setDrawnCards([]);
 
@@ -143,22 +224,73 @@ export default function TarotReader() {
 
   return (
     <div id="tarot-reader-view" className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
-      <div className="bg-[#0b101d] border border-amber-500/20 rounded-2xl p-5 sm:p-6 text-center max-w-xl mx-auto shadow-xl backdrop-blur-md">
-        <span className="eyebrow text-amber-400 font-semibold uppercase tracking-wider text-xs">
-          {t("Astro-Tarot Divination", "वैदिक टैरो मार्गदर्शन")}
-        </span>
-        <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-100 mt-1">
+      <div className="card-paper bg-white/95 border border-amber-500/30 rounded-2xl p-5 sm:p-7 text-center max-w-xl mx-auto shadow-xl backdrop-blur-md">
+        <div className="flex items-center justify-center gap-2 mb-2">
+          <span className="eyebrow text-amber-700 font-bold uppercase tracking-wider text-xs">
+            {t("Astro-Tarot Divination", "वैदिक टैरो मार्गदर्शन")}
+          </span>
+          {rule.badgeText && (
+            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              {rule.badgeText}
+            </span>
+          )}
+        </div>
+
+        <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1A1024] mt-1">
           {t("Draw Your Destiny Cards", "अपने भाग्य का टैरो कार्ड चुनें")}
         </h2>
-        <p className="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p className="mt-2 text-xs sm:text-sm text-[#5A5266] leading-relaxed">
           {t(
             "Align your consciousness with celestial energies. Pick a spread to unveil cosmic guidance.",
             "ब्रह्मांडीय ऊर्जा से जुड़ें और अपने जीवन व भविष्य के मार्गदर्शन हेतु कार्ड निकालें।"
           )}
         </p>
 
+        {/* Dynamic Admin Quota Pill */}
+        <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs bg-[#FAF7F2] border border-amber-500/20 text-[#1A1024]">
+          {rule.accessMode === "free" ? (
+            <span className="text-emerald-700 font-medium">
+              🎁 {t("100% Free Forever", "प्रशासन द्वारा 100% निःशुल्क")}
+            </span>
+          ) : rule.accessMode === "freemium" ? (
+            <span>
+              {access.remainingFree > 0 ? (
+                <span className="text-emerald-700 font-semibold">
+                  ✨ {isHi ? `${access.remainingFree} निःशुल्क शेष` : `${access.remainingFree} Free Remaining`}
+                </span>
+              ) : (
+                <span className="text-amber-800 font-medium">
+                  💳 {isHi ? `फ्री सीमा पूर्ण (${rule.creditCost} क्रेडिट/रीडिंग)` : `Free quota used (${rule.creditCost} credits/draw)`}
+                </span>
+              )}
+            </span>
+          ) : (
+            <span className="text-amber-800 font-medium">
+              💎 {isHi ? `प्रीमियम सेवा (${rule.creditCost} क्रेडिट)` : `Premium (${rule.creditCost} credits)`}
+            </span>
+          )}
+        </div>
+
+        {accessError && (
+          <div className="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-left">
+              <AlertCircle size={16} className="text-rose-600 shrink-0" />
+              <span>{accessError}</span>
+            </div>
+            {onOpenWallet && (
+              <button
+                type="button"
+                onClick={onOpenWallet}
+                className="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700 text-[11px] shrink-0"
+              >
+                {t("Recharge", "रीचार्ज")}
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Spread Selector */}
-        <div className="mt-5 flex items-center justify-center gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -167,8 +299,8 @@ export default function TarotReader() {
             }}
             className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               spreadMode === "one"
-                ? "bg-amber-500/20 border-amber-400 text-amber-300 font-bold shadow-md shadow-amber-500/10"
-                : "bg-slate-900/80 border-slate-800 text-slate-300 hover:border-amber-500/40"
+                ? "bg-amber-500/20 border-amber-500 text-amber-900 font-bold shadow-sm"
+                : "bg-[#FAF7F2] border-[#E8DFD0] text-[#5A5266] hover:border-amber-400"
             }`}
           >
             {t("One-Card Insight (Daily Oracle)", "एक कार्ड फलादेश (दैनिक मार्गदर्शन)")}
@@ -182,8 +314,8 @@ export default function TarotReader() {
             }}
             className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
               spreadMode === "three"
-                ? "bg-amber-500/20 border-amber-400 text-amber-300 font-bold shadow-md shadow-amber-500/10"
-                : "bg-slate-900/80 border-slate-800 text-slate-300 hover:border-amber-500/40"
+                ? "bg-amber-500/20 border-amber-500 text-amber-900 font-bold shadow-sm"
+                : "bg-[#FAF7F2] border-[#E8DFD0] text-[#5A5266] hover:border-amber-400"
             }`}
           >
             {t("Three-Card Spread (Past • Present • Future)", "तीन कार्ड स्प्रेड (अतीत • वर्तमान • भविष्य)")}
@@ -196,8 +328,8 @@ export default function TarotReader() {
             id="btn-draw-tarot"
             type="button"
             onClick={drawCards}
-            disabled={isShuffling}
-            className="bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold hover:from-amber-400 hover:to-amber-500 px-6 py-2.5 text-sm inline-flex items-center gap-2 rounded-full shadow-lg shadow-amber-500/20 cursor-pointer transition-all"
+            disabled={isShuffling || !rule.isEnabled}
+            className="bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold hover:from-amber-400 hover:to-amber-500 px-6 py-2.5 text-sm inline-flex items-center gap-2 rounded-full shadow-lg shadow-amber-500/20 cursor-pointer transition-all disabled:opacity-50"
           >
             <Sparkles size={16} />
             {isShuffling
@@ -225,37 +357,37 @@ export default function TarotReader() {
             return (
               <div
                 key={idx}
-                className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 flex flex-col justify-between shadow-xl transition-all hover:border-amber-400 hover:scale-[1.01]"
+                className="card-paper bg-white/95 border border-amber-500/30 rounded-2xl p-5 flex flex-col justify-between shadow-lg transition-all hover:border-amber-400 hover:shadow-xl"
               >
                 <div>
                   {spreadMode === "three" && (
-                    <span className="eyebrow text-amber-400 block mb-2 text-center text-xs font-semibold uppercase tracking-wider">
+                    <span className="eyebrow text-amber-800 block mb-2 text-center text-xs font-bold uppercase tracking-wider">
                       {spreadLabels[idx]}
                     </span>
                   )}
 
-                  <div className="w-full h-44 rounded-xl bg-slate-950 border border-amber-500/20 flex flex-col items-center justify-center p-4 shadow-inner mb-4">
+                  <div className="w-full h-44 rounded-xl bg-[#FAF7F2] border border-amber-500/20 flex flex-col items-center justify-center p-4 shadow-inner mb-4">
                     <span className="text-5xl mb-2">{card.symbol}</span>
-                    <h3 className="font-display text-lg font-bold text-slate-100 text-center">
+                    <h3 className="font-display text-lg font-bold text-[#1A1024] text-center">
                       {isHi ? card.nameHi : card.nameEn}
                     </h3>
-                    <span className="text-[10px] text-amber-400/80 font-mono mt-0.5">
+                    <span className="text-[10px] text-amber-800 font-mono mt-0.5">
                       {isHi ? card.arcanaHi : card.arcanaEn}
                     </span>
                   </div>
 
                   <div className="space-y-2 text-xs">
-                    <div className="px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-300 font-semibold text-[11px]">
+                    <div className="px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-900 font-semibold text-[11px]">
                       {isHi ? card.planetaryAssociationHi : card.planetaryAssociationEn}
                     </div>
 
-                    <p className="text-slate-200 leading-relaxed pt-1">
-                      <strong className="text-slate-100">{t("Significance:", "रहस्य व फलादेश:")}</strong>{" "}
+                    <p className="text-[#1A1024] leading-relaxed pt-1">
+                      <strong className="text-[#3B0759]">{t("Significance:", "रहस्य व फलादेश:")}</strong>{" "}
                       {isHi ? card.meaningHi : card.meaningEn}
                     </p>
 
-                    <p className="text-slate-300 italic leading-relaxed pt-1">
-                      <strong className="text-amber-300 not-italic">{t("Sacred Counsel:", "दिव्य परामर्श:")}</strong>{" "}
+                    <p className="text-[#5A5266] italic leading-relaxed pt-1">
+                      <strong className="text-amber-800 not-italic">{t("Sacred Counsel:", "दिव्य परामर्श:")}</strong>{" "}
                       {isHi ? card.adviceHi : card.adviceEn}
                     </p>
                   </div>

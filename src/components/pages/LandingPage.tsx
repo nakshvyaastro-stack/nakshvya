@@ -26,6 +26,7 @@ import { isProfileFullySet } from "../../lib/profileSanitizer";
 import { LivePanchangWidget } from "../panchang/LivePanchangWidget";
 import { FreeVedicServices } from "../kundlidarpan/FreeVedicServices";
 import { useLanguage } from "../../lib/languageContext";
+import { getFeatureRuleSync } from "../../lib/featurePricingStore";
 
 interface LandingPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -77,6 +78,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const { dict, t, isHi } = useLanguage();
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+
+  const kundliRule = getFeatureRuleSync("kundli");
+  const matchingRule = getFeatureRuleSync("kundli_matching");
+  const loveRule = getFeatureRuleSync("love_problem");
+  const tarotRule = getFeatureRuleSync("tarot");
 
   const faqItems = FAQ_ITEMS_LOCALIZED.map((item) => ({
     question: isHi ? item.question_hi : item.question_en,
@@ -301,8 +307,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "kundli" })}
-            className="card-paper p-6 border-amber-900/10 hover:border-amber-500/40 hover:shadow-lg transition-all text-left flex flex-col justify-between group"
+            className="card-paper p-6 border-amber-900/10 hover:border-amber-500/40 hover:shadow-lg transition-all text-left flex flex-col justify-between group relative"
           >
+            {kundliRule.badgeText && (
+              <span className="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                {kundliRule.badgeText}
+              </span>
+            )}
             <div>
               <div className="w-12 h-12 rounded-xl bg-teal-100 border border-teal-300 flex items-center justify-center text-teal-800 mb-4 group-hover:scale-110 transition-transform">
                 <Compass className="w-6 h-6" />
@@ -320,8 +331,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "kundli-matching" })}
-            className="card-paper p-6 border-amber-900/10 hover:border-rose-400/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group"
+            className="card-paper p-6 border-amber-900/10 hover:border-rose-400/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group relative"
           >
+            {matchingRule.badgeText && (
+              <span className="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300">
+                {matchingRule.badgeText}
+              </span>
+            )}
             <div>
               <div className="w-12 h-12 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-rose-700 mb-4 group-hover:scale-110 transition-transform">
                 <HeartHandshake className="w-6 h-6" />
@@ -341,6 +357,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             onClick={() => onNavigate({ page: "love-problem" })}
             className="card-paper p-6 text-left flex flex-col justify-between group relative border-rose-300 hover:border-rose-500/60 hover:shadow-lg transition-all"
           >
+            {loveRule.badgeText && (
+              <span className="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300">
+                {loveRule.badgeText}
+              </span>
+            )}
             <div>
               <div className="w-12 h-12 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-rose-700 mb-4 group-hover:scale-110 transition-transform">
                 <HeartCrack className="w-6 h-6" />
@@ -358,8 +379,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "tarot" })}
-            className="card-paper p-6 border-amber-900/10 hover:border-purple-400/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group"
+            className="card-paper p-6 border-amber-900/10 hover:border-purple-400/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group relative"
           >
+            {tarotRule.badgeText && (
+              <span className="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-[#3B0759] border border-purple-300">
+                {tarotRule.badgeText}
+              </span>
+            )}
             <div>
               <div className="w-12 h-12 rounded-xl bg-purple-100 border border-purple-300 flex items-center justify-center text-[#3B0759] mb-4 group-hover:scale-110 transition-transform">
                 <Sparkles className="w-6 h-6" />
