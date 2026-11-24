@@ -42,6 +42,7 @@ import type {
 import { diagnoseLoveProblem } from "../../lib/vedicEngine/loveProblemEngine";
 import { updateSEO } from "../../lib/seo";
 import { useLanguage } from "../../lib/languageContext";
+import { evaluateFeatureAccess, recordUserGeneration } from "../../lib/featurePricingStore";
 
 interface LoveProblemPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -212,15 +213,35 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
       return;
     }
 
-    // Credits check & deduction
-    const cost = 25;
-    if (onDeductCredits) {
-      const success = onDeductCredits(cost);
-      if (!success && onOpenWallet) {
-        onOpenWallet();
+    // Dynamic Admin-Governed Quota & Pricing Management
+    const userIdentifier = userProfile?.displayName || "current_user";
+    const totalCredits = (freeCredits || 0) + (paidCredits || 0);
+    const access = evaluateFeatureAccess("love_problem", userIdentifier, totalCredits);
+    if (!access.allowed) {
+      if (!access.rule.isEnabled) {
+        alert("लव समस्या निवारण सेवा वर्तमान में प्रशासनिक रखरखाव पर है। कृपया थोड़ी देर बाद पुनः प्रयास करें।");
         return;
       }
+      const proceed = confirm(
+        `निःशुल्क विश्लेषण कोटा समाप्त हो चुका है।\nअगले विश्लेषण हेतु ${access.cost} क्रेडिट्स (₹${access.rule.inrPrice}) आवश्यक हैं।\nवर्तमान शेष: ${totalCredits.toFixed(0)} क्रेडिट्स। क्या आप वॉलेट देखना चाहते हैं?`
+      );
+      if (proceed && onOpenWallet) {
+        onOpenWallet();
+      }
+      return;
     }
+
+    if (!access.isFree && access.cost > 0) {
+      if (onDeductCredits) {
+        const success = onDeductCredits(access.cost);
+        if (!success && onOpenWallet) {
+          onOpenWallet();
+          return;
+        }
+      }
+    }
+
+    recordUserGeneration("love_problem", userIdentifier);
 
     setIsAnalyzing(true);
     setAnalysisStep(0);

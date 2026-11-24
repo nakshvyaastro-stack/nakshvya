@@ -29,6 +29,7 @@ import { PartnerInviteModal } from "../viralCards/PartnerInviteModal";
 import { AvatarSelectorModal } from "../viralCards/AvatarSelectorModal";
 import { getAvatarById, type CosmicAvatar } from "../../data/cosmicAvatars";
 import { useLanguage } from "../../lib/languageContext";
+import { evaluateFeatureAccess, recordUserGeneration, getFeatureRuleSync } from "../../lib/featurePricingStore";
 
 interface KundliMatchingPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -222,27 +223,30 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
       return;
     }
 
-    // Quota Management: 1st Match is 100% Free! 2nd match onwards requires 50 credits or Vivah Pass
-    const savedCount = Number(localStorage.getItem("nakshvya_matching_count") || "0");
-    if (savedCount >= 1) {
-      const hasEnough = (freeCredits + paidCredits) >= 50;
-      if (!hasEnough) {
-        const proceed = confirm(
-          "आप पहले से 1 निःशुल्क गुण मिलान कर चुके हैं।\nअगले मिलान के लिए 50 क्रेडिट्स या ₹49 विवाह पास (7 दिन अनलिमिटेड मिलान) आवश्यक है। क्या आप वॉलेट देखना चाहते हैं?"
-        );
-        if (proceed && onOpenWallet) {
-          onOpenWallet();
-        }
+    // Dynamic Admin-Governed Quota & Pricing Management
+    const userIdentifier = userProfile?.displayName || "current_user";
+    const access = evaluateFeatureAccess("kundli_matching", userIdentifier, (freeCredits + paidCredits));
+    if (!access.allowed) {
+      if (!access.rule.isEnabled) {
+        alert("गुण मिलान सेवा वर्तमान में प्रशासनिक रखरखाव पर है। कृपया थोड़ी देर बाद पुनः प्रयास करें।");
         return;
       }
+      const proceed = confirm(
+        `निःशुल्क गुण मिलान कोटा समाप्त हो चुका है।\nअगले 36-गुण मिलान हेतु ${access.cost} क्रेडिट्स (₹${access.rule.inrPrice}) आवश्यक हैं।\nवर्तमान शेष: ${(freeCredits + paidCredits).toFixed(0)} क्रेडिट्स। क्या आप वॉलेट देखना चाहते हैं?`
+      );
+      if (proceed && onOpenWallet) {
+        onOpenWallet();
+      }
+      return;
+    }
 
-      // Deduct credits
+    if (!access.isFree && access.cost > 0) {
       if (onDeductCredits) {
-        onDeductCredits(50);
+        onDeductCredits(access.cost);
       }
     }
 
-    localStorage.setItem("nakshvya_matching_count", String(savedCount + 1));
+    recordUserGeneration("kundli_matching", userIdentifier);
 
     const defaultBoyName =
       matchingMode === "crush" || matchingMode === "bff" ? "You" : "Groom (वर)";

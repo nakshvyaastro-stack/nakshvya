@@ -40,9 +40,11 @@ import {
   KeyRound,
   Upload,
   ImageIcon,
+  Tag,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
 import { QuotaDashboard } from "../../../admin/components/QuotaDashboard";
+import { FeaturePricingManager } from "./FeaturePricingManager";
 
 interface AdminPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -794,6 +796,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                 icon: Users,
                 badge: users.length,
               },
+              {
+                id: "features",
+                label: "Features & Pricing",
+                icon: Tag,
+                badge: "11 Active",
+                badgeColor: "emerald",
+              },
               { id: "llm", label: "AI Infrastructure", icon: Cpu },
               { id: "settings", label: "Admin Settings", icon: Sliders },
             ].map((item) => {
@@ -972,6 +981,30 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                 >
                   <Plus size={15} />
                   <span>Onboard Real Astrologer</span>
+                </button>
+              </div>
+
+              {/* Feature Pricing Action Banner */}
+              <div className="p-6 rounded-3xl bg-gradient-to-r from-amber-950/40 via-purple-950/30 to-[#0b101f] border border-amber-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-1">
+                    <Tag size={11} />
+                    <span>Monetization & Free Quotas</span>
+                  </div>
+                  <h3 className="font-bold text-base text-white">
+                    फ़ीचर्स एवं मूल्य निर्धारण (Features & Pricing Control)
+                  </h3>
+                  <p className="text-xs text-slate-300 mt-1">
+                    तय करें कि कुंडली, गुण मिलान, टैरो आदि में कितने जेनरेशन मुफ़्त रहेंगे और उसके बाद प्रति रिपोर्ट कितना शुल्क (क्रेडिट्स) लगेगा।
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("features")}
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 flex items-center gap-2 cursor-pointer shrink-0 transition-all"
+                >
+                  <Sliders size={15} />
+                  <span>फ़ीचर मूल्य बदलें (Manage Pricing)</span>
                 </button>
               </div>
             </div>
@@ -1370,6 +1403,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                 </div>
               </div>
             </div>
+          )}
+
+          {/* TAB: DYNAMIC FEATURES & PRICING CONTROL ENGINE */}
+          {activeTab === "features" && (
+            <FeaturePricingManager />
           )}
 
           {/* TAB 5: LLM QUOTA ROUTER */}
