@@ -109,38 +109,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const featuredAstrologers = SEED_COUNSELLORS.slice(0, 4);
 
   return (
-    <div className="w-full text-slate-100 pb-28 sm:pb-20">
+    <div className="w-full text-[#1A1024] pb-28 sm:pb-20">
       {/* FREE UNLIMITED SOLUTIONS & MULTILINGUAL ANNOUNCEMENT BANNER */}
       <div className="w-full bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-amber-500/15 border-b border-amber-500/30 py-2.5 px-3 text-center">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-bold text-amber-300">
+          <span className="inline-flex items-center gap-1.5 font-bold text-amber-800">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             {t("✦ मुफ़्त असीमित समाधान — 1 Free Kundli + 2 Min Free AI Chat ✦", "✦ मुफ़्त असीमित समाधान — 1 फ्री जन्म कुंडली + 2 मिनट फ्री एआई परामर्श ✦")}
           </span>
-          <span className="hidden md:inline text-slate-500">•</span>
-          <span className="text-slate-300 text-[11px]">
+          <span className="hidden md:inline text-amber-900/40">•</span>
+          <span className="text-[#4B4655] font-medium text-[11px]">
             {t("🌐 Available in 8+ Languages: हिन्दी • English • मराठी • ગુજરાતી • বাংলা • தமிழ்", "🌐 उपलब्ध 8+ भाषाओं में: हिन्दी • English • मराठी • ગુજરાતી • বাংলা • தமிழ்")}
           </span>
         </div>
       </div>
 
       {/* 1. HERO SECTION */}
-      <section className="relative pt-12 pb-20 px-4 overflow-hidden border-b border-cyan-500/20">
+      <section className="relative pt-12 pb-20 px-4 overflow-hidden border-b border-amber-900/10">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12">
           <div className="max-w-2xl text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-6 backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100/80 border border-purple-300/60 text-[#3B0759] text-xs font-semibold uppercase tracking-wider mb-6 backdrop-blur-md">
+              <span className="w-2 h-2 rounded-full bg-[#ED9A0C] animate-ping" />
               <span>{t("24/7 AI Vedic Jyotish & Live Consultations", "24/7 AI वैदिक ज्योतिष एवं तुरंत परामर्श")}</span>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight mb-6">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#1A1024] leading-tight mb-6">
               {t("Your Personal AI Astrologer,", "आपका व्यक्तिगत वैदिक AI ज्योतिषी,")}{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-orange-400">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3B0759] via-[#851E3E] to-[#ED9A0C]">
                 {t("Available Anytime.", "सदैव आपके साथ।")}
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-300 mb-8 leading-relaxed">
+            <p className="text-base sm:text-lg text-[#5A5266] mb-8 leading-relaxed">
               {dict.landing.heroSubtitle}
             </p>
 
@@ -164,41 +164,41 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             </div>
 
-            <div className="flex items-center gap-6 mt-8 pt-6 border-t border-slate-800 text-xs text-slate-400">
+            <div className="flex items-center gap-6 mt-8 pt-6 border-t border-amber-900/10 text-xs text-[#5A5266]">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> {t("100% Private & Encrypted", "100% निजी एवं पूर्णतः गोपनीय")}
+                <ShieldCheck className="w-4 h-4 text-emerald-700" /> {t("100% Private & Encrypted", "100% निजी एवं पूर्णतः गोपनीय")}
               </span>
               <span className="flex items-center gap-1.5">
-                <Star className="w-4 h-4 text-amber-400 fill-amber-400" /> {t("4.9/5 Rating (50K+ Readings)", "4.9/5 रेटिंग (50K+ परामर्श)")}
+                <Star className="w-4 h-4 text-amber-500 fill-amber-500" /> {t("4.9/5 Rating (50K+ Readings)", "4.9/5 रेटिंग (50K+ परामर्श)")}
               </span>
             </div>
           </div>
 
           {/* Quick Preview Card */}
-          <div className="w-full md:w-[360px] shrink-0 card-cosmic p-6 relative group border-cyan-500/30">
+          <div className="w-full md:w-[360px] shrink-0 card-paper p-6 relative group border-amber-500/30 shadow-lg">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400 flex items-center gap-1">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#3B0759] flex items-center gap-1">
                 <Flame className="w-3.5 h-3.5 text-orange-400" /> {t("Free AI Birth Chart", "निःशुल्क एआई जन्म कुंडली")}
               </span>
-              <span className="text-[10px] bg-cyan-500/20 text-cyan-300 font-bold px-2 py-0.5 rounded-full border border-cyan-500/30">
+              <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-300">
                 SWISS EPHEMERIS
               </span>
             </div>
-            <h3 className="font-display font-bold text-xl text-white mb-2">
+            <h3 className="font-display font-bold text-xl text-[#1A1024] mb-2">
               {t("Instant Janma Kundli", "तुरंत जन्म कुंडली")}
             </h3>
-            <p className="text-xs text-slate-400 mb-5 leading-relaxed">
+            <p className="text-xs text-[#5A5266] mb-5 leading-relaxed">
               {t("Calculate exact D1 Rashi, Navamsha D9, Mahadasha timeline, and Lagna Lord placements in seconds.", "सटीक लग्न चार्ट, नवमांश D9, विंशोत्तरी महादशा और ग्रह स्थिति की तुरंत गणना।")}
             </p>
 
             <div className="space-y-2.5 mb-5 text-xs">
-              <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-900/10 flex items-center justify-between">
                 <span className="text-slate-400">{t("Ayanamsa", "अयनांश")}</span>
-                <span className="font-semibold text-cyan-300">{t("Lahiri (Chitra Paksha)", "लाहिड़ी (चित्रा पक्ष)")}</span>
+                <span className="font-semibold text-[#3B0759]">{t("Lahiri (Chitra Paksha)", "लाहिड़ी (चित्रा पक्ष)")}</span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between">
+              <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-900/10 flex items-center justify-between">
                 <span className="text-slate-400">{t("Vedic Shastra Core", "वैदिक शास्त्र आधार")}</span>
-                <span className="font-semibold text-amber-400">{t("Parashari & Jaimini Engine", "पाराशरी एवं जैमिनी इंजन")}</span>
+                <span className="font-semibold text-amber-700">{t("Parashari & Jaimini Engine", "पाराशरी एवं जैमिनी इंजन")}</span>
               </div>
             </div>
 
@@ -215,23 +215,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* 2. STATS BAR */}
-      <section className="border-b border-slate-800/80 bg-slate-950/40 py-8 px-4">
+      <section className="border-b border-amber-900/10 bg-gradient-to-r from-amber-50/60 via-white to-purple-50/40 py-8 px-4">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div>
-            <div className="text-3xl font-display font-bold text-cyan-400 glow-teal">50,000+</div>
-            <div className="text-xs text-slate-400 mt-1">{t("AI Readings Completed", "एआई परामर्श पूर्ण")}</div>
+            <div className="text-3xl font-display font-bold text-[#3B0759]">50,000+</div>
+            <div className="text-xs text-[#5A5266] font-medium mt-1">{t("AI Readings Completed", "एआई परामर्श पूर्ण")}</div>
           </div>
           <div>
-            <div className="text-3xl font-display font-bold text-orange-400 glow-orange">1,200+</div>
-            <div className="text-xs text-slate-400 mt-1">{t("Verified Vedic Astrologers", "प्रमाणित वैदिक ज्योतिषी")}</div>
+            <div className="text-3xl font-display font-bold text-[#D97706]">1,200+</div>
+            <div className="text-xs text-[#5A5266] font-medium mt-1">{t("Verified Vedic Astrologers", "प्रमाणित वैदिक ज्योतिषी")}</div>
           </div>
           <div>
-            <div className="text-3xl font-display font-bold text-purple-400">{t("12 Languages", "12 भाषाएँ")}</div>
-            <div className="text-xs text-slate-400 mt-1">{t("Hindi, English, Vernacular", "हिंदी, इंग्लिश व क्षेत्रीय भाषाएं")}</div>
+            <div className="text-3xl font-display font-bold text-[#6B21A8]">{t("12 Languages", "12 भाषाएँ")}</div>
+            <div className="text-xs text-[#5A5266] font-medium mt-1">{t("Hindi, English, Vernacular", "हिंदी, इंग्लिश व क्षेत्रीय भाषाएं")}</div>
           </div>
           <div>
-            <div className="text-3xl font-display font-bold text-amber-400 glow-gold">4.9 / 5 ★</div>
-            <div className="text-xs text-slate-400 mt-1">{t("Average User Satisfaction", "औसत यूज़र संतुष्टि")}</div>
+            <div className="text-3xl font-display font-bold text-amber-600">4.9 / 5 ★</div>
+            <div className="text-xs text-[#5A5266] font-medium mt-1">{t("Average User Satisfaction", "औसत यूज़र संतुष्टि")}</div>
           </div>
         </div>
       </section>
@@ -251,10 +251,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* 3. FEATURE SERVICES GRID */}
       <section className="max-w-6xl mx-auto py-16 px-4">
         <div className="text-center max-w-xl mx-auto mb-12">
-          <h2 className="font-display text-3xl font-bold text-white mb-3">
+          <h2 className="font-display text-3xl font-bold text-[#1A1024] mb-3">
             {t("Explore Vedic Wisdom Tools", "प्रामाणिक वैदिक ज्योतिष टूल्स")}
           </h2>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-[#5A5266]">
             {t("Powered by high-precision astronomical ephemeris and AI reasoning.", "उच्च परिशुद्धता खगोलीय एफिमेरिस एवं वैदिक विश्लेषण पर आधारित।")}
           </p>
         </div>
@@ -263,18 +263,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "festivals" })}
-            className="card-cosmic p-6 text-left flex flex-col justify-between group border-amber-500/40 hover:border-amber-400 bg-gradient-to-b from-amber-950/20 to-slate-900"
+            className="card-paper p-6 text-left flex flex-col justify-between group border-amber-500/30 hover:border-amber-500 hover:shadow-lg transition-all"
           >
             <div>
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 mb-4 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-800 mb-4 group-hover:scale-110 transition-transform">
                 <Calendar className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">{t("Vrat-Tyohar Calendar", "व्रत-त्योहार कैलेंडर")}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Vrat-Tyohar Calendar", "व्रत-त्योहार कैलेंडर")}</h3>
+              <p className="text-xs text-[#5A5266] leading-relaxed">
                 {t("All monthly sacred fasts and festivals in one place with tithi, nakshatra, and Shubh Puja Muhurats.", "महीने के सभी व्रत और त्योहार एक जगह — वैदिक तिथि, नक्षत्र, शुभ मुहूर्त एवं संपूर्ण पूजा विधि सहित।")}
               </p>
             </div>
-            <span className="text-xs font-semibold text-amber-400 mt-6 flex items-center gap-1">
+            <span className="text-xs font-semibold text-[#D97706] mt-6 flex items-center gap-1">
               {t("Open Calendar", "खोलें →")}
             </span>
           </button>
@@ -282,18 +282,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "horoscope" })}
-            className="card-cosmic p-6 text-left flex flex-col justify-between group"
+            className="card-paper p-6 border-amber-900/10 hover:border-amber-500/40 hover:shadow-lg transition-all text-left flex flex-col justify-between group"
           >
             <div>
               <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-110 transition-transform">
                 <Clock className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">{t("Daily Panchang & Rashifal", "दैनिक पंचांग व राशिफल")}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Daily Panchang & Rashifal", "दैनिक पंचांग व राशिफल")}</h3>
+              <p className="text-xs text-[#5A5266] leading-relaxed">
                 {t("Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, and 12-sign daily horoscope based on real Moon transit.", "तिथि, नक्षत्र, योग, करण, राहुकाल एवं चंद्रमा के वास्तविक गोचर आधारित 12 राशियों का दैनिक भविष्यफल।")}
               </p>
             </div>
-            <span className="text-xs font-semibold text-amber-400 mt-6 flex items-center gap-1">
+            <span className="text-xs font-semibold text-[#D97706] mt-6 flex items-center gap-1">
               {t("View Muhurat & Horoscope", "खोलें →")}
             </span>
           </button>
@@ -301,18 +301,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "kundli" })}
-            className="card-cosmic p-6 text-left flex flex-col justify-between group"
+            className="card-paper p-6 border-amber-900/10 hover:border-amber-500/40 hover:shadow-lg transition-all text-left flex flex-col justify-between group"
           >
             <div>
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-teal-100 border border-teal-300 flex items-center justify-center text-teal-800 mb-4 group-hover:scale-110 transition-transform">
                 <Compass className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">{t("Janma Kundli", "जन्म कुंडली")}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Janma Kundli", "जन्म कुंडली")}</h3>
+              <p className="text-xs text-[#5A5266] leading-relaxed">
                 {t("Full 12 house division, planetary strengths, Ashtakavarga points, and Vimshottari Mahadasha.", "संपूर्ण 12 भाव विभाजन, ग्रह बल, अष्टकवर्ग अंक एवं विंशोत्तरी महादशा।")}
               </p>
             </div>
-            <span className="text-xs font-semibold text-cyan-400 mt-6 flex items-center gap-1">
+            <span className="text-xs font-semibold text-teal-700 mt-6 flex items-center gap-1">
               {t("Check Kundli", "कुंडली देखें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
@@ -320,18 +320,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "kundli-matching" })}
-            className="card-cosmic p-6 text-left flex flex-col justify-between group"
+            className="card-paper p-6 border-amber-900/10 hover:border-rose-400/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group"
           >
             <div>
-              <div className="w-12 h-12 rounded-xl bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-4 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-rose-700 mb-4 group-hover:scale-110 transition-transform">
                 <HeartHandshake className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">{t("36 Guna Milan", "36 गुण मिलान")}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("36 Guna Milan", "36 गुण मिलान")}</h3>
+              <p className="text-xs text-[#5A5266] leading-relaxed">
                 {t("Ashta Koota matching, Nadi Dosha check, Manglik compatibility, and remedy suggestions.", "अष्टकूट मिलान, नाड़ी दोष जांच, मांगलिक अनुकूलता एवं शास्त्रसम्मत उपाय।")}
               </p>
             </div>
-            <span className="text-xs font-semibold text-pink-400 mt-6 flex items-center gap-1">
+            <span className="text-xs font-semibold text-rose-700 mt-6 flex items-center gap-1">
               {t("Match Compatibility", "गुण मिलान जांचें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
@@ -339,18 +339,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "love-problem" })}
-            className="card-cosmic p-6 text-left flex flex-col justify-between group relative border-rose-500/30 hover:border-rose-500/60"
+            className="card-paper p-6 text-left flex flex-col justify-between group relative border-rose-300 hover:border-rose-500/60 hover:shadow-lg transition-all"
           >
             <div>
-              <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-rose-700 mb-4 group-hover:scale-110 transition-transform">
                 <HeartCrack className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">{t("Love Problem Radar", "लव समस्या निवारण")}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Love Problem Radar", "लव समस्या निवारण")}</h3>
+              <p className="text-xs text-[#5A5266] leading-relaxed">
                 {t("Breakup fact-check, 5th & 7th bhava analysis, Prashna Kundli fallback, and reunion timing.", "ब्रेकअप फैक्ट-चेक, 5वें व 7वें भाव का विश्लेषण, प्रश्न कुंडली एवं पैच-अप समय।")}
               </p>
             </div>
-            <span className="text-xs font-semibold text-rose-400 mt-6 flex items-center gap-1">
+            <span className="text-xs font-semibold text-rose-700 mt-6 flex items-center gap-1">
               {t("Fact-Check Love", "प्रेम समस्या जांचें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
@@ -358,18 +358,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate({ page: "tarot" })}
-            className="card-cosmic p-6 text-left flex flex-col justify-between group"
+            className="card-paper p-6 border-amber-900/10 hover:border-purple-400/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group"
           >
             <div>
-              <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-4 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-xl bg-purple-100 border border-purple-300 flex items-center justify-center text-[#3B0759] mb-4 group-hover:scale-110 transition-transform">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-white mb-2">{t("Tarot Reading", "टैरो रीडिंग")}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Tarot Reading", "टैरो रीडिंग")}</h3>
+              <p className="text-xs text-[#5A5266] leading-relaxed">
                 {t("3-Card Past, Present, Future draws for career decisions, relationships, and life clarity.", "करियर, प्रेम व जीवन के महत्वपूर्ण निर्णयों हेतु 3-कार्ड टैरो मार्गदर्शन।")}
               </p>
             </div>
-            <span className="text-xs font-semibold text-purple-400 mt-6 flex items-center gap-1">
+            <span className="text-xs font-semibold text-[#3B0759] mt-6 flex items-center gap-1">
               {t("Draw Cards", "कार्ड निकालें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
@@ -377,26 +377,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
 
       {/* 4. THE NAKSHVYA AI */}
-      <section className="py-16 px-4 border-y border-slate-800 bg-slate-950/60">
+      <section className="py-16 px-4 border-y border-amber-900/10 bg-gradient-to-r from-amber-50/50 via-purple-50/30 to-amber-50/50">
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-8">
-            <h2 className="font-display text-3xl font-bold text-white mb-2">
+            <h2 className="font-display text-3xl font-bold text-[#1A1024] mb-2">
               {t("Meet Nakshvya AI", "मिलिए नक्षव्या वैदिक AI से")}
             </h2>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-[#5A5266]">
               {t("The world's most advanced Vedic Jyotish intelligence, trained on thousands of years of Shastras.", "सैकड़ों वर्षों के शास्त्रीय ग्रंथों के सूक्ष्म नियमों पर आधारित विश्व का सबसे सटीक वैदिक AI।")}
             </p>
           </div>
 
-          <div className="card-cosmic p-8 max-w-2xl mx-auto flex flex-col md:flex-row items-center gap-8">
+          <div className="card-paper p-8 max-w-2xl mx-auto flex flex-col md:flex-row items-center gap-8 border-amber-500/30 shadow-xl">
             <img
               src="/logo.png"
               alt="Nakshvya AI"
               className="w-32 h-32 rounded-full object-cover shadow-[0_0_35px_rgba(245,158,11,0.3)] border-2 border-amber-500/50 hover:scale-105 transition-transform shrink-0"
             />
             <div className="flex-1 text-center md:text-left">
-              <h3 className="font-bold text-2xl text-white mb-2">{t("Nakshvya AI", "नक्षव्या AI")}</h3>
-              <p className="text-sm text-slate-300 mb-6">
+              <h3 className="font-bold text-2xl text-[#1A1024] mb-2">{t("Nakshvya AI", "नक्षव्या AI")}</h3>
+              <p className="text-sm text-[#5A5266] mb-6">
                 {t("Instant, hyper-accurate readings synthesizing Vedic astrology, Tarot, and Numerology.", "वैदिक ज्योतिष, अंक ज्योतिष एवं प्रश्न शास्त्र का अत्यंत सटीक व त्वरित समन्वय।")}
               </p>
               
@@ -426,16 +426,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* 5. PWA INSTALL BANNER */}
       <section className="max-w-6xl mx-auto py-16 px-4">
-        <div className="card-cosmic p-8 md:p-12 border-cyan-500/40 relative overflow-hidden bg-gradient-to-r from-cyan-950/60 via-slate-900 to-indigo-950/60 flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="card-paper p-8 md:p-12 border-amber-500/30 relative overflow-hidden bg-gradient-to-r from-amber-50 via-white to-purple-50/60 flex flex-col md:flex-row items-center justify-between gap-8 shadow-lg">
           <div className="max-w-xl text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-semibold mb-4 border border-cyan-500/30">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-[#3B0759] text-xs font-bold mb-4 border border-purple-300">
               <Download className="w-3.5 h-3.5" />
               <span>{t("Install Mobile PWA App", "मोबाइल ऐप इंस्टॉल करें")}</span>
             </div>
-            <h2 className="font-display text-3xl font-bold text-white mb-3">
+            <h2 className="font-display text-3xl font-bold text-[#1A1024] mb-3">
               {t("Get Nakshvya on Your Home Screen", "नक्षव्या को अपनी होम स्क्रीन पर जोड़ें")}
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-[#5A5266] leading-relaxed">
               {t("Enjoy 1-click access, instant notifications for Rahu Kaal, daily horoscope alerts, and smooth offline Kundli browsing. No App Store download required!", "1-क्लिक एक्सेस, राहुकाल और दैनिक राशिफल की सूचनाएं और ऑफ़लाइन कुंडली ब्राउज़िंग। ऐप स्टोर सर्च की आवश्यकता नहीं!")}
             </p>
           </div>
@@ -457,11 +457,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* 6. FAQ ACCORDION */}
       <section className="max-w-4xl mx-auto py-12 px-4">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-cyan-400 tracking-wider mb-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-[#3B0759] tracking-wider mb-2">
             <HelpCircle className="w-4 h-4" />
             <span>{dict.landing.faqTitle}</span>
           </div>
-          <h2 className="font-display text-3xl font-bold text-white">
+          <h2 className="font-display text-3xl font-bold text-[#1A1024]">
             {dict.landing.faqSubtitle}
           </h2>
         </div>
@@ -472,22 +472,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             return (
               <div
                 key={idx}
-                className="card-cosmic overflow-hidden transition-all"
+                className="card-paper overflow-hidden transition-all border-amber-900/10 shadow-xs"
               >
                 <button
                   type="button"
                   onClick={() => setActiveFaq(isOpen ? null : idx)}
-                  className="w-full text-left p-5 flex items-center justify-between gap-4 font-semibold text-sm md:text-base text-white hover:text-cyan-300"
+                  className="w-full text-left p-5 flex items-center justify-between gap-4 font-semibold text-sm md:text-base text-[#1A1024] hover:text-[#3B0759]"
                 >
                   <span>{faq.question}</span>
                   <ChevronRight
-                    className={`w-5 h-5 text-cyan-400 shrink-0 transition-transform ${
+                    className={`w-5 h-5 text-[#D97706] shrink-0 transition-transform ${
                       isOpen ? "rotate-90" : ""
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="p-5 pt-0 text-xs md:text-sm text-slate-300 leading-relaxed border-t border-slate-800/60">
+                  <div className="p-5 pt-0 text-xs md:text-sm text-[#5A5266] leading-relaxed border-t border-amber-900/10">
                     {faq.answer}
                   </div>
                 )}
@@ -499,11 +499,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* 7. FOOTER CTA */}
       <section className="max-w-6xl mx-auto px-4 mt-8">
-        <div className="card-cosmic p-8 md:p-12 text-center bg-gradient-to-b from-slate-900 to-cyan-950/40 border-cyan-500/30">
-          <h2 className="font-display text-3xl font-bold text-white mb-3">
+        <div className="card-paper p-8 md:p-12 text-center bg-gradient-to-r from-amber-100/70 via-white to-purple-100/60 border-amber-500/30 shadow-xl">
+          <h2 className="font-display text-3xl font-bold text-[#1A1024] mb-3">
             {t("Ready for Deep Astrological Guidance?", "गहन ज्योतिषीय मार्गदर्शन के लिए तैयार हैं?")}
           </h2>
-          <p className="text-sm text-slate-300 max-w-xl mx-auto mb-8">
+          <p className="text-sm text-[#5A5266] max-w-xl mx-auto mb-8">
             {t("Join over 50,000 seekers receiving daily Vedic insights and AI consultations.", "50,000 से अधिक जातकों के साथ जुड़ें जो प्रतिदिन प्रामाणिक वैदिक मार्गदर्शन एवं एआई परामर्श प्राप्त कर रहे हैं।")}
           </p>
           <button

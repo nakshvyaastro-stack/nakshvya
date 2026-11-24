@@ -10,9 +10,9 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { dict, t } = useLanguage();
   return (
-    <footer className="bg-[#080c16] text-slate-300 border-t border-slate-800/80 pt-12 pb-16 md:pb-12 text-xs">
+    <footer className="bg-[#210636] text-slate-200 border-t border-amber-500/25 pt-12 pb-16 md:pb-12 text-xs">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-slate-800/80">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-purple-900/60">
           {/* Brand Col */}
           <div className="lg:col-span-2">
             <div
@@ -22,14 +22,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 bg-amber-500/10 p-0.5 border border-amber-500/40">
                 <img src="/logo.png" alt="Nakshvya Logo" className="w-full h-full object-contain" />
               </div>
-              <span className="font-serif text-lg font-bold text-white tracking-wider">
+              <span className="font-serif text-lg font-bold text-amber-300 tracking-wider">
                 NAKSHVYA
               </span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed max-w-sm mb-4">
+            <p className="text-xs text-purple-200/80 leading-relaxed max-w-sm mb-4">
               {dict.footer.aboutText}
             </p>
-            <div className="flex items-center gap-4 text-slate-300">
+            <div className="flex items-center gap-4 text-purple-200">
               <span className="flex items-center gap-1">
                 <Lock size={13} className="text-emerald-400" /> {dict.footer.encrypted}
               </span>
@@ -175,23 +175,23 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div className="pt-8 pb-4 border-b border-slate-800/80">
-          <p className="text-[10px] text-slate-500 leading-relaxed text-center max-w-4xl mx-auto uppercase tracking-wide">
+        <div className="pt-8 pb-4 border-b border-purple-900/60">
+          <p className="text-[10px] text-purple-300/80 leading-relaxed text-center max-w-4xl mx-auto uppercase tracking-wide">
             <strong>{t("Disclaimer:", "अस्वीकरण:")}</strong> {dict.footer.disclaimer}
           </p>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-purple-200/80">
           <div className="flex flex-wrap items-center gap-2">
             <span>{dict.footer.copyright} {t("Calculations verified via Lahiri Ephemeris.", "लाहिड़ी एफिमेरिस द्वारा गणना सत्यापित।")}</span>
-            <span className="hidden sm:inline text-slate-600">•</span>
-            <span className="text-[10px] text-slate-400/80">
+            <span className="hidden sm:inline text-purple-400">•</span>
+            <span className="text-[10px] text-purple-300">
               Engineered by{" "}
               <a
                 href="https://sitekraft.dev"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-slate-400 hover:text-amber-500 transition-colors underline decoration-slate-600 underline-offset-2"
+                className="text-amber-400 hover:text-amber-300 transition-colors underline decoration-purple-400 underline-offset-2"
               >
                 sitekraft.dev
               </a>
@@ -201,42 +201,42 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={() => onNavigate({ page: "profile" })}
-              className="hover:text-white transition-colors"
+              className="hover:text-amber-300 transition-colors cursor-pointer"
             >
               {t("My Account", "मेरा खाता")}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: "privacy" })}
-              className="hover:text-white transition-colors"
+              className="hover:text-amber-300 transition-colors cursor-pointer"
             >
               {dict.footer.privacy}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: "terms" })}
-              className="hover:text-white transition-colors"
+              className="hover:text-amber-300 transition-colors cursor-pointer"
             >
               {dict.footer.terms}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: "astrologer-portal" })}
-              className="text-purple-400 hover:text-purple-300 font-semibold transition-colors"
+              className="text-amber-400 hover:text-amber-300 font-semibold transition-colors cursor-pointer"
             >
               {t("Astrologer Portal", "ज्योतिषी पोर्टल")}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: "admin" })}
-              className="text-indigo-400 hover:text-indigo-300 font-semibold transition-colors"
+              className="text-purple-300 hover:text-white font-semibold transition-colors cursor-pointer"
             >
               {t("Admin", "एडमिन")}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ page: "refunds" })}
-              className="hover:text-white transition-colors"
+              className="hover:text-amber-300 transition-colors cursor-pointer"
             >
               {dict.footer.refunds}
             </button>

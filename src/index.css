@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
 /* ─── Semantic Design Tokens (Tailwind v4 @theme) ─────────────────────────
-   Single source of truth for the dark cosmic-gold theme. Use utilities like
-   bg-void, bg-surface, border-line, text-ink-muted instead of raw hexes. */
+   Royal Vedic Palace (Warm Light Theme) — Sacred Sandalwood Ivory & Surya Gold
+   Inspired by sacred temple architecture, royal parchment, and the official Nakshvya brand colors. */
 @theme {
-  --color-void: #060913;          /* app page background */
-  --color-abyss: #04070e;         /* deepest background (chat) */
-  --color-surface: #0b101f;       /* card background */
-  --color-surface-2: #0e1528;     /* raised card / nested surface */
-  --color-surface-3: #121b33;     /* highest elevation */
-  --color-line: rgba(255, 255, 255, 0.08);       /* modern subtle border */
-  --color-line-strong: rgba(245, 158, 11, 0.3); /* elegant gold accent border */
-  --color-gold: #f59e0b;
-  --color-gold-light: #fcd34d;
-  --color-ember: #d97706;
-  --color-ink: #f8fafc;           /* primary text */
-  --color-ink-muted: #94a3b8;     /* secondary text (AA on surface) */
-  --color-ink-faint: #64748b;     /* decorative/faint text */
+  --color-void: #FAF7F2;          /* app canvas background (Warm Sandalwood Ivory) */
+  --color-abyss: #F5EFEB;         /* deep background (chat / subtle sections) */
+  --color-surface: #FFFFFF;       /* card background (Pristine White) */
+  --color-surface-2: #FFFDF9;     /* raised card / nested surface */
+  --color-surface-3: #FFF8EE;     /* highlighted elevation / gold tint */
+  --color-line: rgba(237, 154, 12, 0.16);       /* warm hairline border */
+  --color-line-strong: rgba(237, 154, 12, 0.35); /* elegant gold accent border */
+  --color-gold: #f59e0b;          /* solar gold */
+  --color-gold-light: #fbbf24;
+  --color-ember: #d97706;         /* terracotta amber */
+  --color-violet: #3b0759;        /* Royal Imperial Violet (Brand Identity) */
+  --color-ink: #1a1024;           /* primary text (Deep Midnight Charcoal - WCAG AAA) */
+  --color-ink-muted: #5a5266;     /* secondary text (Temple Slate) */
+  --color-ink-faint: #8a8296;     /* decorative/faint text */
 }
 
 /* Keyboard focus ring for every interactive element (a11y baseline) */
@@ -44,24 +45,24 @@
 }
 
 :root {
-  /* Modern Dark Cosmic Theme Colors */
-  --bg-space: #060913;
-  --bg-card: rgba(11, 16, 31, 0.75);
-  --bg-card-hover: rgba(16, 23, 44, 0.88);
-  --bg-surface: #0b1122;
+  /* Royal Vedic Palace (Warm Light Theme Tokens) */
+  --bg-space: #FAF7F2;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #FFFDF8;
+  --bg-surface: #F5EFEB;
   
-  --border-cosmic: rgba(255, 255, 255, 0.08);
-  --border-cosmic-bright: rgba(245, 158, 11, 0.32);
-  --border-glow: rgba(99, 102, 241, 0.15);
+  --border-cosmic: rgba(237, 154, 12, 0.18);
+  --border-cosmic-bright: rgba(245, 158, 11, 0.45);
+  --border-glow: rgba(59, 7, 89, 0.12);
 
   --accent-gold: #f59e0b;
-  --accent-gold-light: #fcd34d;
+  --accent-gold-light: #fbbf24;
   --accent-orange: #d97706;
-  --accent-purple: #818cf8;
+  --accent-purple: #3b0759;
 
-  --text-main: #f8fafc;
-  --text-muted: #cbd5e1;
-  --text-faint: #94a3b8;
+  --text-main: #1A1024;
+  --text-muted: #5A5266;
+  --text-faint: #8A8296;
 
   /* Golden Ratio (phi = 1.6180339) Sacred Geometry Tokens */
   --phi: 1.61803398875;
@@ -77,12 +78,12 @@
 }
 
 html, body {
-  background-color: var(--bg-space);
-  color: var(--text-main);
+  background-color: #FAF7F2;
+  color: #1A1024;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-image: 
-    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(99, 102, 241, 0.07), transparent 70%),
-    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(245, 158, 11, 0.04), transparent 70%);
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(245, 158, 11, 0.07), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(59, 7, 89, 0.04), transparent 70%);
   background-attachment: fixed;
   min-height: 100vh;
   -webkit-tap-highlight-color: transparent;
@@ -101,25 +102,24 @@ html, body {
   font-family: 'Cinzel', serif;
 }
 
-/* Glassmorphic Cosmic Card */
+/* Sacred Vedic Palace Elevated Card */
 .card-cosmic {
-  background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-cosmic);
+  background: #FFFFFF;
+  border: 1px solid rgba(237, 154, 12, 0.18);
   border-radius: 1.25rem;
-  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.5), 0 0 15px rgba(99, 102, 241, 0.04);
+  box-shadow: 0 4px 20px -2px rgba(59, 7, 89, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
   transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  color: #1A1024;
 }
 
 .card-cosmic:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-cosmic-bright);
-  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.7), 0 0 20px rgba(245, 158, 11, 0.12);
+  background: #FFFDF8;
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 10px 30px -4px rgba(59, 7, 89, 0.08), 0 0 16px rgba(245, 158, 11, 0.12);
   transform: translateY(-2px);
 }
 
-/* Glowing Primary CTA Button (Gold / Saffron Gradient) */
+/* Glowing Primary CTA Button (Surya Gold Gradient) */
 .btn-cosmic-primary {
   display: inline-flex;
   align-items: center;
@@ -128,17 +128,17 @@ html, body {
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
   font-weight: 700;
-  color: #090d16;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
-  border: 1px solid rgba(254, 243, 199, 0.5);
-  box-shadow: 0 0 24px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: #1A1024;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+  border: 1px solid rgba(254, 243, 199, 0.8);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transition: all 200ms ease;
   cursor: pointer;
 }
 
 .btn-cosmic-primary:hover {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
-  box-shadow: 0 0 32px rgba(245, 158, 11, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 50%, #f59e0b 100%);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transform: translateY(-2px);
 }
 
@@ -146,7 +146,7 @@ html, body {
   transform: translateY(1px);
 }
 
-/* Cosmic Gold Secondary Outline Button */
+/* Secondary Gold / Ivory Outline Button */
 .btn-cosmic-teal {
   display: inline-flex;
   align-items: center;
@@ -154,49 +154,49 @@ html, body {
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   border-radius: 9999px;
-  font-weight: 600;
-  color: #fde68a;
-  background: rgba(245, 158, 11, 0.12);
+  font-weight: 700;
+  color: #3b0759;
+  background: #FFF8EE;
   border: 1px solid rgba(245, 158, 11, 0.4);
-  box-shadow: 0 0 16px rgba(245, 158, 11, 0.15);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
   transition: all 200ms ease;
   cursor: pointer;
 }
 
 .btn-cosmic-teal:hover {
-  background: rgba(245, 158, 11, 0.22);
+  background: #FEEBC8;
   border-color: #f59e0b;
-  box-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
-  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
+  color: #230742;
   transform: translateY(-2px);
 }
 
 /* Glowing text utilities */
 .glow-teal {
-  text-shadow: 0 0 14px rgba(245, 158, 11, 0.6);
+  text-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
 }
 
 .glow-orange {
-  text-shadow: 0 0 14px rgba(249, 115, 22, 0.6);
+  text-shadow: 0 0 14px rgba(249, 115, 22, 0.4);
 }
 
 .glow-gold {
-  text-shadow: 0 0 16px rgba(245, 158, 11, 0.7);
+  text-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
 }
 
-/* Custom Cosmic Divider */
+/* Custom Sacred Divider */
 .rule-cosmic {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: var(--text-muted);
+  color: #5A5266;
 }
 
 .rule-cosmic::before, .rule-cosmic::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: linear-gradient(to right, transparent, var(--border-cosmic-bright), transparent);
+  background: linear-gradient(to right, transparent, rgba(245, 158, 11, 0.35), transparent);
 }
 
 .rule-diamond {
@@ -218,22 +218,20 @@ html, body {
   animation: pulse-teal 2s ease-out infinite;
 }
 
-/* Card paper / Cosmic Parchment compatibility */
+/* Card paper / Sacred Parchment */
 .card-paper {
-  background: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-cosmic);
+  background: #FFFFFF;
+  border: 1px solid rgba(237, 154, 12, 0.18);
   border-radius: 1.25rem;
-  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.4);
-  color: var(--text-main);
+  box-shadow: 0 4px 20px -2px rgba(59, 7, 89, 0.05);
+  color: #1A1024;
   transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .card-hover:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-cosmic-bright);
-  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), 0 0 20px rgba(245, 158, 11, 0.15);
+  background: #FFFDF8;
+  border-color: rgba(245, 158, 11, 0.45);
+  box-shadow: 0 8px 32px -4px rgba(59, 7, 89, 0.08), 0 0 16px rgba(245, 158, 11, 0.12);
   transform: translateY(-2px);
 }
 
@@ -246,17 +244,17 @@ html, body {
   padding: 0.625rem 1.25rem;
   border-radius: 9999px;
   font-weight: 700;
-  color: #0b0f19;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  border: 1px solid rgba(254, 243, 199, 0.5);
-  box-shadow: 0 0 16px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  color: #1A1024;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+  border: 1px solid rgba(254, 243, 199, 0.8);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   transition: all 200ms ease;
   cursor: pointer;
 }
 
 .btn-saffron:hover {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-  box-shadow: 0 0 24px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 100%);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transform: translateY(-2px);
 }
 
@@ -267,19 +265,19 @@ html, body {
   gap: 0.5rem;
   padding: 0.625rem 1.25rem;
   border-radius: 9999px;
-  font-weight: 600;
-  color: #fde68a;
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid var(--border-cosmic-bright);
-  box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+  font-weight: 700;
+  color: #3b0759;
+  background: #FFF8EE;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
   transition: all 200ms ease;
   cursor: pointer;
 }
 
 .btn-outline:hover {
-  background: rgba(245, 158, 11, 0.2);
+  background: #FEEBC8;
   border-color: #f59e0b;
-  box-shadow: 0 0 25px rgba(245, 158, 11, 0.3);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
   transform: translateY(-2px);
 }
 
@@ -325,6 +323,16 @@ html, body {
 
 .golden-halo {
   box-shadow: 0 0 21px rgba(245, 158, 11, 0.25), 0 0 55px rgba(245, 158, 11, 0.08);
+}
+
+/* ─── Zero Text Loss High-Contrast Safety Overrides ─────────────────────────
+   Guarantees that headings and body text on light surfaces never fade out. */
+.text-brand-violet {
+  color: #3B0759 !important;
+}
+
+.bg-brand-violet {
+  background-color: #3B0759 !important;
 }
 
 /* ─── Complete Google Translate Stealth Shield & Layout Stabilizer ─── */
@@ -385,6 +393,3 @@ body > .skiptranslate {
   background-color: transparent !important;
   box-shadow: none !important;
 }
-
-
-

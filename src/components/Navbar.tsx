@@ -107,7 +107,7 @@ function ClerkAuthSection({
   return (
     <div className="flex items-center gap-1.5 sm:gap-2">
       <Show when="signed-in">
-        <div className="flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-slate-900/80 border border-cyan-500/30">
+        <div className="flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full bg-white border border-amber-500/30 shadow-xs">
           <UserButton />
         </div>
       </Show>
@@ -116,9 +116,9 @@ function ClerkAuthSection({
           <SignInButton mode="modal">
             <button
               type="button"
-              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700/90 text-amber-200 border border-amber-500/30 hover:border-amber-400 text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 text-[#3B0759] border border-amber-500/30 hover:border-amber-400 text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer"
             >
-              <LogIn size={13} className="text-amber-400 hidden sm:inline-block" />
+              <LogIn size={13} className="text-[#3B0759] hidden sm:inline-block" />
               <span>{t("Log In", "लॉग इन")}</span>
             </button>
           </SignInButton>
@@ -170,7 +170,7 @@ export default function Navbar({
   const isRouteActive = (route: PageRoute) => currentRoute.page === route.page;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#070c18]/95 backdrop-blur-xl border-b border-white/10 shadow-xl">
+    <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-xl border-b border-amber-900/10 shadow-xs">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Logo */}
         <div
@@ -182,26 +182,26 @@ export default function Navbar({
           className="flex items-center gap-2 cursor-pointer select-none group shrink-0"
         >
           <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex-shrink-0 p-0.5 bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-600 shadow-[0_0_16px_rgba(245,158,11,0.25)] group-hover:shadow-[0_0_22px_rgba(245,158,11,0.45)] group-hover:scale-105 transition-all">
-            <div className="w-full h-full rounded-full overflow-hidden bg-[#070b18]">
+            <div className="w-full h-full rounded-full overflow-hidden bg-[#FAF7F2]">
               <img src="/logo.png" alt="Nakshvya Logo" className="w-full h-full object-cover" />
             </div>
           </div>
           {/* Tailwind v4 has no `xs` breakpoint — use an arbitrary 400px variant so the brand shows on ≥400px screens */}
           <div className="hidden min-[400px]:block">
             <div className="flex items-center gap-1.5">
-              <span className="font-serif text-base sm:text-lg font-extrabold tracking-wider bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent">
+              <span className="font-serif text-base sm:text-lg font-extrabold tracking-wider text-[#3B0759]">
                 NAKSHVYA
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_#f59e0b]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse shadow-[0_0_8px_#f59e0b]" />
             </div>
-            <span className="text-[10px] text-amber-200/80 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
+            <span className="text-[10px] text-amber-800 tracking-wide block -mt-1 font-display font-medium hidden sm:block">
               {t("Astrology • Discover Your Destiny", "सटीक वैदिक मार्गदर्शन")}
             </span>
           </div>
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/80 p-1 rounded-full border border-white/10 shadow-inner overflow-x-auto no-scrollbar">
+        <nav className="hidden lg:flex items-center gap-1 bg-white/90 p-1 rounded-full border border-amber-900/10 shadow-xs overflow-x-auto no-scrollbar">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = isRouteActive(item.route);
@@ -214,10 +214,10 @@ export default function Navbar({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                   active
                     ? "bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 text-slate-950 font-bold shadow-md shadow-amber-500/15 border border-amber-300/40"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+                    : "text-slate-700 hover:text-[#3B0759] hover:bg-amber-100/50"
                 }`}
               >
-                <Icon size={13} className={active ? "text-slate-950" : "text-slate-400"} />
+                <Icon size={13} className={active ? "text-slate-950" : "text-amber-700/80"} />
                 <span>{item.label}</span>
               </button>
             );
@@ -236,12 +236,12 @@ export default function Navbar({
             aria-label="Past Chat Consultations"
             className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
               currentRoute.page === "profile" && currentRoute.tab === "history"
-                ? "bg-cyan-950/80 border-cyan-400 text-cyan-300 shadow-xs"
-                : "bg-slate-900/80 border-white/10 hover:border-cyan-500/40 text-slate-300 hover:text-white"
+                ? "bg-purple-100/80 border-purple-400 text-[#3B0759] shadow-xs"
+                : "bg-white border-amber-900/10 hover:border-amber-400 text-slate-700 hover:text-[#3B0759]"
             }`}
             title={t("Chat History", "चैट इतिहास")}
           >
-            <MessageSquare size={13} className="text-cyan-400" />
+            <MessageSquare size={13} className="text-[#3B0759]" />
             <span className="hidden sm:inline text-[11px] sm:text-xs font-medium">
               {t("Chats", "चैट")}
             </span>
@@ -253,10 +253,10 @@ export default function Navbar({
               id="nav-setup-birth-details"
               type="button"
               onClick={onOpenOnboarding}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 border border-amber-500/30 hover:border-amber-400 text-xs font-bold text-amber-200 shadow-xs transition-all cursor-pointer"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-500/40 hover:border-amber-500 text-xs font-bold text-amber-900 shadow-xs transition-all cursor-pointer"
               title="Set your birth details for accurate Kundli"
             >
-              <Sparkles size={13} className="text-amber-400" />
+              <Sparkles size={13} className="text-amber-500" />
               <span>{t("Setup Kundli", "कुंडली विवरण")}</span>
             </button>
           )}
@@ -272,12 +272,12 @@ export default function Navbar({
             aria-label="My profile"
             className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
               currentRoute.page === "profile" && currentRoute.tab !== "history"
-                ? "bg-slate-800 text-white font-bold border-white/20 shadow-xs"
-                : "bg-slate-900/80 border-white/10 hover:border-white/20 text-slate-300 hover:text-white"
+                ? "bg-purple-100 text-[#3B0759] font-bold border-purple-300 shadow-xs"
+                : "bg-white border-amber-900/10 hover:border-amber-400 text-slate-700 hover:text-[#3B0759]"
             }`}
             title="My Account & Saved Charts"
           >
-            <User size={14} className="text-slate-400" />
+            <User size={14} className="text-[#3B0759]" />
             <span className="truncate max-w-[72px]">
               {userProfile.displayName ? userProfile.displayName.split(" ")[0] : t("Profile", "प्रोफाइल")}
             </span>

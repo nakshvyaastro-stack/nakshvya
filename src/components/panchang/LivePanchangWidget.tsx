@@ -35,7 +35,7 @@ export const LivePanchangWidget: React.FC<LivePanchangWidgetProps> = ({ onNaviga
   }, []);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900/90 via-[#0a1020]/95 to-slate-950/90 border border-amber-500/30 p-5 sm:p-6 shadow-2xl backdrop-blur-xl">
+    <div className="relative overflow-hidden rounded-2xl card-paper border border-amber-500/30 p-5 sm:p-6 shadow-xl backdrop-blur-xl">
       {/* Golden divine background aura */}
       <div className="absolute -top-12 -right-12 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
@@ -52,14 +52,14 @@ export const LivePanchangWidget: React.FC<LivePanchangWidgetProps> = ({ onNaviga
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
               <span className="text-[10px] text-emerald-400 font-medium">Real-time Ephemeris</span>
             </div>
-            <h3 className="font-serif text-lg sm:text-xl font-bold text-white tracking-wide">
+            <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1A1024] tracking-wide">
               {data ? data.date : "Today's Sacred Vedic Calendar"}
             </h3>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-[11px]">
+          <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-900 font-mono text-[11px]">
             {data?.vikramSamvat || "Vikram Samvat 2083"}
           </span>
           <button
@@ -82,33 +82,33 @@ export const LivePanchangWidget: React.FC<LivePanchangWidgetProps> = ({ onNaviga
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 relative z-10 text-xs">
           {/* Tithi */}
-          <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 hover:border-amber-500/30 transition-colors">
-            <span className="text-slate-400 block text-[11px] mb-0.5">Tithi (Lunar Day)</span>
-            <span className="font-bold text-slate-100 text-sm block truncate" title={data?.tithi}>
+          <div className="p-3 rounded-xl bg-amber-50/50 border border-amber-900/10 hover:border-amber-500/30 transition-colors">
+            <span className="text-[#5A5266] block text-[11px] mb-0.5">Tithi (Lunar Day)</span>
+            <span className="font-bold text-[#1A1024] text-sm block truncate" title={data?.tithi}>
               {data?.tithi || "Shukla Pratipada"}
             </span>
           </div>
 
           {/* Nakshatra */}
-          <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800/80 hover:border-amber-500/30 transition-colors">
-            <span className="text-slate-400 block text-[11px] mb-0.5">Nakshatra</span>
-            <span className="font-bold text-amber-300 text-sm block truncate" title={data?.nakshatra}>
+          <div className="p-3 rounded-xl bg-amber-50/50 border border-amber-900/10 hover:border-amber-500/30 transition-colors">
+            <span className="text-[#5A5266] block text-[11px] mb-0.5">Nakshatra</span>
+            <span className="font-bold text-amber-800 text-sm block truncate" title={data?.nakshatra}>
               {data?.nakshatra || "Ashwini"}
             </span>
           </div>
 
           {/* Shubh Muhurat */}
-          <div className="p-3 rounded-xl bg-slate-900/80 border border-emerald-500/30 bg-emerald-950/10">
-            <span className="text-emerald-400 block text-[11px] mb-0.5 font-semibold">Shubh Muhurat</span>
-            <span className="font-bold text-slate-100 text-xs block truncate" title={data?.shubhMuhurat}>
+          <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-400/40">
+            <span className="text-emerald-800 block text-[11px] mb-0.5 font-bold">Shubh Muhurat</span>
+            <span className="font-bold text-[#1A1024] text-xs block truncate" title={data?.shubhMuhurat}>
               {data?.shubhMuhurat?.split("(")[0].trim() || "11:45 AM - 12:35 PM"}
             </span>
           </div>
 
           {/* Rahu Kaal */}
-          <div className="p-3 rounded-xl bg-slate-900/80 border border-red-500/30 bg-red-950/10">
-            <span className="text-red-400 block text-[11px] mb-0.5 font-semibold">Rahu Kaal (Avoid)</span>
-            <span className="font-bold text-slate-200 text-xs block truncate" title={data?.rahuKaal}>
+          <div className="p-3 rounded-xl bg-rose-50/60 border border-rose-400/40">
+            <span className="text-rose-800 block text-[11px] mb-0.5 font-bold">Rahu Kaal (Avoid)</span>
+            <span className="font-bold text-[#1A1024] text-xs block truncate" title={data?.rahuKaal}>
               {data?.rahuKaal?.split("(")[0].trim() || "01:30 PM - 03:00 PM"}
             </span>
           </div>
@@ -117,18 +117,18 @@ export const LivePanchangWidget: React.FC<LivePanchangWidgetProps> = ({ onNaviga
 
       {/* Sub-bar: Sunrise / Sunset & Moon Sign */}
       {data && (
-        <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-[11px] text-slate-400 relative z-10 gap-2">
+        <div className="mt-3 pt-3 border-t border-amber-900/10 flex flex-wrap items-center justify-between text-[11px] text-[#5A5266] relative z-10 gap-2">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
-              <Sun className="w-3 h-3 text-amber-400" /> Sunrise: <strong className="text-slate-300">{data.sunrise}</strong>
+              <Sun className="w-3 h-3 text-amber-400" /> Sunrise: <strong className="text-[#1A1024]">{data.sunrise}</strong>
             </span>
             <span className="flex items-center gap-1">
-              <Moon className="w-3 h-3 text-slate-400" /> Sunset: <strong className="text-slate-300">{data.sunset}</strong>
+              <Moon className="w-3 h-3 text-slate-400" /> Sunset: <strong className="text-[#1A1024]">{data.sunset}</strong>
             </span>
           </div>
 
           <div className="flex items-center gap-1 text-amber-300">
-            <Sparkles className="w-3 h-3" /> Chandra Rashi: <strong className="text-white">{data.moonSign}</strong>
+            <Sparkles className="w-3 h-3" /> Chandra Rashi: <strong className="text-[#3B0759] font-bold">{data.moonSign}</strong>
           </div>
         </div>
       )}

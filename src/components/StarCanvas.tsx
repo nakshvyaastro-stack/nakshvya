@@ -68,7 +68,7 @@ export const StarCanvas: React.FC = () => {
 
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(186, 230, 253, ${Math.abs(star.alpha)})`;
+        ctx.fillStyle = `rgba(217, 119, 6, ${Math.abs(star.alpha) * 0.35})`;
         ctx.fill();
       });
 
@@ -85,7 +85,7 @@ export const StarCanvas: React.FC = () => {
       stars.forEach((star) => {
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(186, 230, 253, 0.6)`;
+        ctx.fillStyle = `rgba(217, 119, 6, 0.25)`;
         ctx.fill();
       });
       return () => {

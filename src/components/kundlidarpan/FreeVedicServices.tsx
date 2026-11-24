@@ -145,13 +145,13 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
     <section className="w-full py-12 px-4 max-w-6xl mx-auto">
       {/* Top Banner inspired directly by kundlidarpan.in */}
       <div className="text-center max-w-2xl mx-auto mb-10">
-        <span className="text-xs sm:text-sm font-bold tracking-wide text-amber-400 block mb-2 uppercase">
+        <span className="text-xs sm:text-sm font-bold tracking-wide text-[#D97706] font-bold block mb-2 uppercase">
           {t("Free — No Login Required", "मुफ़्त — लॉगिन की ज़रूरत नहीं")}
         </span>
-        <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
+        <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#1A1024] tracking-tight mb-3">
           {t("Free Vedic Astrology Services", "मुफ़्त ज्योतिष सेवाएँ")}
         </h2>
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#5A5266] leading-relaxed">
           {t(
             "Daily Panchang, Muhurats, and Calculators — powered by the exact astronomical ephemeris used for Kundli reports.",
             "रोज़ का पंचांग, मुहूर्त और कैलकुलेटर — उसी खगोलीय गणना से जिससे कुंडली रिपोर्ट बनती है।"
@@ -167,27 +167,27 @@ export const FreeVedicServices: React.FC<FreeVedicServicesProps> = ({
             <div
               key={item.id}
               onClick={item.action}
-              className="card-cosmic p-5 sm:p-6 text-left flex flex-col justify-between group cursor-pointer hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/10 transition-all rounded-2xl bg-gradient-to-b from-slate-900/90 to-[#0c1220]"
+              className="card-paper p-5 sm:p-6 text-left flex flex-col justify-between group cursor-pointer border border-amber-900/10 hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-500/10 transition-all rounded-2xl"
             >
               <div>
                 {/* Soft warm icon container */}
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-105 group-hover:bg-amber-500/25 transition-all text-xl font-bold">
+                <div className="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 mb-4 group-hover:scale-105 group-hover:bg-amber-200 transition-all text-xl font-bold">
                   {Icon ? <Icon className="w-6 h-6 text-amber-400" /> : item.iconEmoji}
                 </div>
 
                 {/* Title */}
-                <h3 className="font-display font-bold text-base sm:text-lg text-white group-hover:text-amber-300 transition-colors mb-2">
+                <h3 className="font-display font-bold text-base sm:text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">
                   {isHi ? item.titleHi : item.titleEn}
                 </h3>
 
                 {/* Description */}
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-[#5A5266] leading-relaxed">
                   {isHi ? item.descHi : item.descEn}
                 </p>
               </div>
 
               {/* Action Button: "खोलें →" */}
-              <div className="mt-5 pt-3 border-t border-white/5 flex items-center gap-1 text-xs font-bold text-amber-400 group-hover:text-amber-300">
+              <div className="mt-5 pt-3 border-t border-amber-900/10 flex items-center gap-1 text-xs font-bold text-[#D97706] group-hover:text-[#B45309]">
                 <span>{t("Open →", "खोलें →")}</span>
               </div>
             </div>
