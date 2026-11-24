@@ -266,43 +266,43 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
   };
 
   return (
-    <div className="w-full card-cosmic p-5 sm:p-6 mb-8 bg-gradient-to-br from-[#0c1326] via-[#101935] to-[#080d1c] border border-amber-500/35 shadow-xl relative overflow-hidden">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+    <div className="w-full card-paper p-5 sm:p-6 mb-8 bg-white/95 border border-amber-500/35 shadow-xl relative overflow-hidden rounded-2xl">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-amber-500/20">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-1.5">
-            <Sun size={12} className="text-amber-400" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+            <Sun size={12} className="text-amber-600" />
             <span>Daily Cosmic Coffee • {dateStr}</span>
           </div>
-          <h3 className="font-serif text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+          <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1A1024] flex items-center gap-2">
             <span>{dayName}&rsquo;s Transit:</span>
-            <span className="text-amber-300">{current.title}</span>
+            <span className="text-[#B45309]">{current.title}</span>
           </h3>
         </div>
 
         {/* Energy Pill */}
-        <div className="px-3.5 py-1.5 rounded-full bg-slate-900 border border-amber-500/30 flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-xs font-semibold text-slate-300">Cosmic Energy:</span>
-          <span className="font-mono font-bold text-sm text-amber-300">{current.energy}%</span>
+        <div className="px-3.5 py-1.5 rounded-full bg-[#FAF7F2] border border-amber-500/30 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-xs font-semibold text-[#5A5266]">Cosmic Energy:</span>
+          <span className="font-mono font-bold text-sm text-amber-800">{current.energy}%</span>
         </div>
       </div>
 
       {/* 2-Column: Green Flag & Red Flag */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 my-4">
-        <div className="p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-500/30 space-y-1">
-          <div className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+        <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-300 space-y-1">
+          <div className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
             <span>🟢 Green Flag of the Day</span>
           </div>
-          <p className="text-xs text-slate-100 leading-relaxed">
+          <p className="text-xs text-emerald-950 leading-relaxed font-medium">
             {current.greenFlag}
           </p>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-red-950/40 border border-red-500/30 space-y-1">
-          <div className="text-[11px] font-bold text-red-400 uppercase tracking-wider flex items-center gap-1.5">
+        <div className="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-300 space-y-1">
+          <div className="text-[11px] font-bold text-rose-800 uppercase tracking-wider flex items-center gap-1.5">
             <span>🔴 Red Flag of the Day</span>
           </div>
-          <p className="text-xs text-slate-100 leading-relaxed">
+          <p className="text-xs text-rose-950 leading-relaxed font-medium">
             {current.redFlag}
           </p>
         </div>
@@ -310,17 +310,17 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
 
       {/* Status Feedback Toast */}
       {statusMessage && (
-        <div className="my-2 p-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs text-center font-bold animate-in fade-in">
+        <div className="my-2 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs text-center font-bold animate-in fade-in">
           {statusMessage}
         </div>
       )}
 
       {/* Lucky Metadata & Sharing Bar */}
       <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-        <div className="flex items-center gap-3 text-slate-300 flex-wrap">
-          <span>Lucky Color: <strong className="text-amber-300">{current.luckyColor}</strong></span>
+        <div className="flex items-center gap-3 text-[#5A5266] flex-wrap">
+          <span>Lucky Color: <strong className="text-amber-800 font-bold">{current.luckyColor}</strong></span>
           <span>•</span>
-          <span>Power Hour: <strong className="text-amber-300">{current.luckyHour}</strong></span>
+          <span>Power Hour: <strong className="text-amber-800 font-bold">{current.luckyHour}</strong></span>
         </div>
 
         {/* Action Buttons: Unified Share + Download */}
@@ -329,7 +329,7 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
             type="button"
             onClick={handleUniversalShare}
             disabled={isExporting}
-            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 hover:from-emerald-600 hover:to-amber-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-amber-600 hover:from-emerald-700 hover:to-amber-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
             {isExporting ? <RefreshCw size={14} className="animate-spin" /> : <Share2 size={14} />}
             <span>📲 Share Transit Card (Insta, WhatsApp, Snap)</span>
@@ -339,7 +339,7 @@ export const DailyCosmicCoffeeWidget: React.FC<DailyCosmicCoffeeWidgetProps> = (
             type="button"
             onClick={handleDownloadStatusCard}
             disabled={isExporting}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
+            className="px-3.5 py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-amber-100/60 text-amber-900 border border-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 disabled:opacity-50"
           >
             <Download size={13} />
             <span>Save HD</span>

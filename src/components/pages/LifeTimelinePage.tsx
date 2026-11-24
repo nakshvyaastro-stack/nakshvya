@@ -36,41 +36,41 @@ const TIMELINE_EVENTS = [
 
 export const LifeTimelinePage: React.FC<LifeTimelinePageProps> = ({ userProfile, onNavigate }) => {
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 pt-6 pb-28 sm:pb-12 text-slate-100">
+    <div className="w-full max-w-4xl mx-auto px-4 pt-6 pb-28 sm:pb-12 text-[#1A1024]">
       <div className="text-center max-w-xl mx-auto mb-8">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-3">
-          <TrendingUp className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold uppercase tracking-wider mb-3">
+          <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
           <span>Vimshottari Dasha Tree</span>
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-white mb-2">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1A1024] mb-2">
           Your Life Timeline
         </h1>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-[#5A5266]">
           Key planetary cycles, major milestones, and peak growth opportunities.
         </p>
       </div>
 
-      <div className="space-y-6 relative before:absolute before:inset-0 before:left-6 md:before:left-1/2 before:w-0.5 before:bg-slate-800">
+      <div className="space-y-6 relative before:absolute before:inset-0 before:left-6 md:before:left-1/2 before:w-0.5 before:bg-amber-200">
         {TIMELINE_EVENTS.map((evt, idx) => (
           <div key={idx} className="relative flex flex-col md:flex-row items-start gap-6 group">
             {/* Timeline Badge */}
-            <div className="w-12 h-12 rounded-full bg-slate-900 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 font-bold text-xs shrink-0 z-10 shadow-lg shadow-cyan-500/20">
+            <div className="w-12 h-12 rounded-full bg-amber-100 border-2 border-amber-500 flex items-center justify-center text-amber-900 font-bold text-xs shrink-0 z-10 shadow-md">
               {idx + 1}
             </div>
 
             {/* Event Card */}
-            <div className="card-cosmic p-6 flex-1 border-slate-800 group-hover:border-cyan-500/40">
+            <div className="card-paper p-6 flex-1 rounded-2xl border border-amber-900/10 hover:border-amber-500/40 bg-white/95 shadow-sm">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-cyan-400 flex items-center gap-1">
+                <span className="text-xs font-bold text-amber-800 flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5" /> {evt.period}
                 </span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${evt.color}`}>
+                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${evt.color}`}>
                   {evt.status}
                 </span>
               </div>
-              <h3 className="font-bold text-lg text-white mb-1">{evt.title}</h3>
-              <div className="text-xs text-purple-300 mb-3">{evt.dasha}</div>
-              <p className="text-xs text-slate-300 leading-relaxed">{evt.description}</p>
+              <h3 className="font-bold text-lg text-[#1A1024] mb-1">{evt.title}</h3>
+              <div className="text-xs font-medium text-purple-900 mb-3">{evt.dasha}</div>
+              <p className="text-xs text-[#5A5266] leading-relaxed">{evt.description}</p>
             </div>
           </div>
         ))}

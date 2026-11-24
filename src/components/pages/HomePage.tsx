@@ -95,7 +95,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           </div>
           <button
             onClick={() => setGiftSender(null)}
-            className="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 cursor-pointer shrink-0"
+            className="text-xs text-[#5A5266] hover:text-[#1A1024] px-3 py-1.5 rounded-lg bg-white border border-[#E8DFD0] cursor-pointer shrink-0 font-medium"
           >
             {t("Dismiss", "हटाएं")}
           </button>

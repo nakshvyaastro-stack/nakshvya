@@ -75,14 +75,14 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
   return (
     <div id="horoscope-panchang-view" className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
       {/* Top Main Navigation Tabs */}
-      <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-amber-500/20 backdrop-blur-md overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-white/95 border border-amber-500/30 shadow-md backdrop-blur-md overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setActiveTab("panchang")}
           className={`flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === "panchang"
               ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
-              : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+              : "text-[#5A5266] hover:text-[#1A1024] hover:bg-amber-100/50"
           }`}
         >
           <Sun size={15} />
@@ -95,7 +95,7 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
           className={`flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === "rashifal"
               ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
-              : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+              : "text-[#5A5266] hover:text-[#1A1024] hover:bg-amber-100/50"
           }`}
         >
           <Moon size={15} />
@@ -108,7 +108,7 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
           className={`flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeTab === "festivals"
               ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
-              : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+              : "text-[#5A5266] hover:text-[#1A1024] hover:bg-amber-100/50"
           }`}
         >
           <Calendar size={15} />
@@ -144,30 +144,30 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
 
         {/* Panchang Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div className="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/20">
-            <span className="text-amber-400/80 block font-semibold">{t("Tithi", "तिथि")}</span>
-            <span className="font-bold text-slate-100 text-sm mt-0.5 block">
+          <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-amber-500/25">
+            <span className="text-amber-800 block font-semibold">{t("Tithi", "तिथि")}</span>
+            <span className="font-bold text-[#1A1024] text-sm mt-0.5 block">
               {panchang?.tithi || "Shukla Trayodashi"}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/20">
-            <span className="text-amber-400/80 block font-semibold">{t("Nakshatra", "नक्षत्र")}</span>
-            <span className="font-bold text-slate-100 text-sm mt-0.5 block">
+          <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-amber-500/25">
+            <span className="text-amber-800 block font-semibold">{t("Nakshatra", "नक्षत्र")}</span>
+            <span className="font-bold text-[#1A1024] text-sm mt-0.5 block">
               {panchang?.nakshatra || `${horoscopeData.transitingMoon.nakshatra} (Pada ${horoscopeData.transitingMoon.pada})`}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/20">
-            <span className="text-amber-400/80 block font-semibold">{t("Sun Timing", "सूर्योदय - सूर्यास्त")}</span>
-            <span className="font-bold text-slate-100 text-sm mt-0.5 block">
+          <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-amber-500/25">
+            <span className="text-amber-800 block font-semibold">{t("Sun Timing", "सूर्योदय - सूर्यास्त")}</span>
+            <span className="font-bold text-[#1A1024] text-sm mt-0.5 block">
               🌅 {panchang?.sunrise || "06:18 AM"} - 🌇 {panchang?.sunset || "06:42 PM"}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-900/90 border border-amber-500/20">
-            <span className="text-amber-400/80 block font-semibold">{t("Chandra Rashi", "चंद्र राशि")}</span>
-            <span className="font-bold text-slate-100 text-sm mt-0.5 block">
+          <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-amber-500/25">
+            <span className="text-amber-800 block font-semibold">{t("Chandra Rashi", "चंद्र राशि")}</span>
+            <span className="font-bold text-[#1A1024] text-sm mt-0.5 block">
               🌙 {panchang?.moonSign || `${horoscopeData.transitingMoon.rashi} (${horoscopeData.transitingMoon.rashiEnglish})`}
             </span>
           </div>
@@ -175,16 +175,16 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
 
         {/* Auspicious & Inauspicious Muhurats */}
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex items-start gap-3">
-            <CheckCircle2 size={18} className="text-emerald-400 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-300 flex items-start gap-3">
+            <CheckCircle2 size={18} className="text-emerald-700 shrink-0 mt-0.5" />
             <div>
-              <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-emerald-950 uppercase tracking-wider block">
                 {t("Shubh Abhijit Muhurat", "शुभ अभिजीत मुहूर्त")}
               </span>
-              <span className="text-sm font-bold text-slate-100 block">
+              <span className="text-sm font-bold text-emerald-900 block">
                 {panchang?.shubhMuhurat || "11:48 AM - 12:36 PM"}
               </span>
-              <span className="text-[11px] text-emerald-200/80">
+              <span className="text-[11px] text-emerald-800/90">
                 {t(
                   "Most auspicious window for new beginnings, agreements, and travels.",
                   "नवीन कार्य, अनुबंध एवं शुभ यात्रा के लिए सर्वाधिक कल्याणकारी समय।"
@@ -193,16 +193,16 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 flex items-start gap-3">
-            <AlertTriangle size={18} className="text-rose-400 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-rose-50/90 border border-rose-300 flex items-start gap-3">
+            <AlertTriangle size={18} className="text-rose-700 shrink-0 mt-0.5" />
             <div>
-              <span className="text-xs font-bold text-rose-300 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-rose-950 uppercase tracking-wider block">
                 {t("Rahu Kaal (Avoid auspicious work)", "राहु काल (शुभ कार्य वर्जित)")}
               </span>
-              <span className="text-sm font-bold text-slate-100 block">
+              <span className="text-sm font-bold text-rose-900 block">
                 {panchang?.rahuKaal || "01:30 PM - 03:00 PM"}
               </span>
-              <span className="text-[11px] text-rose-200/80">
+              <span className="text-[11px] text-rose-800/90">
                 {t(
                   "Inauspicious window; avoid signing deeds or major financial transactions.",
                   "अशुभ समय; नए सौदे, अनुबंध या बड़े वित्तीय लेन-देन से बचें।"
@@ -246,16 +246,16 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
         </div>
 
         {/* Don't know your sign? 1-Click Interactive Finder Banner */}
-        <div className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-indigo-950/40 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-md">
+        <div className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-amber-100/60 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shrink-0 font-bold">
+            <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-800 shrink-0 font-bold">
               🔮
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">
                 {t("100% Vedic Astrological Tool", "शत-प्रतिशत प्रामाणिक वैदिक टूल")}
               </span>
-              <h4 className="text-xs sm:text-sm font-bold text-white">
+              <h4 className="text-xs sm:text-sm font-bold text-[#1A1024]">
                 {t("Don't know your Zodiac Sign? Find it in 1 minute", "अपनी राशि नहीं जानते? नाम या जन्म तिथि से तुरंत पता करें")}
               </h4>
             </div>
@@ -263,7 +263,7 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
           <button
             type="button"
             onClick={() => setIsZodiacFinderOpen(true)}
-            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20 transition-all cursor-pointer shrink-0"
+            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20 transition-all cursor-pointer shrink-0"
           >
             <Compass size={14} />
             <span>{t("Find My Zodiac Sign", "अपनी राशि जानें →")}</span>
@@ -282,8 +282,8 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
                 onClick={() => setSelectedSign(sign)}
                 className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl border text-left transition-all cursor-pointer ${
                   isSelected
-                    ? "bg-amber-500/20 border-amber-400 shadow-md shadow-amber-500/10 text-amber-300 font-bold"
-                    : "bg-slate-900/80 border-slate-800 hover:border-amber-500/40 text-slate-300"
+                    ? "bg-amber-500/20 border-amber-400 shadow-md shadow-amber-500/10 text-amber-900 font-bold"
+                    : "bg-white border-[#E8DFD0] hover:border-amber-400 text-[#5A5266]"
                 }`}
               >
                 <span className="text-lg">{sign.symbol}</span>
@@ -305,46 +305,46 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
         </div>
 
         {/* Selected Sign Detailed Forecast */}
-        <div className="mt-5 p-5 rounded-2xl bg-slate-900/90 border border-amber-500/30 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-amber-500/20">
+        <div className="mt-5 p-5 rounded-2xl bg-white/95 border border-amber-500/30 shadow-md space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E8DFD0]">
             <div className="flex items-center gap-2.5">
-              <span className="text-3xl p-2 rounded-xl bg-slate-800 border border-amber-500/30">
+              <span className="text-3xl p-2 rounded-xl bg-amber-50 border border-amber-300">
                 {selectedSign.symbol}
               </span>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-display text-xl font-bold text-slate-100">
+                  <h3 className="font-display text-xl font-bold text-[#1A1024]">
                     {isHi ? `${selectedSign.hindi} (${selectedSign.sanskrit})` : `${selectedSign.name} (${selectedSign.hindi})`}
                   </h3>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/20 border border-amber-500/40 text-amber-300">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-100 border border-amber-300 text-amber-900">
                     {isHi ? currentPred.transitSummaryHi : currentPred.transitSummary}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  <span className="text-amber-400/90 font-medium">{t("Element", "तत्व")}:</span> {selectedSign.element} • <span className="text-amber-400/90 font-medium">{t("Lord", "स्वामी")}:</span> {selectedSign.lord}
+                <p className="text-xs text-[#5A5266] mt-0.5">
+                  <span className="text-amber-800 font-semibold">{t("Element", "तत्व")}:</span> {selectedSign.element} • <span className="text-amber-800 font-semibold">{t("Lord", "स्वामी")}:</span> {selectedSign.lord}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
                 {t("Lucky No", "शुभ अंक")}: {currentPred.luckyNumber}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700">
+              <span className="px-2.5 py-1 rounded-full bg-[#FAF7F2] text-[#1A1024] border border-[#E8DFD0]">
                 {t("Color", "शुभ रंग")}: {isHi ? currentPred.luckyColorHi : currentPred.luckyColor}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-500/40">
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-950 border border-emerald-300">
                 {t("Auspicious Time", "शुभ मुहूर्त")}: {currentPred.luckyHours}
               </span>
             </div>
           </div>
 
           {/* Overview text */}
-          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 block mb-1">
+          <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-500/25">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900 block mb-1">
               {t("Vedic Gochar Overview", "दैनिक गोचर सारांश")}
             </span>
-            <p className="text-sm text-amber-100 leading-relaxed font-display">
+            <p className="text-sm text-[#1A1024] leading-relaxed font-display font-medium">
               &ldquo;{isHi ? currentPred.overviewHi : currentPred.overview}&rdquo;
             </p>
           </div>
@@ -352,65 +352,65 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
           {/* 4 Life Spheres Breakdown */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             {/* Career */}
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-amber-500/20">
+            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8DFD0]">
               <div className="flex items-center justify-between mb-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-slate-100">
-                  <Briefcase size={14} className="text-amber-400" />
+                <div className="flex items-center gap-1.5 font-bold text-[#1A1024]">
+                  <Briefcase size={14} className="text-amber-700" />
                   <span>{t("Career & Business", "कार्यक्षेत्र एवं व्यापार")}</span>
                 </div>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-mono font-bold">
                   {currentPred.scores.career} / 5
                 </span>
               </div>
-              <p className="text-slate-300 leading-relaxed">
+              <p className="text-[#5A5266] leading-relaxed">
                 {isHi ? currentPred.careerHi : currentPred.career}
               </p>
             </div>
 
             {/* Love */}
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-amber-500/20">
+            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8DFD0]">
               <div className="flex items-center justify-between mb-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-slate-100">
-                  <Heart size={14} className="text-rose-400" />
+                <div className="flex items-center gap-1.5 font-bold text-[#1A1024]">
+                  <Heart size={14} className="text-rose-600" />
                   <span>{t("Love & Relationships", "प्रेम एवं संबंध")}</span>
                 </div>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono font-bold">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 font-mono font-bold">
                   {currentPred.scores.love} / 5
                 </span>
               </div>
-              <p className="text-slate-300 leading-relaxed">
+              <p className="text-[#5A5266] leading-relaxed">
                 {isHi ? currentPred.loveHi : currentPred.love}
               </p>
             </div>
 
             {/* Finance */}
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-amber-500/20">
+            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8DFD0]">
               <div className="flex items-center justify-between mb-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-slate-100">
-                  <Coins size={14} className="text-amber-300" />
+                <div className="flex items-center gap-1.5 font-bold text-[#1A1024]">
+                  <Coins size={14} className="text-amber-700" />
                   <span>{t("Finance & Wealth", "धन एवं संपत्ति")}</span>
                 </div>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-mono font-bold">
                   {currentPred.scores.finance} / 5
                 </span>
               </div>
-              <p className="text-slate-300 leading-relaxed">
+              <p className="text-[#5A5266] leading-relaxed">
                 {isHi ? currentPred.financeHi : currentPred.finance}
               </p>
             </div>
 
             {/* Health */}
-            <div className="p-3.5 rounded-xl bg-slate-950/70 border border-amber-500/20">
+            <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8DFD0]">
               <div className="flex items-center justify-between mb-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-slate-100">
-                  <Activity size={14} className="text-emerald-400" />
+                <div className="flex items-center gap-1.5 font-bold text-[#1A1024]">
+                  <Activity size={14} className="text-emerald-700" />
                   <span>{t("Health & Vitality", "स्वास्थ्य एवं स्फूर्ति")}</span>
                 </div>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono font-bold">
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-300 font-mono font-bold">
                   {currentPred.scores.health} / 5
                 </span>
               </div>
-              <p className="text-slate-300 leading-relaxed">
+              <p className="text-[#5A5266] leading-relaxed">
                 {isHi ? currentPred.healthHi : currentPred.health}
               </p>
             </div>

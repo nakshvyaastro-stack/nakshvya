@@ -117,7 +117,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
   };
 
   return (
-    <div id="festival-calendar-root" className="w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 text-slate-100 space-y-6">
+    <div id="festival-calendar-root" className="w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 text-[#1A1024] space-y-6">
       
       {/* Top Banner inspired by kundlidarpan.in */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1b0910] via-[#0d1222] to-[#070b16] border border-amber-500/30 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
@@ -138,20 +138,20 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
             )}
 
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
-                <Sparkles size={12} className="text-amber-400" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold uppercase tracking-wider">
+                <Sparkles size={12} className="text-amber-600" />
                 <span>{t("Free - No Login Required", "मुफ़्त — लॉगिन की ज़रूरत नहीं")}</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900 text-[11px] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                 <span>{t("Algorithmic Ephemeris — Lifetime Dynamic", "वैदिक पंचांग गणना — आजीवन स्वचालित")}</span>
               </div>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1A1024] tracking-tight">
               {t("Vrat & Festival Calendar", "व्रत-त्योहार कैलेंडर")}
             </h1>
-            <p className="text-sm text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
+            <p className="text-sm text-[#5A5266] mt-1.5 max-w-2xl leading-relaxed">
               {t(
                 "All sacred Hindu fasts, festivals, Ekadashi dates, and Shubh Puja Muhurats for the entire month in one place.",
                 "महीने के सभी व्रत और त्योहार एक जगह — वैदिक तिथि, नक्षत्र और शुभ मुहूर्त के साथ संपूर्ण विवरण।"
@@ -160,7 +160,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
           </div>
 
           <div className="shrink-0 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <span className="px-4 py-2 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold shadow-inner">
+            <span className="px-4 py-2 rounded-2xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-mono font-bold shadow-sm">
               {t("Vikram Samvat", "विक्रम संवत")} {selectedYear + 57}
             </span>
           </div>
@@ -168,13 +168,13 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
       </div>
 
       {/* Month & Year Navigation & Selector Row (kundlidarpan.in style) */}
-      <div className="card-cosmic p-4 sm:p-5 rounded-2xl bg-slate-900/90 border-amber-500/20 shadow-lg space-y-4">
+      <div className="card-paper p-4 sm:p-5 rounded-2xl bg-white/95 border border-amber-500/30 shadow-md space-y-4">
         
         {/* Year Pills Quick Switcher */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[#E8DFD0]">
           <div className="flex items-center gap-2">
-            <CalendarIcon size={14} className="text-amber-400" />
-            <span className="text-xs font-bold text-slate-300">
+            <CalendarIcon size={14} className="text-amber-600" />
+            <span className="text-xs font-bold text-[#1A1024]">
               {t("Select Year", "वर्ष चुनें")}:
             </span>
           </div>
@@ -190,7 +190,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
                   className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     isYrActive
                       ? "bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20"
-                      : "bg-slate-800/80 hover:bg-slate-800 text-slate-300 border border-white/5"
+                      : "bg-[#FAF7F2] hover:bg-amber-100 text-[#5A5266] border border-[#E8DFD0]"
                   }`}
                 >
                   {yr}
@@ -207,17 +207,17 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
             <button
               type="button"
               onClick={handlePrevMonth}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[#FAF7F2] hover:bg-amber-100 border border-[#E8DFD0] text-[#1A1024] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <ChevronLeft size={16} />
               <span>{t("Prev Month", "← पिछला")}</span>
             </button>
 
             <div className="text-center px-4">
-              <span className="font-display text-lg sm:text-xl font-bold text-amber-300 block">
+              <span className="font-display text-lg sm:text-xl font-bold text-[#1A1024] block">
                 {isHi ? activeMonthMeta.hi : activeMonthMeta.en} {selectedYear}
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#5A5266]">
                 {filteredFestivals.length} {t("festivals / fasts", "व्रत एवं पर्व")}
               </span>
             </div>
@@ -225,7 +225,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
             <button
               type="button"
               onClick={handleNextMonth}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-[#FAF7F2] hover:bg-amber-100 border border-[#E8DFD0] text-[#1A1024] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <span>{t("Next Month", "अगला →")}</span>
               <ChevronRight size={16} />
@@ -234,19 +234,19 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
 
           {/* Search bar */}
           <div className="relative w-full sm:w-72">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A5266]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t("Search festival or tithi...", "त्योहार या तिथि खोजें...")}
-              className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-950/80 border border-slate-700 focus:border-amber-500/60 text-xs text-slate-100 placeholder-slate-500 outline-none transition-all"
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#FAF7F2] border border-[#E8DFD0] focus:border-amber-500 text-xs text-[#1A1024] placeholder-[#5A5266] outline-none transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#5A5266] hover:text-[#1A1024] cursor-pointer"
               >
                 ✕
               </button>
@@ -255,7 +255,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
         </div>
 
         {/* 12 Months horizontal scroll bar */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-slate-800/80">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-[#E8DFD0]">
           {MONTH_NAMES.map((m) => {
             const isActive = m.num === selectedMonth && !searchQuery.trim();
             return (
@@ -269,7 +269,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   isActive
                     ? "bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20"
-                    : "bg-slate-800/60 hover:bg-slate-800 text-slate-300 border border-transparent"
+                    : "bg-[#FAF7F2] hover:bg-amber-100 text-[#5A5266] border border-[#E8DFD0]"
                 }`}
               >
                 {isHi ? m.hi : m.en}
@@ -290,8 +290,8 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 isActive
-                  ? "bg-amber-500/20 border border-amber-400 text-amber-300 font-bold shadow-sm"
-                  : "bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-slate-200"
+                  ? "bg-amber-500/20 border border-amber-400 text-amber-900 font-bold shadow-sm"
+                  : "bg-white border border-[#E8DFD0] text-[#5A5266] hover:text-[#1A1024]"
               }`}
             >
               {isHi ? cat.labelHi : cat.labelEn}
@@ -302,12 +302,12 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
 
       {/* Festival Cards Grid */}
       {filteredFestivals.length === 0 ? (
-        <div className="card-cosmic p-12 text-center rounded-2xl bg-slate-900/50 border-slate-800">
-          <CalendarIcon size={36} className="mx-auto text-slate-500 mb-3" />
-          <h3 className="font-display font-bold text-lg text-slate-200">
+        <div className="card-paper p-12 text-center rounded-2xl bg-white/95 border border-amber-500/20 shadow-sm">
+          <CalendarIcon size={36} className="mx-auto text-amber-500/50 mb-3" />
+          <h3 className="font-display font-bold text-lg text-[#1A1024]">
             {t("No festivals found", "कोई व्रत या त्योहार नहीं मिला")}
           </h3>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#5A5266] mt-1">
             {t("Try clearing search or checking another month.", "कृपया खोज शब्द बदलें या अन्य माह का चयन करें।")}
           </p>
           <button
@@ -316,7 +316,7 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
               setSearchQuery("");
               setSelectedCategory("all");
             }}
-            className="mt-4 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold cursor-pointer"
+            className="mt-4 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-900 text-xs font-semibold cursor-pointer"
           >
             {t("Show All", "सभी दिखाएँ")}
           </button>
@@ -333,24 +333,24 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
                 key={`${fest.id}-${fest.month}-${fest.dayOfMonth}`}
                 className={`rounded-2xl transition-all border ${
                   isMajor
-                    ? "bg-gradient-to-r from-amber-950/30 via-slate-900 to-slate-950 border-amber-500/40 shadow-xl"
+                    ? "bg-gradient-to-r from-amber-50/90 via-white to-amber-100/50 border-amber-400/50 shadow-md"
                     : isEkadashi
-                    ? "bg-gradient-to-r from-purple-950/20 via-slate-900 to-slate-950 border-purple-500/30 shadow-md"
-                    : "bg-slate-900/90 border-slate-800/90 hover:border-amber-500/30 shadow-md"
+                    ? "bg-gradient-to-r from-purple-50/80 via-white to-purple-100/40 border-purple-300 shadow-sm"
+                    : "bg-white/95 border-amber-900/10 hover:border-amber-400 shadow-sm"
                 } p-5 sm:p-6`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   {/* Left: Date Block & Festival Info */}
                   <div className="flex items-start gap-4">
                     {/* Date Badge */}
-                    <div className="shrink-0 w-16 sm:w-20 text-center rounded-2xl bg-amber-500/10 border border-amber-500/30 p-2 sm:p-2.5 shadow-sm">
-                      <span className="font-display font-black text-2xl sm:text-3xl text-amber-300 leading-none block">
+                    <div className="shrink-0 w-16 sm:w-20 text-center rounded-2xl bg-amber-100 border border-amber-300 p-2 sm:p-2.5 shadow-sm">
+                      <span className="font-display font-black text-2xl sm:text-3xl text-amber-900 leading-none block">
                         {fest.dayOfMonth}
                       </span>
-                      <span className="text-[11px] font-bold text-slate-300 block mt-1 uppercase">
+                      <span className="text-[11px] font-bold text-[#1A1024] block mt-1 uppercase">
                         {isHi ? activeMonthMeta.hi : activeMonthMeta.en.slice(0, 3)}
                       </span>
-                      <span className="text-[10px] text-amber-400/90 block leading-tight">
+                      <span className="text-[10px] text-amber-800 block leading-tight">
                         {isHi ? fest.dayOfWeekHi : fest.dayOfWeekEn}
                       </span>
                     </div>
@@ -358,30 +358,30 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
                     {/* Titles & Tithi */}
                     <div>
                       <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                        <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
                           {isHi ? fest.tithiHi : fest.tithiEn}
                         </span>
                         {isMajor && (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1">
-                            <Flame size={10} /> {t("Major Festival", "मुख्य पर्व")}
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300 flex items-center gap-1">
+                            <Flame size={10} className="text-rose-600" /> {t("Major Festival", "मुख्य पर्व")}
                           </span>
                         )}
                         {isEkadashi && (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-300">
                             {t("Ekadashi", "एकादशी व्रत")}
                           </span>
                         )}
                       </div>
 
-                      <h2 className="font-display text-xl sm:text-2xl font-bold text-white group-hover:text-amber-300 transition-colors">
+                      <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1A1024] group-hover:text-[#3B0759] transition-colors">
                         {isHi ? fest.nameHi : fest.nameEn}
                       </h2>
 
                       {/* Auspicious Muhurat Highlight */}
-                      <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-950/80 border border-amber-500/30 text-amber-200 text-xs font-semibold">
-                        <Clock size={13} className="text-amber-400 shrink-0" />
+                      <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-50/80 border border-amber-300 text-amber-900 text-xs font-semibold">
+                        <Clock size={13} className="text-amber-600 shrink-0" />
                         <span>
-                          <strong className="text-amber-300">{t("Shubh Muhurat", "शुभ मुहूर्त")}:</strong>{" "}
+                          <strong className="text-amber-950">{t("Shubh Muhurat", "शुभ मुहूर्त")}:</strong>{" "}
                           {isHi ? fest.muhuratHi : fest.muhuratEn}
                         </span>
                       </div>
@@ -393,16 +393,16 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
                     <button
                       type="button"
                       onClick={() => handleShare(fest)}
-                      className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all cursor-pointer"
+                      className="p-2 rounded-xl bg-[#FAF7F2] hover:bg-amber-100 text-[#5A5266] hover:text-[#1A1024] border border-[#E8DFD0] transition-all cursor-pointer"
                       title={t("Copy festival details", "विवरण कॉपी करें")}
                     >
-                      {copiedId === fest.id ? <CheckCircle size={15} className="text-emerald-400" /> : <Share2 size={15} />}
+                      {copiedId === fest.id ? <CheckCircle size={15} className="text-emerald-600" /> : <Share2 size={15} />}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setExpandedId(isExpanded ? null : fest.id)}
-                      className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
                     >
                       <span>{isExpanded ? t("Less", "संक्षिप्त") : t("Pooja Vidhi & Significance", "पूजा विधि व महत्व")}</span>
                       {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -412,25 +412,25 @@ export const FestivalCalendar: React.FC<FestivalCalendarProps> = ({
 
                 {/* Expandable Details Section */}
                 {isExpanded && (
-                  <div className="mt-5 pt-4 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs animate-in slide-in-from-top-2">
+                  <div className="mt-5 pt-4 border-t border-[#E8DFD0] grid grid-cols-1 md:grid-cols-2 gap-4 text-xs animate-in slide-in-from-top-2">
                     {/* Significance */}
-                    <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-amber-400 font-bold uppercase tracking-wider text-[11px]">
+                    <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E8DFD0] space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-amber-900 font-bold uppercase tracking-wider text-[11px]">
                         <BookOpen size={13} />
                         <span>{t("Significance & Lore", "धार्मिक महत्व एवं पौराणिक कथा")}</span>
                       </div>
-                      <p className="text-slate-300 leading-relaxed font-sans text-xs">
+                      <p className="text-[#5A5266] leading-relaxed font-sans text-xs">
                         {isHi ? fest.significanceHi : fest.significanceEn}
                       </p>
                     </div>
 
                     {/* Puja Vidhi */}
-                    <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80 space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-emerald-400 font-bold uppercase tracking-wider text-[11px]">
+                    <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E8DFD0] space-y-1.5">
+                      <div className="flex items-center gap-1.5 text-emerald-800 font-bold uppercase tracking-wider text-[11px]">
                         <Sparkles size={13} />
                         <span>{t("Puja Vidhi & Rituals", "पूजा विधि एवं नियम")}</span>
                       </div>
-                      <p className="text-slate-300 leading-relaxed font-sans text-xs">
+                      <p className="text-[#5A5266] leading-relaxed font-sans text-xs">
                         {isHi ? fest.pujaVidhiHi : fest.pujaVidhiEn}
                       </p>
                     </div>

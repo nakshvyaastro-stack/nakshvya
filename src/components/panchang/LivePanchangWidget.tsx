@@ -43,14 +43,14 @@ export const LivePanchangWidget: React.FC<LivePanchangWidgetProps> = ({ onNaviga
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-4 relative z-10">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 shadow-md">
+          <div className="w-8 h-8 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 shadow-sm">
             <Sun className="w-4 h-4 animate-spin-slow" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-amber-400 font-semibold tracking-wider uppercase text-[11px]">Aaj Ka Panchang</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              <span className="text-[10px] text-emerald-400 font-medium">Real-time Ephemeris</span>
+              <span className="text-amber-800 font-bold tracking-wider uppercase text-[11px]">Aaj Ka Panchang</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping" />
+              <span className="text-[10px] text-emerald-700 font-semibold">Real-time Ephemeris</span>
             </div>
             <h3 className="font-serif text-lg sm:text-xl font-bold text-[#1A1024] tracking-wide">
               {data ? data.date : "Today's Sacred Vedic Calendar"}
@@ -59,12 +59,12 @@ export const LivePanchangWidget: React.FC<LivePanchangWidgetProps> = ({ onNaviga
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-900 font-mono text-[11px]">
+          <span className="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 font-mono text-[11px] font-semibold">
             {data?.vikramSamvat || "Vikram Samvat 2083"}
           </span>
           <button
             onClick={() => onNavigate ? onNavigate({ page: "horoscope" }) : (window.location.href = "/panchang")}
-            className="flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300 font-semibold transition-colors group cursor-pointer"
+            className="flex items-center gap-1 text-xs text-amber-800 hover:text-amber-900 font-bold transition-colors group cursor-pointer"
           >
             <span>Full View</span>
             <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
