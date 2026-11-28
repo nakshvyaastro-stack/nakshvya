@@ -60,7 +60,7 @@ export default function CounsellorCard({
                 src={c.portrait}
                 alt={c.name}
                 loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
                 onError={(e) => {
                   // Fallback if image fails
                   e.currentTarget.onerror = null; // Prevent infinite loops

@@ -47,6 +47,7 @@ import {
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
 import { QuotaDashboard } from "../../../admin/components/QuotaDashboard";
 import { FeaturePricingManager } from "./FeaturePricingManager";
+import { AvatarCropModal } from "../AvatarCropModal";
 
 interface AdminPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -94,6 +95,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
   const [astroFilter, setAstroFilter] = useState<"all" | "real" | "ai">("all");
   const [isAddAstroModalOpen, setIsAddAstroModalOpen] = useState(false);
   const [isUploadingPortrait, setIsUploadingPortrait] = useState(false);
+  const [cropTarget, setCropTarget] = useState<{ file: File; mode: "add" | "edit" } | null>(null);
   const [newAstroForm, setNewAstroForm] = useState({
     name: "",
     email: "",
@@ -512,28 +514,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     });
   };
 
-  const handleEditPortraitUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleEditPortraitUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setIsUploadingPortrait(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (res.ok && data.url) {
-        setEditAstroForm((prev) => ({ ...prev, portrait: data.url }));
-      } else {
-        alert(data.error || "Failed to upload photo");
-      }
-    } catch {
-      alert("Error uploading photo");
-    } finally {
-      setIsUploadingPortrait(false);
-    }
+    setCropTarget({ file, mode: "edit" });
+    e.target.value = "";
   };
 
   const handleEditAstro = async (e: React.FormEvent) => {
@@ -587,37 +572,44 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
   };
 
   // Cloudinary Portrait Uploader
-  const handlePortraitUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePortraitUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setCropTarget({ file, mode: "add" });
+    e.target.value = "";
+  };
 
+  const handleConfirmAdminCrop = (croppedBlob: Blob) => {
+    const targetMode = cropTarget?.mode || "add";
+    setCropTarget(null);
     setIsUploadingPortrait(true);
-    try {
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64 = reader.result as string;
-        try {
-          const res = await fetch("/api/upload", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ file: base64, folder: "nakshvya_astrologers" }),
-          });
-          const data = await res.json();
-          if (data.url) {
-            setNewAstroForm((prev) => ({ ...prev, portrait: data.url }));
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const base64 = reader.result as string;
+      try {
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          credentials: "include",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ file: base64, folder: "nakshvya_astrologers" }),
+        });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          if (targetMode === "edit") {
+            setEditAstroForm((prev) => ({ ...prev, portrait: data.url }));
           } else {
-            alert("Image upload failed: " + (data.error || "Unknown"));
+            setNewAstroForm((prev) => ({ ...prev, portrait: data.url }));
           }
-        } catch {
-          alert("Error uploading image to Cloudinary");
-        } finally {
-          setIsUploadingPortrait(false);
+        } else {
+          alert("Image upload failed: " + (data.error || "Unknown"));
         }
-      };
-      reader.readAsDataURL(file);
-    } catch {
-      setIsUploadingPortrait(false);
-    }
+      } catch {
+        alert("Error uploading image to Cloudinary");
+      } finally {
+        setIsUploadingPortrait(false);
+      }
+    };
+    reader.readAsDataURL(croppedBlob);
   };
 
   // Onboard Real Astrologer
@@ -1293,7 +1285,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                             <img
                               src={astro.portrait || "/portraits/rohan.png"}
                               alt={astro.name}
-                              className="w-9 h-9 rounded-full object-cover border border-indigo-500/40 shrink-0"
+                              className="w-9 h-9 rounded-full object-cover object-top border border-indigo-500/40 shrink-0"
                             />
                             <div>
                               <div className="font-bold text-white text-xs">{astro.name}</div>
@@ -1787,7 +1779,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                   <img
                     src={newAstroForm.portrait}
                     alt="Preview"
-                    className="w-14 h-14 rounded-full object-cover border-2 border-indigo-500 shrink-0"
+                    className="w-14 h-14 rounded-full object-cover object-top border-2 border-indigo-500 shrink-0"
                   />
                   <div className="flex-1">
                     <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold cursor-pointer transition-all">
@@ -2477,7 +2469,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               <img
                 src={editAstroForm.portrait || "/portraits/rohan.png"}
                 alt={editAstroForm.name}
-                className="w-14 h-14 rounded-full object-cover border border-amber-500/50 shrink-0"
+                className="w-14 h-14 rounded-full object-cover object-top border border-amber-500/50 shrink-0"
               />
               <div className="flex-1 space-y-1.5">
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 font-semibold cursor-pointer">
@@ -2654,6 +2646,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
             </div>
           </form>
         </div>
+      )}
+
+      {cropTarget && (
+        <AvatarCropModal
+          file={cropTarget.file}
+          onCancel={() => setCropTarget(null)}
+          onConfirm={handleConfirmAdminCrop}
+        />
       )}
     </div>
   );

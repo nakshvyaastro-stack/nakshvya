@@ -79,7 +79,7 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
                   src={counsellor.portrait}
                   alt={counsellor.name}
                   referrerPolicy="no-referrer"
-                  className="w-full h-64 object-cover rounded-xl border border-amber-500/20"
+                  className="w-full h-64 object-cover object-top rounded-xl border border-amber-500/20"
                 />
                 <span className="absolute top-3 left-3 bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-[#111a2e] animate-pulse" />

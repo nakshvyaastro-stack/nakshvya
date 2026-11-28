@@ -27,6 +27,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
+import { AvatarCropModal } from "../AvatarCropModal";
 
 interface AstrologerPortalPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -73,6 +74,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   const [profileExpYears, setProfileExpYears] = useState<number>(0);
   const [isUploadingDp, setIsUploadingDp] = useState(false);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [cropFile, setCropFile] = useState<File | null>(null);
 
   // Payout Requests
   const [payouts, setPayouts] = useState<PayoutRequestItem[]>([]);
@@ -375,28 +377,38 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     }
   };
 
-  const handleUploadDp = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadDp = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setCropFile(file);
+    e.target.value = "";
+  };
+
+  const handleConfirmCropDp = (croppedBlob: Blob) => {
+    setCropFile(null);
     setIsUploadingDp(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (res.ok && data.url) {
-        setProfilePortrait(data.url);
-      } else {
-        alert(data.error || "Failed to upload photo");
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      const base64 = reader.result as string;
+      try {
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          headers: getAstroHeaders(),
+          body: JSON.stringify({ file: base64, folder: "nakshvya_astrologers" }),
+        });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          setProfilePortrait(data.url);
+        } else {
+          alert(data.error || "Failed to upload photo");
+        }
+      } catch {
+        alert("Error uploading photo");
+      } finally {
+        setIsUploadingDp(false);
       }
-    } catch {
-      alert("Error uploading photo");
-    } finally {
-      setIsUploadingDp(false);
-    }
+    };
+    reader.readAsDataURL(croppedBlob);
   };
 
   const handleSaveProfileDetails = async (e: React.FormEvent) => {
@@ -612,16 +624,6 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
               {loading ? "Signing in..." : "Login to Astrologer Dashboard"}
             </button>
           </form>
-
-          <div className="pt-4 border-t border-white/10 text-center">
-            <button
-              type="button"
-              onClick={() => onNavigate({ page: "home" })}
-              className="text-xs text-slate-400 hover:text-white"
-            >
-              ← Back to Main App
-            </button>
-          </div>
         </div>
       </div>
     );
@@ -646,7 +648,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
           <img
             src={astro?.portrait || "/portraits/rohan.png"}
             alt={astro?.name || "Astrologer"}
-            className="w-12 h-12 rounded-full object-cover border-2 border-purple-400 shadow-md shadow-purple-500/20"
+            className="w-12 h-12 rounded-full object-cover object-top border-2 border-purple-400 shadow-md shadow-purple-500/20"
           />
           <div>
             <div className="flex items-center gap-2">
@@ -1138,7 +1140,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                 <img
                   src={profilePortrait || "/portraits/rohan.png"}
                   alt={profileName || "Astrologer DP"}
-                  className="w-16 h-16 rounded-full object-cover border-2 border-purple-500/50 shrink-0"
+                  className="w-16 h-16 rounded-full object-cover object-top border-2 border-purple-500/50 shrink-0"
                 />
                 <div className="flex-1 space-y-1.5">
                   <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 font-semibold cursor-pointer">
@@ -1357,6 +1359,14 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
           </div>
         )}
       </main>
+
+      {cropFile && (
+        <AvatarCropModal
+          file={cropFile}
+          onCancel={() => setCropFile(null)}
+          onConfirm={handleConfirmCropDp}
+        />
+      )}
     </div>
   );
 };

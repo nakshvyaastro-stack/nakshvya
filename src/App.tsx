@@ -561,7 +561,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         />
       )}
       <StarCanvas />
-      <PWAInstallPrompt />
+      {!isSpecialPortal && <PWAInstallPrompt />}
 
       {/* Hidden Sign-in button for imperative auth triggers */}
       {isClerkConfigured && (
