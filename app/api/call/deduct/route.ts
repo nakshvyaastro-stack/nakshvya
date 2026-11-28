@@ -46,12 +46,23 @@ export async function POST(req: NextRequest) {
     const { sessionId, ratePerMinute = 25 } = await req.json();
     const userId = authUserId;
     
-    // Strict Sanitization: Prevent negative number / underflow injection attacks
+    // Strict Sanitization: Allow 0 (free) or positive ratePerMinute
     const parsedCost = Number(ratePerMinute);
-    if (isNaN(parsedCost) || parsedCost <= 0) {
-      return NextResponse.json({ error: "Invalid ratePerMinute: must be a positive number." }, { status: 400 });
+    if (isNaN(parsedCost) || parsedCost < 0) {
+      return NextResponse.json({ error: "Invalid ratePerMinute: must be 0 or positive." }, { status: 400 });
     }
-    const perMinuteCost = Math.max(1, Math.min(500, Math.round(parsedCost)));
+    const perMinuteCost = parsedCost === 0 ? 0 : Math.max(1, Math.min(500, Math.round(parsedCost)));
+
+    if (perMinuteCost === 0) {
+      await dbConnect();
+      if (isDbConnected() && sessionId) {
+        await CallSessionModel.findOneAndUpdate(
+          { _id: sessionId, userId: authUserId },
+          { $inc: { durationSeconds: 60 } }
+        );
+      }
+      return NextResponse.json({ success: true, deducted: 0 });
+    }
 
     let remainingBalance = 0;
     await dbConnect();

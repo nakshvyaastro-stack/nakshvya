@@ -59,6 +59,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Messages array required" }, { status: 400 });
     }
 
+    if (counsellor?.isAI === false) {
+      return NextResponse.json(
+        { error: "Real human astrologer chats must use /api/chat/human" },
+        { status: 400 }
+      );
+    }
+
     if (isDeterministic && deterministicAnswer) {
       return NextResponse.json({
         text: deterministicAnswer,
@@ -169,6 +176,7 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
     const provider = llmResponse.provider;
     const modelName = llmResponse.model;
 
+    let chargedCredits = 0;
     // Save chat message & deduct credits if DB is connected
     try {
       const userId = authUserId;
@@ -180,6 +188,7 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
             typeof counsellor?.pricePerMin === "number" && !Number.isNaN(counsellor.pricePerMin)
               ? Math.max(0, counsellor.pricePerMin)
               : 25;
+          chargedCredits = chatCost;
           let canChat = chatCost === 0;
 
           const isRealHumanAstro = counsellor?.isAI === false;
@@ -262,7 +271,7 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
           tokensUsed:
             llmResponse.tokensUsed?.totalTokens ??
             Math.ceil((JSON.stringify(messages).length + replyText.length) / 4),
-          creditsCharged: 5,
+          creditsCharged: chargedCredits,
         });
       }
     } catch (saveErr: any) {

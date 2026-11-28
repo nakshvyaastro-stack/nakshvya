@@ -224,8 +224,8 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     }
   }, [getAstroHeaders]);
 
-  const fetchThreadMessages = useCallback(async (slug: string, userId: string) => {
-    setIsLoadingMessages(true);
+  const fetchThreadMessages = useCallback(async (slug: string, userId: string, silent = false) => {
+    if (!silent) setIsLoadingMessages(true);
     try {
       const res = await fetch(`/api/astrologer/chats?slug=${slug}&userId=${userId}`, {
         headers: getAstroHeaders(),
@@ -240,7 +240,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     } catch {
       // Ignore
     } finally {
-      setIsLoadingMessages(false);
+      if (!silent) setIsLoadingMessages(false);
     }
   }, [getAstroHeaders]);
 
@@ -248,11 +248,12 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     if (isLoggedIn && astro?.slug && activeTab === "chats") {
       fetchChatThreads(astro.slug);
       const interval = setInterval(() => {
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
         fetchChatThreads(astro.slug);
         if (selectedThread) {
-          fetchThreadMessages(astro.slug, selectedThread.userId);
+          fetchThreadMessages(astro.slug, selectedThread.userId, true);
         }
-      }, 5000);
+      }, 1500);
       return () => clearInterval(interval);
     }
   }, [isLoggedIn, astro?.slug, activeTab, selectedThread, fetchChatThreads, fetchThreadMessages]);

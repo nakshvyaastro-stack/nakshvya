@@ -83,7 +83,7 @@ interface AiChatClientProps {
   paidCredits: number;
   onBack: () => void;
   onStartCall: (counsellor: Counsellor) => void;
-  onDeductChat: () => boolean;
+  onDeductChat: (cost?: number) => boolean;
   onOpenWallet: () => void;
   onOpenOrchestrator: (trace?: OrchestratorTrace) => void;
   onOpenOnboarding?: () => void;
@@ -109,6 +109,8 @@ export default function AiChatClient({
   const { getToken, userId: authUserId } = useAuth();
   const userId = authUserId || userProfile.id || "guest";
   const quickQuestions = isHi ? QUICK_QUESTIONS_HI : QUICK_QUESTIONS_EN;
+  const isFreeConsult = counsellor.pricePerMin === 0;
+  const isHumanAstro = counsellor.isAI === false;
 
   // ── ChatGPT-Style History Sidebar state ──────────────────────────────────────
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -282,24 +284,26 @@ export default function AiChatClient({
 
   // ── Polling for Live Real Human Astrologer Replies ────────────────────────────
   useEffect(() => {
-    if (counsellor.isAI) return;
+    if (!isHumanAstro) return;
 
     const pollRealAstroReplies = async () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       try {
-        const res = await fetch(`/api/astrologer/chats?slug=${counsellor.slug}&userId=${userId}`);
+        const res = await fetch(`/api/chat/human?slug=${encodeURIComponent(counsellor.slug)}`, {
+          credentials: "include",
+        });
         const data = await res.json();
         if (data.status === "ok" && Array.isArray(data.messages)) {
           const assistantMsgs = data.messages.filter((m: any) => m.role === "assistant");
           if (assistantMsgs.length > 0) {
             setMessages((prev) => {
-              const prevAssistantContents = new Set(
-                prev.filter((m) => m.role === "assistant").map((m) => m.content)
-              );
+              const prevIds = new Set(prev.map((m) => m.id));
               const newMsgsToAdd: ChatMessage[] = [];
               assistantMsgs.forEach((am: any) => {
-                if (!prevAssistantContents.has(am.content)) {
+                const msgId = am._id ? String(am._id) : `astro-${new Date(am.timestamp).getTime()}-${am.content.slice(0, 16)}`;
+                if (!prevIds.has(msgId)) {
                   newMsgsToAdd.push({
-                    id: `astro-reply-${Date.now()}-${Math.random()}`,
+                    id: msgId,
                     role: "assistant",
                     content: am.content,
                     timestamp: new Date(am.timestamp).getTime(),
@@ -308,7 +312,9 @@ export default function AiChatClient({
               });
               if (newMsgsToAdd.length > 0) {
                 setIsTyping(false);
-                return [...prev, ...newMsgsToAdd];
+                const updated = [...prev, ...newMsgsToAdd];
+                ChatSessionStore.saveSession(currentSessionId, updated, counsellor, userId);
+                return updated;
               }
               return prev;
             });
@@ -319,9 +325,10 @@ export default function AiChatClient({
       }
     };
 
-    const interval = setInterval(pollRealAstroReplies, 3500);
+    pollRealAstroReplies();
+    const interval = setInterval(pollRealAstroReplies, 1500);
     return () => clearInterval(interval);
-  }, [counsellor.isAI, counsellor.slug, userId]);
+  }, [isHumanAstro, counsellor, currentSessionId, userId]);
 
   // ── Session timer ───────────────────────────────────────────────────────────
   useEffect(() => {
@@ -335,16 +342,16 @@ export default function AiChatClient({
       const content = (textToSend || input).trim();
       if (!content || isTyping) return;
 
-      // Check quota ceiling — show payment prompt if exceeded
-      if (userMessageCount >= messageQuota) {
-        setShowPaymentPrompt(true);
-        return;
-      }
-
-      // Deduct credit for this message
-      if (!onDeductChat()) {
-        setShowPaymentPrompt(true);
-        return;
+      // Check quota ceiling & deduct credit ONLY if this consultation is NOT free
+      if (!isFreeConsult) {
+        if (userMessageCount >= messageQuota) {
+          setShowPaymentPrompt(true);
+          return;
+        }
+        if (!onDeductChat(counsellor.pricePerMin)) {
+          setShowPaymentPrompt(true);
+          return;
+        }
       }
 
       const userMessage: ChatMessage = {
@@ -364,6 +371,33 @@ export default function AiChatClient({
       ChatSessionStore.saveSession(currentSessionId, updatedAfterUser, counsellor, userId);
       setSessions(ChatSessionStore.getAllSessions(userId));
 
+      // REAL HUMAN ASTROLOGER MODE: NEVER call AI/LLM — queue message for real astrologer
+      if (isHumanAstro) {
+        try {
+          const res = await fetch("/api/chat/human", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              slug: counsellor.slug,
+              message: content,
+              pricePerMin: counsellor.pricePerMin,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 402 || data.requiresRecharge) {
+            setShowPaymentPrompt(true);
+          } else if (!res.ok) {
+            throw new Error(data.error || "Failed to send message to astrologer");
+          }
+        } catch (err) {
+          log.error(err, "handleSendMessage:human", { counsellorSlug: counsellor.slug });
+        } finally {
+          setIsTyping(false);
+        }
+        return;
+      }
+
       try {
         const pipelineResult = await executeOrchestratorPipeline(
           content,
@@ -381,6 +415,8 @@ export default function AiChatClient({
               counsellor: {
                 slug: counsellor.slug,
                 name: counsellor.name,
+                isAI: counsellor.isAI !== false,
+                pricePerMin: counsellor.pricePerMin,
                 specialties: counsellor.specialties,
                 languages: counsellor.languages,
                 experienceYears: counsellor.experienceYears,
@@ -547,14 +583,19 @@ export default function AiChatClient({
               <p className="text-[10px] sm:text-[11px] text-slate-300 flex items-center gap-1.5">
                 <span className="text-emerald-400 font-medium">Online</span>
                 <span>•</span>
-                <span>₹{counsellor.pricePerMin}/min</span>
+                <span>{isFreeConsult ? t("FREE", "निःशुल्क") : `₹${counsellor.pricePerMin}/min`}</span>
               </p>
             </div>
           </div>
 
           {/* Right Header Controls */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            {sessionDuration < 120 ? (
+            {isFreeConsult ? (
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[11px] sm:text-xs font-bold text-emerald-300 shadow-sm">
+                <Sparkles size={12} className="text-emerald-400" />
+                <span>{t("FREE CONSULTATION", "निःशुल्क परामर्श")}</span>
+              </div>
+            ) : sessionDuration < 120 ? (
               <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[11px] sm:text-xs font-semibold text-emerald-300 shadow-sm animate-pulse">
                 <Sparkles size={12} className="text-emerald-400" />
                 <span>
@@ -568,7 +609,7 @@ export default function AiChatClient({
               <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
                 <Clock size={12} className="text-amber-400" />
                 <span>{formatTimer(sessionDuration)}</span>
-                <span className="text-[10px] text-amber-400/90 font-sans ml-1">₹10/min</span>
+                <span className="text-[10px] text-amber-400/90 font-sans ml-1">₹{counsellor.pricePerMin}/min</span>
               </div>
             )}
 
@@ -583,15 +624,23 @@ export default function AiChatClient({
               <span className="sm:hidden font-mono font-bold">₹{paidCredits}</span>
             </button>
 
-            <button
-              id="btn-switch-to-call"
-              type="button"
-              onClick={() => onStartCall(counsellor)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 transition-all shadow-xs cursor-pointer"
-            >
-              <Phone size={13} />
-              <span className="hidden sm:inline">Call</span>
-            </button>
+            {(counsellor.isAI || Boolean(counsellor.phone)) && (
+              <button
+                id="btn-switch-to-call"
+                type="button"
+                onClick={() => {
+                  if (isHumanAstro && counsellor.phone) {
+                    window.location.href = `tel:${counsellor.phone.replace(/\s+/g, "")}`;
+                    return;
+                  }
+                  onStartCall(counsellor);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 transition-all shadow-xs cursor-pointer"
+              >
+                <Phone size={13} />
+                <span className="hidden sm:inline">{t("Call", "कॉल")}</span>
+              </button>
+            )}
           </div>
         </div>
       </header>

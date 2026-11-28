@@ -412,7 +412,11 @@ export default function App({ isClerkConfigured = false }: AppProps) {
     setTimeout(() => forceSync(), 1500);
   };
 
-  const handleDeductChat = (): boolean => {
+  const handleDeductChat = (cost: number = 25): boolean => {
+    if (cost <= 0) {
+      return true;
+    }
+
     if (activeTrial.isActive && activeTrial.expiresAt) {
       if (new Date() < new Date(activeTrial.expiresAt)) {
         return true; // Use trial, don't deduct credits
@@ -422,12 +426,12 @@ export default function App({ isClerkConfigured = false }: AppProps) {
     }
     
     // Prioritize consuming free promotional credits first, preserving real money (paidCredits)
-    if (freeCredits >= 25) {
-      setFreeCredits((prev) => Math.max(0, prev - 25));
+    if (freeCredits >= cost) {
+      setFreeCredits((prev) => Math.max(0, prev - cost));
       return true;
     }
-    if (paidCredits >= 25) {
-      setPaidCredits((prev) => Math.max(0, prev - 25));
+    if (paidCredits >= cost) {
+      setPaidCredits((prev) => Math.max(0, prev - cost));
       return true;
     }
     return false;

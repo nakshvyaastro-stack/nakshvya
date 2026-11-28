@@ -12,9 +12,9 @@ export async function POST(req: NextRequest) {
     const { counsellorSlug = "acharya", ratePerMinute = 25 } = body;
     const userId = authUserId;
 
-    // Strict Sanitization: Guarantee positive ratePerMinute
+    // Strict Sanitization: Allow 0 (free) or positive ratePerMinute
     const numRate = Number(ratePerMinute);
-    const sanitizedRate = (!numRate || isNaN(numRate) || numRate <= 0) ? 25 : Math.max(1, Math.min(500, Math.round(numRate)));
+    const sanitizedRate = Number.isNaN(numRate) || numRate < 0 ? 25 : numRate === 0 ? 0 : Math.max(1, Math.min(500, Math.round(numRate)));
 
     await dbConnect();
     if (isDbConnected()) {
