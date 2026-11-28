@@ -4,6 +4,22 @@ import { AstrologerModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { SEED_COUNSELLORS } from "@/src/data/counsellors";
 import { requireAdmin } from "@/src/lib/auth/adminAuth";
 import { hashPassword } from "@/src/lib/auth/passwords";
+import { getAstrologerChatStatsMap } from "@/src/lib/admin/astrologerChats";
+
+function attachChatStats<T extends { slug: string }>(
+  list: T[],
+  statsMap: Map<string, { totalChats: number; totalMessages: number; lastChatAt: string | null }>
+) {
+  return list.map((astro) => {
+    const st = statsMap.get(astro.slug);
+    return {
+      ...astro,
+      totalChats: st?.totalChats ?? 0,
+      totalMessages: st?.totalMessages ?? 0,
+      lastChatAt: st?.lastChatAt ?? null,
+    };
+  });
+}
 
 export async function GET(req: NextRequest) {
   // 1. Strict Administrator Authorization Check
@@ -12,6 +28,8 @@ export async function GET(req: NextRequest) {
 
   try {
     const { isConnected } = await connectToDatabase();
+    const chatStatsMap = await getAstrologerChatStatsMap(isConnected);
+
     if (isConnected) {
       // Exclude passwordHash from returned records
       const dbAstros = await AstrologerModel.find()
@@ -19,7 +37,10 @@ export async function GET(req: NextRequest) {
         .sort({ createdAt: -1 })
         .lean();
       if (dbAstros && dbAstros.length > 0) {
-        return NextResponse.json({ status: "ok", astrologers: dbAstros });
+        return NextResponse.json({
+          status: "ok",
+          astrologers: attachChatStats(dbAstros, chatStatsMap),
+        });
       }
     }
 
@@ -31,7 +52,10 @@ export async function GET(req: NextRequest) {
     });
 
     if (inMemList.length > 0) {
-      return NextResponse.json({ status: "ok", astrologers: inMemList });
+      return NextResponse.json({
+        status: "ok",
+        astrologers: attachChatStats(inMemList, chatStatsMap),
+      });
     }
 
     // Transform seed counsellors as initial astrologers
@@ -73,7 +97,10 @@ export async function GET(req: NextRequest) {
       memoryFallbackStore.astrologers.set(a.slug, a);
     });
 
-    return NextResponse.json({ status: "ok", astrologers: initialAstros });
+    return NextResponse.json({
+      status: "ok",
+      astrologers: attachChatStats(initialAstros, chatStatsMap),
+    });
   } catch (err: any) {
     return NextResponse.json(
       { error: err.message || "Failed to fetch astrologers" },

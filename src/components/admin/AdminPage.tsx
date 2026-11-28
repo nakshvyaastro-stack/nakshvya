@@ -41,6 +41,7 @@ import {
   Upload,
   ImageIcon,
   Tag,
+  MessageCircle,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
 import { QuotaDashboard } from "../../../admin/components/QuotaDashboard";
@@ -110,6 +111,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
   // Astrologer Delete Modal
   const [selectedAstroForDelete, setSelectedAstroForDelete] = useState<AstrologerAdminRecord | null>(null);
+
+  // Astrologer Chat Inspector Modal
+  const [selectedAstroForChats, setSelectedAstroForChats] = useState<AstrologerAdminRecord | null>(null);
+  const [astroChatThreads, setAstroChatThreads] = useState<any[]>([]);
+  const [selectedChatUserId, setSelectedChatUserId] = useState<string | null>(null);
+  const [astroChatMessages, setAstroChatMessages] = useState<any[]>([]);
+  const [astroChatUserProfile, setAstroChatUserProfile] = useState<any | null>(null);
+  const [chatThreadSearch, setChatThreadSearch] = useState("");
+  const [loadingChatThreads, setLoadingChatThreads] = useState(false);
+  const [loadingChatTranscript, setLoadingChatTranscript] = useState(false);
 
   // Admin Master Password Change State (Settings Tab)
   const [currentAdminPass, setCurrentAdminPass] = useState("");
@@ -400,6 +411,63 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
       alert("Failed to communicate with server");
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Open Astrologer Chat Inspector
+  const selectAstroChatThread = async (slug: string, userId: string) => {
+    setSelectedChatUserId(userId);
+    setLoadingChatTranscript(true);
+    setAstroChatMessages([]);
+    setAstroChatUserProfile(null);
+    try {
+      const res = await fetch(
+        `/api/admin/astrologers/chats?slug=${encodeURIComponent(slug)}&userId=${encodeURIComponent(userId)}`,
+        {
+          credentials: "include",
+          headers: getAuthHeaders(),
+        }
+      );
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        setAstroChatMessages(data.messages || []);
+        setAstroChatUserProfile(data.userProfile || null);
+      }
+    } catch (e) {
+      console.error("Failed to load chat transcript:", e);
+    } finally {
+      setLoadingChatTranscript(false);
+    }
+  };
+
+  const openAstroChatInspector = async (astro: AstrologerAdminRecord) => {
+    setSelectedAstroForChats(astro);
+    setAstroChatThreads([]);
+    setSelectedChatUserId(null);
+    setAstroChatMessages([]);
+    setAstroChatUserProfile(null);
+    setChatThreadSearch("");
+    setLoadingChatThreads(true);
+    try {
+      const res = await fetch(
+        `/api/admin/astrologers/chats?slug=${encodeURIComponent(astro.slug)}`,
+        {
+          credentials: "include",
+          headers: getAuthHeaders(),
+        }
+      );
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        const threads = data.threads || [];
+        setAstroChatThreads(threads);
+        if (threads.length > 0) {
+          selectAstroChatThread(astro.slug, threads[0].userId);
+        }
+      }
+    } catch (e) {
+      console.error("Failed to load astrologer chat threads:", e);
+    } finally {
+      setLoadingChatThreads(false);
     }
   };
 
@@ -1078,6 +1146,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                         <th className="py-3 px-4">Rate / Min</th>
                         <th className="py-3 px-4">Commission Split</th>
                         <th className="py-3 px-4">Live Status</th>
+                        <th className="py-3 px-4">Chats</th>
                         <th className="py-3 px-4">Withdrawable Balance</th>
                         <th className="py-3 px-4">Login Email</th>
                         <th className="py-3 px-4 text-right">Actions</th>
@@ -1133,6 +1202,20 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                               {astro.isOnline ? "Online" : "Offline"}
                             </span>
                           </td>
+                          <td className="py-3.5 px-4">
+                            <button
+                              type="button"
+                              onClick={() => openAstroChatInspector(astro)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-semibold transition-colors cursor-pointer"
+                              title="View Chat History"
+                            >
+                              <MessageCircle size={12} />
+                              <span>{astro.totalChats ?? 0} chats</span>
+                              <span className="text-slate-400 font-normal">
+                                ({astro.totalMessages ?? 0} msgs)
+                              </span>
+                            </button>
+                          </td>
                           <td className="py-3.5 px-4 font-bold text-emerald-400">
                             ₹{astro.withdrawableBalance?.toLocaleString() || 0}
                           </td>
@@ -1141,6 +1224,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                           </td>
                           <td className="py-3.5 px-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => openAstroChatInspector(astro)}
+                                className="p-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 hover:text-sky-100 transition-colors cursor-pointer"
+                                title="View Astrologer Chats"
+                              >
+                                <MessageCircle size={14} />
+                              </button>
+
                               <button
                                 type="button"
                                 onClick={() =>
@@ -1995,6 +2087,221 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               >
                 Apply Adjustment
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 6: ASTROLOGER CHAT INSPECTOR */}
+      {selectedAstroForChats && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+          <div className="bg-[#0e1428] border border-indigo-500/40 rounded-3xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-slate-900/60">
+              <div className="flex items-center gap-3">
+                <img
+                  src={selectedAstroForChats.portrait || "/portraits/rohan.png"}
+                  alt={selectedAstroForChats.name}
+                  className="w-10 h-10 rounded-full object-cover border border-indigo-500/50"
+                />
+                <div>
+                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                    <span>{selectedAstroForChats.name}</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                      {astroChatThreads.length} Seeker Conversations
+                    </span>
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Chat logs &amp; transcripts ({selectedAstroForChats.isAI ? "AI Counsellor" : "Real Astrologer"})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAstroForChats(null)}
+                className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Split Body */}
+            <div className="flex-1 flex flex-col md:flex-row min-h-0">
+              {/* Left Pane: Seeker Threads */}
+              <div className="w-full md:w-80 border-b md:border-b-0 md:border-r border-white/10 flex flex-col bg-[#0b101f] max-h-60 md:max-h-none">
+                <div className="p-3 border-b border-white/10">
+                  <div className="relative">
+                    <Search size={13} className="absolute left-3 top-2.5 text-slate-400" />
+                    <input
+                      type="text"
+                      value={chatThreadSearch}
+                      onChange={(e) => setChatThreadSearch(e.target.value)}
+                      placeholder="Search seeker or userId..."
+                      className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-950 border border-white/10 text-white placeholder-slate-500 text-xs outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto divide-y divide-white/5">
+                  {loadingChatThreads ? (
+                    <div className="p-6 text-center text-xs text-slate-400">
+                      Loading conversations...
+                    </div>
+                  ) : astroChatThreads.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-slate-500">
+                      No chats recorded for this astrologer yet.
+                    </div>
+                  ) : (
+                    astroChatThreads
+                      .filter((th) => {
+                        const q = chatThreadSearch.trim().toLowerCase();
+                        if (!q) return true;
+                        return (
+                          (th.displayName || "").toLowerCase().includes(q) ||
+                          (th.userId || "").toLowerCase().includes(q) ||
+                          (th.lastMessage || "").toLowerCase().includes(q)
+                        );
+                      })
+                      .map((th) => {
+                        const active = selectedChatUserId === th.userId;
+                        return (
+                          <button
+                            key={th.userId}
+                            type="button"
+                            onClick={() =>
+                              selectAstroChatThread(selectedAstroForChats.slug, th.userId)
+                            }
+                            className={`w-full text-left p-3.5 transition-colors cursor-pointer ${
+                              active
+                                ? "bg-indigo-600/20 border-l-2 border-indigo-400"
+                                : "hover:bg-white/5"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                              <span className="font-bold text-xs text-white truncate">
+                                {th.displayName}
+                              </span>
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">
+                                {th.messageCount} msgs
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 truncate">
+                              {th.lastMessageRole === "assistant" ? "Astro: " : "User: "}
+                              {th.lastMessage}
+                            </p>
+                            <div className="flex items-center justify-between mt-1.5 text-[10px] text-slate-500">
+                              <span>
+                                {th.lastMessageTime
+                                  ? new Date(th.lastMessageTime).toLocaleDateString("en-IN", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })
+                                  : ""}
+                              </span>
+                              {th.creditsCharged > 0 && (
+                                <span className="text-amber-400 font-semibold">
+                                  {th.creditsCharged} pts
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })
+                  )}
+                </div>
+              </div>
+
+              {/* Right Pane: Transcript */}
+              <div className="flex-1 flex flex-col min-h-0 bg-[#070b16]">
+                {astroChatUserProfile && (
+                  <div className="px-5 py-3 border-b border-white/10 bg-slate-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div>
+                      <span className="font-bold text-white">
+                        {astroChatUserProfile.displayName}
+                      </span>
+                      {astroChatUserProfile.phoneNumber && (
+                        <span className="text-slate-400 ml-2">
+                          ({astroChatUserProfile.phoneNumber})
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {astroChatUserProfile.birthDate && (
+                        <span>DOB: {astroChatUserProfile.birthDate}</span>
+                      )}
+                      {astroChatUserProfile.birthTime && (
+                        <span className="ml-2">TOB: {astroChatUserProfile.birthTime}</span>
+                      )}
+                      {astroChatUserProfile.birthPlace && (
+                        <span className="ml-2">POB: {astroChatUserProfile.birthPlace}</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-3">
+                  {!selectedChatUserId ? (
+                    <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                      Select a seeker conversation on the left to read the transcript.
+                    </div>
+                  ) : loadingChatTranscript ? (
+                    <div className="h-full flex items-center justify-center text-xs text-slate-400">
+                      Loading transcript...
+                    </div>
+                  ) : astroChatMessages.length === 0 ? (
+                    <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                      No messages in this conversation.
+                    </div>
+                  ) : (
+                    astroChatMessages.map((msg) => {
+                      const isUser = msg.role === "user";
+                      return (
+                        <div
+                          key={msg.id}
+                          className={`flex flex-col ${
+                            isUser ? "items-start" : "items-end"
+                          }`}
+                        >
+                          <div
+                            className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                              isUser
+                                ? "bg-slate-800/90 text-slate-100 border border-white/10 rounded-tl-sm"
+                                : "bg-indigo-600/25 text-indigo-50 border border-indigo-500/30 rounded-tr-sm"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-4 mb-1 text-[10px] text-slate-400">
+                              <span className="font-bold uppercase tracking-wider">
+                                {isUser ? "Seeker" : selectedAstroForChats.name}
+                              </span>
+                              <span>
+                                {new Date(msg.timestamp).toLocaleString("en-IN", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </span>
+                            </div>
+                            <p className="whitespace-pre-wrap">{msg.content}</p>
+                            {!isUser && (msg.provider || msg.creditsCharged > 0) && (
+                              <div className="mt-1.5 pt-1 border-t border-white/10 flex items-center justify-between gap-3 text-[10px] text-slate-400">
+                                <span>{msg.provider}</span>
+                                {msg.creditsCharged > 0 && (
+                                  <span className="text-amber-300">
+                                    -{msg.creditsCharged} credits
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -528,6 +528,9 @@ export interface AstrologerAdminRecord {
   totalPaidOut: number;
   bankDetails: AstrologerBankDetails;
   createdAt: string;
+  totalChats?: number;
+  totalMessages?: number;
+  lastChatAt?: string | null;
 }
 
 export interface PayoutRequestItem {
