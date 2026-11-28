@@ -121,7 +121,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs">
           <span className="inline-flex items-center gap-1.5 font-bold text-amber-800">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            {t("✦ मुफ़्त असीमित समाधान — 1 Free Kundli + 2 Min Free AI Chat ✦", "✦ मुफ़्त असीमित समाधान — 1 फ्री जन्म कुंडली + 2 मिनट फ्री एआई परामर्श ✦")}
+            {t("✦ 100% Free Vedic Guidance — Unlimited Free Kundli & AI Astrology Chat ✦", "✦ 100% निःशुल्क वैदिक समाधान — मुफ़्त जन्म कुंडली एवं AI ज्योतिष परामर्श ✦")}
           </span>
           <span className="hidden md:inline text-amber-900/40">•</span>
           <span className="text-[#4B4655] font-medium text-[11px]">

@@ -50,30 +50,6 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
     injectAstrologerProfileSchema(counsellor);
   }, [counsellor]);
 
-  const reviews = [
-    {
-      name: "Rohit Malhotra",
-      date: "Yesterday",
-      rating: 5,
-      comment:
-        "Pandit ji's reading was spot on about my job transit date in April! His explanation about my 10th house Mahadasha gave me immense mental peace.",
-    },
-    {
-      name: "Ananya Deshmukh",
-      date: "3 days ago",
-      rating: 5,
-      comment:
-        "Extremely patient, calm, and grounded. Did not push any expensive gemstone remedies, just simple daily mantras that helped immediately.",
-    },
-    {
-      name: "Vikram Sengupta",
-      date: "Last week",
-      rating: 4.8,
-      comment:
-        "Remarkable accuracy regarding family property matters. Highly recommended for complex chart consultations!",
-    },
-  ];
-
   return (
     <div className="w-full bg-void text-slate-100 pb-16">
       {/* Top Breadcrumb Header */}
@@ -120,15 +96,21 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
                 {counsellor.specialties.join(" • ")}
               </p>
 
-              <div className="flex items-center justify-between py-2 border-y border-amber-500/20 text-xs mb-4">
-                <div className="flex items-center gap-1 text-amber-600 font-bold">
-                  <Star size={14} className="fill-amber-500 text-amber-500" />
-                  <span>{counsellor.rating.toFixed(1)}</span>
+              {(counsellor.rating > 0 || counsellor.ordersCount > 0) && (
+                <div className="flex items-center justify-between py-2 border-y border-amber-500/20 text-xs mb-4">
+                  {counsellor.rating > 0 && (
+                    <div className="flex items-center gap-1 text-amber-600 font-bold">
+                      <Star size={14} className="fill-amber-500 text-amber-500" />
+                      <span>{counsellor.rating.toFixed(1)}</span>
+                    </div>
+                  )}
+                  {counsellor.ordersCount > 0 && (
+                    <div className="text-slate-400">
+                      <span className="font-semibold text-slate-100">{counsellor.ordersCount.toLocaleString()}</span> consultations
+                    </div>
+                  )}
                 </div>
-                <div className="text-slate-400">
-                  <span className="font-semibold text-slate-100">{counsellor.ordersCount.toLocaleString()}</span> consultations
-                </div>
-              </div>
+              )}
 
               {/* Pricing Box */}
               <div className="bg-[#0d1527] p-3 rounded-xl border border-amber-500/20 mb-4">
@@ -172,18 +154,28 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
                   </span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => onStartCall(counsellor)}
-                  className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
-                >
-                  <Phone size={16} />
-                  <span>
-                    {counsellor.pricePerMin === 0
-                      ? "Start Free Live Call"
-                      : `Start Live Call (₹${counsellor.pricePerMin}/min)`}
-                  </span>
-                </button>
+                {(counsellor.isAI || Boolean(counsellor.phone)) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!counsellor.isAI && counsellor.phone) {
+                        window.location.href = `tel:${counsellor.phone.replace(/\s+/g, "")}`;
+                        return;
+                      }
+                      onStartCall(counsellor);
+                    }}
+                    className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
+                  >
+                    <Phone size={16} />
+                    <span>
+                      {!counsellor.isAI
+                        ? "Call Now"
+                        : counsellor.pricePerMin === 0
+                        ? "Start Free Live Call"
+                        : `Start Live Call (₹${counsellor.pricePerMin}/min)`}
+                    </span>
+                  </button>
+                )}
               </div>
 
               <div className="mt-4 pt-3 border-t border-amber-500/20 flex items-center justify-center gap-2 text-[11px] text-slate-400">
@@ -245,38 +237,6 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
               <p className="text-xs text-slate-400 leading-relaxed">
                 Consultations are conducted following classical Brihat Parashara Hora Shastra, Nadi palm leaves, and Jaimini Sutras. Exact birth chart rectification is performed for clients with uncertain birth timings.
               </p>
-            </div>
-
-            {/* Verified User Reviews */}
-            <div className="bg-[#111a2e] rounded-2xl border border-amber-500/20 p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-serif text-base font-bold text-white">
-                  User Ratings & Reviews ({counsellor.ordersCount.toLocaleString()})
-                </h3>
-                <div className="flex items-center gap-1 text-sm font-bold text-amber-600">
-                  <Star size={16} className="fill-amber-500 text-amber-500" />
-                  <span>{counsellor.rating.toFixed(1)} / 5.0</span>
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {reviews.map((rev, idx) => (
-                  <div key={idx} className="p-3.5 rounded-xl bg-[#0d1527] border border-amber-500/20">
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-bold text-slate-100">{rev.name}</span>
-                      <span className="text-slate-500">{rev.date}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-amber-500 mb-1.5">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} size={11} className="fill-amber-500" />
-                      ))}
-                    </div>
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                      "{rev.comment}"
-                    </p>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>

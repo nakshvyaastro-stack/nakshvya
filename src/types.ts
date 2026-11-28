@@ -29,6 +29,7 @@ export type Counsellor = {
   bio: string;
   signature: string;
   hometown: string;
+  phone?: string;
   region: "North India" | "South India" | "East India" | "West India" | "Central India" | "Diaspora";
   personaPrompt: string;
   gender?: "male" | "female";

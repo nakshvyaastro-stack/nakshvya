@@ -54,9 +54,7 @@ function loadSession(): SessionData {
           !parsed.profile.displayName.trim() ||
           isDummyDisplayName(parsed.profile.displayName) ||
           parsed.profile.displayName === "Golden Fixture Native";
-        const isDateBad =
-          parsed.profile.birthDate === "2005-12-21" ||
-          isDummyBirthDate(parsed.profile.birthDate);
+        const isDateBad = isDummyBirthDate(parsed.profile.birthDate);
 
         if (isNameBad || isDateBad) {
           parsed.profile.displayName = "";

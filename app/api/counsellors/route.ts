@@ -54,7 +54,18 @@ export async function GET(req: NextRequest) {
       for (const sc of SEED_COUNSELLORS) {
         await CounsellorModel.updateOne(
           { slug: sc.slug },
-          { $set: { "doc.isAI": sc.isAI, "doc.tagline": sc.tagline, "doc.name": sc.name } },
+          {
+            $set: {
+              "doc.isAI": sc.isAI,
+              "doc.tagline": sc.tagline,
+              "doc.name": sc.name,
+              "doc.experienceYears": sc.experienceYears,
+              "doc.rating": sc.rating,
+              "doc.ordersCount": sc.ordersCount,
+              "doc.hometown": sc.hometown,
+              "doc.personaPrompt": sc.personaPrompt,
+            },
+          },
           { upsert: true }
         ).catch(() => {});
       }
@@ -105,12 +116,13 @@ export async function GET(req: NextRequest) {
           ordersCount: Number(a.ordersCount) || 0,
           pricePerMin: price,
           originalPricePerMin: price > 0 ? Math.round(price * 1.4) : 0,
-          waitMinutes: isLive ? 0 : 999,
+          waitMinutes: 0,
           isCelebrity: false,
           isNew: true,
           isAI: false, // Verified Real Human Astrologer
           isOnline: isLive,
           hometown: a.hometown || "",
+          phone: a.phone || "",
           signature: "Pranam. Graha aur dasha aapke paksh mein aayenge.",
           personaPrompt: a.bio || "",
         });
@@ -149,12 +161,13 @@ export async function GET(req: NextRequest) {
           ordersCount: Number(a.ordersCount) || 0,
           pricePerMin: price,
           originalPricePerMin: price > 0 ? Math.round(price * 1.4) : 0,
-          waitMinutes: isLive ? 0 : 999,
+          waitMinutes: 0,
           isCelebrity: false,
           isNew: true,
           isAI: false,
           isOnline: isLive,
           hometown: a.hometown || "",
+          phone: a.phone || "",
           signature: "Pranam. Graha aur dasha aapke paksh mein aayenge.",
           personaPrompt: a.bio || "",
         };

@@ -88,6 +88,13 @@ export async function POST(request: NextRequest) {
         month = parts[1] || 5;
         day = parts[2] || 15;
       }
+    } else if (typeof dob === "string" && dob.includes("/")) {
+      const parts = dob.split("/").map((p) => parseInt(p, 10));
+      if (parts.length === 3) {
+        day = parts[0] || 15;
+        month = parts[1] || 5;
+        year = parts[2] || 1998;
+      }
     } else {
       const birthDate = new Date(dob);
       day = birthDate.getDate() || 15;

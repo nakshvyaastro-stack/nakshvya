@@ -175,22 +175,24 @@ export default function CounsellorCard({
             {t("Chat", "चैट")}
           </button>
 
-          <button
-            id={`btn-call-${c.slug}`}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onStartCall(c);
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold shadow-xs transition-all cursor-pointer ${
-              available
-                ? "bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold hover:from-amber-400 hover:to-amber-500 hover:shadow-md shadow-xs"
-                : "bg-rose-100 text-rose-800 border border-rose-300 hover:bg-rose-200"
-            }`}
-          >
-            <Phone size={13} className={available ? "text-slate-950" : "text-rose-600"} />
-            {available ? t("Call", "कॉल") : `${c.waitMinutes}m ${t("wait", "प्रतीक्षा")}`}
-          </button>
+          {(c.isAI || Boolean(c.phone)) && (
+            <button
+              id={`btn-call-${c.slug}`}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!c.isAI && c.phone) {
+                  window.location.href = `tel:${c.phone.replace(/\s+/g, "")}`;
+                  return;
+                }
+                onStartCall(c);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold shadow-xs transition-all cursor-pointer bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold hover:from-amber-400 hover:to-amber-500 hover:shadow-md"
+            >
+              <Phone size={13} className="text-slate-950" />
+              {t("Call", "कॉल")}
+            </button>
+          )}
         </div>
       </div>
     </article>

@@ -184,9 +184,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         isDummyDisplayName(parsed.displayName) ||
         parsed.displayName === "Golden Fixture Native";
 
-      const isFixtureDate =
-        parsed.birthDate === "2005-12-21" ||
-        isDummyBirthDate(parsed.birthDate);
+      const isFixtureDate = isDummyBirthDate(parsed.birthDate);
 
       if (isNameMissingOrDummy || isFixtureDate) {
         parsed.displayName = "";
@@ -217,9 +215,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       isDummyDisplayName(merged.displayName) ||
       merged.displayName === "Golden Fixture Native";
 
-    const isFixtureDate =
-      merged.birthDate === "2005-12-21" ||
-      isDummyBirthDate(merged.birthDate);
+    const isFixtureDate = isDummyBirthDate(merged.birthDate);
 
     if (isNameMissingOrDummy || isFixtureDate) {
       merged.displayName = "";
@@ -322,8 +318,8 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         setIsOnboardingOpen(true);
         return;
       }
-      // Mandatory Paid Balance Check for Real Human Astrologers (Free credits apply to AI only)
-      if (!c.isAI && paidCredits < 5) {
+      // Mandatory Paid Balance Check for Real Human Astrologers (only if pricePerMin > 0)
+      if (!c.isAI && c.pricePerMin > 0 && paidCredits < 5) {
         setRealAstroRechargePrompt(c);
         return;
       }
@@ -332,14 +328,18 @@ export default function App({ isClerkConfigured = false }: AppProps) {
   };
 
   const handleStartCall = (c: Counsellor) => {
+    if (!c.isAI && c.phone) {
+      window.location.href = `tel:${c.phone.replace(/\s+/g, "")}`;
+      return;
+    }
     requireAuth(() => {
       if (!isProfileFullySet(userProfile)) {
         setPendingSession({ type: "call", counsellor: c });
         setIsOnboardingOpen(true);
         return;
       }
-      // Mandatory Paid Balance Check for Real Human Astrologers
-      if (!c.isAI && paidCredits < (c.pricePerMin || 20)) {
+      // Mandatory Paid Balance Check for Real Human Astrologers (only if pricePerMin > 0)
+      if (!c.isAI && c.pricePerMin > 0 && paidCredits < c.pricePerMin) {
         setRealAstroRechargePrompt(c);
         return;
       }

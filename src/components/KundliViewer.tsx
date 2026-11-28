@@ -86,7 +86,6 @@ export default function KundliViewer({
     !isDummyDisplayName(userProfile.displayName) &&
     userProfile.birthDate &&
     !isDummyBirthDate(userProfile.birthDate) &&
-    userProfile.birthDate !== "2005-12-21" &&
     userProfile.birthPlace &&
     userProfile.birthPlace.trim()
   );
@@ -99,7 +98,7 @@ export default function KundliViewer({
     (userProfile.gender as "male" | "female" | "other") || "male"
   );
   const [inputDob, setInputDob] = useState(
-    userProfile.birthDate && !isDummyBirthDate(userProfile.birthDate) && userProfile.birthDate !== "2005-12-21"
+    userProfile.birthDate && !isDummyBirthDate(userProfile.birthDate)
       ? userProfile.birthDate
       : ""
   );
@@ -119,7 +118,7 @@ export default function KundliViewer({
     if (userProfile.displayName && !isDummyDisplayName(userProfile.displayName)) {
       setInputName(userProfile.displayName);
     }
-    if (userProfile.birthDate && !isDummyBirthDate(userProfile.birthDate) && userProfile.birthDate !== "2005-12-21") {
+    if (userProfile.birthDate && !isDummyBirthDate(userProfile.birthDate)) {
       setInputDob(userProfile.birthDate);
     }
     if (userProfile.birthPlace && userProfile.birthPlace !== "Delhi, India" && userProfile.birthPlace !== "New Delhi, India") {
@@ -258,7 +257,7 @@ export default function KundliViewer({
       return;
     }
 
-    if (!inputDob || isDummyBirthDate(inputDob) || inputDob === "2005-12-21") {
+    if (!inputDob || isDummyBirthDate(inputDob)) {
       setInputError(t("Please select your date of birth.", "कृपया अपनी जन्म तिथि चुनें।"));
       return;
     }

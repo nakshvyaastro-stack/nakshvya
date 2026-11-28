@@ -39,8 +39,7 @@ export default function OnboardingModal({
   const cleanDate =
     initialProfile.birthDate &&
     initialProfile.birthDate !== "1998-05-15" &&
-    initialProfile.birthDate !== "2000-01-01" &&
-    initialProfile.birthDate !== "2005-12-21"
+    initialProfile.birthDate !== "2000-01-01"
       ? initialProfile.birthDate
       : "";
 

@@ -206,18 +206,24 @@ export default function CounsellorModal({
               {t("Start Chat", "चैट शुरू करें")}
             </button>
 
-            <button
-              id="modal-btn-call"
-              type="button"
-              onClick={() => {
-                onClose();
-                onStartCall(counsellor);
-              }}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 px-6 py-2.5 text-sm font-bold transition-all cursor-pointer shadow-md shadow-amber-500/20"
-            >
-              <Phone size={16} />
-              {available ? t("Call Now", "कॉल करें") : `${t("Waitlist", "प्रतीक्षा")} (~${counsellor.waitMinutes}m)`}
-            </button>
+            {(counsellor.isAI || Boolean(counsellor.phone)) && (
+              <button
+                id="modal-btn-call"
+                type="button"
+                onClick={() => {
+                  onClose();
+                  if (!counsellor.isAI && counsellor.phone) {
+                    window.location.href = `tel:${counsellor.phone.replace(/\s+/g, "")}`;
+                    return;
+                  }
+                  onStartCall(counsellor);
+                }}
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 px-6 py-2.5 text-sm font-bold transition-all cursor-pointer shadow-md shadow-amber-500/20"
+              >
+                <Phone size={16} />
+                {t("Call", "कॉल करें")}
+              </button>
+            )}
           </div>
         </div>
       </div>
