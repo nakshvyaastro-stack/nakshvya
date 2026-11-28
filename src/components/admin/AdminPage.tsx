@@ -1769,7 +1769,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                   <input
                     type="number"
                     required
-                    min={10}
+                    min={0}
                     max={200}
                     value={newAstroForm.pricePerMin}
                     onChange={(e) =>

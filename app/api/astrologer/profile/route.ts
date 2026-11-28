@@ -48,8 +48,8 @@ export async function PUT(req: NextRequest) {
 
     if (typeof isOnline === "boolean") updateData.isOnline = isOnline;
     if (typeof pricePerMin === "number") {
-      // Enforce reasonable bounds: 10 to 200
-      updateData.pricePerMin = Math.max(10, Math.min(200, pricePerMin));
+      // Enforce reasonable bounds: 0 to 200
+      updateData.pricePerMin = Math.max(0, Math.min(200, pricePerMin));
     }
     if (bankDetails) updateData.bankDetails = bankDetails;
 

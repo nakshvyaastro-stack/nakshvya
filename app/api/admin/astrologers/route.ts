@@ -159,8 +159,13 @@ export async function POST(req: NextRequest) {
       experienceYears: Number(experienceYears) || 5,
       rating: 4.95,
       ordersCount: 0,
-      pricePerMin: Number(pricePerMin) || 25,
-      minPriceAllowed: 10,
+      pricePerMin:
+        pricePerMin !== undefined &&
+        pricePerMin !== "" &&
+        !Number.isNaN(Number(pricePerMin))
+          ? Math.max(0, Number(pricePerMin))
+          : 25,
+      minPriceAllowed: 0,
       maxPriceAllowed: 150,
       commissionRate: commissionRate !== undefined ? Number(commissionRate) : 0.7,
       isOnline: false,
