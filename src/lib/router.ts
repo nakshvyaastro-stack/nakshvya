@@ -51,6 +51,16 @@ export function pathToRoute(pathname: string, search = ""): PageRoute {
     return { page: "consult", category };
   }
 
+  if (
+    cleanPath === "/astrologer/portal" ||
+    cleanPath === "/astrologer/dashboard" ||
+    cleanPath === "/astrologer-portal" ||
+    cleanPath === "/counsellor/portal"
+  ) {
+    const tab = params.get("tab") || undefined;
+    return { page: "astrologer-portal", tab };
+  }
+
   const astrologerMatch = cleanPath.match(/^\/astrologer\/([^/]+)$/);
   if (astrologerMatch) {
     return { page: "astrologer-detail", slug: decodeURIComponent(astrologerMatch[1]) };
@@ -98,16 +108,6 @@ export function pathToRoute(pathname: string, search = ""): PageRoute {
   if (cleanPath === "/admin" || cleanPath === "/admin/dashboard") {
     const tab = params.get("tab") || undefined;
     return { page: "admin", tab };
-  }
-
-  if (
-    cleanPath === "/astrologer/portal" ||
-    cleanPath === "/astrologer/dashboard" ||
-    cleanPath === "/astrologer-portal" ||
-    cleanPath === "/counsellor/portal"
-  ) {
-    const tab = params.get("tab") || undefined;
-    return { page: "astrologer-portal", tab };
   }
 
   if (cleanPath === "/wallet") {
