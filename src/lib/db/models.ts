@@ -403,6 +403,31 @@ const SystemSettingSchema = new Schema<ISystemSetting>(
 export const SystemSettingModel: Model<ISystemSetting> =
   mongoose.models.SystemSetting || mongoose.model<ISystemSetting>("SystemSetting", SystemSettingSchema);
 
+// ==========================================
+// 10. Site Visitor Analytics Schema
+// ==========================================
+export interface ISiteVisitor extends Document {
+  visitorId: string;
+  visitCount: number;
+  lastPath: string;
+  firstVisitedAt: Date;
+  lastVisitedAt: Date;
+}
+
+const SiteVisitorSchema = new Schema<ISiteVisitor>(
+  {
+    visitorId: { type: String, required: true, unique: true, index: true },
+    visitCount: { type: Number, default: 1 },
+    lastPath: { type: String, default: "/" },
+    firstVisitedAt: { type: Date, default: Date.now },
+    lastVisitedAt: { type: Date, default: Date.now, index: true },
+  },
+  { timestamps: true }
+);
+
+export const SiteVisitorModel: Model<ISiteVisitor> =
+  mongoose.models.SiteVisitor || mongoose.model<ISiteVisitor>("SiteVisitor", SiteVisitorSchema);
+
 // In-Memory Fallback Store for Local Dev when MongoDB cluster is offline
 class MemoryStore {
   users: Map<string, any> = new Map();
@@ -414,6 +439,7 @@ class MemoryStore {
   astrologers: Map<string, any> = new Map();
   payouts: any[] = [];
   settings: Map<string, any> = new Map();
+  visitors: Map<string, { visitorId: string; visitCount: number; lastPath: string; firstVisitedAt: string; lastVisitedAt: string }> = new Map();
 
   constructor() {
     // NOTE: no pre-seeded ghost user — users are created on demand via getUser()

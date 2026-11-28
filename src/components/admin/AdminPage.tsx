@@ -73,6 +73,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     activeCalls: 4,
     totalAstros: 8,
     pendingPayouts: 2,
+    totalVisits: 0,
+    uniqueVisitors: 0,
+    todayUniqueVisitors: 0,
     tokensSaved: "4.8M",
     deterministicEfficiency: "98.7%",
   });
@@ -1025,6 +1028,35 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                   </div>
                   <div className="text-[11px] text-slate-400 mt-2">
                     {stats.tokensSaved} tokens saved via Parashari cache
+                  </div>
+                </div>
+              </div>
+
+              {/* Visitor Traffic Stats */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-5 rounded-2xl bg-[#0b101f] border border-sky-500/30">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>Total Site Visits</span>
+                    <Activity size={16} className="text-sky-400" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-sky-400 font-display">
+                    {(stats.totalVisits ?? 0).toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-2">
+                    Cumulative public page sessions recorded
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-[#0b101f] border border-teal-500/30">
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>Unique Visitors</span>
+                    <UserCheck size={16} className="text-teal-400" />
+                  </div>
+                  <div className="text-3xl font-extrabold text-teal-400 font-display">
+                    {(stats.uniqueVisitors ?? 0).toLocaleString()}
+                  </div>
+                  <div className="text-[11px] text-teal-300/80 mt-2">
+                    {(stats.todayUniqueVisitors ?? 0).toLocaleString()} unique visitors active today
                   </div>
                 </div>
               </div>

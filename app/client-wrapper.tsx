@@ -43,6 +43,22 @@ export default function ClientWrapper({ initialClerkPubKey, fallback }: ClientWr
         });
       });
     }
+
+    // Track site visit once per browser session (avoids React StrictMode double count)
+    try {
+      const visitKey = "nakshvya_visit_tracked";
+      if (!sessionStorage.getItem(visitKey)) {
+        sessionStorage.setItem(visitKey, "1");
+        fetch("/api/analytics/visit", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path: window.location.pathname }),
+        }).catch(() => {});
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
   }, [clerkKey]);
 
   if (!mounted) {
