@@ -33,7 +33,19 @@ export async function GET(req: NextRequest) {
 export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
-    const { slug, isOnline, pricePerMin, bankDetails } = body;
+    const {
+      slug,
+      isOnline,
+      pricePerMin,
+      bankDetails,
+      name,
+      portrait,
+      specialties,
+      languages,
+      bio,
+      hometown,
+      experienceYears,
+    } = body;
 
     if (!slug) {
       return NextResponse.json({ error: "slug is required" }, { status: 400 });
@@ -52,6 +64,19 @@ export async function PUT(req: NextRequest) {
       updateData.pricePerMin = Math.max(0, Math.min(200, pricePerMin));
     }
     if (bankDetails) updateData.bankDetails = bankDetails;
+    if (typeof name === "string" && name.trim()) updateData.name = name.trim();
+    if (typeof portrait === "string" && portrait.trim()) updateData.portrait = portrait.trim();
+    if (Array.isArray(specialties)) {
+      updateData.specialties = specialties.map((s: any) => String(s).trim()).filter(Boolean);
+    }
+    if (Array.isArray(languages)) {
+      updateData.languages = languages.map((l: any) => String(l).trim()).filter(Boolean);
+    }
+    if (typeof bio === "string") updateData.bio = bio.trim();
+    if (typeof hometown === "string") updateData.hometown = hometown.trim();
+    if (typeof experienceYears === "number" && !Number.isNaN(experienceYears)) {
+      updateData.experienceYears = Math.max(0, experienceYears);
+    }
 
     if (isConnected) {
       const updated = await AstrologerModel.findOneAndUpdate(

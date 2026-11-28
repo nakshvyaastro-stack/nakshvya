@@ -134,18 +134,26 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
               <div className="bg-[#0d1527] p-3 rounded-xl border border-amber-500/20 mb-4">
                 <div className="flex items-center justify-between text-xs mb-1">
                   <span className="text-slate-400">Consultation Rate:</span>
-                  <div className="text-right">
-                    <span className="text-sm font-bold text-amber-400">₹{counsellor.pricePerMin}</span>
-                    <span className="text-[11px] text-slate-400"> / min</span>
-                    {counsellor.originalPricePerMin && (
-                      <span className="text-[10px] text-slate-500 line-through ml-1">
-                        ₹{counsellor.originalPricePerMin}
-                      </span>
-                    )}
-                  </div>
+                  {counsellor.pricePerMin === 0 ? (
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs uppercase">
+                      FREE
+                    </span>
+                  ) : (
+                    <div className="text-right">
+                      <span className="text-sm font-bold text-amber-400">₹{counsellor.pricePerMin}</span>
+                      <span className="text-[11px] text-slate-400"> / min</span>
+                      {counsellor.originalPricePerMin && counsellor.originalPricePerMin > counsellor.pricePerMin && (
+                        <span className="text-[10px] text-slate-500 line-through ml-1">
+                          ₹{counsellor.originalPricePerMin}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div className="text-[10px] text-emerald-400 font-medium">
-                  ✓ Pay-per-minute via secure wallet balance
+                  {counsellor.pricePerMin === 0
+                    ? "✓ Free consultation available"
+                    : "✓ Pay-per-minute via secure wallet balance"}
                 </div>
               </div>
 
@@ -157,7 +165,11 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
                   className="w-full py-3 bg-[#111a2e] hover:bg-[#1a2440] text-amber-300 border border-amber-500/40 font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-xs"
                 >
                   <MessageSquare size={16} />
-                  <span>Start Chat Session (₹{counsellor.pricePerMin}/min)</span>
+                  <span>
+                    {counsellor.pricePerMin === 0
+                      ? "Start Free Chat Session"
+                      : `Start Chat Session (₹${counsellor.pricePerMin}/min)`}
+                  </span>
                 </button>
 
                 <button
@@ -166,7 +178,11 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
                   className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-md active:scale-98"
                 >
                   <Phone size={16} />
-                  <span>Start Live Call (₹{counsellor.pricePerMin}/min)</span>
+                  <span>
+                    {counsellor.pricePerMin === 0
+                      ? "Start Free Live Call"
+                      : `Start Live Call (₹${counsellor.pricePerMin}/min)`}
+                  </span>
                 </button>
               </div>
 
@@ -192,18 +208,22 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-amber-500/20 text-xs">
-                <div className="flex items-center gap-2 text-slate-400">
-                  <Award size={16} className="text-amber-400" />
-                  <span><strong>{counsellor.experienceYears} Years</strong> Experience</span>
-                </div>
+                {counsellor.experienceYears > 0 && (
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <Award size={16} className="text-amber-400" />
+                    <span><strong>{counsellor.experienceYears} Years</strong> Experience</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-2 text-slate-400">
                   <Globe2 size={16} className="text-amber-400" />
                   <span><strong>{counsellor.languages.join(", ")}</strong></span>
                 </div>
-                <div className="flex items-center gap-2 text-slate-400">
-                  <MapPin size={16} className="text-amber-400" />
-                  <span>{counsellor.hometown}</span>
-                </div>
+                {counsellor.hometown && (
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <MapPin size={16} className="text-amber-400" />
+                    <span>{counsellor.hometown}</span>
+                  </div>
+                )}
               </div>
             </div>
 

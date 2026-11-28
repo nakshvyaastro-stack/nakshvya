@@ -509,6 +509,7 @@ export interface AstrologerAdminRecord {
   email: string;
   phone: string;
   portrait: string;
+  hometown?: string;
   bio?: string;
   specialties: string[];
   languages: string[];

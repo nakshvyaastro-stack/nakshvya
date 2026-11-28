@@ -10,7 +10,7 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { dict, t, isHi } = useLanguage();
   return (
-    <footer className="bg-[#210636] text-slate-200 border-t border-amber-500/25 pt-12 pb-16 md:pb-12 text-xs notranslate">
+    <footer className="bg-[#210636] text-slate-200 border-t border-amber-500/25 pt-12 pb-40 lg:pb-28 text-xs notranslate">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-purple-900/60">
           {/* Brand Col */}
@@ -198,7 +198,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               </a>
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <button
               type="button"
               onClick={() => onNavigate({ page: "profile" })}

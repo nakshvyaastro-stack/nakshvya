@@ -42,6 +42,7 @@ import {
   ImageIcon,
   Tag,
   MessageCircle,
+  Edit3,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
 import { QuotaDashboard } from "../../../admin/components/QuotaDashboard";
@@ -101,12 +102,30 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
     bio: "",
     specialties: "Love & Marriage, Career, Kundli Dosh",
     languages: "Hindi, English",
-    experienceYears: 7,
+    experienceYears: 0,
+    hometown: "",
     pricePerMin: 25,
     commissionRate: 1.0, // 0% platform fee / 100% to astrologer by default
     portrait: "/portraits/rohan.png",
   });
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  // Astrologer Edit Modal
+  const [selectedAstroForEdit, setSelectedAstroForEdit] = useState<AstrologerAdminRecord | null>(null);
+  const [editAstroForm, setEditAstroForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    hometown: "",
+    bio: "",
+    specialties: "",
+    languages: "",
+    experienceYears: 0,
+    pricePerMin: 25,
+    commissionRate: 1.0,
+    portrait: "/portraits/rohan.png",
+    isActive: true,
+  });
 
   // Astrologer Password Change Modal
   const [selectedAstroForPassword, setSelectedAstroForPassword] = useState<AstrologerAdminRecord | null>(null);
@@ -471,6 +490,89 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
       console.error("Failed to load astrologer chat threads:", e);
     } finally {
       setLoadingChatThreads(false);
+    }
+  };
+
+  // Open Edit Astrologer Modal
+  const openEditAstroModal = (astro: AstrologerAdminRecord) => {
+    setSelectedAstroForEdit(astro);
+    setEditAstroForm({
+      name: astro.name || "",
+      email: astro.email || "",
+      phone: astro.phone || "",
+      hometown: astro.hometown || "",
+      bio: astro.bio || "",
+      specialties: Array.isArray(astro.specialties) ? astro.specialties.join(", ") : "",
+      languages: Array.isArray(astro.languages) ? astro.languages.join(", ") : "",
+      experienceYears: Number(astro.experienceYears) || 0,
+      pricePerMin: typeof astro.pricePerMin === "number" ? astro.pricePerMin : 25,
+      commissionRate: typeof astro.commissionRate === "number" ? astro.commissionRate : 1.0,
+      portrait: astro.portrait || "/portraits/rohan.png",
+      isActive: astro.isActive !== false,
+    });
+  };
+
+  const handleEditPortraitUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingPortrait(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setEditAstroForm((prev) => ({ ...prev, portrait: data.url }));
+      } else {
+        alert(data.error || "Failed to upload photo");
+      }
+    } catch {
+      alert("Error uploading photo");
+    } finally {
+      setIsUploadingPortrait(false);
+    }
+  };
+
+  const handleEditAstro = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedAstroForEdit) return;
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/astrologers", {
+        method: "PATCH",
+        credentials: "include",
+        headers: getAuthHeaders(),
+        body: JSON.stringify({
+          slug: selectedAstroForEdit.slug,
+          name: editAstroForm.name,
+          email: editAstroForm.email,
+          phone: editAstroForm.phone,
+          hometown: editAstroForm.hometown,
+          bio: editAstroForm.bio,
+          specialties: editAstroForm.specialties.split(",").map((s) => s.trim()).filter(Boolean),
+          languages: editAstroForm.languages.split(",").map((l) => l.trim()).filter(Boolean),
+          experienceYears: Number(editAstroForm.experienceYears) || 0,
+          pricePerMin: Math.max(0, Number(editAstroForm.pricePerMin) || 0),
+          commissionRate: Number(editAstroForm.commissionRate),
+          portrait: editAstroForm.portrait,
+          isActive: editAstroForm.isActive,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        setSelectedAstroForEdit(null);
+        fetchAllData();
+        alert("Astrologer updated successfully!");
+      } else {
+        alert(data.error || "Failed to update astrologer");
+      }
+    } catch {
+      alert("Error updating astrologer");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -1285,6 +1387,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
                               {!astro.isAI && (
                                 <>
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditAstroModal(astro)}
+                                    className="p-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-100 transition-colors cursor-pointer"
+                                    title="Edit Astrologer"
+                                  >
+                                    <Edit3 size={14} />
+                                  </button>
+
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -2336,6 +2447,212 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* MODAL 7: EDIT ASTROLOGER */}
+      {selectedAstroForEdit && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <form
+            onSubmit={handleEditAstro}
+            className="bg-[#0e1428] border border-amber-500/40 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl my-8 text-xs"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-white">Edit Astrologer</h3>
+                <p className="text-[11px] text-slate-400">
+                  Update details for {selectedAstroForEdit.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAstroForEdit(null)}
+                className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <img
+                src={editAstroForm.portrait || "/portraits/rohan.png"}
+                alt={editAstroForm.name}
+                className="w-14 h-14 rounded-full object-cover border border-amber-500/50 shrink-0"
+              />
+              <div className="flex-1 space-y-1.5">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-200 font-semibold cursor-pointer">
+                  <Upload size={13} />
+                  <span>{isUploadingPortrait ? "Uploading..." : "Change Photo (DP)"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleEditPortraitUpload}
+                    disabled={isUploadingPortrait}
+                    className="hidden"
+                  />
+                </label>
+                <input
+                  type="text"
+                  value={editAstroForm.portrait}
+                  onChange={(e) => setEditAstroForm({ ...editAstroForm, portrait: e.target.value })}
+                  placeholder="Photo URL"
+                  className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 text-[11px] outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editAstroForm.name}
+                  onChange={(e) => setEditAstroForm({ ...editAstroForm, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Login Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={editAstroForm.email}
+                  onChange={(e) => setEditAstroForm({ ...editAstroForm, email: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Phone</label>
+                <input
+                  type="text"
+                  value={editAstroForm.phone}
+                  onChange={(e) => setEditAstroForm({ ...editAstroForm, phone: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Rate (₹/min, 0=Free)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={200}
+                  required
+                  value={editAstroForm.pricePerMin}
+                  onChange={(e) =>
+                    setEditAstroForm({ ...editAstroForm, pricePerMin: Number(e.target.value) })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-amber-400 font-bold outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Exp (Years, 0=Hide)</label>
+                <input
+                  type="number"
+                  min={0}
+                  max={80}
+                  value={editAstroForm.experienceYears}
+                  onChange={(e) =>
+                    setEditAstroForm({ ...editAstroForm, experienceYears: Number(e.target.value) })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Specialties</label>
+                <input
+                  type="text"
+                  value={editAstroForm.specialties}
+                  onChange={(e) => setEditAstroForm({ ...editAstroForm, specialties: e.target.value })}
+                  placeholder="Love & Marriage, Career"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Languages</label>
+                <input
+                  type="text"
+                  value={editAstroForm.languages}
+                  onChange={(e) => setEditAstroForm({ ...editAstroForm, languages: e.target.value })}
+                  placeholder="Hindi, English"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Location (Optional)</label>
+                <input
+                  type="text"
+                  value={editAstroForm.hometown}
+                  onChange={(e) => setEditAstroForm({ ...editAstroForm, hometown: e.target.value })}
+                  placeholder="Leave blank to hide"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500"
+                />
+              </div>
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Astrologer Share</label>
+                <select
+                  value={editAstroForm.commissionRate}
+                  onChange={(e) =>
+                    setEditAstroForm({ ...editAstroForm, commissionRate: Number(e.target.value) })
+                  }
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500"
+                >
+                  <option value={1.0}>100% Astrologer (0% Cut)</option>
+                  <option value={0.9}>90% Astrologer (10% Cut)</option>
+                  <option value={0.8}>80% Astrologer (20% Cut)</option>
+                  <option value={0.7}>70% Astrologer (30% Cut)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-slate-300 font-semibold mb-1">Bio</label>
+              <textarea
+                rows={2}
+                value={editAstroForm.bio}
+                onChange={(e) => setEditAstroForm({ ...editAstroForm, bio: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-amber-500 resize-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editAstroForm.isActive}
+                  onChange={(e) => setEditAstroForm({ ...editAstroForm, isActive: e.target.checked })}
+                  className="rounded accent-emerald-500"
+                />
+                <span>Active on Platform</span>
+              </label>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAstroForEdit(null)}
+                  className="px-4 py-2 rounded-xl bg-white/5 text-slate-400 hover:text-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold shadow-md disabled:opacity-50 cursor-pointer"
+                >
+                  {loading ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       )}
     </div>

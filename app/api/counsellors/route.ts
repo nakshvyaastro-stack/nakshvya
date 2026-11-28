@@ -82,29 +82,37 @@ export async function GET(req: NextRequest) {
         const heartbeatTime = new Date(a.lastHeartbeat || a.updatedAt || 0).getTime();
         const isRecent = Date.now() - heartbeatTime < 120000;
         const isLive = Boolean(a.isOnline && isRecent);
+        const price =
+          typeof a.pricePerMin === "number" && !Number.isNaN(a.pricePerMin)
+            ? Math.max(0, a.pricePerMin)
+            : 25;
 
         realMap.set(a.slug, {
           id: a.slug,
           slug: a.slug,
           name: a.name,
           portrait: a.portrait || "/portraits/rohan.png",
-          bio: a.bio,
-          specialties: a.specialties || ["Vedic Astrology", "Kundli Reading"],
+          bio: a.bio || "",
+          specialties: Array.isArray(a.specialties) && a.specialties.length > 0
+            ? a.specialties
+            : ["Vedic Astrology", "Kundli Reading"],
           categories: ["love", "career", "kundli", "marriage", "wealth"],
-          languages: a.languages || ["Hindi", "English"],
-          experienceYears: a.experienceYears || 7,
-          rating: a.rating || 4.95,
-          ordersCount: a.ordersCount || 0,
-          pricePerMin: a.pricePerMin || 25,
-          originalPricePerMin: Math.round((a.pricePerMin || 25) * 1.4),
+          languages: Array.isArray(a.languages) && a.languages.length > 0
+            ? a.languages
+            : ["Hindi", "English"],
+          experienceYears: Number(a.experienceYears) || 0,
+          rating: Number(a.rating) || 0,
+          ordersCount: Number(a.ordersCount) || 0,
+          pricePerMin: price,
+          originalPricePerMin: price > 0 ? Math.round(price * 1.4) : 0,
           waitMinutes: isLive ? 0 : 999,
           isCelebrity: false,
           isNew: true,
           isAI: false, // Verified Real Human Astrologer
           isOnline: isLive,
-          hometown: a.hometown || "Varanasi, India",
+          hometown: a.hometown || "",
           signature: "Pranam. Graha aur dasha aapke paksh mein aayenge.",
-          personaPrompt: a.bio,
+          personaPrompt: a.bio || "",
         });
       });
     } else {
@@ -118,29 +126,37 @@ export async function GET(req: NextRequest) {
         const heartbeatTime = new Date(a.lastHeartbeat || a.updatedAt || 0).getTime();
         const isRecent = Date.now() - heartbeatTime < 120000;
         const isLive = Boolean(a.isOnline && isRecent);
+        const price =
+          typeof a.pricePerMin === "number" && !Number.isNaN(a.pricePerMin)
+            ? Math.max(0, a.pricePerMin)
+            : 25;
 
         return {
           id: a.slug,
           slug: a.slug,
           name: a.name,
           portrait: a.portrait || "/portraits/rohan.png",
-          bio: a.bio,
-          specialties: a.specialties || ["Vedic Astrology", "Kundli Reading"],
+          bio: a.bio || "",
+          specialties: Array.isArray(a.specialties) && a.specialties.length > 0
+            ? a.specialties
+            : ["Vedic Astrology", "Kundli Reading"],
           categories: ["love", "career", "kundli", "marriage", "wealth"],
-          languages: a.languages || ["Hindi", "English"],
-          experienceYears: a.experienceYears || 7,
-          rating: a.rating || 4.95,
-          ordersCount: a.ordersCount || 0,
-          pricePerMin: a.pricePerMin || 25,
-          originalPricePerMin: Math.round((a.pricePerMin || 25) * 1.4),
+          languages: Array.isArray(a.languages) && a.languages.length > 0
+            ? a.languages
+            : ["Hindi", "English"],
+          experienceYears: Number(a.experienceYears) || 0,
+          rating: Number(a.rating) || 0,
+          ordersCount: Number(a.ordersCount) || 0,
+          pricePerMin: price,
+          originalPricePerMin: price > 0 ? Math.round(price * 1.4) : 0,
           waitMinutes: isLive ? 0 : 999,
           isCelebrity: false,
           isNew: true,
           isAI: false,
           isOnline: isLive,
-          hometown: a.hometown || "Varanasi, India",
+          hometown: a.hometown || "",
           signature: "Pranam. Graha aur dasha aapke paksh mein aayenge.",
-          personaPrompt: a.bio,
+          personaPrompt: a.bio || "",
         };
       });
 

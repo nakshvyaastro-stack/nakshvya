@@ -243,6 +243,7 @@ export interface IAstrologer extends Document {
   passwordHash: string;
   phone: string;
   portrait: string;
+  hometown?: string;
   bio: string;
   specialties: string[];
   languages: string[];
@@ -280,14 +281,15 @@ const AstrologerSchema = new Schema<IAstrologer>(
     passwordHash: { type: String, required: true },
     phone: { type: String, default: "" },
     portrait: { type: String, default: "/portraits/rohan.png" },
+    hometown: { type: String, default: "" },
     bio: { type: String, default: "" },
     specialties: [{ type: String }],
     languages: [{ type: String }],
-    experienceYears: { type: Number, default: 5 },
-    rating: { type: Number, default: 4.9 },
+    experienceYears: { type: Number, default: 0 },
+    rating: { type: Number, default: 0 },
     ordersCount: { type: Number, default: 0 },
     pricePerMin: { type: Number, default: 25 },
-    minPriceAllowed: { type: Number, default: 10 },
+    minPriceAllowed: { type: Number, default: 0 },
     maxPriceAllowed: { type: Number, default: 150 },
     commissionRate: { type: Number, default: 0.70 },
     isOnline: { type: Boolean, default: false },

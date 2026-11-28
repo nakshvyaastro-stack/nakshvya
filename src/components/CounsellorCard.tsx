@@ -2,6 +2,7 @@ import { Phone, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import type { Counsellor } from "../types";
 import RatingStars from "./RatingStars";
 import { useLanguage } from "../lib/languageContext";
+import { localizeList, localizeSpecialty } from "../lib/astrologerDisplay";
 
 function formatOrders(n: number) {
   if (n >= 1000) return `${(n / 1000).toFixed(0)}k`;
@@ -23,9 +24,10 @@ export default function CounsellorCard({
   onStartChat,
   onStartCall,
 }: CounsellorCardProps) {
-  const { dict, t } = useLanguage();
+  const { dict, t, isHi } = useLanguage();
   const available = c.waitMinutes === 0;
   const num = String(index + 1).padStart(2, "0");
+  const localizedSpecialties = localizeList(c.specialties, localizeSpecialty, isHi);
 
   return (
     <article
@@ -103,20 +105,34 @@ export default function CounsellorCard({
             </div>
 
             <p className="text-xs text-[#5A5266] line-clamp-2 mt-0.5 italic leading-relaxed">
-              {c.tagline || c.specialties.slice(0, 3).join(" • ")}
+              {c.tagline || localizedSpecialties.slice(0, 3).join(" • ")}
             </p>
 
-            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[#5A5266] flex-wrap">
-              <span className="font-semibold text-slate-800">{c.experienceYears} {t("y exp", "वर्ष अनुभव")}</span>
-              <span className="text-amber-500/50">•</span>
-              <span className="truncate max-w-[120px] text-slate-700">{c.hometown}</span>
-              <span className="text-amber-500/50">•</span>
-              <div className="inline-flex items-center gap-1">
-                <RatingStars rating={c.rating} size={11} />
-                <span className="font-bold text-[#1A1024]">{c.rating.toFixed(1)}</span>
-                <span className="text-slate-500">({formatOrders(c.ordersCount)})</span>
+            {(c.experienceYears > 0 || Boolean(c.hometown) || c.rating > 0) && (
+              <div className="mt-2 flex items-center gap-1.5 text-[11px] text-[#5A5266] flex-wrap">
+                {c.experienceYears > 0 && (
+                  <span className="font-semibold text-slate-800">{c.experienceYears} {t("y exp", "वर्ष अनुभव")}</span>
+                )}
+                {c.experienceYears > 0 && (c.hometown || c.rating > 0) && (
+                  <span className="text-amber-500/50">•</span>
+                )}
+                {c.hometown && (
+                  <>
+                    <span className="truncate max-w-[120px] text-slate-700">{c.hometown}</span>
+                    {c.rating > 0 && <span className="text-amber-500/50">•</span>}
+                  </>
+                )}
+                {c.rating > 0 && (
+                  <div className="inline-flex items-center gap-1">
+                    <RatingStars rating={c.rating} size={11} />
+                    <span className="font-bold text-[#1A1024]">{c.rating.toFixed(1)}</span>
+                    {c.ordersCount > 0 && (
+                      <span className="text-slate-500">({formatOrders(c.ordersCount)})</span>
+                    )}
+                  </div>
+                )}
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -128,13 +144,21 @@ export default function CounsellorCard({
       <div className="p-3 px-4 flex items-center justify-between gap-2 bg-[#FAF7F2] border-t border-amber-900/10">
         <div className="flex flex-col">
           <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-800">{t("Rate", "शुल्क")}</span>
-          <div className="flex items-baseline gap-1">
-            <span className="text-xs text-slate-400 line-through">₹{c.originalPricePerMin}</span>
-            <span className="font-display text-base font-bold text-[#3B0759]">
-              ₹{c.pricePerMin}
+          {c.pricePerMin === 0 ? (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-display text-xs font-extrabold uppercase tracking-wider">
+              {t("FREE", "निःशुल्क")}
             </span>
-            <span className="text-[11px] text-slate-600">/{t("min", "मिनट")}</span>
-          </div>
+          ) : (
+            <div className="flex items-baseline gap-1">
+              {c.originalPricePerMin && c.originalPricePerMin > c.pricePerMin && (
+                <span className="text-xs text-slate-400 line-through">₹{c.originalPricePerMin}</span>
+              )}
+              <span className="font-display text-base font-bold text-[#3B0759]">
+                ₹{c.pricePerMin}
+              </span>
+              <span className="text-[11px] text-slate-600">/{t("min", "मिनट")}</span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

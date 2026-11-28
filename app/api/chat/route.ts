@@ -71,10 +71,10 @@ export async function POST(req: NextRequest) {
     const counsellorName = counsellor?.name || "Acharya Vikramaditya";
     const specialties = (counsellor?.specialties || ["Vedic Jyotish", "Kundli", "Prashna"]).join(", ");
     const languages = (counsellor?.languages || ["Hindi", "English"]).join(", ");
-    const experienceYears = counsellor?.experienceYears || 25;
+    const experienceYears = counsellor?.experienceYears || 0;
     const personaPrompt = counsellor?.personaPrompt || "Warm, empathetic, insightful Vedic astrologer.";
     const signature = counsellor?.signature || "Pranam. Graha aur dasha aapke paksh mein aayenge.";
-    const hometown = counsellor?.hometown || "Varanasi";
+    const hometown = counsellor?.hometown || "";
 
     let clientMeta: Record<string, any> = {};
     if (profile?.displayName || profile?.birthDate) {
@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
       evidenceBlock = `MATCHED CLASSICAL SHASTRA EVIDENCE (Format: TOON):\n${objectToToon({ classical_evidence: formattedCitations })}`;
     }
 
-    const systemInstruction = `You are ${counsellorName}, a verified and revered Indian Vedic astrology counsellor with ${experienceYears} years of experience from ${hometown}.
+    const systemInstruction = `You are ${counsellorName}, a verified Indian Vedic astrology counsellor${experienceYears > 0 ? ` with ${experienceYears} years of experience` : ""}${hometown ? ` from ${hometown}` : ""}.
 Specialties: ${specialties}.
 Languages you speak: ${languages}.
 Your Persona: ${personaPrompt}
@@ -176,13 +176,16 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
       if (isDbConnected()) {
         const user = await UserModel.findById(userId);
         if (user) {
-          const chatCost = 25;
-          let canChat = false;
+          const chatCost =
+            typeof counsellor?.pricePerMin === "number" && !Number.isNaN(counsellor.pricePerMin)
+              ? Math.max(0, counsellor.pricePerMin)
+              : 25;
+          let canChat = chatCost === 0;
 
           const isRealHumanAstro = counsellor?.isAI === false;
 
-          // For Real Astrologers: Free credits are strictly NOT permitted. Paid balance is mandatory!
-          if (isRealHumanAstro) {
+          // For Real Astrologers: Free credits are strictly NOT permitted when chatCost > 0.
+          if (!canChat && isRealHumanAstro) {
             if (user.paidCredits >= chatCost) {
               user.paidCredits -= chatCost;
               canChat = true;
@@ -196,7 +199,7 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
                 { status: 402 }
               );
             }
-          } else {
+          } else if (!canChat) {
             // For AI Astrologers: trial pack, free credits, or paid credits allowed
             if (user.activeTrial && user.activeTrial.isActive && user.activeTrial.expiresAt) {
               const now = new Date();

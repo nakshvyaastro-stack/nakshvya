@@ -2,6 +2,7 @@ import { X, Phone, MessageCircle, ShieldCheck, MapPin, Globe, Sparkles, Award } 
 import type { Counsellor } from "../types";
 import RatingStars from "./RatingStars";
 import { useLanguage } from "../lib/languageContext";
+import { localizeLanguage, localizeList, localizeSpecialty } from "../lib/astrologerDisplay";
 
 interface CounsellorModalProps {
   counsellor: Counsellor | null;
@@ -16,7 +17,7 @@ export default function CounsellorModal({
   onStartChat,
   onStartCall,
 }: CounsellorModalProps) {
-  const { dict, t } = useLanguage();
+  const { dict, t, isHi } = useLanguage();
   if (!counsellor) return null;
 
   const available = counsellor.waitMinutes === 0;
@@ -82,23 +83,35 @@ export default function CounsellorModal({
               {counsellor.tagline}
             </p>
 
-            <div className="mt-2 flex items-center justify-center sm:justify-start gap-3 text-xs text-slate-300 flex-wrap">
-              <span className="flex items-center gap-1 font-semibold text-slate-200">
-                <Award size={14} className="text-amber-400" />
-                {counsellor.experienceYears} {t("Years Experience", "वर्षों का अनुभव")}
-              </span>
-              <span className="text-amber-500/40">•</span>
-              <span className="flex items-center gap-1 text-slate-300">
-                <MapPin size={13} className="text-slate-400" />
-                {counsellor.hometown}
-              </span>
-            </div>
+            {(counsellor.experienceYears > 0 || Boolean(counsellor.hometown)) && (
+              <div className="mt-2 flex items-center justify-center sm:justify-start gap-3 text-xs text-slate-300 flex-wrap">
+                {counsellor.experienceYears > 0 && (
+                  <span className="flex items-center gap-1 font-semibold text-slate-200">
+                    <Award size={14} className="text-amber-400" />
+                    {counsellor.experienceYears} {t("Years Experience", "वर्षों का अनुभव")}
+                  </span>
+                )}
+                {counsellor.experienceYears > 0 && counsellor.hometown && (
+                  <span className="text-amber-500/40">•</span>
+                )}
+                {counsellor.hometown && (
+                  <span className="flex items-center gap-1 text-slate-300">
+                    <MapPin size={13} className="text-slate-400" />
+                    {counsellor.hometown}
+                  </span>
+                )}
+              </div>
+            )}
 
-            <div className="mt-2 flex items-center justify-center sm:justify-start gap-2">
-              <RatingStars rating={counsellor.rating} size={14} />
-              <span className="text-sm font-bold text-slate-100">{counsellor.rating.toFixed(1)}</span>
-              <span className="text-xs text-slate-400">({counsellor.ordersCount.toLocaleString()} {t("Consultations", "परामर्श")})</span>
-            </div>
+            {counsellor.rating > 0 && (
+              <div className="mt-2 flex items-center justify-center sm:justify-start gap-2">
+                <RatingStars rating={counsellor.rating} size={14} />
+                <span className="text-sm font-bold text-slate-100">{counsellor.rating.toFixed(1)}</span>
+                {counsellor.ordersCount > 0 && (
+                  <span className="text-xs text-slate-400">({counsellor.ordersCount.toLocaleString()} {t("Consultations", "परामर्श")})</span>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -127,7 +140,7 @@ export default function CounsellorModal({
               {t("Specialties", "विशेषज्ञता")}
             </span>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {counsellor.specialties.map((s, idx) => (
+              {localizeList(counsellor.specialties, localizeSpecialty, isHi).map((s, idx) => (
                 <span
                   key={idx}
                   className="px-2.5 py-0.5 rounded-md bg-slate-800 border border-amber-500/30 text-xs font-medium text-slate-200"
@@ -144,7 +157,7 @@ export default function CounsellorModal({
               {t("Languages Spoken", "परामर्श की भाषाएं")}
             </span>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {counsellor.languages.map((l, idx) => (
+              {localizeList(counsellor.languages, localizeLanguage, isHi).map((l, idx) => (
                 <span
                   key={idx}
                   className="px-2.5 py-0.5 rounded-md bg-slate-800 border border-emerald-500/30 text-xs font-medium text-slate-200"
@@ -160,13 +173,23 @@ export default function CounsellorModal({
         <div className="mt-6 pt-4 border-t border-amber-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <span className="text-xs uppercase text-amber-400/70 font-semibold">{t("Consultation Rate", "परामर्श शुल्क")}</span>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-sm line-through text-slate-500">₹{counsellor.originalPricePerMin}</span>
-              <span className="font-display text-2xl font-bold text-amber-300">
-                ₹{counsellor.pricePerMin}
-              </span>
-              <span className="text-xs text-slate-400">/ {t("min", "मिनट")}</span>
-            </div>
+            {counsellor.pricePerMin === 0 ? (
+              <div className="mt-1">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-display text-sm font-bold uppercase">
+                  {t("FREE", "निःशुल्क")}
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-1.5">
+                {counsellor.originalPricePerMin && counsellor.originalPricePerMin > counsellor.pricePerMin && (
+                  <span className="text-sm line-through text-slate-500">₹{counsellor.originalPricePerMin}</span>
+                )}
+                <span className="font-display text-2xl font-bold text-amber-300">
+                  ₹{counsellor.pricePerMin}
+                </span>
+                <span className="text-xs text-slate-400">/ {t("min", "मिनट")}</span>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">

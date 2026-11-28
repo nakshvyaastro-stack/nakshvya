@@ -24,6 +24,7 @@ import {
   Calendar,
   MapPin,
   Check,
+  Upload,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
 
@@ -61,6 +62,17 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   const [isOnline, setIsOnline] = useState(false);
   const [customPrice, setCustomPrice] = useState(25);
   const [priceSaving, setPriceSaving] = useState(false);
+
+  // Editable Profile State (DP, Name, Specialties, Languages, Bio, Location)
+  const [profileName, setProfileName] = useState("");
+  const [profilePortrait, setProfilePortrait] = useState("/portraits/rohan.png");
+  const [profileSpecialties, setProfileSpecialties] = useState("");
+  const [profileLanguages, setProfileLanguages] = useState("");
+  const [profileBio, setProfileBio] = useState("");
+  const [profileHometown, setProfileHometown] = useState("");
+  const [profileExpYears, setProfileExpYears] = useState<number>(0);
+  const [isUploadingDp, setIsUploadingDp] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
 
   // Payout Requests
   const [payouts, setPayouts] = useState<PayoutRequestItem[]>([]);
@@ -174,7 +186,14 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
           const parsed = JSON.parse(saved);
           setAstro(parsed);
           setIsOnline(true);
-          setCustomPrice(parsed.pricePerMin || 25);
+          setCustomPrice(parsed.pricePerMin ?? 25);
+          setProfileName(parsed.name || "");
+          setProfilePortrait(parsed.portrait || "/portraits/rohan.png");
+          setProfileSpecialties(Array.isArray(parsed.specialties) ? parsed.specialties.join(", ") : "");
+          setProfileLanguages(Array.isArray(parsed.languages) ? parsed.languages.join(", ") : "");
+          setProfileBio(parsed.bio || "");
+          setProfileHometown(parsed.hometown || "");
+          setProfileExpYears(Number(parsed.experienceYears) || 0);
           setUpiId(parsed.bankDetails?.upiId || "");
           setAccountNumber(parsed.bankDetails?.accountNumber || "");
           setIfscCode(parsed.bankDetails?.ifscCode || "");
@@ -263,7 +282,14 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       if (res.ok && data.status === "ok" && data.astrologer) {
         setAstro(data.astrologer);
         setIsOnline(true);
-        setCustomPrice(data.astrologer.pricePerMin || 25);
+        setCustomPrice(data.astrologer.pricePerMin ?? 25);
+        setProfileName(data.astrologer.name || "");
+        setProfilePortrait(data.astrologer.portrait || "/portraits/rohan.png");
+        setProfileSpecialties(Array.isArray(data.astrologer.specialties) ? data.astrologer.specialties.join(", ") : "");
+        setProfileLanguages(Array.isArray(data.astrologer.languages) ? data.astrologer.languages.join(", ") : "");
+        setProfileBio(data.astrologer.bio || "");
+        setProfileHometown(data.astrologer.hometown || "");
+        setProfileExpYears(Number(data.astrologer.experienceYears) || 0);
         setUpiId(data.astrologer.bankDetails?.upiId || "");
         setAccountNumber(data.astrologer.bankDetails?.accountNumber || "");
         setIfscCode(data.astrologer.bankDetails?.ifscCode || "");
@@ -345,6 +371,83 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       alert("Failed to update rate");
     } finally {
       setPriceSaving(false);
+    }
+  };
+
+  const handleUploadDp = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingDp(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setProfilePortrait(data.url);
+      } else {
+        alert(data.error || "Failed to upload photo");
+      }
+    } catch {
+      alert("Error uploading photo");
+    } finally {
+      setIsUploadingDp(false);
+    }
+  };
+
+  const handleSaveProfileDetails = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!astro || !profileName.trim()) return;
+    setProfileSaving(true);
+    try {
+      const specialtiesArr = profileSpecialties
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const languagesArr = profileLanguages
+        .split(",")
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      const res = await fetch("/api/astrologer/profile", {
+        method: "PUT",
+        headers: getAstroHeaders(),
+        body: JSON.stringify({
+          slug: astro.slug,
+          name: profileName.trim(),
+          portrait: profilePortrait,
+          specialties: specialtiesArr,
+          languages: languagesArr,
+          bio: profileBio.trim(),
+          hometown: profileHometown.trim(),
+          experienceYears: Number(profileExpYears) || 0,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.status === "ok") {
+        const updated = {
+          ...astro,
+          name: profileName.trim(),
+          portrait: profilePortrait,
+          specialties: specialtiesArr,
+          languages: languagesArr,
+          bio: profileBio.trim(),
+          hometown: profileHometown.trim(),
+          experienceYears: Number(profileExpYears) || 0,
+        };
+        setAstro(updated);
+        localStorage.setItem("nakshvya_astrologer_session", JSON.stringify(updated));
+        alert("Profile updated successfully!");
+      } else {
+        alert(data.error || "Failed to update profile");
+      }
+    } catch {
+      alert("Error saving profile");
+    } finally {
+      setProfileSaving(false);
     }
   };
 
@@ -1017,25 +1120,152 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
 
         {/* TAB 4: SETTINGS */}
         {activeTab === "settings" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
+          <div className="space-y-6 animate-fadeIn">
+            {/* Profile & DP Editor */}
+            <form
+              onSubmit={handleSaveProfileDetails}
+              className="p-6 rounded-3xl bg-[#0b101f] border border-purple-500/30 space-y-4 text-xs"
+            >
+              <div>
+                <h3 className="font-bold text-base text-white">Profile, DP &amp; Specialties</h3>
+                <p className="text-slate-400 text-[11px] mt-0.5">
+                  Update your display photo, name, specialties, languages, and bio shown to seekers.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                <img
+                  src={profilePortrait || "/portraits/rohan.png"}
+                  alt={profileName || "Astrologer DP"}
+                  className="w-16 h-16 rounded-full object-cover border-2 border-purple-500/50 shrink-0"
+                />
+                <div className="flex-1 space-y-1.5">
+                  <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 font-semibold cursor-pointer">
+                    <Upload size={14} />
+                    <span>{isUploadingDp ? "Uploading..." : "Change Profile Photo (DP)"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleUploadDp}
+                      disabled={isUploadingDp}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    type="text"
+                    value={profilePortrait}
+                    onChange={(e) => setProfilePortrait(e.target.value)}
+                    placeholder="Or paste photo URL..."
+                    className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 text-[11px] outline-none focus:border-purple-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Display Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Location (Optional)</label>
+                  <input
+                    type="text"
+                    value={profileHometown}
+                    onChange={(e) => setProfileHometown(e.target.value)}
+                    placeholder="e.g. Jaipur, India (leave blank to hide)"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-purple-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-slate-300 font-semibold mb-1">
+                    Specialties (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={profileSpecialties}
+                    onChange={(e) => setProfileSpecialties(e.target.value)}
+                    placeholder="Love & Marriage, Kundli Milan, Career"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">
+                    Experience (Years, 0 to hide)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={80}
+                    value={profileExpYears}
+                    onChange={(e) => setProfileExpYears(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-purple-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">
+                  Languages Spoken (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={profileLanguages}
+                  onChange={(e) => setProfileLanguages(e.target.value)}
+                  placeholder="Hindi, English"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Bio / About</label>
+                <textarea
+                  rows={2}
+                  value={profileBio}
+                  onChange={(e) => setProfileBio(e.target.value)}
+                  placeholder="Describe your Jyotish expertise..."
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white outline-none focus:border-purple-500 resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={profileSaving}
+                className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-all shadow-md cursor-pointer"
+              >
+                {profileSaving ? "Saving Profile..." : "Save Profile Changes"}
+              </button>
+            </form>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Custom Rate Slider */}
             <div className="p-6 rounded-3xl bg-[#0b101f] border border-indigo-500/30 space-y-4">
               <div>
                 <h3 className="font-bold text-base text-white">Set Consulting Rate</h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Adjust your per-minute rate. Allowed bounds: ₹10 - ₹150 per minute.
+                  Adjust your per-minute rate. Set ₹0 for Free or ₹5 - ₹150 per minute.
                 </p>
               </div>
 
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-slate-300">Rate Charged to Seeker:</span>
-                  <span className="text-2xl font-bold text-amber-400 font-display">₹{customPrice}/min</span>
+                  <span className="text-2xl font-bold text-amber-400 font-display">
+                    {customPrice === 0 ? "FREE" : `₹${customPrice}/min`}
+                  </span>
                 </div>
 
                 <input
                   type="range"
-                  min={10}
+                  min={0}
                   max={150}
                   step={5}
                   value={customPrice}
@@ -1122,6 +1352,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                 {loading ? "Saving..." : "Update Bank & UPI Details"}
               </button>
             </form>
+          </div>
           </div>
         )}
       </main>

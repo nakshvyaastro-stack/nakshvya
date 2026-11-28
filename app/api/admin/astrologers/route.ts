@@ -122,6 +122,7 @@ export async function POST(req: NextRequest) {
       password,
       phone,
       portrait,
+      hometown,
       bio,
       specialties,
       languages,
@@ -153,11 +154,12 @@ export async function POST(req: NextRequest) {
       passwordHash: hashPassword(password), // Enterprise PBKDF2 hashed credentials
       phone: phone || "",
       portrait: portrait || "/portraits/rohan.png",
-      bio: bio || `Certified Vedic Astrologer specializing in ${specialties?.[0] || "Jyotish"}.`,
+      hometown: typeof hometown === "string" ? hometown.trim() : "",
+      bio: bio || "",
       specialties: specialties || ["Vedic Astrology", "Kundli Reading"],
       languages: languages || ["Hindi", "English"],
-      experienceYears: Number(experienceYears) || 5,
-      rating: 4.95,
+      experienceYears: Number(experienceYears) || 0,
+      rating: 0,
       ordersCount: 0,
       pricePerMin:
         pricePerMin !== undefined &&
@@ -213,7 +215,22 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { slug, newPassword, pricePerMin, commissionRate, isActive } = body;
+    const {
+      slug,
+      newPassword,
+      name,
+      email,
+      phone,
+      portrait,
+      hometown,
+      bio,
+      specialties,
+      languages,
+      experienceYears,
+      pricePerMin,
+      commissionRate,
+      isActive,
+    } = body;
 
     if (!slug) {
       return NextResponse.json({ error: "Astrologer slug is required" }, { status: 400 });
@@ -225,10 +242,37 @@ export async function PATCH(req: NextRequest) {
     if (newPassword && newPassword.trim()) {
       updateFields.passwordHash = hashPassword(newPassword.trim());
     }
-    if (pricePerMin !== undefined) {
-      updateFields.pricePerMin = Number(pricePerMin);
+    if (typeof name === "string" && name.trim()) {
+      updateFields.name = name.trim();
     }
-    if (commissionRate !== undefined) {
+    if (typeof email === "string" && email.trim()) {
+      updateFields.email = email.trim().toLowerCase();
+    }
+    if (typeof phone === "string") {
+      updateFields.phone = phone.trim();
+    }
+    if (typeof portrait === "string" && portrait.trim()) {
+      updateFields.portrait = portrait.trim();
+    }
+    if (typeof hometown === "string") {
+      updateFields.hometown = hometown.trim();
+    }
+    if (typeof bio === "string") {
+      updateFields.bio = bio.trim();
+    }
+    if (Array.isArray(specialties)) {
+      updateFields.specialties = specialties.map((s: any) => String(s).trim()).filter(Boolean);
+    }
+    if (Array.isArray(languages)) {
+      updateFields.languages = languages.map((l: any) => String(l).trim()).filter(Boolean);
+    }
+    if (experienceYears !== undefined && !Number.isNaN(Number(experienceYears))) {
+      updateFields.experienceYears = Math.max(0, Number(experienceYears));
+    }
+    if (pricePerMin !== undefined && !Number.isNaN(Number(pricePerMin))) {
+      updateFields.pricePerMin = Math.max(0, Number(pricePerMin));
+    }
+    if (commissionRate !== undefined && !Number.isNaN(Number(commissionRate))) {
       updateFields.commissionRate = Number(commissionRate);
     }
     if (isActive !== undefined) {
