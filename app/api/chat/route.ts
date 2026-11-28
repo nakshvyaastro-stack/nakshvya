@@ -4,7 +4,6 @@ import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { UserModel, ChatMessageModel } from "@/src/lib/db/models";
 import { routeLLMRequest } from "@/src/lib/llm/router";
 import { objectToToon, sanitizeLLMReply } from "@/src/lib/llm/toon";
-import { notifyTrafficEvent, notifyCriticalSystemIssue } from "@/src/lib/telegram";
 
 function getClientIP(req: NextRequest): string {
   return (
@@ -267,19 +266,6 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
       console.warn("[MongoDB] Chat logging notice:", saveErr.message);
     }
 
-    // Dispatch Telegram Traffic Alert
-    await notifyTrafficEvent({
-      eventType: "CONSULTATION_STARTED",
-      title: `Consultation with ${counsellorName}`,
-      details: {
-        astrologer: counsellorName,
-        client: profile?.displayName || "Seeker",
-        model: modelName,
-        provider,
-        question: messages[messages.length - 1]?.content?.slice(0, 90) || "Astrology query",
-      },
-    }).catch(() => {});
-
     return NextResponse.json({
       text: replyText,
       model: modelName,
@@ -287,10 +273,6 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
     });
   } catch (error: any) {
     console.error("Chat API error:", error);
-    await notifyCriticalSystemIssue({
-      module: "Chat API (/api/chat)",
-      error: error.message || String(error),
-    }).catch(() => {});
     return NextResponse.json(
       {
         error: "Unable to reach astrologer",

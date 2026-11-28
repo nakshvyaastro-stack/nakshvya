@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { TransactionModel, UserModel } from "@/src/lib/db/models";
 import { verifyRazorpaySignature } from "@/src/lib/razorpay";
-import { notifyPaymentReceived, notifyCriticalSystemIssue } from "@/src/lib/telegram";
 import { auth } from "@clerk/nextjs/server";
 
 export async function POST(req: NextRequest) {
@@ -100,15 +99,6 @@ export async function POST(req: NextRequest) {
       updatedBalance = user?.paidCredits || 0;
     }
 
-    // 7. Dispatch Telegram Payment Alert with authentic DB values
-    await notifyPaymentReceived({
-      orderId: razorpayOrderId,
-      amount: verifiedAmount,
-      packName: isTrial ? "5-Hour Free Chat Pass" : `₹${verifiedAmount} Recharge (+₹${verifiedBonus} Bonus)`,
-      userId: authUserId,
-      creditsAdded: totalCredit,
-    }).catch(() => {});
-
     if (isTrial) {
       return NextResponse.json({
         success: true,
@@ -126,10 +116,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: any) {
     console.error("Verify payment error:", err);
-    notifyCriticalSystemIssue({
-      module: "Payment Verification",
-      error: err.message || String(err),
-    });
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

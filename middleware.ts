@@ -3,7 +3,6 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 const isPublicRoute = createRouteMatcher([
   "/",
   "/api/payments/webhook(.*)",
-  "/api/telegram/webhook(.*)",
   "/api/health(.*)",
 ]);
 

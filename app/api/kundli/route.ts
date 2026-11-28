@@ -3,7 +3,6 @@ import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { calculateVedicChartV1 } from "@/src/lib/vedicEngine/calculationEngine";
 import { KundliRecordModel } from "@/src/lib/db/models";
-import { notifyTrafficEvent, notifyCriticalSystemIssue } from "@/src/lib/telegram";
 
 export async function GET() {
   try {
@@ -184,20 +183,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Dispatch Telegram Traffic Alert
-    await notifyTrafficEvent({
-      eventType: "NEW_KUNDLI",
-      title: "New Janam Kundli Generated",
-      details: {
-        name,
-        lagna: `${chartV1.lagna.rashi} (${chartV1.lagna.formattedDegree})`,
-        moonSign: `${moon.rashi} (${moon.formattedDegree})`,
-        nakshatra: `${moon.nakshatra} (Pada ${moon.pada})`,
-        dasha: `${chartV1.dasha.currentMahadasha} Mahadasha`,
-        birthPlace: pob || "India",
-      },
-    }).catch(() => {});
-
     return NextResponse.json({
       name,
       dob,
@@ -227,10 +212,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error("Kundli API error:", error);
-    notifyCriticalSystemIssue({
-      module: "Kundli Calculation API",
-      error: error.message || String(error),
-    });
     return NextResponse.json(
       { error: "Calculation failure", details: error.message },
       { status: 500 }
