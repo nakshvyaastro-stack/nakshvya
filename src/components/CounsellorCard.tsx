@@ -105,7 +105,9 @@ export default function CounsellorCard({
             </div>
 
             <p className="text-xs text-[#5A5266] line-clamp-2 mt-0.5 italic leading-relaxed">
-              {c.tagline || localizedSpecialties.slice(0, 3).join(" • ")}
+              {localizedSpecialties.length > 0
+                ? localizedSpecialties.slice(0, 3).join(" • ")
+                : c.tagline}
             </p>
 
             {(c.experienceYears > 0 || Boolean(c.hometown) || c.rating > 0) && (

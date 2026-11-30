@@ -282,18 +282,53 @@ export default function AiChatClient({
     AICreditManager.syncProfileAsync().then(setCreditProfile);
   }, []);
 
-  // ── Polling for Live Real Human Astrologer Replies ────────────────────────────
+  // ── Polling for Live Real Human Astrologer Replies & Auto-Send Kundali Card ───
+  const kundliCardSentRef = useRef<string | null>(null);
+
   useEffect(() => {
     if (!isHumanAstro) return;
+
+    const sendInitialKundliCard = async () => {
+      if (kundliCardSentRef.current === counsellor.slug) return;
+      if (!userProfile.birthDate) return;
+      kundliCardSentRef.current = counsellor.slug;
+      try {
+        await fetch("/api/chat/human", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            slug: counsellor.slug,
+            type: "kundli_card",
+            message: "Kundali & Birth Details",
+            kundliProfile: {
+              name: userProfile.displayName || "Seeker",
+              birthDate: userProfile.birthDate,
+              birthTime: userProfile.birthTime || "12:00 PM",
+              birthPlace: userProfile.birthPlace || "",
+              gender: userProfile.gender || "",
+            },
+          }),
+        });
+      } catch {
+        // Ignore silent kundli card error
+      }
+    };
 
     const pollRealAstroReplies = async () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       try {
         const res = await fetch(`/api/chat/human?slug=${encodeURIComponent(counsellor.slug)}`, {
           credentials: "include",
+          cache: "no-store",
         });
         const data = await res.json();
         if (data.status === "ok" && Array.isArray(data.messages)) {
+          const hasKundliCard = data.messages.some((m: any) => m.intentLabel === "kundli_card");
+          if (!hasKundliCard && userProfile.birthDate) {
+            sendInitialKundliCard();
+          }
+
           const assistantMsgs = data.messages.filter((m: any) => m.role === "assistant");
           if (assistantMsgs.length > 0) {
             setMessages((prev) => {
@@ -388,7 +423,17 @@ export default function AiChatClient({
           if (res.status === 402 || data.requiresRecharge) {
             setShowPaymentPrompt(true);
           } else if (!res.ok) {
-            throw new Error(data.error || "Failed to send message to astrologer");
+            const errMsg: ChatMessage = {
+              id: `err-${Date.now()}`,
+              role: "assistant",
+              content:
+                res.status === 401
+                  ? t("Please sign in to send messages to the astrologer.", "ज्योतिषी को संदेश भेजने के लिए कृपया साइन इन करें।")
+                  : data.error || t("Could not deliver message. Please try again.", "संदेश भेजा नहीं जा सका। कृपया पुनः प्रयास करें।"),
+              timestamp: Date.now(),
+            };
+            const withErr = [...updatedAfterUser, errMsg];
+            setMessages(withErr);
           }
         } catch (err) {
           log.error(err, "handleSendMessage:human", { counsellorSlug: counsellor.slug });
@@ -609,7 +654,9 @@ export default function AiChatClient({
               <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
                 <Clock size={12} className="text-amber-400" />
                 <span>{formatTimer(sessionDuration)}</span>
-                <span className="text-[10px] text-amber-400/90 font-sans ml-1">₹{counsellor.pricePerMin}/min</span>
+                <span className="text-[10px] text-amber-400/90 font-sans ml-1">
+                  {isFreeConsult ? t("FREE", "निःशुल्क") : `₹${counsellor.pricePerMin}/min`}
+                </span>
               </div>
             )}
 

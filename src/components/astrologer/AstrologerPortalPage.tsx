@@ -24,10 +24,17 @@ import {
   Calendar,
   MapPin,
   Check,
+  CheckCheck,
   Upload,
+  Search,
+  ArrowLeft,
+  X,
+  Eye,
+  Compass,
 } from "lucide-react";
-import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem } from "../../types";
+import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem, KundliData } from "../../types";
 import { AvatarCropModal } from "../AvatarCropModal";
+import VedicChartRenderer from "../VedicChartRenderer";
 
 interface AstrologerPortalPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -38,6 +45,7 @@ interface ChatThread {
   displayName: string;
   phoneNumber?: string;
   birthDate?: string;
+  birthTime?: string;
   birthPlace?: string;
   lastMessage: string;
   lastMessageTime: string;
@@ -96,7 +104,68 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
 
   const [activeTab, setActiveTab] = useState<"dashboard" | "chats" | "payouts" | "settings">("dashboard");
+  const [chatSearchQuery, setChatSearchQuery] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const prevMsgCountRef = useRef<number>(0);
+  const prevThreadUserRef = useRef<string | null>(null);
+
+  // View Kundali Modal State
+  const [kundliModalOpen, setKundliModalOpen] = useState(false);
+  const [kundliLoading, setKundliLoading] = useState(false);
+  const [kundliError, setKundliError] = useState("");
+  const [kundliData, setKundliData] = useState<KundliData | null>(null);
+  const [selectedKundliHouse, setSelectedKundliHouse] = useState<number>(1);
+  const [kundliTargetInfo, setKundliTargetInfo] = useState<{
+    name: string;
+    dob: string;
+    tob: string;
+    pob: string;
+  } | null>(null);
+
+  const handleOpenKundli = useCallback(
+    async (info: { name?: string; dob?: string; tob?: string; pob?: string }) => {
+      const name = info.name || selectedThread?.displayName || "Seeker";
+      const dob = info.dob || threadUserProfile?.birthDate || selectedThread?.birthDate || "";
+      const tob = info.tob || threadUserProfile?.birthTime || selectedThread?.birthTime || "12:00 PM";
+      const pob = info.pob || threadUserProfile?.birthPlace || selectedThread?.birthPlace || "";
+
+      setKundliTargetInfo({ name, dob, tob, pob });
+      setKundliModalOpen(true);
+      setKundliData(null);
+      setKundliError("");
+
+      if (!dob) {
+        setKundliError("Seeker has not provided their Date of Birth yet.");
+        return;
+      }
+
+      setKundliLoading(true);
+      try {
+        const res = await fetch("/api/kundli", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            dob,
+            tob: tob || "12:00 PM",
+            pob: pob || "New Delhi, India",
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || data?.error) {
+          setKundliError(data?.error || "Failed to generate Kundali.");
+        } else {
+          setKundliData(data);
+        }
+      } catch {
+        setKundliError("Network error while calculating Kundali. Please try again.");
+      } finally {
+        setKundliLoading(false);
+      }
+    },
+    [selectedThread, threadUserProfile]
+  );
 
   const getAstroToken = useCallback(() => {
     return typeof window !== "undefined" ? localStorage.getItem("nakshvya_astrologer_token") || "" : "";
@@ -204,6 +273,26 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
           setIsLoggedIn(true);
           fetchPayoutHistory(parsed.slug);
           fetchChatThreads(parsed.slug);
+
+          // Refresh live profile from server so specialties/price/bio are never stale
+          fetch(`/api/astrologer/profile?slug=${encodeURIComponent(parsed.slug)}`, { cache: "no-store" })
+            .then((r) => r.json())
+            .then((d) => {
+              if (d?.status === "ok" && d.astrologer) {
+                const fresh = d.astrologer;
+                setAstro(fresh);
+                setCustomPrice(fresh.pricePerMin ?? 25);
+                setProfileName(fresh.name || "");
+                setProfilePortrait(fresh.portrait || "/portraits/rohan.png");
+                setProfileSpecialties(Array.isArray(fresh.specialties) ? fresh.specialties.join(", ") : "");
+                setProfileLanguages(Array.isArray(fresh.languages) ? fresh.languages.join(", ") : "");
+                setProfileBio(fresh.bio || "");
+                setProfileHometown(fresh.hometown || "");
+                setProfileExpYears(Number(fresh.experienceYears) || 0);
+                localStorage.setItem("nakshvya_astrologer_session", JSON.stringify(fresh));
+              }
+            })
+            .catch(() => {});
         } catch {
           // Ignore
         }
@@ -214,8 +303,9 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   // Poll chats periodically
   const fetchChatThreads = useCallback(async (slug: string) => {
     try {
-      const res = await fetch(`/api/astrologer/chats?slug=${slug}`, {
+      const res = await fetch(`/api/astrologer/chats?slug=${encodeURIComponent(slug)}`, {
         headers: getAstroHeaders(),
+        cache: "no-store",
       });
       const data = await res.json();
       if (data.status === "ok" && data.threads) {
@@ -229,12 +319,34 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   const fetchThreadMessages = useCallback(async (slug: string, userId: string, silent = false) => {
     if (!silent) setIsLoadingMessages(true);
     try {
-      const res = await fetch(`/api/astrologer/chats?slug=${slug}&userId=${userId}`, {
+      const res = await fetch(`/api/astrologer/chats?slug=${encodeURIComponent(slug)}&userId=${encodeURIComponent(userId)}`, {
         headers: getAstroHeaders(),
+        cache: "no-store",
       });
       const data = await res.json();
       if (data.status === "ok") {
-        setThreadMessages(data.messages || []);
+        const incoming: any[] = data.messages || [];
+        setThreadMessages((prev) => {
+          if (prev.length === incoming.length) {
+            const prevLast = prev[prev.length - 1];
+            const incLast = incoming[incoming.length - 1];
+            if (
+              !prevLast &&
+              !incLast
+            ) {
+              return prev;
+            }
+            if (
+              prevLast &&
+              incLast &&
+              prevLast.timestamp === incLast.timestamp &&
+              prevLast.content === incLast.content
+            ) {
+              return prev;
+            }
+          }
+          return incoming;
+        });
         if (data.userProfile) {
           setThreadUserProfile(data.userProfile);
         }
@@ -247,12 +359,12 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   }, [getAstroHeaders]);
 
   useEffect(() => {
-    if (isLoggedIn && astro?.slug && activeTab === "chats") {
+    if (isLoggedIn && astro?.slug) {
       fetchChatThreads(astro.slug);
       const interval = setInterval(() => {
         if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
         fetchChatThreads(astro.slug);
-        if (selectedThread) {
+        if (activeTab === "chats" && selectedThread) {
           fetchThreadMessages(astro.slug, selectedThread.userId, true);
         }
       }, 1500);
@@ -267,8 +379,30 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   }, [selectedThread, astro?.slug, fetchThreadMessages]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [threadMessages]);
+    const container = messagesContainerRef.current;
+    const currentThreadId = selectedThread?.userId || null;
+    const threadChanged = currentThreadId !== prevThreadUserRef.current;
+    const newMsgCount = threadMessages.length;
+    const hasNewMessages = newMsgCount > prevMsgCountRef.current;
+    const lastMsg = threadMessages[newMsgCount - 1];
+    const lastIsOwnReply = lastMsg?.role === "assistant";
+
+    prevThreadUserRef.current = currentThreadId;
+    prevMsgCountRef.current = newMsgCount;
+
+    if (!container) return;
+
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+    const isNearBottom = distanceFromBottom < 140;
+
+    if (threadChanged || (hasNewMessages && (isNearBottom || lastIsOwnReply))) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: threadChanged ? "auto" : "smooth",
+      });
+    }
+  }, [threadMessages, selectedThread?.userId]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -658,7 +792,9 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              {astro?.specialties?.join(", ") || "Vedic Jyotish & Prashna Specialist"}
+              {astro?.specialties && astro.specialties.length > 0
+                ? astro.specialties.join(", ")
+                : "Specialties not set"}
             </p>
           </div>
         </div>
@@ -787,147 +923,330 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
           </div>
         )}
 
-        {/* TAB 2: LIVE SEEKER CHATS */}
+        {/* TAB 2: LIVE SEEKER CHATS (WhatsApp-style familiar UI) */}
         {activeTab === "chats" && (
-          <div className="space-y-4 animate-fadeIn">
-            <div>
-              <h2 className="text-lg font-bold text-white font-display">Seeker Consultations &amp; Chats</h2>
-              <p className="text-xs text-slate-400">
-                Reply to seeker queries in real-time. Paid balance is automatically tracked per consultation.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 min-h-[520px]">
-              {/* Left Pane: Conversations Threads */}
-              <div className="bg-[#0b101f] border border-white/10 rounded-2xl p-3 flex flex-col space-y-2 overflow-y-auto max-h-[560px]">
-                <div className="text-[11px] font-bold text-slate-400 px-2 py-1 uppercase tracking-wider flex items-center justify-between">
-                  <span>Seekers ({chatThreads.length})</span>
+          <div className="animate-fadeIn">
+            <div className="bg-[#111b21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl flex h-[72vh] min-h-[540px] max-h-[760px]">
+              {/* Left Pane: WhatsApp-style Chats Sidebar */}
+              <div
+                className={`w-full md:w-[340px] lg:w-[370px] shrink-0 bg-[#111b21] border-r border-[#2a3942] flex flex-col ${
+                  selectedThread ? "hidden md:flex" : "flex"
+                }`}
+              >
+                {/* Sidebar Header */}
+                <div className="px-4 py-3 bg-[#202c33] border-b border-[#2a3942] flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={astro?.portrait || "/portraits/rohan.png"}
+                      alt={astro?.name || "Astrologer"}
+                      className="w-9 h-9 rounded-full object-cover object-top border border-emerald-500/40"
+                    />
+                    <div>
+                      <div className="text-sm font-bold text-[#e9edef] leading-tight">
+                        Seeker Chats ({chatThreads.length})
+                      </div>
+                      <div className="text-[10px] text-emerald-400">
+                        {isOnline ? "● Online" : "○ Offline"}
+                      </div>
+                    </div>
+                  </div>
                   <button
                     type="button"
                     onClick={() => astro?.slug && fetchChatThreads(astro.slug)}
-                    className="text-purple-400 hover:text-purple-300 text-xs flex items-center gap-1"
+                    className="p-2 rounded-full hover:bg-white/10 text-[#aebac1] hover:text-white transition-colors cursor-pointer"
+                    title="Refresh Chats"
                   >
-                    <RefreshCw size={11} />
-                    <span>Refresh</span>
+                    <RefreshCw size={15} />
                   </button>
                 </div>
 
-                {chatThreads.length === 0 ? (
-                  <div className="text-center py-12 text-slate-500 text-xs">
-                    <MessageCircle size={28} className="mx-auto mb-2 opacity-40" />
-                    <span>No active chat inquiries yet. Keep status Online to receive seekers!</span>
+                {/* Search Box */}
+                <div className="p-2.5 bg-[#111b21] border-b border-[#2a3942]/60">
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#202c33] text-[#aebac1]">
+                    <Search size={14} className="shrink-0" />
+                    <input
+                      type="text"
+                      value={chatSearchQuery}
+                      onChange={(e) => setChatSearchQuery(e.target.value)}
+                      placeholder="Search seeker by name or place..."
+                      className="w-full bg-transparent text-xs text-[#e9edef] placeholder-[#8696a0] outline-none"
+                    />
                   </div>
-                ) : (
-                  chatThreads.map((thread) => {
-                    const isSelected = selectedThread?.userId === thread.userId;
-                    return (
-                      <button
-                        key={thread.userId}
-                        type="button"
-                        onClick={() => setSelectedThread(thread)}
-                        className={`w-full text-left p-3 rounded-xl transition-all cursor-pointer border ${
-                          isSelected
-                            ? "bg-purple-600/20 border-purple-500/50 shadow-md"
-                            : "bg-slate-900/60 border-white/5 hover:bg-white/5"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-xs text-white truncate max-w-[140px]">
-                            {thread.displayName}
-                          </span>
-                          <span className="text-[10px] text-slate-400 font-mono">
-                            {new Date(thread.lastMessageTime).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-300 truncate mt-1">
-                          {thread.lastMessage || "Started consultation..."}
-                        </p>
-                        {thread.birthPlace && (
-                          <div className="text-[10px] text-slate-500 flex items-center gap-1 mt-1">
-                            <MapPin size={10} />
-                            <span className="truncate">{thread.birthPlace}</span>
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })
-                )}
+                </div>
+
+                {/* Thread List */}
+                <div className="flex-1 overflow-y-auto divide-y divide-[#2a3942]/40">
+                  {chatThreads.length === 0 ? (
+                    <div className="text-center py-16 px-4 text-[#8696a0] text-xs">
+                      <MessageCircle size={32} className="mx-auto mb-2 opacity-40" />
+                      <span>No active chat inquiries yet. Keep status Online to receive seekers!</span>
+                    </div>
+                  ) : (
+                    chatThreads
+                      .filter((t) => {
+                        if (!chatSearchQuery.trim()) return true;
+                        const q = chatSearchQuery.toLowerCase();
+                        return (
+                          t.displayName.toLowerCase().includes(q) ||
+                          (t.birthPlace || "").toLowerCase().includes(q) ||
+                          (t.lastMessage || "").toLowerCase().includes(q)
+                        );
+                      })
+                      .map((thread) => {
+                        const isSelected = selectedThread?.userId === thread.userId;
+                        const initials = (thread.displayName || "S")
+                          .split(" ")
+                          .map((w) => w[0])
+                          .join("")
+                          .slice(0, 2)
+                          .toUpperCase();
+                        return (
+                          <button
+                            key={thread.userId}
+                            type="button"
+                            onClick={() => setSelectedThread(thread)}
+                            className={`w-full text-left px-3.5 py-3 flex items-center gap-3 transition-colors cursor-pointer ${
+                              isSelected ? "bg-[#2a3942]" : "hover:bg-[#202c33]/70"
+                            }`}
+                          >
+                            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
+                              {initials}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-semibold text-sm text-[#e9edef] truncate">
+                                  {thread.displayName}
+                                </span>
+                                <span className="text-[11px] text-[#8696a0] shrink-0">
+                                  {new Date(thread.lastMessageTime).toLocaleTimeString([], {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 mt-0.5">
+                                <p className="text-xs text-[#8696a0] truncate">
+                                  {thread.lastMessageRole === "assistant" && (
+                                    <span className="text-[#53bdeb] mr-1">✓✓</span>
+                                  )}
+                                  {thread.lastMessage || "Started consultation..."}
+                                </p>
+                              </div>
+                              {(thread.birthDate || thread.birthPlace) && (
+                                <div className="text-[10px] text-emerald-400/80 flex items-center gap-1.5 mt-0.5 truncate">
+                                  {thread.birthDate && <span>🎂 {thread.birthDate}</span>}
+                                  {thread.birthPlace && (
+                                    <span className="truncate">• 📍 {thread.birthPlace}</span>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })
+                  )}
+                </div>
               </div>
 
-              {/* Right Pane: Active Chat Window */}
-              <div className="md:col-span-2 bg-[#0b101f] border border-white/10 rounded-2xl flex flex-col justify-between overflow-hidden">
+              {/* Right Pane: WhatsApp-style Active Chat Window */}
+              <div
+                className={`flex-1 flex flex-col bg-[#0b141a] min-w-0 ${
+                  selectedThread ? "flex" : "hidden md:flex"
+                }`}
+              >
                 {selectedThread ? (
                   <>
-                    {/* Header */}
-                    <div className="p-3.5 bg-slate-900/80 border-b border-white/10 flex items-center justify-between">
-                      <div>
-                        <div className="font-bold text-sm text-white flex items-center gap-2">
-                          <span>{selectedThread.displayName}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            Paid Consultation
-                          </span>
+                    {/* Chat Header */}
+                    <div className="px-4 py-2.5 bg-[#202c33] border-b border-[#2a3942] flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedThread(null)}
+                          className="md:hidden p-1.5 -ml-1 rounded-full hover:bg-white/10 text-[#aebac1] cursor-pointer"
+                          aria-label="Back to chats"
+                        >
+                          <ArrowLeft size={18} />
+                        </button>
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                          {(selectedThread.displayName || "S")
+                            .split(" ")
+                            .map((w) => w[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase()}
                         </div>
-                        <div className="text-[11px] text-slate-400 flex items-center gap-3 mt-0.5">
-                          {threadUserProfile?.birthDate && (
-                            <span className="flex items-center gap-1">
-                              <Calendar size={11} /> DOB: {threadUserProfile.birthDate} ({threadUserProfile.birthTime || "12:00"})
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm text-[#e9edef] flex items-center gap-2 truncate">
+                            <span className="truncate">{selectedThread.displayName}</span>
+                            <span className="hidden sm:inline-flex text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
+                              Consultation
                             </span>
-                          )}
-                          {threadUserProfile?.birthPlace && (
-                            <span className="flex items-center gap-1">
-                              <MapPin size={11} /> {threadUserProfile.birthPlace}
-                            </span>
-                          )}
+                          </div>
+                          <div className="text-[11px] text-[#8696a0] flex items-center gap-2 truncate">
+                            {(threadUserProfile?.birthDate || selectedThread.birthDate) ? (
+                              <span className="truncate">
+                                DOB: {threadUserProfile?.birthDate || selectedThread.birthDate}
+                                {(threadUserProfile?.birthTime || selectedThread.birthTime) &&
+                                  ` • ${threadUserProfile?.birthTime || selectedThread.birthTime}`}
+                                {(threadUserProfile?.birthPlace || selectedThread.birthPlace) &&
+                                  ` • ${threadUserProfile?.birthPlace || selectedThread.birthPlace}`}
+                              </span>
+                            ) : (
+                              <span>Seeker</span>
+                            )}
+                          </div>
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => astro?.slug && fetchThreadMessages(astro.slug, selectedThread.userId)}
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white"
-                        title="Reload Messages"
-                      >
-                        <RefreshCw size={13} />
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleOpenKundli({
+                              name: threadUserProfile?.displayName || selectedThread.displayName,
+                              dob: threadUserProfile?.birthDate || selectedThread.birthDate,
+                              tob: threadUserProfile?.birthTime || selectedThread.birthTime,
+                              pob: threadUserProfile?.birthPlace || selectedThread.birthPlace,
+                            })
+                          }
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition-colors cursor-pointer"
+                        >
+                          <Eye size={13} />
+                          <span>View Kundali</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            astro?.slug && fetchThreadMessages(astro.slug, selectedThread.userId)
+                          }
+                          className="p-2 rounded-full hover:bg-white/10 text-[#aebac1] hover:text-white cursor-pointer"
+                          title="Reload Messages"
+                        >
+                          <RefreshCw size={15} />
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Messages Body */}
-                    <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[380px]">
+                    {/* Messages Body (WhatsApp-style wallpaper & bubbles) */}
+                    <div
+                      ref={messagesContainerRef}
+                      className="flex-1 p-4 space-y-2.5 overflow-y-auto bg-[#0b141a]"
+                      style={{
+                        backgroundImage:
+                          "radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0)",
+                        backgroundSize: "20px 20px",
+                      }}
+                    >
                       {isLoadingMessages && threadMessages.length === 0 ? (
-                        <div className="text-center py-8 text-xs text-slate-400 animate-pulse">
+                        <div className="text-center py-12 text-xs text-[#8696a0] animate-pulse">
                           Loading seeker consultation history...
                         </div>
                       ) : threadMessages.length === 0 ? (
-                        <div className="text-center py-8 text-xs text-slate-400">
+                        <div className="text-center py-12 text-xs text-[#8696a0]">
                           No messages yet. Send a greeting to begin consultation!
                         </div>
                       ) : (
                         threadMessages.map((msg, idx) => {
+                          // Special Kundali Birth Details Card sent on first chat
+                          if (msg.intentLabel === "kundli_card") {
+                            let card: any = {};
+                            try {
+                              card = JSON.parse(msg.content || "{}");
+                            } catch {
+                              card = {};
+                            }
+                            const cName =
+                              card.name || threadUserProfile?.displayName || selectedThread.displayName;
+                            const cDob =
+                              card.birthDate || threadUserProfile?.birthDate || selectedThread.birthDate || "—";
+                            const cTob =
+                              card.birthTime || threadUserProfile?.birthTime || selectedThread.birthTime || "—";
+                            const cPob =
+                              card.birthPlace || threadUserProfile?.birthPlace || selectedThread.birthPlace || "—";
+
+                            return (
+                              <div key={idx} className="flex justify-start my-2">
+                                <div className="w-full max-w-[320px] rounded-xl bg-[#202c33] border border-amber-500/40 p-3.5 shadow-md text-[#e9edef]">
+                                  <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-2.5">
+                                    <div className="flex items-center gap-1.5 text-amber-400 font-bold text-xs">
+                                      <Sparkles size={14} />
+                                      <span>Seeker Kundali Details</span>
+                                    </div>
+                                    <span className="text-[10px] text-[#8696a0]">
+                                      {new Date(msg.timestamp).toLocaleTimeString([], {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      })}
+                                    </span>
+                                  </div>
+
+                                  <div className="space-y-1.5 text-xs">
+                                    <div className="flex justify-between gap-2">
+                                      <span className="text-[#8696a0]">Name:</span>
+                                      <span className="font-semibold text-white text-right">{cName}</span>
+                                    </div>
+                                    <div className="flex justify-between gap-2">
+                                      <span className="text-[#8696a0]">DOB:</span>
+                                      <span className="font-semibold text-white text-right">{cDob}</span>
+                                    </div>
+                                    <div className="flex justify-between gap-2">
+                                      <span className="text-[#8696a0]">Birth Time:</span>
+                                      <span className="font-semibold text-white text-right">{cTob}</span>
+                                    </div>
+                                    <div className="flex justify-between gap-2">
+                                      <span className="text-[#8696a0]">Birth Place:</span>
+                                      <span className="font-semibold text-white text-right truncate max-w-[180px]">
+                                        {cPob}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleOpenKundli({
+                                        name: cName,
+                                        dob: card.birthDate || threadUserProfile?.birthDate || selectedThread.birthDate,
+                                        tob: card.birthTime || threadUserProfile?.birthTime || selectedThread.birthTime,
+                                        pob: card.birthPlace || threadUserProfile?.birthPlace || selectedThread.birthPlace,
+                                      })
+                                    }
+                                    className="mt-3 w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                                  >
+                                    <Eye size={14} />
+                                    <span>View Kundali</span>
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          }
+
                           const isAstrologer = msg.role === "assistant";
                           return (
                             <div
                               key={idx}
-                              className={`flex flex-col ${isAstrologer ? "items-end" : "items-start"}`}
+                              className={`flex ${isAstrologer ? "justify-end" : "justify-start"}`}
                             >
                               <div
-                                className={`max-w-[80%] rounded-2xl p-3 text-xs leading-relaxed ${
+                                className={`relative max-w-[82%] sm:max-w-[70%] rounded-xl px-3.5 py-2 text-[13px] leading-relaxed shadow-xs ${
                                   isAstrologer
-                                    ? "bg-purple-600 text-white rounded-br-xs"
-                                    : "bg-slate-800 text-slate-100 rounded-bl-xs border border-white/5"
+                                    ? "bg-[#005c4b] text-[#e9edef] rounded-tr-xs"
+                                    : "bg-[#202c33] text-[#e9edef] rounded-tl-xs"
                                 }`}
                               >
-                                {msg.content}
+                                <div className="whitespace-pre-wrap break-words">{msg.content}</div>
+                                <div className="flex items-center justify-end gap-1 mt-1 text-[10px] text-[#8696a0]/90">
+                                  <span>
+                                    {new Date(msg.timestamp).toLocaleTimeString([], {
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })}
+                                  </span>
+                                  {isAstrologer && (
+                                    <CheckCheck size={13} className="text-[#53bdeb]" />
+                                  )}
+                                </div>
                               </div>
-                              <span className="text-[9px] text-slate-500 mt-1 px-1">
-                                {isAstrologer ? "You" : selectedThread.displayName} •{" "}
-                                {new Date(msg.timestamp).toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
-                              </span>
                             </div>
                           );
                         })
@@ -936,8 +1255,8 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                     </div>
 
                     {/* Quick Guidance Templates */}
-                    <div className="px-3 pt-2 pb-1 border-t border-white/5 flex items-center gap-1.5 overflow-x-auto text-[11px]">
-                      <span className="text-slate-500 shrink-0">Quick Reply:</span>
+                    <div className="px-3 py-1.5 bg-[#182229] border-t border-[#2a3942]/70 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+                      <span className="text-[#8696a0] shrink-0 text-[10px]">Quick:</span>
                       {[
                         "प्रणाम! आपकी कुंडली का सूक्ष्म विश्लेषण कर रहा हूँ...",
                         "आपकी कुंडली में 7वें भाव का स्वामी शुभ स्थिति में है।",
@@ -948,38 +1267,45 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                           key={i}
                           type="button"
                           onClick={() => setReplyMessage(tmpl)}
-                          className="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-purple-900/40 border border-white/10 text-slate-300 text-[10px] whitespace-nowrap cursor-pointer"
+                          className="px-2.5 py-1 rounded-full bg-[#202c33] hover:bg-[#2a3942] border border-white/10 text-[#e9edef] text-[10px] whitespace-nowrap cursor-pointer"
                         >
-                          {tmpl.slice(0, 24)}...
+                          {tmpl.slice(0, 26)}...
                         </button>
                       ))}
                     </div>
 
-                    {/* Input Footer */}
-                    <form onSubmit={handleSendReply} className="p-3 bg-slate-900/80 border-t border-white/10 flex items-center gap-2">
+                    {/* WhatsApp-style Input Footer */}
+                    <form
+                      onSubmit={handleSendReply}
+                      className="px-3 py-2.5 bg-[#202c33] border-t border-[#2a3942] flex items-center gap-2"
+                    >
                       <input
                         type="text"
                         value={replyMessage}
                         onChange={(e) => setReplyMessage(e.target.value)}
-                        placeholder="Type consultation reply to seeker..."
-                        className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-xs outline-none focus:border-purple-500"
+                        placeholder="Type a message..."
+                        className="flex-1 px-4 py-2.5 rounded-full bg-[#2a3942] text-[#e9edef] placeholder-[#8696a0] text-xs outline-none focus:ring-1 focus:ring-emerald-500/60"
                       />
                       <button
                         type="submit"
                         disabled={isSendingReply || !replyMessage.trim()}
-                        className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-md"
+                        className="w-10 h-10 rounded-full bg-[#00a884] hover:bg-[#029676] text-[#111b21] font-bold flex items-center justify-center disabled:opacity-40 cursor-pointer shadow-md shrink-0 transition-colors"
+                        title="Send"
                       >
-                        <Send size={13} />
-                        <span>Reply</span>
+                        <Send size={16} />
                       </button>
                     </form>
                   </>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-500 text-xs">
-                    <MessageCircle size={36} className="mb-3 opacity-30 text-purple-400" />
-                    <span className="font-bold text-slate-400 text-sm">Select a Seeker from the Left Pane</span>
-                    <span className="text-xs text-slate-500 mt-1 max-w-xs">
-                      When seekers start chat consultations with you, their inquiries will appear here in real-time.
+                  <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#8696a0] text-xs bg-[#222e35]">
+                    <div className="w-16 h-16 rounded-full bg-[#2a3942] flex items-center justify-center mb-4">
+                      <MessageCircle size={32} className="text-emerald-400/80" />
+                    </div>
+                    <span className="font-semibold text-[#e9edef] text-base">
+                      Nakshvya Astrologer Web Chat
+                    </span>
+                    <span className="text-xs text-[#8696a0] mt-1.5 max-w-xs leading-relaxed">
+                      Select a seeker from the left list to view their Kundali details and reply in real-time.
                     </span>
                   </div>
                 )}
@@ -1366,6 +1692,122 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
           onCancel={() => setCropFile(null)}
           onConfirm={handleConfirmCropDp}
         />
+      )}
+
+      {/* Seeker Kundali Viewer Modal for Astrologer */}
+      {kundliModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md"
+          onClick={() => setKundliModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0b101f] border border-amber-500/30 shadow-2xl text-slate-100 p-4 sm:p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-lg font-bold font-display text-amber-300 flex items-center gap-2">
+                  <Compass size={18} className="text-amber-400" />
+                  <span>{kundliTargetInfo?.name || "Seeker"} — Janma Kundali</span>
+                </h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  DOB: {kundliTargetInfo?.dob || "—"} • Time: {kundliTargetInfo?.tob || "—"} • Place:{" "}
+                  {kundliTargetInfo?.pob || "—"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setKundliModalOpen(false)}
+                className="p-2 rounded-full hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer"
+                aria-label="Close Kundali"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {kundliLoading ? (
+              <div className="py-16 text-center text-sm text-amber-300 animate-pulse">
+                Calculating Vedic Lagna, Navamsha &amp; Planetary Positions...
+              </div>
+            ) : kundliError ? (
+              <div className="py-12 text-center space-y-2">
+                <AlertCircle size={28} className="mx-auto text-rose-400" />
+                <p className="text-sm text-rose-300">{kundliError}</p>
+              </div>
+            ) : kundliData ? (
+              <div className="space-y-5">
+                {/* Summary Badges */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-white/10">
+                    <div className="text-slate-400 text-[10px] uppercase">Lagna (Ascendant)</div>
+                    <div className="font-bold text-amber-300 mt-0.5">{kundliData.lagna}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-white/10">
+                    <div className="text-slate-400 text-[10px] uppercase">Moon Sign (Rashi)</div>
+                    <div className="font-bold text-emerald-300 mt-0.5">{kundliData.moonSign}</div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-white/10">
+                    <div className="text-slate-400 text-[10px] uppercase">Nakshatra</div>
+                    <div className="font-bold text-purple-300 mt-0.5">
+                      {kundliData.nakshatra} {kundliData.nakshatraPada ? `(Pada ${kundliData.nakshatraPada})` : ""}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-900/90 border border-white/10">
+                    <div className="text-slate-400 text-[10px] uppercase">Current Dasha</div>
+                    <div className="font-bold text-sky-300 mt-0.5 truncate">
+                      {kundliData.currentDasha}
+                      {kundliData.currentAntardasha ? ` / ${kundliData.currentAntardasha}` : ""}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Lagna & Navamsha Vedic Charts */}
+                <div className="p-3 rounded-xl bg-slate-900/60 border border-white/10">
+                  <VedicChartRenderer
+                    kundli={kundliData}
+                    selectedHouse={selectedKundliHouse}
+                    onSelectHouse={setSelectedKundliHouse}
+                  />
+                </div>
+
+                {/* Planetary Positions Table */}
+                {kundliData.planetsDetailed && kundliData.planetsDetailed.length > 0 && (
+                  <div className="overflow-x-auto rounded-xl border border-white/10">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-900 text-slate-400 uppercase text-[10px]">
+                        <tr>
+                          <th className="px-3 py-2.5">Planet</th>
+                          <th className="px-3 py-2.5">Sign</th>
+                          <th className="px-3 py-2.5">Degree</th>
+                          <th className="px-3 py-2.5">House</th>
+                          <th className="px-3 py-2.5">Nakshatra</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5">
+                        {kundliData.planetsDetailed.map((p, i) => (
+                          <tr key={i} className="hover:bg-white/5">
+                            <td className="px-3 py-2 font-semibold text-white">
+                              {p.name} {p.isRetrograde ? "(R)" : ""}
+                            </td>
+                            <td className="px-3 py-2 text-amber-300">{p.rashi}</td>
+                            <td className="px-3 py-2 font-mono text-slate-300">{p.formattedDegree}</td>
+                            <td className="px-3 py-2 text-slate-300">H{p.house}</td>
+                            <td className="px-3 py-2 text-slate-400">
+                              {p.nakshatra} ({p.pada})
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </div>
       )}
     </div>
   );

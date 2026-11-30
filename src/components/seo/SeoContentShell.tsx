@@ -238,7 +238,9 @@ function HomeShell() {
                 <p className="text-slate-400 text-xs line-clamp-2">{c.tagline}</p>
               </div>
               <div className="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-                <span className="text-slate-300 font-semibold">₹{c.pricePerMin}/min</span>
+                <span className="text-slate-300 font-semibold">
+                  {c.pricePerMin === 0 ? "FREE" : `₹${c.pricePerMin}/min`}
+                </span>
                 <a href={`/astrologer/${c.slug}`} className="text-amber-400 hover:underline font-medium">
                   Profile &amp; Chat →
                 </a>
@@ -573,8 +575,16 @@ function ConsultShell() {
 
             <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
               <div>
-                <span className="text-xs text-slate-400 line-through mr-1">₹{c.originalPricePerMin}/min</span>
-                <span className="text-sm font-bold text-amber-300">₹{c.pricePerMin}/min</span>
+                {c.pricePerMin === 0 ? (
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase">FREE</span>
+                ) : (
+                  <>
+                    {c.originalPricePerMin > c.pricePerMin && (
+                      <span className="text-xs text-slate-400 line-through mr-1">₹{c.originalPricePerMin}/min</span>
+                    )}
+                    <span className="text-sm font-bold text-amber-300">₹{c.pricePerMin}/min</span>
+                  </>
+                )}
               </div>
               <a
                 href={`/astrologer/${c.slug}`}
@@ -898,8 +908,16 @@ function AstrologerDetailShell({ counsellor }: { counsellor: (typeof SEED_COUNSE
             <p className="text-amber-400 text-sm font-medium">{counsellor.specialties.join(" • ")}</p>
           </div>
           <div className="text-right">
-            <div className="text-xl font-bold text-amber-300">₹{counsellor.pricePerMin}/min</div>
-            <span className="text-xs text-slate-500 line-through">₹{counsellor.originalPricePerMin}/min</span>
+            {counsellor.pricePerMin === 0 ? (
+              <div className="text-xl font-bold text-emerald-400 uppercase">FREE</div>
+            ) : (
+              <>
+                <div className="text-xl font-bold text-amber-300">₹{counsellor.pricePerMin}/min</div>
+                {counsellor.originalPricePerMin > counsellor.pricePerMin && (
+                  <span className="text-xs text-slate-500 line-through">₹{counsellor.originalPricePerMin}/min</span>
+                )}
+              </>
+            )}
           </div>
         </div>
       </header>

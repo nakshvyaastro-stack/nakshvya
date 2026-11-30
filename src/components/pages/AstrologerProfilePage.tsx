@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Phone,
   MessageSquare,
@@ -30,7 +30,23 @@ export const AstrologerProfilePage: React.FC<AstrologerProfilePageProps> = ({
   onStartChat,
   onStartCall,
 }) => {
-  const counsellor = SEED_COUNSELLORS.find((c) => c.slug === slug) || SEED_COUNSELLORS[0];
+  const seedMatch = SEED_COUNSELLORS.find((c) => c.slug === slug);
+  const [counsellor, setCounsellor] = useState<Counsellor>(seedMatch || SEED_COUNSELLORS[0]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/counsellors", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !Array.isArray(data?.counsellors)) return;
+        const match = data.counsellors.find((c: Counsellor) => c.slug === slug);
+        if (match) setCounsellor(match);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
   useEffect(() => {
     updateSEO({

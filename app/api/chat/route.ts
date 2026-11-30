@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
-import { UserModel, ChatMessageModel } from "@/src/lib/db/models";
+import { UserModel, ChatMessageModel, SystemSettingModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { routeLLMRequest } from "@/src/lib/llm/router";
 import { objectToToon, sanitizeLLMReply } from "@/src/lib/llm/toon";
 
@@ -184,14 +184,27 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
       if (isDbConnected()) {
         const user = await UserModel.findById(userId);
         if (user) {
-          const chatCost =
+          const isRealHumanAstro = counsellor?.isAI === false;
+          let chatCost =
             typeof counsellor?.pricePerMin === "number" && !Number.isNaN(counsellor.pricePerMin)
               ? Math.max(0, counsellor.pricePerMin)
               : 25;
+
+          if (!isRealHumanAstro) {
+            const setting = await SystemSettingModel.findOne({ key: "feature_pricing_config" }).lean();
+            const aiRule = setting?.value?.features?.ai_chat || memoryFallbackStore.settings.get("feature_pricing_config")?.features?.ai_chat;
+            if (aiRule) {
+              chatCost =
+                aiRule.accessMode === "free"
+                  ? 0
+                  : typeof aiRule.inrPrice === "number" && !Number.isNaN(aiRule.inrPrice)
+                  ? Math.max(0, aiRule.inrPrice)
+                  : chatCost;
+            }
+          }
+
           chargedCredits = chatCost;
           let canChat = chatCost === 0;
-
-          const isRealHumanAstro = counsellor?.isAI === false;
 
           // For Real Astrologers: Free credits are strictly NOT permitted when chatCost > 0.
           if (!canChat && isRealHumanAstro) {

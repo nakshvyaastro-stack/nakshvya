@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { connectToDatabase } from "@/src/lib/db/connect";
 import { SystemSettingModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { requireAdmin } from "@/src/lib/auth/adminAuth";
@@ -99,6 +100,29 @@ export async function POST(req: NextRequest) {
         },
         { upsert: true, new: true }
       );
+
+      // Sync ai_chat pricing to AI counsellor documents if present
+      const aiChatRule = updatedConfig.features?.ai_chat;
+      const CounsellorDocModel = mongoose.models.CounsellorDoc;
+      if (aiChatRule && CounsellorDocModel) {
+        const syncedPrice =
+          aiChatRule.accessMode === "free"
+            ? 0
+            : typeof aiChatRule.inrPrice === "number" && !Number.isNaN(aiChatRule.inrPrice)
+            ? Math.max(0, aiChatRule.inrPrice)
+            : null;
+        if (syncedPrice !== null) {
+          await CounsellorDocModel.updateMany(
+            { "doc.isAI": true },
+            {
+              $set: {
+                "doc.pricePerMin": syncedPrice,
+                "doc.originalPricePerMin": syncedPrice > 0 ? Math.round(syncedPrice * 1.4) : 0,
+              },
+            }
+          ).catch(() => {});
+        }
+      }
     }
 
     // 3. Always update in-memory fallback store

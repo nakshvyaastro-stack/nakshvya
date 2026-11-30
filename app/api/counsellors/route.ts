@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import mongoose, { Schema, Document, Model } from "mongoose";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
-import { AstrologerModel, memoryFallbackStore } from "@/src/lib/db/models";
+import { AstrologerModel, SystemSettingModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { SEED_COUNSELLORS } from "@/src/data/counsellors";
+
+export const dynamic = "force-dynamic";
 
 interface ICounsellorDoc extends Document {
   slug: string;
@@ -128,7 +130,44 @@ export async function GET(req: NextRequest) {
         });
       });
     } else {
-      aiCounsellors = [...SEED_COUNSELLORS];
+      aiCounsellors = SEED_COUNSELLORS.map((sc) => {
+        const memAi = memoryFallbackStore.astrologers.get(sc.slug);
+        if (memAi) {
+          return {
+            ...sc,
+            ...memAi,
+            isAI: true,
+          };
+        }
+        return { ...sc };
+      });
+    }
+
+    // Apply Admin Feature Pricing override for AI Chat ("ai_chat") if configured
+    let featureConfig: any = null;
+    if (isConn) {
+      const setting = await SystemSettingModel.findOne({ key: "feature_pricing_config" }).lean();
+      featureConfig = setting?.value || null;
+    } else {
+      featureConfig = memoryFallbackStore.settings.get("feature_pricing_config") || null;
+    }
+
+    const aiChatRule = featureConfig?.features?.ai_chat;
+    if (aiChatRule) {
+      const resolvedAiPrice =
+        aiChatRule.accessMode === "free"
+          ? 0
+          : typeof aiChatRule.inrPrice === "number" && !Number.isNaN(aiChatRule.inrPrice)
+          ? Math.max(0, aiChatRule.inrPrice)
+          : null;
+
+      if (resolvedAiPrice !== null) {
+        aiCounsellors = aiCounsellors.map((c) => ({
+          ...c,
+          pricePerMin: resolvedAiPrice,
+          originalPricePerMin: resolvedAiPrice > 0 ? Math.round(resolvedAiPrice * 1.4) : 0,
+        }));
+      }
     }
 
     // In-memory fallback for real astrologers onboarded in memory

@@ -70,9 +70,10 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json().catch(() => ({}));
     const slug = typeof body?.slug === "string" ? body.slug.trim() : "";
+    const msgType = typeof body?.type === "string" ? body.type.trim() : "text";
     const message = typeof body?.message === "string" ? body.message.trim() : "";
 
-    if (!slug || !message) {
+    if (!slug || (!message && msgType !== "kundli_card")) {
       return NextResponse.json(
         { error: "slug and non-empty message are required" },
         { status: 400 }
@@ -81,6 +82,86 @@ export async function POST(req: NextRequest) {
 
     await dbConnect();
     const isConn = isDbConnected();
+
+    // Handle automatic Kundali & Birth Details card on first chat (free, no credit deduction, idempotent)
+    if (msgType === "kundli_card") {
+      const kp = body?.kundliProfile || {};
+      const cardPayload = {
+        name: typeof kp.name === "string" && kp.name.trim() ? kp.name.trim() : "Seeker",
+        birthDate: typeof kp.birthDate === "string" ? kp.birthDate.trim() : "",
+        birthTime: typeof kp.birthTime === "string" ? kp.birthTime.trim() : "",
+        birthPlace: typeof kp.birthPlace === "string" ? kp.birthPlace.trim() : "",
+        gender: typeof kp.gender === "string" ? kp.gender.trim() : "",
+      };
+
+      if (isConn) {
+        const existingCard = await ChatMessageModel.findOne({
+          userId,
+          counsellorSlug: slug,
+          intentLabel: "kundli_card",
+        }).lean();
+
+        if (existingCard) {
+          return NextResponse.json({ status: "ok", mode: "human", alreadySent: true });
+        }
+
+        // Ensure UserModel has birth details synced if missing
+        if (cardPayload.birthDate || cardPayload.birthPlace) {
+          await UserModel.updateOne(
+            { _id: userId },
+            {
+              $set: {
+                ...(cardPayload.name !== "Seeker" ? { displayName: cardPayload.name } : {}),
+                ...(cardPayload.birthDate ? { birthDate: cardPayload.birthDate } : {}),
+                ...(cardPayload.birthTime ? { birthTime: cardPayload.birthTime } : {}),
+                ...(cardPayload.birthPlace ? { birthPlace: cardPayload.birthPlace } : {}),
+                ...(cardPayload.gender ? { gender: cardPayload.gender } : {}),
+              },
+            }
+          ).catch(() => {});
+        }
+
+        await ChatMessageModel.create({
+          userId,
+          counsellorSlug: slug,
+          role: "user",
+          content: JSON.stringify(cardPayload),
+          intentLabel: "kundli_card",
+          provider: "Seeker Kundali Card",
+          tokensUsed: 0,
+          creditsCharged: 0,
+          timestamp: new Date(),
+        });
+      } else {
+        const existingCard = (memoryFallbackStore.chats || []).find(
+          (m: any) =>
+            m.userId === userId &&
+            m.counsellorSlug === slug &&
+            m.intentLabel === "kundli_card"
+        );
+        if (existingCard) {
+          return NextResponse.json({ status: "ok", mode: "human", alreadySent: true });
+        }
+        memoryFallbackStore.chats.push({
+          userId,
+          counsellorSlug: slug,
+          role: "user",
+          content: JSON.stringify(cardPayload),
+          intentLabel: "kundli_card",
+          provider: "Seeker Kundali Card",
+          tokensUsed: 0,
+          creditsCharged: 0,
+          timestamp: new Date(),
+        });
+      }
+
+      return NextResponse.json({
+        status: "ok",
+        mode: "human",
+        creditsCharged: 0,
+        kundliCardSent: true,
+      });
+    }
 
     // Look up authoritative pricePerMin from DB/memory (never trust client price)
     let astroPrice =

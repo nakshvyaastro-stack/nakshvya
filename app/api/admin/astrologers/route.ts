@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { connectToDatabase } from "@/src/lib/db/connect";
-import { AstrologerModel, memoryFallbackStore } from "@/src/lib/db/models";
+import { AstrologerModel, SystemSettingModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { SEED_COUNSELLORS } from "@/src/data/counsellors";
+import { DEFAULT_CONFIG } from "@/src/lib/featurePricingStore";
 import { requireAdmin } from "@/src/lib/auth/adminAuth";
 import { hashPassword } from "@/src/lib/auth/passwords";
 import { getAstrologerChatStatsMap } from "@/src/lib/admin/astrologerChats";
@@ -286,20 +288,79 @@ export async function PATCH(req: NextRequest) {
         { new: true }
       ).select("-passwordHash");
 
-      if (!updated) {
-        return NextResponse.json({ error: "Astrologer not found" }, { status: 404 });
+      if (updated) {
+        return NextResponse.json({ status: "ok", astrologer: updated });
       }
 
-      return NextResponse.json({ status: "ok", astrologer: updated });
+      // Check if it's an AI counsellor stored in CounsellorDoc
+      const seedMatch = SEED_COUNSELLORS.find((c) => c.slug === slug);
+      if (seedMatch) {
+        const docSet: Record<string, any> = {};
+        for (const [k, v] of Object.entries(updateFields)) {
+          docSet[`doc.${k}`] = v;
+        }
+        if (typeof updateFields.pricePerMin === "number") {
+          docSet["doc.originalPricePerMin"] =
+            updateFields.pricePerMin > 0 ? Math.round(updateFields.pricePerMin * 1.4) : 0;
+
+          // Sync feature_pricing_config.features.ai_chat so both Admin panels stay aligned
+          const existingSetting = await SystemSettingModel.findOne({ key: "feature_pricing_config" }).lean();
+          const currentConfig = existingSetting?.value || JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+          const aiRule = currentConfig.features?.ai_chat || { ...DEFAULT_CONFIG.features.ai_chat };
+          aiRule.inrPrice = updateFields.pricePerMin;
+          aiRule.creditCost = updateFields.pricePerMin;
+          aiRule.accessMode = updateFields.pricePerMin === 0 ? "free" : (aiRule.accessMode === "free" ? "freemium" : aiRule.accessMode);
+          currentConfig.features = { ...currentConfig.features, ai_chat: aiRule };
+          currentConfig.updatedAt = new Date().toISOString();
+          await SystemSettingModel.findOneAndUpdate(
+            { key: "feature_pricing_config" },
+            { key: "feature_pricing_config", value: currentConfig },
+            { upsert: true }
+          );
+          memoryFallbackStore.settings.set("feature_pricing_config", currentConfig);
+        }
+
+        const CounsellorDocModel = mongoose.models.CounsellorDoc;
+        if (CounsellorDocModel) {
+          await CounsellorDocModel.updateOne(
+            { slug },
+            { $set: docSet },
+            { upsert: true }
+          );
+        }
+        return NextResponse.json({
+          status: "ok",
+          astrologer: { ...seedMatch, ...updateFields, slug },
+        });
+      }
+
+      return NextResponse.json({ error: "Astrologer not found" }, { status: 404 });
     }
 
     // In-memory fallback
-    const astro = memoryFallbackStore.astrologers.get(slug);
+    let astro = memoryFallbackStore.astrologers.get(slug);
     if (!astro) {
-      return NextResponse.json({ error: "Astrologer not found" }, { status: 404 });
+      const seedMatch = SEED_COUNSELLORS.find((c) => c.slug === slug);
+      if (!seedMatch) {
+        return NextResponse.json({ error: "Astrologer not found" }, { status: 404 });
+      }
+      astro = { ...seedMatch } as any;
     }
-    Object.assign(astro, updateFields);
+    Object.assign(astro!, updateFields);
     memoryFallbackStore.astrologers.set(slug, astro);
+
+    if (astro!.isAI && typeof updateFields.pricePerMin === "number") {
+      const currentConfig =
+        memoryFallbackStore.settings.get("feature_pricing_config") ||
+        JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      const aiRule = currentConfig.features?.ai_chat || { ...DEFAULT_CONFIG.features.ai_chat };
+      aiRule.inrPrice = updateFields.pricePerMin;
+      aiRule.creditCost = updateFields.pricePerMin;
+      aiRule.accessMode = updateFields.pricePerMin === 0 ? "free" : (aiRule.accessMode === "free" ? "freemium" : aiRule.accessMode);
+      currentConfig.features = { ...currentConfig.features, ai_chat: aiRule };
+      currentConfig.updatedAt = new Date().toISOString();
+      memoryFallbackStore.settings.set("feature_pricing_config", currentConfig);
+    }
 
     const sanitized = { ...astro };
     delete (sanitized as any).passwordHash;

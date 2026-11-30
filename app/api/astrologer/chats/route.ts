@@ -3,6 +3,8 @@ import { connectToDatabase } from "@/src/lib/db/connect";
 import { ChatMessageModel, UserModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { requireAstrologer } from "@/src/lib/auth/astrologerAuth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   try {
     const slug = req.nextUrl.searchParams.get("slug");
@@ -42,19 +44,32 @@ export async function GET(req: NextRequest) {
         userProfile = memoryFallbackStore.users.get(userId);
       }
 
+      const kundliMsg = messages.find((m: any) => m.intentLabel === "kundli_card");
+      let parsedCard: any = null;
+      if (kundliMsg?.content) {
+        try {
+          parsedCard = JSON.parse(kundliMsg.content);
+        } catch {
+          parsedCard = null;
+        }
+      }
+
+      const resolvedProfile =
+        userProfile || parsedCard
+          ? {
+              displayName: userProfile?.displayName || parsedCard?.name || "Seeker",
+              phoneNumber: userProfile?.phoneNumber,
+              gender: userProfile?.gender || parsedCard?.gender,
+              birthDate: userProfile?.birthDate || parsedCard?.birthDate,
+              birthTime: userProfile?.birthTime || parsedCard?.birthTime,
+              birthPlace: userProfile?.birthPlace || parsedCard?.birthPlace,
+            }
+          : null;
+
       return NextResponse.json({
         status: "ok",
         messages,
-        userProfile: userProfile
-          ? {
-              displayName: userProfile.displayName || "Seeker",
-              phoneNumber: userProfile.phoneNumber,
-              gender: userProfile.gender,
-              birthDate: userProfile.birthDate,
-              birthTime: userProfile.birthTime,
-              birthPlace: userProfile.birthPlace,
-            }
-          : null,
+        userProfile: resolvedProfile,
       });
     }
 
@@ -80,14 +95,33 @@ export async function GET(req: NextRequest) {
         });
 
         const user = await UserModel.findById(uId).lean();
+        const kundliCardMsg = await ChatMessageModel.findOne({
+          counsellorSlug: slug,
+          userId: uId,
+          intentLabel: "kundli_card",
+        }).lean();
+        let cardData: any = null;
+        if (kundliCardMsg?.content) {
+          try {
+            cardData = JSON.parse(kundliCardMsg.content);
+          } catch {
+            cardData = null;
+          }
+        }
+
+        const previewText =
+          lastMsg?.intentLabel === "kundli_card"
+            ? "📋 Shared Kundali & Birth Details"
+            : lastMsg?.content || "";
 
         threads.push({
           userId: uId,
-          displayName: user?.displayName || "Seeker " + uId.slice(-4),
+          displayName: user?.displayName || cardData?.name || "Seeker " + uId.slice(-4),
           phoneNumber: user?.phoneNumber || "",
-          birthDate: user?.birthDate || "",
-          birthPlace: user?.birthPlace || "",
-          lastMessage: lastMsg?.content || "",
+          birthDate: user?.birthDate || cardData?.birthDate || "",
+          birthTime: user?.birthTime || cardData?.birthTime || "",
+          birthPlace: user?.birthPlace || cardData?.birthPlace || "",
+          lastMessage: previewText,
           lastMessageTime: lastMsg?.timestamp || new Date(),
           lastMessageRole: lastMsg?.role || "user",
           messageCount: count,
@@ -112,13 +146,27 @@ export async function GET(req: NextRequest) {
           (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
         );
         const user = memoryFallbackStore.users.get(uId);
+        const cardMsg = sorted.find((m: any) => m.intentLabel === "kundli_card");
+        let cardData: any = null;
+        if (cardMsg?.content) {
+          try {
+            cardData = JSON.parse(cardMsg.content);
+          } catch {
+            cardData = null;
+          }
+        }
+        const previewText =
+          sorted[0]?.intentLabel === "kundli_card"
+            ? "📋 Shared Kundali & Birth Details"
+            : sorted[0]?.content || "";
         threads.push({
           userId: uId,
-          displayName: user?.displayName || "Seeker " + uId.slice(-4),
+          displayName: user?.displayName || cardData?.name || "Seeker " + uId.slice(-4),
           phoneNumber: user?.phoneNumber || "",
-          birthDate: user?.birthDate || "",
-          birthPlace: user?.birthPlace || "",
-          lastMessage: sorted[0]?.content || "",
+          birthDate: user?.birthDate || cardData?.birthDate || "",
+          birthTime: user?.birthTime || cardData?.birthTime || "",
+          birthPlace: user?.birthPlace || cardData?.birthPlace || "",
+          lastMessage: previewText,
           lastMessageTime: sorted[0]?.timestamp || new Date(),
           lastMessageRole: sorted[0]?.role || "user",
           messageCount: sorted.length,
