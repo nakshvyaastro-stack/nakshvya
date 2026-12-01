@@ -36,6 +36,7 @@ import {
   BellOff,
   Volume2,
   VolumeX,
+  Download,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem, KundliData } from "../../types";
 import { AvatarCropModal } from "../AvatarCropModal";
@@ -124,6 +125,9 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     name: string;
     text: string;
   } | null>(null);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<any>(null);
+  const [isAppInstalled, setIsAppInstalled] = useState(false);
+  const [installHint, setInstallHint] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -443,6 +447,62 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     const timer = setTimeout(() => setIncomingToast(null), 5500);
     return () => clearTimeout(timer);
   }, [incomingToast]);
+
+  // PWA Install Prompt listener
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isStandalone =
+      window.matchMedia?.("(display-mode: standalone)")?.matches ||
+      (window.navigator as any)?.standalone === true;
+    if (isStandalone) {
+      setIsAppInstalled(true);
+    }
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e);
+    };
+    const handleAppInstalled = () => {
+      setIsAppInstalled(true);
+      setDeferredInstallPrompt(null);
+      setInstallHint("");
+    };
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    window.addEventListener("appinstalled", handleAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallPwa = useCallback(async () => {
+    if (isAppInstalled) {
+      setInstallHint("App pehle se installed hai.");
+      return;
+    }
+    if (deferredInstallPrompt) {
+      try {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice?.outcome === "accepted") {
+          setIsAppInstalled(true);
+          setInstallHint("");
+        }
+        setDeferredInstallPrompt(null);
+      } catch {
+        setInstallHint("Browser menu (⋮) se 'Install App' par tap karein.");
+      }
+      return;
+    }
+    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    if (isIos) {
+      setInstallHint("iPhone/iPad par Share button dabakar 'Add to Home Screen' chunein.");
+    } else {
+      setInstallHint("Browser ke menu (⋮) mein jaakar 'Install App' ya 'Add to Home Screen' par tap karein.");
+    }
+  }, [deferredInstallPrompt, isAppInstalled]);
 
   // Poll chats periodically
   const fetchChatThreads = useCallback(async (slug: string) => {
@@ -992,7 +1052,13 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   ];
 
   return (
-    <div className="w-full min-h-screen bg-[#0b141a] text-slate-100 flex flex-col">
+    <div
+      className={
+        activeTab === "chats"
+          ? "fixed inset-0 z-30 w-full h-[100dvh] bg-[#0b141a] text-slate-100 flex flex-col overflow-hidden"
+          : "w-full min-h-screen bg-[#0b141a] text-slate-100 flex flex-col"
+      }
+    >
       {/* Network Connectivity Banner */}
       {!isNetworkOnline && (
         <div className="bg-rose-600 text-white px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 sticky top-0 z-50 animate-pulse">
@@ -1278,6 +1344,35 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                     {isOnline ? "Online" : "Offline"}
                   </span>
                 </button>
+
+                <button
+                  type="button"
+                  onClick={handleInstallPwa}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-[#202c33] text-sm text-[#e9edef] cursor-pointer"
+                >
+                  <span className="flex items-center gap-3">
+                    <Download
+                      size={17}
+                      className={isAppInstalled ? "text-emerald-400" : "text-[#00a884]"}
+                    />
+                    <span>Install App (PWA)</span>
+                  </span>
+                  <span
+                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                      isAppInstalled
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "bg-[#00a884]/20 text-[#00a884]"
+                    }`}
+                  >
+                    {isAppInstalled ? "Installed" : "Install"}
+                  </span>
+                </button>
+
+                {installHint && (
+                  <div className="mx-3 mt-1 p-2.5 rounded-xl bg-[#202c33] border border-[#2a3942] text-[11px] text-[#aebac1] leading-relaxed">
+                    {installHint}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1300,7 +1395,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
       <main
         className={
           activeTab === "chats"
-            ? "flex-1 w-full flex flex-col overflow-hidden"
+            ? "flex-1 min-h-0 w-full flex flex-col overflow-hidden"
             : "max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6 pb-16"
         }
       >
@@ -1382,11 +1477,11 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
 
         {/* TAB 2: LIVE SEEKER CHATS (WhatsApp / Instagram-style full-height UI) */}
         {activeTab === "chats" && (
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="bg-[#111b21] flex-1 flex h-[calc(100vh-60px)] min-h-[480px] overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div className="bg-[#111b21] flex-1 min-h-0 flex overflow-hidden">
               {/* Left Pane: WhatsApp-style Chats Sidebar */}
               <div
-                className={`w-full md:w-[350px] lg:w-[390px] shrink-0 bg-[#111b21] border-r border-[#2a3942] flex flex-col ${
+                className={`w-full md:w-[350px] lg:w-[390px] shrink-0 min-h-0 bg-[#111b21] border-r border-[#2a3942] flex flex-col ${
                   selectedThread ? "hidden md:flex" : "flex"
                 }`}
               >
@@ -1540,14 +1635,14 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
 
               {/* Right Pane: WhatsApp-style Active Chat Window */}
               <div
-                className={`flex-1 flex flex-col bg-[#0b141a] min-w-0 ${
+                className={`flex-1 min-h-0 flex flex-col bg-[#0b141a] min-w-0 overflow-hidden ${
                   selectedThread ? "flex" : "hidden md:flex"
                 }`}
               >
                 {selectedThread ? (
                   <>
                     {/* Chat Header */}
-                    <div className="px-4 py-2.5 bg-[#202c33] border-b border-[#2a3942] flex items-center justify-between gap-3">
+                    <div className="shrink-0 px-4 py-2.5 bg-[#202c33] border-b border-[#2a3942] flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <button
                           type="button"
@@ -1620,7 +1715,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                     {/* Messages Body (WhatsApp-style wallpaper & bubbles) */}
                     <div
                       ref={messagesContainerRef}
-                      className="flex-1 p-4 space-y-2.5 overflow-y-auto bg-[#0b141a]"
+                      className="flex-1 min-h-0 p-4 space-y-2.5 overflow-y-auto overscroll-contain bg-[#0b141a]"
                       style={{
                         backgroundImage:
                           "radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0)",
@@ -1745,7 +1840,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                     </div>
 
                     {/* Quick Guidance Templates */}
-                    <div className="px-3 py-1.5 bg-[#182229] border-t border-[#2a3942]/70 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+                    <div className="shrink-0 px-3 py-1.5 bg-[#182229] border-t border-[#2a3942]/70 flex items-center gap-1.5 overflow-x-auto text-[11px]">
                       <span className="text-[#8696a0] shrink-0 text-[10px]">Quick:</span>
                       {[
                         "प्रणाम! आपकी कुंडली का सूक्ष्म विश्लेषण कर रहा हूँ...",
@@ -1767,7 +1862,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                     {/* WhatsApp-style Input Footer */}
                     <form
                       onSubmit={handleSendReply}
-                      className="px-3 py-2.5 bg-[#202c33] border-t border-[#2a3942] flex items-center gap-2"
+                      className="shrink-0 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] bg-[#202c33] border-t border-[#2a3942] flex items-center gap-2"
                     >
                       <input
                         type="text"
