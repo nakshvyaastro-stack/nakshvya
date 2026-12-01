@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/src/lib/db/connect";
 import { PayoutRequestModel, AstrologerModel, memoryFallbackStore } from "@/src/lib/db/models";
 import { requireAdmin } from "@/src/lib/auth/adminAuth";
+import { sendPushToAstrologer } from "@/src/lib/notifications/webPush";
 
 export async function GET(req: NextRequest) {
   // 1. Strict Administrator Authorization Check
@@ -65,6 +66,16 @@ export async function POST(req: NextRequest) {
           { _id: payout.astrologerId },
           { $inc: { totalPaidOut: payout.amount } }
         );
+
+        sendPushToAstrologer(
+          { slug: payout.astrologerSlug, id: payout.astrologerId },
+          {
+            title: `Payout Processed: ₹${payout.amount}`,
+            body: `UTR ${utrNumber} has been credited to your account.`,
+            url: "/astrologer",
+            tag: `payout-${payout._id}`,
+          }
+        ).catch(() => {});
 
         return NextResponse.json({ status: "ok", payout });
       }

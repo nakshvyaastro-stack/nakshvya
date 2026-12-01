@@ -31,6 +31,11 @@ import {
   X,
   Eye,
   Compass,
+  Menu,
+  Bell,
+  BellOff,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import type { PageRoute, AstrologerAdminRecord, PayoutRequestItem, KundliData } from "../../types";
 import { AvatarCropModal } from "../AvatarCropModal";
@@ -103,12 +108,29 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   const [isSendingReply, setIsSendingReply] = useState(false);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<"dashboard" | "chats" | "payouts" | "settings">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "chats" | "payouts" | "settings">("chats");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chatFilter, setChatFilter] = useState<"all" | "unread">("all");
   const [chatSearchQuery, setChatSearchQuery] = useState("");
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("nakshvya_astro_sound") !== "off";
+  });
+  const [pushPermission, setPushPermission] = useState<NotificationPermission | "unsupported">("default");
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushLoading, setPushLoading] = useState(false);
+  const [incomingToast, setIncomingToast] = useState<{
+    userId: string;
+    name: string;
+    text: string;
+  } | null>(null);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const prevMsgCountRef = useRef<number>(0);
   const prevThreadUserRef = useRef<string | null>(null);
+  const prevThreadsTimeRef = useRef<Map<string, string>>(new Map());
+  const hasInitialThreadsRef = useRef<boolean>(false);
 
   // View Kundali Modal State
   const [kundliModalOpen, setKundliModalOpen] = useState(false);
@@ -300,6 +322,128 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
     }
   }, []);
 
+  const playNotificationChime = useCallback(() => {
+    if (!soundEnabled || typeof window === "undefined") return;
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      [587.33, 880].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.001, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.12 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.3);
+      });
+    } catch {
+      // Ignore autoplay restrictions
+    }
+  }, [soundEnabled]);
+
+  const toggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("nakshvya_astro_sound", next ? "on" : "off");
+      }
+      return next;
+    });
+  }, []);
+
+  const syncPushSubscription = useCallback(
+    async (slug: string) => {
+      if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        return false;
+      }
+      try {
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        await navigator.serviceWorker.ready;
+        const res = await fetch(`/api/astrologer/push?slug=${encodeURIComponent(slug)}`, {
+          headers: getAstroHeaders(),
+          cache: "no-store",
+        });
+        const info = await res.json();
+        const publicKey = info?.publicKey || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "";
+        if (!publicKey) {
+          setPushSubscribed(true); // Browser Notification + Sound active even without VAPID
+          return true;
+        }
+
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          const padding = "=".repeat((4 - (publicKey.length % 4)) % 4);
+          const base64 = (publicKey + padding).replace(/-/g, "+").replace(/_/g, "/");
+          const rawData = window.atob(base64);
+          const outputArray = new Uint8Array(rawData.length);
+          for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+          }
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: outputArray,
+          });
+        }
+
+        const saveRes = await fetch("/api/astrologer/push", {
+          method: "POST",
+          headers: getAstroHeaders(),
+          body: JSON.stringify({ slug, subscription: sub.toJSON() }),
+        });
+        if (saveRes.ok) {
+          setPushSubscribed(true);
+          return true;
+        }
+      } catch {
+        // Fallback cleanly to in-browser notifications
+      }
+      return false;
+    },
+    [getAstroHeaders]
+  );
+
+  const handleEnableNotifications = useCallback(async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setPushPermission("unsupported");
+      return;
+    }
+    setPushLoading(true);
+    try {
+      const perm = await Notification.requestPermission();
+      setPushPermission(perm);
+      if (perm === "granted" && astro?.slug) {
+        await syncPushSubscription(astro.slug);
+        playNotificationChime();
+      }
+    } finally {
+      setPushLoading(false);
+    }
+  }, [astro?.slug, syncPushSubscription, playNotificationChime]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!("Notification" in window)) {
+      setPushPermission("unsupported");
+      return;
+    }
+    setPushPermission(Notification.permission);
+    if (isLoggedIn && astro?.slug && Notification.permission === "granted") {
+      syncPushSubscription(astro.slug);
+    }
+  }, [isLoggedIn, astro?.slug, syncPushSubscription]);
+
+  useEffect(() => {
+    if (!incomingToast) return;
+    const timer = setTimeout(() => setIncomingToast(null), 5500);
+    return () => clearTimeout(timer);
+  }, [incomingToast]);
+
   // Poll chats periodically
   const fetchChatThreads = useCallback(async (slug: string) => {
     try {
@@ -308,13 +452,55 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
         cache: "no-store",
       });
       const data = await res.json();
-      if (data.status === "ok" && data.threads) {
-        setChatThreads(data.threads);
+      if (data.status === "ok" && Array.isArray(data.threads)) {
+        const incoming: ChatThread[] = data.threads;
+        if (hasInitialThreadsRef.current) {
+          for (const t of incoming) {
+            const prevTime = prevThreadsTimeRef.current.get(t.userId);
+            const isNewIncoming =
+              t.lastMessageRole === "user" &&
+              (!prevTime || new Date(t.lastMessageTime).getTime() > new Date(prevTime).getTime());
+
+            if (isNewIncoming) {
+              playNotificationChime();
+              setIncomingToast({
+                userId: t.userId,
+                name: t.displayName || "Seeker",
+                text: t.lastMessage || "Sent a new message",
+              });
+
+              if (
+                typeof document !== "undefined" &&
+                document.visibilityState === "hidden" &&
+                "Notification" in window &&
+                Notification.permission === "granted"
+              ) {
+                try {
+                  new Notification(`New message from ${t.displayName || "Seeker"}`, {
+                    body: t.lastMessage || "Open Astrologer Portal to reply",
+                    icon: "/icon-192.png",
+                    tag: `chat-${t.userId}`,
+                  });
+                } catch {
+                  // Ignore if SW handles it
+                }
+              }
+              break;
+            }
+          }
+        }
+        const nextMap = new Map<string, string>();
+        for (const t of incoming) {
+          nextMap.set(t.userId, t.lastMessageTime);
+        }
+        prevThreadsTimeRef.current = nextMap;
+        hasInitialThreadsRef.current = true;
+        setChatThreads(incoming);
       }
     } catch {
       // Ignore
     }
-  }, [getAstroHeaders]);
+  }, [getAstroHeaders, playNotificationChime]);
 
   const fetchThreadMessages = useCallback(async (slug: string, userId: string, silent = false) => {
     if (!silent) setIsLoadingMessages(true);
@@ -361,13 +547,17 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
   useEffect(() => {
     if (isLoggedIn && astro?.slug) {
       fetchChatThreads(astro.slug);
+      let tick = 0;
       const interval = setInterval(() => {
-        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        tick += 1;
+        const isHidden = typeof document !== "undefined" && document.visibilityState === "hidden";
+        // When tab is hidden, poll every 6s (every 3rd tick) so background alerts still fire
+        if (isHidden && tick % 3 !== 0) return;
         fetchChatThreads(astro.slug);
-        if (activeTab === "chats" && selectedThread) {
+        if (!isHidden && activeTab === "chats" && selectedThread) {
           fetchThreadMessages(astro.slug, selectedThread.userId, true);
         }
-      }, 1500);
+      }, 2000);
       return () => clearInterval(interval);
     }
   }, [isLoggedIn, astro?.slug, activeTab, selectedThread, fetchChatThreads, fetchThreadMessages]);
@@ -765,9 +955,44 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
 
   // LOGGED IN DASHBOARD
   const netEarningsPerMin = Math.round(customPrice * (astro?.commissionRate || 0.7));
+  const unreadThreadsCount = chatThreads.filter((t) => t.lastMessageRole === "user").length;
+
+  const navItems: Array<{
+    id: "chats" | "dashboard" | "payouts" | "settings";
+    label: string;
+    subtitle: string;
+    icon: any;
+    badge?: number;
+  }> = [
+    {
+      id: "chats",
+      label: "Seeker Chats",
+      subtitle: "Live WhatsApp-style inbox",
+      icon: MessageCircle,
+      badge: unreadThreadsCount > 0 ? unreadThreadsCount : chatThreads.length,
+    },
+    {
+      id: "dashboard",
+      label: "Overview & Earnings",
+      subtitle: "Balance, rate & live stats",
+      icon: TrendingUp,
+    },
+    {
+      id: "payouts",
+      label: "Payout Requests",
+      subtitle: "Withdraw to UPI / Bank",
+      icon: IndianRupee,
+    },
+    {
+      id: "settings",
+      label: "Profile, Fee & Bank",
+      subtitle: "DP, bio, rate & bank details",
+      icon: Sliders,
+    },
+  ];
 
   return (
-    <div className="w-full min-h-screen bg-[#070b14] text-slate-100 flex flex-col pb-24 md:pb-12">
+    <div className="w-full min-h-screen bg-[#0b141a] text-slate-100 flex flex-col">
       {/* Network Connectivity Banner */}
       {!isNetworkOnline && (
         <div className="bg-rose-600 text-white px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 sticky top-0 z-50 animate-pulse">
@@ -776,93 +1001,325 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
         </div>
       )}
 
-      {/* Top Astrologer Header */}
-      <header className="bg-[#0b101f] border-b border-purple-500/20 px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <img
-            src={astro?.portrait || "/portraits/rohan.png"}
-            alt={astro?.name || "Astrologer"}
-            className="w-12 h-12 rounded-full object-cover object-top border-2 border-purple-400 shadow-md shadow-purple-500/20"
-          />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-white font-display">{astro?.name}</h1>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                Verified Expert
+      {/* Floating In-App WhatsApp/Instagram Notification Toast */}
+      {incomingToast && (
+        <div className="fixed top-16 right-4 z-50 max-w-sm w-[calc(100%-2rem)] bg-[#202c33] border border-emerald-500/40 rounded-2xl shadow-2xl p-3.5 flex items-center gap-3 animate-fadeIn">
+          <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <Bell size={18} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-bold text-white truncate">{incomingToast.name}</div>
+            <div className="text-[11px] text-[#aebac1] truncate">{incomingToast.text}</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const found = chatThreads.find((t) => t.userId === incomingToast.userId);
+              if (found) setSelectedThread(found);
+              setActiveTab("chats");
+              setIncomingToast(null);
+            }}
+            className="px-3 py-1.5 rounded-full bg-[#00a884] hover:bg-[#029676] text-[#111b21] text-[11px] font-bold shrink-0 cursor-pointer"
+          >
+            Reply
+          </button>
+          <button
+            type="button"
+            onClick={() => setIncomingToast(null)}
+            className="p-1 text-[#8696a0] hover:text-white cursor-pointer"
+            aria-label="Dismiss notification"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* WhatsApp / Instagram-style Top App Bar */}
+      <header className="h-[60px] bg-[#202c33] border-b border-[#2a3942] px-3 sm:px-5 flex items-center justify-between gap-3 sticky top-0 z-40">
+        <div className="flex items-center gap-3 min-w-0">
+          {/* Hamburger Menu Trigger */}
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className="p-2 rounded-full hover:bg-white/10 text-[#e9edef] transition-colors cursor-pointer shrink-0"
+            aria-label="Open menu"
+            title="Menu"
+          >
+            <Menu size={22} />
+          </button>
+
+          <div className="relative shrink-0">
+            <img
+              src={astro?.portrait || "/portraits/rohan.png"}
+              alt={astro?.name || "Astrologer"}
+              className="w-9 h-9 rounded-full object-cover object-top border border-emerald-500/50"
+            />
+            <span
+              className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#202c33] ${
+                isOnline && isNetworkOnline ? "bg-emerald-400" : "bg-slate-500"
+              }`}
+            />
+          </div>
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h1 className="text-sm sm:text-base font-bold text-[#e9edef] truncate">
+                {astro?.name || "Astrologer"}
+              </h1>
+              <span className="hidden sm:inline-flex text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                ₹{customPrice}/min
               </span>
             </div>
-            <p className="text-xs text-slate-400">
-              {astro?.specialties && astro.specialties.length > 0
-                ? astro.specialties.join(", ")
-                : "Specialties not set"}
+            <p className="text-[11px] text-[#8696a0] truncate">
+              {activeTab === "chats"
+                ? isOnline && isNetworkOnline
+                  ? "Online • Ready for seekers"
+                  : "Offline • Tap to go live"
+                : navItems.find((n) => n.id === activeTab)?.label}
             </p>
           </div>
         </div>
 
-        {/* Live Availability Toggle */}
-        <div className="flex items-center gap-4">
+        {/* Right Quick Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Notification Bell */}
+          <button
+            type="button"
+            onClick={handleEnableNotifications}
+            disabled={pushLoading}
+            className={`relative p-2 rounded-full transition-colors cursor-pointer ${
+              pushPermission === "granted"
+                ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
+                : "bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
+            }`}
+            title={
+              pushPermission === "granted"
+                ? "Notifications Active"
+                : "Tap to Enable Notifications"
+            }
+          >
+            {pushPermission === "denied" ? <BellOff size={18} /> : <Bell size={18} />}
+            {unreadThreadsCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#00a884] text-[#111b21] text-[10px] font-extrabold flex items-center justify-center">
+                {unreadThreadsCount}
+              </span>
+            )}
+            {unreadThreadsCount === 0 && pushPermission !== "granted" && (
+              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+            )}
+          </button>
+
+          {/* Compact Online / Offline Pill */}
           <button
             type="button"
             onClick={handleToggleOnline}
-            className={`px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-bold transition-all shadow-md cursor-pointer ${
+            className={`px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer ${
               isOnline && isNetworkOnline
-                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 shadow-emerald-500/20"
-                : "bg-slate-800 text-slate-400 border border-slate-700"
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                : "bg-[#2a3942] text-[#aebac1] border border-white/10"
             }`}
           >
             <span
-              className={`w-2.5 h-2.5 rounded-full ${
+              className={`w-2 h-2 rounded-full ${
                 isOnline && isNetworkOnline ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
               }`}
             />
-            <span>{isOnline && isNetworkOnline ? "🟢 Live & Taking Chats" : "⚪ Offline"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="p-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 transition-colors"
-            title="Log Out"
-          >
-            <LogOut size={16} />
+            <span className="hidden xs:inline sm:inline">
+              {isOnline && isNetworkOnline ? "Live" : "Offline"}
+            </span>
           </button>
         </div>
       </header>
 
-      {/* Navigation Tabs */}
-      <div className="bg-[#0b101f]/60 border-b border-white/5 px-4 sm:px-8 py-2 flex items-center gap-2 overflow-x-auto">
-        {[
-          { id: "dashboard", label: "Overview & Earnings", icon: TrendingUp },
-          { id: "chats", label: "Live Seeker Chats", icon: MessageCircle, badge: chatThreads.length },
-          { id: "payouts", label: "Payout Requests", icon: IndianRupee },
-          { id: "settings", label: "Fee & Bank Settings", icon: Sliders },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
-                isActive
-                  ? "bg-purple-600 text-white shadow-md shadow-purple-600/30"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <Icon size={14} />
-              <span>{tab.label}</span>
-              {typeof tab.badge === "number" && tab.badge > 0 && (
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-bold">
-                  {tab.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {/* Hamburger Slide-Over Drawer (Instagram / WhatsApp style) */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={() => setDrawerOpen(false)}
+          />
+          <aside className="relative z-10 w-72 sm:w-80 max-w-[85vw] h-full bg-[#111b21] border-r border-[#2a3942] flex flex-col shadow-2xl">
+            {/* Drawer Profile Header */}
+            <div className="p-5 bg-[#202c33] border-b border-[#2a3942]">
+              <div className="flex items-start justify-between gap-2">
+                <img
+                  src={astro?.portrait || "/portraits/rohan.png"}
+                  alt={astro?.name || "Astrologer"}
+                  className="w-14 h-14 rounded-full object-cover object-top border-2 border-[#00a884]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="p-1.5 rounded-full hover:bg-white/10 text-[#aebac1] cursor-pointer"
+                  aria-label="Close menu"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="mt-3">
+                <div className="text-base font-bold text-[#e9edef] flex items-center gap-2">
+                  <span className="truncate">{astro?.name}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">
+                    Verified
+                  </span>
+                </div>
+                <div className="text-xs text-[#8696a0] truncate mt-0.5">{astro?.email}</div>
+              </div>
+              <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+                <div>
+                  <div className="text-[10px] text-[#8696a0]">Withdrawable</div>
+                  <div className="font-bold text-emerald-400">
+                    ₹{(astro?.withdrawableBalance || 0).toLocaleString()}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[10px] text-[#8696a0]">Fee Rate</div>
+                  <div className="font-bold text-[#e9edef]">₹{customPrice}/min</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Drawer Navigation Options */}
+            <div className="flex-1 overflow-y-auto p-3 space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setDrawerOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition-colors cursor-pointer ${
+                      isActive
+                        ? "bg-[#00a884]/15 text-[#00a884] border border-[#00a884]/30"
+                        : "text-[#e9edef] hover:bg-[#202c33]"
+                    }`}
+                  >
+                    <Icon size={18} className="shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold leading-tight">{item.label}</div>
+                      <div className="text-[11px] text-[#8696a0] truncate">{item.subtitle}</div>
+                    </div>
+                    {typeof item.badge === "number" && item.badge > 0 && (
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#00a884] text-[#111b21] font-bold">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+
+              <div className="pt-3 mt-3 border-t border-[#2a3942] space-y-1">
+                <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8696a0]">
+                  Alerts &amp; Status
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleEnableNotifications}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-[#202c33] text-sm text-[#e9edef] cursor-pointer"
+                >
+                  <span className="flex items-center gap-3">
+                    <Bell size={17} className={pushPermission === "granted" ? "text-emerald-400" : "text-amber-400"} />
+                    <span>Push Notifications</span>
+                  </span>
+                  <span
+                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                      pushPermission === "granted"
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "bg-amber-500/20 text-amber-300"
+                    }`}
+                  >
+                    {pushPermission === "granted"
+                      ? pushSubscribed
+                        ? "Active"
+                        : "On"
+                      : pushPermission === "denied"
+                      ? "Blocked"
+                      : "Enable"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleSound}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-[#202c33] text-sm text-[#e9edef] cursor-pointer"
+                >
+                  <span className="flex items-center gap-3">
+                    {soundEnabled ? (
+                      <Volume2 size={17} className="text-emerald-400" />
+                    ) : (
+                      <VolumeX size={17} className="text-slate-500" />
+                    )}
+                    <span>Message Sound</span>
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#8696a0]">
+                    {soundEnabled ? "On" : "Muted"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleToggleOnline}
+                  className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-[#202c33] text-sm text-[#e9edef] cursor-pointer"
+                >
+                  <span className="flex items-center gap-3">
+                    <Power size={17} className={isOnline ? "text-emerald-400" : "text-slate-500"} />
+                    <span>Availability</span>
+                  </span>
+                  <span
+                    className={`text-[11px] font-bold ${
+                      isOnline ? "text-emerald-400" : "text-slate-400"
+                    }`}
+                  >
+                    {isOnline ? "Online" : "Offline"}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Drawer Footer Logout */}
+            <div className="p-3 border-t border-[#2a3942]">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-semibold text-xs border border-rose-500/20 cursor-pointer"
+              >
+                <LogOut size={15} />
+                <span>Log Out</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* Main Workspace Body */}
-      <main className="max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-6">
+      <main
+        className={
+          activeTab === "chats"
+            ? "flex-1 w-full flex flex-col overflow-hidden"
+            : "max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6 pb-16"
+        }
+      >
+        {activeTab !== "chats" && (
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab("chats")}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#202c33] hover:bg-[#2a3942] text-[#e9edef] text-xs font-semibold border border-[#2a3942] cursor-pointer"
+            >
+              <ArrowLeft size={14} />
+              <span>Back to Chats</span>
+            </button>
+            <span className="text-xs font-bold text-[#8696a0]">
+              {navItems.find((n) => n.id === activeTab)?.label}
+            </span>
+          </div>
+        )}
+
         {/* TAB 1: DASHBOARD */}
         {activeTab === "dashboard" && (
           <div className="space-y-6 animate-fadeIn">
@@ -923,32 +1380,41 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
           </div>
         )}
 
-        {/* TAB 2: LIVE SEEKER CHATS (WhatsApp-style familiar UI) */}
+        {/* TAB 2: LIVE SEEKER CHATS (WhatsApp / Instagram-style full-height UI) */}
         {activeTab === "chats" && (
-          <div className="animate-fadeIn">
-            <div className="bg-[#111b21] border border-white/10 rounded-2xl overflow-hidden shadow-2xl flex h-[72vh] min-h-[540px] max-h-[760px]">
+          <div className="flex-1 flex flex-col overflow-hidden">
+            <div className="bg-[#111b21] flex-1 flex h-[calc(100vh-60px)] min-h-[480px] overflow-hidden">
               {/* Left Pane: WhatsApp-style Chats Sidebar */}
               <div
-                className={`w-full md:w-[340px] lg:w-[370px] shrink-0 bg-[#111b21] border-r border-[#2a3942] flex flex-col ${
+                className={`w-full md:w-[350px] lg:w-[390px] shrink-0 bg-[#111b21] border-r border-[#2a3942] flex flex-col ${
                   selectedThread ? "hidden md:flex" : "flex"
                 }`}
               >
-                {/* Sidebar Header */}
-                <div className="px-4 py-3 bg-[#202c33] border-b border-[#2a3942] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <img
-                      src={astro?.portrait || "/portraits/rohan.png"}
-                      alt={astro?.name || "Astrologer"}
-                      className="w-9 h-9 rounded-full object-cover object-top border border-emerald-500/40"
-                    />
-                    <div>
-                      <div className="text-sm font-bold text-[#e9edef] leading-tight">
-                        Seeker Chats ({chatThreads.length})
-                      </div>
-                      <div className="text-[10px] text-emerald-400">
-                        {isOnline ? "● Online" : "○ Offline"}
-                      </div>
-                    </div>
+                {/* Sidebar Subheader + Filter Chips */}
+                <div className="px-3.5 py-2.5 bg-[#111b21] border-b border-[#2a3942]/70 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setChatFilter("all")}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        chatFilter === "all"
+                          ? "bg-[#00a884]/20 text-[#00a884]"
+                          : "bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]"
+                      }`}
+                    >
+                      All ({chatThreads.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setChatFilter("unread")}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        chatFilter === "unread"
+                          ? "bg-[#00a884]/20 text-[#00a884]"
+                          : "bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]"
+                      }`}
+                    >
+                      Unread ({unreadThreadsCount})
+                    </button>
                   </div>
                   <button
                     type="button"
@@ -962,7 +1428,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
 
                 {/* Search Box */}
                 <div className="p-2.5 bg-[#111b21] border-b border-[#2a3942]/60">
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#202c33] text-[#aebac1]">
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#202c33] text-[#aebac1]">
                     <Search size={14} className="shrink-0" />
                     <input
                       type="text"
@@ -979,11 +1445,12 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                   {chatThreads.length === 0 ? (
                     <div className="text-center py-16 px-4 text-[#8696a0] text-xs">
                       <MessageCircle size={32} className="mx-auto mb-2 opacity-40" />
-                      <span>No active chat inquiries yet. Keep status Online to receive seekers!</span>
+                      <span>No active chat inquiries yet. Keep status Live to receive seekers!</span>
                     </div>
                   ) : (
                     chatThreads
                       .filter((t) => {
+                        if (chatFilter === "unread" && t.lastMessageRole !== "user") return false;
                         if (!chatSearchQuery.trim()) return true;
                         const q = chatSearchQuery.toLowerCase();
                         return (
@@ -994,6 +1461,7 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                       })
                       .map((thread) => {
                         const isSelected = selectedThread?.userId === thread.userId;
+                        const isUnread = thread.lastMessageRole === "user";
                         const initials = (thread.displayName || "S")
                           .split(" ")
                           .map((w) => w[0])
@@ -1009,15 +1477,28 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                               isSelected ? "bg-[#2a3942]" : "hover:bg-[#202c33]/70"
                             }`}
                           >
-                            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
-                              {initials}
+                            <div className="relative shrink-0">
+                              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+                                {initials}
+                              </div>
+                              {isUnread && (
+                                <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#00a884] border-2 border-[#111b21]" />
+                              )}
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-sm text-[#e9edef] truncate">
+                                <span
+                                  className={`text-sm truncate ${
+                                    isUnread ? "font-bold text-white" : "font-semibold text-[#e9edef]"
+                                  }`}
+                                >
                                   {thread.displayName}
                                 </span>
-                                <span className="text-[11px] text-[#8696a0] shrink-0">
+                                <span
+                                  className={`text-[11px] shrink-0 ${
+                                    isUnread ? "text-[#00a884] font-semibold" : "text-[#8696a0]"
+                                  }`}
+                                >
                                   {new Date(thread.lastMessageTime).toLocaleTimeString([], {
                                     hour: "2-digit",
                                     minute: "2-digit",
@@ -1025,12 +1506,21 @@ export const AstrologerPortalPage: React.FC<AstrologerPortalPageProps> = ({ onNa
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2 mt-0.5">
-                                <p className="text-xs text-[#8696a0] truncate">
+                                <p
+                                  className={`text-xs truncate ${
+                                    isUnread ? "text-[#e9edef] font-medium" : "text-[#8696a0]"
+                                  }`}
+                                >
                                   {thread.lastMessageRole === "assistant" && (
                                     <span className="text-[#53bdeb] mr-1">✓✓</span>
                                   )}
                                   {thread.lastMessage || "Started consultation..."}
                                 </p>
+                                {isUnread && (
+                                  <span className="px-1.5 py-0.5 rounded-full bg-[#00a884] text-[#111b21] text-[10px] font-bold shrink-0">
+                                    New
+                                  </span>
+                                )}
                               </div>
                               {(thread.birthDate || thread.birthPlace) && (
                                 <div className="text-[10px] text-emerald-400/80 flex items-center gap-1.5 mt-0.5 truncate">

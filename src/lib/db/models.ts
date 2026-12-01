@@ -262,6 +262,15 @@ export interface IAstrologer extends Document {
   withdrawableBalance: number;
   totalPaidOut: number;
   lastHeartbeat?: Date;
+  pushSubscriptions?: Array<{
+    endpoint: string;
+    keys: {
+      p256dh: string;
+      auth: string;
+    };
+    userAgent?: string;
+    createdAt?: Date;
+  }>;
   bankDetails: {
     accountHolderName: string;
     accountNumber: string;
@@ -300,6 +309,17 @@ const AstrologerSchema = new Schema<IAstrologer>(
     withdrawableBalance: { type: Number, default: 0 },
     totalPaidOut: { type: Number, default: 0 },
     lastHeartbeat: { type: Date, default: Date.now },
+    pushSubscriptions: [
+      {
+        endpoint: { type: String, required: true },
+        keys: {
+          p256dh: { type: String, required: true },
+          auth: { type: String, required: true },
+        },
+        userAgent: { type: String, default: "" },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     bankDetails: {
       accountHolderName: { type: String, default: "" },
       accountNumber: { type: String, default: "" },

@@ -7,6 +7,7 @@ import {
   UserModel,
   memoryFallbackStore,
 } from "@/src/lib/db/models";
+import { sendPushToAstrologer } from "@/src/lib/notifications/webPush";
 
 export const dynamic = "force-dynamic";
 
@@ -155,6 +156,17 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      sendPushToAstrologer(
+        { slug },
+        {
+          title: `New Kundali Inquiry from ${cardPayload.name}`,
+          body: "A seeker just shared their birth chart for consultation.",
+          url: "/astrologer",
+          tag: `chat-${userId}`,
+          userId,
+        }
+      ).catch(() => {});
+
       return NextResponse.json({
         status: "ok",
         mode: "human",
@@ -224,6 +236,17 @@ export async function POST(req: NextRequest) {
     } else {
       memoryFallbackStore.chats.push(newMsg);
     }
+
+    sendPushToAstrologer(
+      { slug },
+      {
+        title: "New Seeker Message",
+        body: message.length > 90 ? `${message.slice(0, 87)}...` : message,
+        url: "/astrologer",
+        tag: `chat-${userId}`,
+        userId,
+      }
+    ).catch(() => {});
 
     return NextResponse.json({
       status: "ok",
