@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/src/lib/auth/userAuth";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { calculateVedicChartV1 } from "@/src/lib/vedicEngine/calculationEngine";
 import { KundliRecordModel } from "@/src/lib/db/models";

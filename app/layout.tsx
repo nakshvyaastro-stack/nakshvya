@@ -7,11 +7,11 @@ export const metadata: Metadata = {
     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://nakshvya.in")
   ),
   title: {
-    default: "Nakshvya — #1 AI Vedic Astrologer, Free Janam Kundli & Gun Milan",
+    default: "Nakshvya — #1 Vedic Astrologer, Free Janam Kundli & Gun Milan",
     template: "%s | Nakshvya",
   },
   description:
-    "India's most accurate Vedic AI astrology platform. Get instant sub-arcminute accurate Janam Kundli, 36-Guna Kundli Matching for marriage, and 24/7 consultation with specialized Vedic astrologers. 150 Free Credits on Signup.",
+    "India's most accurate Vedic astrology platform. Get instant sub-arcminute accurate Janam Kundli, 36-Guna Kundli Matching for marriage, and 24/7 free consultation with specialized Vedic astrologers.",
   keywords: [
     "kundali",
     "kundli",
@@ -34,9 +34,9 @@ export const metadata: Metadata = {
   creator: "Nakshvya",
   publisher: "Nakshvya",
   openGraph: {
-    title: "Nakshvya — Authentic Vedic Astrology AI & Live Consultation",
+    title: "Nakshvya — Authentic Vedic Astrology & Live Consultation",
     description:
-      "Instant, private, sub-arcminute accurate Vedic Kundli, Gun Milan & Live Astrologer Chat with 150 Free Starter Credits. No waiting queues, 100% Shastric accuracy.",
+      "Instant, private, sub-arcminute accurate Vedic Kundli, Gun Milan & Live Astrologer Chat — 100% Free. No waiting queues, 100% Shastric accuracy.",
     url: "/",
     siteName: "Nakshvya",
     images: [
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nakshvya — #1 AI Vedic Astrologer & Kundli Matching",
+    title: "Nakshvya — #1 Vedic Astrologer & Kundli Matching",
     description:
       "Mathematically verified Vedic Kundli calculations, Ashtakoota Gun Milan, and live Shastric guidance.",
     images: ["/og-image.png"],

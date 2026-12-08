@@ -173,23 +173,11 @@ export default function CounsellorModal({
         <div className="mt-6 pt-4 border-t border-amber-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <span className="text-xs uppercase text-amber-400/70 font-semibold">{t("Consultation Rate", "परामर्श शुल्क")}</span>
-            {counsellor.pricePerMin === 0 ? (
-              <div className="mt-1">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-display text-sm font-bold uppercase">
-                  {t("FREE", "निःशुल्क")}
-                </span>
-              </div>
-            ) : (
-              <div className="flex items-baseline gap-1.5">
-                {counsellor.originalPricePerMin && counsellor.originalPricePerMin > counsellor.pricePerMin && (
-                  <span className="text-sm line-through text-slate-500">₹{counsellor.originalPricePerMin}</span>
-                )}
-                <span className="font-display text-2xl font-bold text-amber-300">
-                  ₹{counsellor.pricePerMin}
-                </span>
-                <span className="text-xs text-slate-400">/ {t("min", "मिनट")}</span>
-              </div>
-            )}
+            <div className="mt-1">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-display text-sm font-bold uppercase">
+                {t("FREE", "निःशुल्क")}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">

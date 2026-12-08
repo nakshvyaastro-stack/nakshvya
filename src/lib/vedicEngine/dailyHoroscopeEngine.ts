@@ -516,12 +516,48 @@ export function calculateDailyHoroscope(targetDate: Date = new Date()): DailyHor
     const colorIdx = (vaara.index + moonHouse + moonJyotish.pada) % palette.length;
     const luckyColorObj = palette[colorIdx];
 
-    // Rich synthesis of overview
-    const overviewEn = `With the Moon transiting your ${profile.nameEn} in ${moonJyotish.rashiEnglish} (${moonJyotish.nakshatra} Nakshatra), today brings ${profile.themeEn.toLowerCase()}`;
-    const overviewHi = `आज चंद्रमा आपकी राशि से ${profile.nameHi} में ${moonJyotish.rashi} (${moonJyotish.nakshatra} नक्षत्र) में गोचर कर रहे हैं, जिससे दिन ${profile.themeHi}`;
+    // Day-lord (Vaara) and Nakshatra Pada nuances for complete, day-specific accuracy
+    const vaaraGuidance: Record<string, { en: string; hi: string }> = {
+      Sun: {
+        en: "Surya's solar vitality favors leadership, clarity, and morning Surya Arghya.",
+        hi: "सूर्य देव के प्रभाव से आत्मविश्वास, नेतृत्व क्षमता और स्पष्टता में वृद्धि होगी।",
+      },
+      Moon: {
+        en: "Chandra's influence heightens intuition, emotional balance, and family harmony.",
+        hi: "चंद्रमा के प्रभाव से अंतर्ज्ञान, मानसिक शांति और पारिवारिक सामंजस्य बढ़ेगा।",
+      },
+      Mars: {
+        en: "Mangal's energy supports decisive action, courage, and completing pending tasks.",
+        hi: "मंगल के प्रभाव से साहस, ऊर्जा और रुके हुए कार्यों को पूरा करने की शक्ति मिलेगी।",
+      },
+      Mercury: {
+        en: "Budha's transit sharpens intellect, communication, and financial calculations.",
+        hi: "बुध के प्रभाव से बुद्धि, संवाद कौशल और व्यापारिक निर्णयों में निखार आएगा।",
+      },
+      Jupiter: {
+        en: "Brihaspati's grace supports wisdom, mentors, learning, and auspicious undertakings.",
+        hi: "बृहस्पति के प्रभाव से ज्ञान, गुरुजनों का आशीर्वाद और शुभ कार्यों में सफलता मिलेगी।",
+      },
+      Venus: {
+        en: "Shukra's alignment enhances relationships, creativity, and material comfort.",
+        hi: "शुक्र के प्रभाव से प्रेम संबंधों में मधुरता, रचनात्मकता और सुख-सुविधाओं में वृद्धि होगी।",
+      },
+      Saturn: {
+        en: "Shani's discipline rewards patience, structured effort, and charitable deeds.",
+        hi: "शनि के प्रभाव से धैर्य, अनुशासन और निरंतर परिश्रम का स्थायी फल प्राप्त होगा।",
+      },
+    };
+    const dayNote = vaaraGuidance[vaara.solarLord] || vaaraGuidance.Sun;
 
-    const transitSummaryEn = `Moon in ${moonHouse}${getOrdinalSuffix(moonHouse)} House (${moonJyotish.rashiEnglish})`;
-    const transitSummaryHi = `चंद्रमा ${moonHouse}वें भाव में (${moonJyotish.rashi})`;
+    // Rich synthesis of overview
+    const overviewEn = `With the Moon transiting your ${profile.nameEn} in ${moonJyotish.rashiEnglish} (${moonJyotish.nakshatra} Nakshatra, Pada ${moonJyotish.pada}) while Sun transits ${sunJyotish.rashiEnglish}, today brings ${profile.themeEn.toLowerCase()} ${dayNote.en}`;
+    const overviewHi = `आज चंद्रमा आपकी राशि से ${profile.nameHi} में ${moonJyotish.rashi} (${moonJyotish.nakshatra} नक्षत्र, चरण ${moonJyotish.pada}) तथा सूर्य ${sunJyotish.rashi} में गोचर कर रहे हैं, जिससे दिन ${profile.themeHi} ${dayNote.hi}`;
+
+    const transitSummaryEn = `Moon in ${moonHouse}${getOrdinalSuffix(moonHouse)} House (${moonJyotish.rashiEnglish} • ${moonJyotish.nakshatra})`;
+    const transitSummaryHi = `चंद्रमा ${moonHouse}वें भाव में (${moonJyotish.rashi} • ${moonJyotish.nakshatra})`;
+
+    const careerExtraEn = ` Jupiter in ${jupiterJyotish.rashiEnglish} advises steady focus during ${profile.luckyHour}.`;
+    const careerExtraHi = ` ${jupiterJyotish.rashi} में गुरु गोचर के कारण ${profile.luckyHour} के बीच महत्वपूर्ण कार्य करें।`;
 
     predictions[meta.name] = {
       sign: meta.name,
@@ -538,8 +574,8 @@ export function calculateDailyHoroscope(targetDate: Date = new Date()): DailyHor
       transitSummaryHi: transitSummaryHi,
       overview: overviewEn,
       overviewHi: overviewHi,
-      career: profile.careerText.en,
-      careerHi: profile.careerText.hi,
+      career: `${profile.careerText.en}${careerExtraEn}`,
+      careerHi: `${profile.careerText.hi}${careerExtraHi}`,
       love: profile.loveText.en,
       loveHi: profile.loveText.hi,
       health: profile.healthText.en,

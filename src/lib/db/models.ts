@@ -5,6 +5,9 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 // ==========================================
 export interface IUser extends Document<string> {
   displayName: string;
+  email?: string;
+  passwordHash?: string;
+  emailVerified?: boolean;
   phoneNumber?: string;
   gender: "male" | "female" | "other";
   birthDate: string;
@@ -37,6 +40,9 @@ const UserSchema = new Schema<IUser>(
   {
     _id: { type: String, required: true },
     displayName: { type: String, required: true, default: "" },
+    email: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
+    passwordHash: { type: String },
+    emailVerified: { type: Boolean, default: false },
     phoneNumber: { type: String },
     gender: { type: String, enum: ["male", "female", "other"], default: "male" },
     birthDate: { type: String, default: "" },

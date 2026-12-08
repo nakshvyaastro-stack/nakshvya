@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { TransactionModel } from "@/src/lib/db/models";
 import { createRazorpayOrder, RECHARGE_PACKS } from "@/src/lib/razorpay";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/src/lib/auth/userAuth";
 
 export async function POST(req: NextRequest) {
   try {

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbConnect, isDbConnected } from "@/src/lib/db/server";
 import { UserModel } from "@/src/lib/db/models";
 
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/src/lib/auth/userAuth";
 
 export async function POST(req: NextRequest) {
   try {

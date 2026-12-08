@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/src/lib/auth/userAuth";
 import { verifyAdminRequest } from "@/src/lib/auth/adminAuth";
 import { verifyAstrologerRequest } from "@/src/lib/auth/astrologerAuth";
 

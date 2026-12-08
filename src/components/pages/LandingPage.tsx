@@ -121,7 +121,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs">
           <span className="inline-flex items-center gap-1.5 font-bold text-amber-800">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            {t("✦ 100% Free Vedic Guidance — Unlimited Free Kundli & AI Astrology Chat ✦", "✦ 100% निःशुल्क वैदिक समाधान — मुफ़्त जन्म कुंडली एवं AI ज्योतिष परामर्श ✦")}
+            {t("✦ 100% Free Vedic Guidance — Unlimited Free Kundli & Astrology Chat ✦", "✦ 100% निःशुल्क वैदिक समाधान — मुफ़्त जन्म कुंडली एवं ज्योतिष परामर्श ✦")}
           </span>
           <span className="hidden md:inline text-amber-900/40">•</span>
           <span className="text-[#4B4655] font-medium text-[11px]">
@@ -136,11 +136,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-2xl text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100/80 border border-purple-300/60 text-[#3B0759] text-xs font-semibold uppercase tracking-wider mb-6 backdrop-blur-md">
               <span className="w-2 h-2 rounded-full bg-[#ED9A0C] animate-ping" />
-              <span>{t("24/7 AI Vedic Jyotish & Live Consultations", "24/7 AI वैदिक ज्योतिष एवं तुरंत परामर्श")}</span>
+              <span>{t("24/7 Vedic Jyotish & Live Consultations", "24/7 वैदिक ज्योतिष एवं तुरंत परामर्श")}</span>
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#1A1024] leading-tight mb-6">
-              {t("Your Personal AI Astrologer,", "आपका व्यक्तिगत वैदिक AI ज्योतिषी,")}{" "}
+              {t("Your Personal Astrologer,", "आपका व्यक्तिगत वैदिक ज्योतिषी,")}{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3B0759] via-[#851E3E] to-[#ED9A0C]">
                 {t("Available Anytime.", "सदैव आपके साथ।")}
               </span>
@@ -184,7 +184,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="w-full md:w-[360px] shrink-0 card-paper p-6 relative group border-amber-500/30 shadow-lg">
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#3B0759] flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5 text-orange-400" /> {t("Free AI Birth Chart", "निःशुल्क एआई जन्म कुंडली")}
+                <Flame className="w-3.5 h-3.5 text-orange-400" /> {t("Free Birth Chart", "निःशुल्क जन्म कुंडली")}
               </span>
               <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full border border-amber-300">
                 SWISS EPHEMERIS
@@ -225,7 +225,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div>
             <div className="text-3xl font-display font-bold text-[#3B0759]">50,000+</div>
-            <div className="text-xs text-[#5A5266] font-medium mt-1">{t("AI Readings Completed", "एआई परामर्श पूर्ण")}</div>
+            <div className="text-xs text-[#5A5266] font-medium mt-1">{t("Readings Completed", "परामर्श पूर्ण")}</div>
           </div>
           <div>
             <div className="text-3xl font-display font-bold text-[#D97706]">1,200+</div>
@@ -261,7 +261,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {t("Explore Vedic Wisdom Tools", "प्रामाणिक वैदिक ज्योतिष टूल्स")}
           </h2>
           <p className="text-sm text-[#5A5266]">
-            {t("Powered by high-precision astronomical ephemeris and AI reasoning.", "उच्च परिशुद्धता खगोलीय एफिमेरिस एवं वैदिक विश्लेषण पर आधारित।")}
+            {t("Powered by high-precision astronomical ephemeris and classical Vedic reasoning.", "उच्च परिशुद्धता खगोलीय एफिमेरिस एवं वैदिक विश्लेषण पर आधारित।")}
           </p>
         </div>
 
@@ -318,7 +318,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="w-12 h-12 rounded-xl bg-teal-100 border border-teal-300 flex items-center justify-center text-teal-800 mb-4 group-hover:scale-110 transition-transform">
                 <Compass className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Janma Kundli", "जन्म कुंडली")}</h3>
+              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Get Free Kundli", "मुफ़्त जन्म कुंडली")}</h3>
               <p className="text-xs text-[#5A5266] leading-relaxed">
                 {t("Full 12 house division, planetary strengths, Ashtakavarga points, and Vimshottari Mahadasha.", "संपूर्ण 12 भाव विभाजन, ग्रह बल, अष्टकवर्ग अंक एवं विंशोत्तरी महादशा।")}
               </p>
@@ -378,52 +378,47 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <button
             type="button"
-            onClick={() => onNavigate({ page: "tarot" })}
+            onClick={() => onNavigate({ page: "remedies" })}
             className="card-paper p-6 border-amber-900/10 hover:border-purple-400/50 hover:shadow-lg transition-all text-left flex flex-col justify-between group relative"
           >
-            {tarotRule.badgeText && (
-              <span className="absolute top-4 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-[#3B0759] border border-purple-300">
-                {tarotRule.badgeText}
-              </span>
-            )}
             <div>
               <div className="w-12 h-12 rounded-xl bg-purple-100 border border-purple-300 flex items-center justify-center text-[#3B0759] mb-4 group-hover:scale-110 transition-transform">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Tarot Reading", "टैरो रीडिंग")}</h3>
+              <h3 className="font-bold text-lg text-[#1A1024] group-hover:text-[#3B0759] transition-colors mb-2">{t("Vedic Remedies & Mantras", "वैदिक उपाय एवं मंत्र")}</h3>
               <p className="text-xs text-[#5A5266] leading-relaxed">
-                {t("3-Card Past, Present, Future draws for career decisions, relationships, and life clarity.", "करियर, प्रेम व जीवन के महत्वपूर्ण निर्णयों हेतु 3-कार्ड टैरो मार्गदर्शन।")}
+                {t("Authentic planetary remedies, mantra japa, and dosha shanti rituals for peace and prosperity.", "शांति, सुख और समृद्धि के लिए प्रामाणिक ग्रह उपाय, मंत्र जाप एवं दोष शांति विधियां।")}
               </p>
             </div>
             <span className="text-xs font-semibold text-[#3B0759] mt-6 flex items-center gap-1">
-              {t("Draw Cards", "कार्ड निकालें")} <ChevronRight className="w-4 h-4" />
+              {t("View Remedies", "उपाय देखें")} <ChevronRight className="w-4 h-4" />
             </span>
           </button>
         </div>
       </section>
 
-      {/* 4. THE NAKSHVYA AI */}
+      {/* 4. NAKSHVYA VEDIC CONSULTATION */}
       <section className="py-16 px-4 border-y border-amber-900/10 bg-gradient-to-r from-amber-50/50 via-purple-50/30 to-amber-50/50">
         <div className="max-w-4xl mx-auto text-center">
           <div className="mb-8">
             <h2 className="font-display text-3xl font-bold text-[#1A1024] mb-2">
-              {t("Meet Nakshvya AI", "मिलिए नक्षव्या वैदिक AI से")}
+              {t("Meet Nakshvya Jyotish", "मिलिए नक्षव्या वैदिक ज्योतिष से")}
             </h2>
             <p className="text-sm text-[#5A5266]">
-              {t("The world's most advanced Vedic Jyotish intelligence, trained on thousands of years of Shastras.", "सैकड़ों वर्षों के शास्त्रीय ग्रंथों के सूक्ष्म नियमों पर आधारित विश्व का सबसे सटीक वैदिक AI।")}
+              {t("Authentic Vedic Jyotish guidance, rooted in thousands of years of classical Shastras.", "सैकड़ों वर्षों के शास्त्रीय ग्रंथों के सूक्ष्म नियमों पर आधारित प्रामाणिक वैदिक परामर्श।")}
             </p>
           </div>
 
           <div className="card-paper p-8 max-w-2xl mx-auto flex flex-col md:flex-row items-center gap-8 border-amber-500/30 shadow-xl">
             <img
               src="/logo.png"
-              alt="Nakshvya AI"
+              alt="Nakshvya"
               className="w-32 h-32 rounded-full object-cover shadow-[0_0_35px_rgba(245,158,11,0.3)] border-2 border-amber-500/50 hover:scale-105 transition-transform shrink-0"
             />
             <div className="flex-1 text-center md:text-left">
-              <h3 className="font-bold text-2xl text-[#1A1024] mb-2">{t("Nakshvya AI", "नक्षव्या AI")}</h3>
+              <h3 className="font-bold text-2xl text-[#1A1024] mb-2">{t("Nakshvya Jyotish", "नक्षव्या ज्योतिष")}</h3>
               <p className="text-sm text-[#5A5266] mb-6">
-                {t("Instant, hyper-accurate readings synthesizing Vedic astrology, Tarot, and Numerology.", "वैदिक ज्योतिष, अंक ज्योतिष एवं प्रश्न शास्त्र का अत्यंत सटीक व त्वरित समन्वय।")}
+                {t("Instant, accurate readings synthesizing Vedic astrology, Kundli analysis, and Numerology — 100% Free.", "वैदिक ज्योतिष, कुंडली विश्लेषण एवं अंक ज्योतिष का अत्यंत सटीक व त्वरित समन्वय — 100% निःशुल्क।")}
               </p>
               
               <div className="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
@@ -433,7 +428,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="w-full sm:w-auto py-3 px-6 btn-cosmic-teal text-sm flex items-center justify-center gap-2 font-semibold"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span>{t("Start Chat (₹5/msg)", "चैट शुरू करें (₹5/संदेश)")}</span>
+                  <span>{t("Start Free Chat", "मुफ़्त चैट शुरू करें")}</span>
                 </button>
 
                 <button
@@ -442,7 +437,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="w-full sm:w-auto py-3 px-6 btn-cosmic-primary text-sm flex items-center justify-center gap-2 font-semibold"
                 >
                   <Phone className="w-4 h-4" />
-                  <span>{t("Voice Call (₹20/min)", "ऑडियो कॉल (₹20/मिनट)")}</span>
+                  <span>{t("Free Voice Call", "निःशुल्क ऑडियो कॉल")}</span>
                 </button>
               </div>
             </div>
@@ -523,6 +518,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         </div>
       </section>
 
+      {/* 6.5 DATA PRIVACY POLICY NOTICE */}
+      <section className="max-w-6xl mx-auto px-4 mt-4">
+        <div className="card-paper p-6 sm:p-8 border-emerald-500/30 bg-gradient-to-r from-emerald-50/70 via-white to-amber-50/40 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700 shrink-0 mt-0.5">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-display text-lg font-bold text-[#1A1024]">
+                {t("Data Privacy & Protection Policy", "डेटा गोपनीयता एवं सुरक्षा नीति")}
+              </h3>
+              <p className="text-xs sm:text-sm text-[#5A5266] mt-1 leading-relaxed max-w-2xl">
+                {t(
+                  "We collect your Email ID, Mobile Number, and Date/Time/Place of Birth solely to generate accurate Kundli charts and personalize your consultations. Your data is encrypted, never shared or sold to third parties, and compliant with India's DPDP Act.",
+                  "हम आपकी ईमेल आईडी, मोबाइल नंबर और जन्म तिथि/समय/स्थान का उपयोग केवल सटीक कुंडली निर्माण एवं व्यक्तिगत परामर्श के लिए करते हैं। आपका डेटा पूर्णतः एन्क्रिप्टेड है और किसी तीसरे पक्ष के साथ साझा नहीं किया जाता।"
+                )}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: "privacy" })}
+            className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 cursor-pointer transition-colors"
+          >
+            {t("View Privacy Policy", "गोपनीयता नीति देखें")}
+          </button>
+        </div>
+      </section>
+
       {/* 7. FOOTER CTA */}
       <section className="max-w-6xl mx-auto px-4 mt-8">
         <div className="card-paper p-8 md:p-12 text-center bg-gradient-to-r from-amber-100/70 via-white to-purple-100/60 border-amber-500/30 shadow-xl">
@@ -530,7 +554,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {t("Ready for Deep Astrological Guidance?", "गहन ज्योतिषीय मार्गदर्शन के लिए तैयार हैं?")}
           </h2>
           <p className="text-sm text-[#5A5266] max-w-xl mx-auto mb-8">
-            {t("Join over 50,000 seekers receiving daily Vedic insights and AI consultations.", "50,000 से अधिक जातकों के साथ जुड़ें जो प्रतिदिन प्रामाणिक वैदिक मार्गदर्शन एवं एआई परामर्श प्राप्त कर रहे हैं।")}
+            {t("Join over 50,000 seekers receiving daily Vedic insights and free consultations.", "50,000 से अधिक जातकों के साथ जुड़ें जो प्रतिदिन प्रामाणिक वैदिक मार्गदर्शन एवं निःशुल्क परामर्श प्राप्त कर रहे हैं।")}
           </p>
           <button
             type="button"

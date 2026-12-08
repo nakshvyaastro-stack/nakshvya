@@ -29,6 +29,7 @@ import {
   CheckCircle2,
   CalendarDays,
   Target,
+  Download,
 } from "lucide-react";
 import type {
   PageRoute,
@@ -1094,11 +1095,20 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 w-full sm:w-auto">
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto print:hidden">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="px-4 py-2.5 rounded-xl border border-amber-400/40 bg-amber-500/15 hover:bg-amber-500/25 text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-amber-200 cursor-pointer"
+                >
+                  <Download size={14} />
+                  <span>{t("Download PDF", "PDF डाउनलोड करें")}</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="px-4 py-2.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-200"
+                  className="px-4 py-2.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all text-slate-200 cursor-pointer"
                 >
                   <Share2 size={14} />
                   <span>{shareCopied ? "Link Copied!" : "Share Report"}</span>
@@ -1107,10 +1117,10 @@ export const LoveProblemPage: React.FC<LoveProblemPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate({ page: "consult", category: "marriage" })}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition-all"
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-xs shadow-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Phone size={14} />
-                  <span>{t("Talk to Astrologer", "ज्योतिषी से बात करें")}</span>
+                  <span>{t("Consult with Astrologer", "ज्योतिषी से परामर्श लें")}</span>
                 </button>
               </div>
             </div>

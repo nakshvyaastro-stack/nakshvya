@@ -51,7 +51,7 @@ import {
   CHAT_MESSAGES_PER_PACK,
   TTS_AUTO_PLAY_MAX_CHARS,
 } from "../lib/constants";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/src/lib/auth/AuthContext";
 import { ChatService } from "../services/chat.service";
 import { useLanguage } from "../lib/languageContext";
 
@@ -628,48 +628,17 @@ export default function AiChatClient({
               <p className="text-[10px] sm:text-[11px] text-slate-300 flex items-center gap-1.5">
                 <span className="text-emerald-400 font-medium">Online</span>
                 <span>•</span>
-                <span>{isFreeConsult ? t("FREE", "निःशुल्क") : `₹${counsellor.pricePerMin}/min`}</span>
+                <span>{t("FREE", "निःशुल्क")}</span>
               </p>
             </div>
           </div>
 
           {/* Right Header Controls */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            {isFreeConsult ? (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[11px] sm:text-xs font-bold text-emerald-300 shadow-sm">
-                <Sparkles size={12} className="text-emerald-400" />
-                <span>{t("FREE CONSULTATION", "निःशुल्क परामर्श")}</span>
-              </div>
-            ) : sessionDuration < 120 ? (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[11px] sm:text-xs font-semibold text-emerald-300 shadow-sm animate-pulse">
-                <Sparkles size={12} className="text-emerald-400" />
-                <span>
-                  {t(
-                    `Free: ${formatTimer(120 - sessionDuration)} left`,
-                    `मुफ़्त: ${formatTimer(120 - sessionDuration)} शेष`
-                  )}
-                </span>
-              </div>
-            ) : (
-              <div className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200">
-                <Clock size={12} className="text-amber-400" />
-                <span>{formatTimer(sessionDuration)}</span>
-                <span className="text-[10px] text-amber-400/90 font-sans ml-1">
-                  {isFreeConsult ? t("FREE", "निःशुल्क") : `₹${counsellor.pricePerMin}/min`}
-                </span>
-              </div>
-            )}
-
-            <button
-              id="chat-header-wallet-btn"
-              type="button"
-              onClick={onOpenWallet}
-              className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-semibold text-amber-300 hover:bg-amber-500/30 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Wallet size={12} className="text-amber-400 shrink-0" />
-              <span className="hidden sm:inline">{freeCredits} Free | {paidCredits} Paid</span>
-              <span className="sm:hidden font-mono font-bold">₹{paidCredits}</span>
-            </button>
+            <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-[11px] sm:text-xs font-bold text-emerald-300 shadow-sm">
+              <Sparkles size={12} className="text-emerald-400" />
+              <span>{t("FREE CONSULTATION", "निःशुल्क परामर्श")}</span>
+            </div>
 
             {(counsellor.isAI || Boolean(counsellor.phone)) && (
               <button

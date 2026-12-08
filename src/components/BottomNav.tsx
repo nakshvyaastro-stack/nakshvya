@@ -17,7 +17,7 @@ import {
   Moon,
 } from "lucide-react";
 import type { PageRoute } from "../types";
-import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton, UserButton } from "@/src/lib/auth/AuthContext";
 import { useLanguage } from "../lib/languageContext";
 import LanguageSelector from "./LanguageSelector";
 
@@ -108,35 +108,11 @@ export default function BottomNav({ currentRoute, onNavigate, isClerkConfigured 
               </button>
 
               <button
-                onClick={() => handleQuickNav({ page: "tarot" })}
-                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 hover:bg-purple-100 active:scale-95 transition-all cursor-pointer"
-              >
-                <Sparkles className="w-6 h-6 mb-1 text-purple-600" />
-                <span className="notranslate text-xs font-bold">{isHi ? "टैरो कार्ड" : "Tarot Cards"}</span>
-              </button>
-
-              <button
                 onClick={() => handleQuickNav({ page: "remedies" })}
                 className="flex flex-col items-center justify-center p-3 rounded-2xl bg-orange-50 border border-orange-200 text-orange-900 hover:bg-orange-100 active:scale-95 transition-all cursor-pointer"
               >
                 <Flame className="w-6 h-6 mb-1 text-orange-600" />
                 <span className="notranslate text-xs font-bold">{isHi ? "ज्योतिषीय उपाय" : "Remedies"}</span>
-              </button>
-
-              <button
-                onClick={() => handleQuickNav({ page: "archetype" })}
-                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 hover:bg-blue-100 active:scale-95 transition-all cursor-pointer"
-              >
-                <Compass className="w-6 h-6 mb-1 text-blue-600" />
-                <span className="notranslate text-xs font-bold">{isHi ? "व्यक्तित्व व स्वभाव" : "Cosmic Archetype"}</span>
-              </button>
-
-              <button
-                onClick={() => handleQuickNav({ page: "life-timeline" })}
-                className="flex flex-col items-center justify-center p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 active:scale-95 transition-all cursor-pointer"
-              >
-                <TrendingUp className="w-6 h-6 mb-1 text-emerald-600" />
-                <span className="notranslate text-xs font-bold">{isHi ? "जीवन चक्र व भविष्य" : "Life Timeline"}</span>
               </button>
             </div>
 

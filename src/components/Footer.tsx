@@ -76,10 +76,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate({ page: "tarot" })}
-                  className="hover:text-amber-300 transition-colors"
+                  onClick={() => onNavigate({ page: "horoscope", initialTab: "rashifal" })}
+                  className="hover:text-amber-300 transition-colors cursor-pointer"
                 >
-                  {t("3-Card Tarot Reading", "3-कार्ड टैरो रीडिंग")}
+                  {t("Daily Horoscope & Panchang", "दैनिक राशिफल एवं पंचांग")}
                 </button>
               </li>
             </ul>
@@ -219,20 +219,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               className="hover:text-amber-300 transition-colors cursor-pointer"
             >
               {dict.footer.terms}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ page: "astrologer-portal" })}
-              className="text-amber-400 hover:text-amber-300 font-semibold transition-colors cursor-pointer"
-            >
-              {t("Astrologer Portal", "ज्योतिषी पोर्टल")}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ page: "admin" })}
-              className="text-purple-300 hover:text-white font-semibold transition-colors cursor-pointer"
-            >
-              {t("Admin", "एडमिन")}
             </button>
             <button
               type="button"

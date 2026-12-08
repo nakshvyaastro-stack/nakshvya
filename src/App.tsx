@@ -76,7 +76,7 @@ import { TermsOfService } from "./screens/TermsOfService";
 import { RefundPolicy } from "./screens/RefundPolicy";
 import { ShastraModal } from "./components/shastra/ShastraModal";
 
-import { useUser, Show, SignInButton } from "@clerk/nextjs";
+import { useUser, Show, SignInButton } from "@/src/lib/auth/AuthContext";
 
 const STORAGE_PROFILE_KEY = "nakshvya_user_profile";
 
@@ -318,11 +318,6 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         setIsOnboardingOpen(true);
         return;
       }
-      // Mandatory Paid Balance Check for Real Human Astrologers (only if pricePerMin > 0)
-      if (!c.isAI && c.pricePerMin > 0 && paidCredits < 5) {
-        setRealAstroRechargePrompt(c);
-        return;
-      }
       setActiveChatCounsellor(c);
     });
   };
@@ -336,11 +331,6 @@ export default function App({ isClerkConfigured = false }: AppProps) {
       if (!isProfileFullySet(userProfile)) {
         setPendingSession({ type: "call", counsellor: c });
         setIsOnboardingOpen(true);
-        return;
-      }
-      // Mandatory Paid Balance Check for Real Human Astrologers (only if pricePerMin > 0)
-      if (!c.isAI && c.pricePerMin > 0 && paidCredits < c.pricePerMin) {
-        setRealAstroRechargePrompt(c);
         return;
       }
       setActiveCallCounsellor(c);
@@ -1195,17 +1185,7 @@ export default function App({ isClerkConfigured = false }: AppProps) {
         />
       )}
 
-      {/* Wallet Modal */}
-      {isWalletOpen && (
-        <WalletModal
-          freeCredits={freeCredits}
-          paidCredits={paidCredits}
-          claimStreak={claimStreak}
-          userProfile={userProfile}
-          onClose={() => setIsWalletOpen(false)}
-          onRecharge={(amount, bonus, isTrial) => handleRecharge(amount, bonus, isTrial)}
-        />
-      )}
+      {/* Wallet & Recharge modals disabled — 100% Free Mode */}
 
       {/* Mandatory Recharge Modal for Real Human Astrologer Consultation */}
       {realAstroRechargePrompt && (

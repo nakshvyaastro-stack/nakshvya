@@ -20,6 +20,7 @@ import {
   Share2,
   Wand2,
   Lock,
+  Download,
 } from "lucide-react";
 import type { PageRoute, GunMilanResult, UserProfile } from "../../types";
 import { calculateGunMilan } from "../../lib/vedicEngine/gunMilanEngine";
@@ -927,20 +928,26 @@ export const KundliMatchingPage: React.FC<KundliMatchingPageProps> = ({
                     : "दोष परिहार, सटीक विवाह लग्न मुहूर्त, एवं दोनों परिवारों के सामंजस्य हेतु वरिष्ठ ज्योतिषी से बात करें।"}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate({ page: "consult", category: "marriage" })}
-                className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/30 flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-all active:scale-98"
-              >
-                <Phone size={14} />
-                <span>
-                  {matchingMode === "crush"
-                    ? "Talk to Relationship Astrologer"
-                    : matchingMode === "bff"
-                    ? "Talk to Astrologer"
-                    : "Talk to Marriage Astrologer"}
-                </span>
-              </button>
+              <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto shrink-0 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white border border-amber-500/40 hover:bg-amber-50 text-[#3B0759] font-bold text-xs shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all"
+                >
+                  <Download size={14} />
+                  <span>{t("Download PDF", "PDF डाउनलोड करें")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ page: "consult", category: "marriage" })}
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/30 flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-all active:scale-98"
+                >
+                  <Phone size={14} />
+                  <span>
+                    {t("Consult with Astrologer", "ज्योतिषी से परामर्श लें")}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         )}

@@ -22,7 +22,9 @@ import {
   ChevronRight,
   TestTube,
   Search,
-  Moon
+  Moon,
+  Download,
+  Phone,
 } from "lucide-react";
 import type { UserProfile, KundliData, WhyThisConclusionData } from "../types";
 import WhyThisConclusionModal from "./WhyThisConclusionModal";
@@ -1293,6 +1295,34 @@ export default function KundliViewer({
                   </p>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Bottom Kundli PDF Download & Consult with Astrologer CTAs */}
+          <div className="card-paper p-5 sm:p-6 border border-amber-500/30 bg-gradient-to-r from-amber-50/70 via-white to-purple-50/60 shadow-md flex flex-col items-center text-center gap-3 print:hidden">
+            <h3 className="font-display text-base sm:text-lg font-bold text-[#1A1024]">
+              {t("Save Your Janma Kundli or Speak with an Astrologer", "अपनी जन्म कुंडली डाउनलोड करें या ज्योतिषी से परामर्श लें")}
+            </h3>
+            <p className="text-xs text-[#5A5266] max-w-xl">
+              {t("Download a printable PDF copy of your complete birth chart, or consult our Vedic astrologers for personalized guidance.", "अपनी संपूर्ण जन्म कुंडली की प्रिंटेबल PDF कॉपी डाउनलोड करें, या हमारे वैदिक ज्योतिषियों से निःशुल्क सलाह लें।")}
+            </p>
+            <div className="flex flex-col items-center gap-2.5 w-full max-w-sm mt-1">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
+              >
+                <Download size={16} />
+                <span>{t("Download Kundli PDF", "कुंडली PDF डाउनलोड करें")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onConsultChart}
+                className="w-full py-3 px-6 rounded-xl bg-[#3B0759] hover:bg-[#4c0b73] text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
+              >
+                <Phone size={16} />
+                <span>{t("Consult with Astrologer", "ज्योतिषी से परामर्श लें")}</span>
+              </button>
             </div>
           </div>
         </>

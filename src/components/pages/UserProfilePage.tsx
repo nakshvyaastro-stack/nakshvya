@@ -218,25 +218,16 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-amber-300 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 w-full sm:w-auto">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">
-                <Wallet size={20} />
-              </div>
-              <div>
-                <h3 className="font-bold text-[#1A1024] text-xs sm:text-sm">Wallet Balance</h3>
-                <div className="text-xs text-[#5A5266]">
-                  <span className="text-emerald-700 font-semibold">Free: {freeCredits.toFixed(0)}</span> |{" "}
-                  <span className="text-amber-800 font-semibold">Paid: {paidCredits.toFixed(0)}</span>
-                </div>
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 shadow-sm flex items-center gap-3 w-full sm:w-auto">
+            <div className="p-2 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700">
+              <Sparkles size={20} />
+            </div>
+            <div>
+              <h3 className="font-bold text-[#1A1024] text-xs sm:text-sm">{t("100% Free Vedic Access", "100% निःशुल्क वैदिक सेवा")}</h3>
+              <div className="text-xs text-emerald-800 font-semibold">
+                {t("All Kundli & Consultations Free", "सभी कुंडली व परामर्श निःशुल्क")}
               </div>
             </div>
-            <button
-              onClick={onOpenWallet}
-              className="w-full sm:w-auto px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 text-xs font-bold hover:from-amber-400 hover:to-amber-500 transition-all shadow-sm cursor-pointer text-center"
-            >
-              {t("Add Funds", "रिचार्ज करें")}
-            </button>
           </div>
         </div>
       </div>
@@ -680,21 +671,14 @@ export const UserProfilePage: React.FC<UserProfilePageProps> = ({
           <div className="card-paper p-6 sm:p-8 bg-white border border-amber-500/20 rounded-2xl shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display font-bold text-xl text-[#1A1024]">
-                Wallet Transactions & Razorpay Invoices
+                {t("Consultation History & Ledger", "परामर्श एवं सेवा विवरण")}
               </h2>
-              <button
-                type="button"
-                onClick={onOpenWallet}
-                className="px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs rounded-xl cursor-pointer shadow-sm hover:from-amber-400 hover:to-amber-500 transition-all"
-              >
-                + Recharge Wallet
-              </button>
             </div>
 
             <div className="overflow-x-auto">
               {ledgerHistory.length === 0 ? (
                 <p className="py-10 text-center text-xs text-[#5A5266]">
-                  Abhi tak koi transaction nahi hui. Recharge karne par yahan aapka real Razorpay ledger dikhega.
+                  {t("All Vedic consultations and Kundli services are currently 100% Free.", "सभी वैदिक परामर्श एवं कुंडली सेवाएं वर्तमान में 100% निःशुल्क हैं।")}
                 </p>
               ) : (
               <table className="w-full text-xs text-left">

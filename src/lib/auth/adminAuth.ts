@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/src/lib/auth/userAuth";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/src/lib/db/connect";
 import { SystemSettingModel, memoryFallbackStore } from "@/src/lib/db/models";

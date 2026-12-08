@@ -85,23 +85,28 @@ export default function CounsellorCard({
               <span className="h-px flex-1 bg-amber-500/20" />
             </div>
 
-            <div className="flex items-center gap-1.5 mt-1">
-              <h3 className="font-display text-lg font-bold text-[#1A1024] group-hover:text-[#3B0759] transition-colors truncate">
-                {c.name}
-              </h3>
-              <span title={t("Verified Astrologer", "प्रमाणित ज्योतिषी")} className="inline-flex">
-                <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
-              </span>
-              {c.isAI ? (
-                <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-purple-50 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#3B0759] border border-purple-200">
-                  🤖 {t("AI", "एआई")}
+            <div className="mt-1">
+              <div className="flex items-start gap-1.5">
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#1A1024] group-hover:text-[#3B0759] transition-colors leading-snug break-words">
+                  {c.name}
+                </h3>
+                <span title={t("Verified Astrologer", "प्रमाणित ज्योतिषी")} className="inline-flex mt-1 shrink-0">
+                  <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
                 </span>
-              ) : (
-                <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] font-bold tracking-wider text-emerald-800 border border-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {t("Real Astrologer", "प्रमाणित गुरु")}
-                </span>
-              )}
+              </div>
+              <div className="mt-1">
+                {c.isAI ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#3B0759] border border-purple-200">
+                    <Sparkles size={10} className="text-[#3B0759]" />
+                    {t("Vedic Scholar", "वैदिक आचार्य")}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold tracking-wider text-emerald-800 border border-emerald-300">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {t("Real Astrologer", "प्रमाणित गुरु")}
+                  </span>
+                )}
+              </div>
             </div>
 
             <p className="text-xs text-[#5A5266] line-clamp-2 mt-0.5 italic leading-relaxed">
@@ -146,21 +151,9 @@ export default function CounsellorCard({
       <div className="p-3 px-4 flex items-center justify-between gap-2 bg-[#FAF7F2] border-t border-amber-900/10">
         <div className="flex flex-col">
           <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-800">{t("Rate", "शुल्क")}</span>
-          {c.pricePerMin === 0 ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-display text-xs font-extrabold uppercase tracking-wider">
-              {t("FREE", "निःशुल्क")}
-            </span>
-          ) : (
-            <div className="flex items-baseline gap-1">
-              {c.originalPricePerMin && c.originalPricePerMin > c.pricePerMin && (
-                <span className="text-xs text-slate-400 line-through">₹{c.originalPricePerMin}</span>
-              )}
-              <span className="font-display text-base font-bold text-[#3B0759]">
-                ₹{c.pricePerMin}
-              </span>
-              <span className="text-[11px] text-slate-600">/{t("min", "मिनट")}</span>
-            </div>
-          )}
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 font-display text-xs font-extrabold uppercase tracking-wider">
+            {t("FREE", "निःशुल्क")}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">

@@ -36,8 +36,17 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
     }
   }, [initialTab]);
 
+  const todayIso = useMemo(() => new Date().toISOString().split("T")[0], []);
+  const [selectedDate, setSelectedDate] = useState<string>(todayIso);
+
+  const shiftDate = (days: number) => {
+    const base = new Date(`${selectedDate}T12:00:00`);
+    base.setDate(base.getDate() + days);
+    setSelectedDate(base.toISOString().split("T")[0]);
+  };
+
   // Initial client calculation ensures zero layout shift & immediate dynamic data
-  const initialHoroscope = useMemo(() => calculateDailyHoroscope(new Date()), []);
+  const initialHoroscope = useMemo(() => calculateDailyHoroscope(new Date(`${selectedDate}T06:00:00`)), [selectedDate]);
   const [horoscopeData, setHoroscopeData] = useState<DailyHoroscopeResult>(initialHoroscope);
   type SignMeta = (typeof SIGN_METADATA)[number];
   const [selectedSign, setSelectedSign] = useState<SignMeta>(SIGN_METADATA[0]);
@@ -46,15 +55,17 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
   const [isZodiacFinderOpen, setIsZodiacFinderOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    // 1. Fetch live Panchang
-    fetch("/api/panchang")
+    setHoroscopeData(calculateDailyHoroscope(new Date(`${selectedDate}T06:00:00`)));
+
+    // 1. Fetch live Panchang for selected date
+    fetch(`/api/panchang?date=${encodeURIComponent(selectedDate)}`)
       .then((res) => res.json())
       .then((data) => setPanchang(data))
       .catch((err) => console.error("Panchang fetch error:", err));
 
-    // 2. Fetch live Vedic Horoscope
+    // 2. Fetch live Vedic Horoscope for selected date
     setLoading(true);
-    fetch("/api/horoscope")
+    fetch(`/api/horoscope?date=${encodeURIComponent(selectedDate)}`)
       .then((res) => res.json())
       .then((data: DailyHoroscopeResult) => {
         if (data && data.predictions) {
@@ -65,7 +76,7 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
         console.warn("Horoscope API fallback to client calculation:", err);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [selectedDate]);
 
   const currentPred: SignForecast =
     horoscopeData.predictions[selectedSign.name] ||
@@ -74,6 +85,48 @@ export default function HoroscopePanchang({ initialTab = "panchang" }: Horoscope
 
   return (
     <div id="horoscope-panchang-view" className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
+      {/* Date Selector Bar (Yesterday / Today / Tomorrow / Custom Date) */}
+      {activeTab !== "festivals" && (
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-white border border-amber-500/25 shadow-sm">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => shiftDate(-1)}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer transition-colors"
+            >
+              ← {t("Yesterday", "कल (बीता हुआ)")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedDate(todayIso)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                selectedDate === todayIso
+                  ? "bg-amber-500 text-slate-950 border-amber-500 shadow-xs"
+                  : "bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200"
+              }`}
+            >
+              {t("Today", "आज")}
+            </button>
+            <button
+              type="button"
+              onClick={() => shiftDate(1)}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer transition-colors"
+            >
+              {t("Tomorrow", "कल (आने वाला)")} →
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            <Calendar size={14} className="text-amber-700" />
+            <input
+              type="date"
+              aria-label={t("Select date for horoscope and panchang", "राशिफल और पंचांग के लिए तिथि चुनें")}
+              value={selectedDate}
+              onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
+              className="px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50/50 text-xs font-semibold text-[#1A1024] focus:outline-none focus:border-amber-500"
+            />
+          </div>
+        </div>
+      )}
       {/* Top Main Navigation Tabs */}
       <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-white/95 border border-amber-500/30 shadow-md backdrop-blur-md overflow-x-auto no-scrollbar">
         <button

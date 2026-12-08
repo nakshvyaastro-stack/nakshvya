@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import {
   Compass,
   Sparkles,
@@ -7,16 +7,12 @@ import {
   Clock,
   Flame,
   MessageSquare,
-  TrendingUp,
-  User,
   ChevronRight,
-  Gift,
-  Heart,
   Calendar,
+  ShieldCheck,
 } from 'lucide-react';
 import type { PageRoute, UserProfile } from '../../types';
 import { DailyCosmicCoffeeWidget } from '../viralCards/DailyCosmicCoffeeWidget';
-import { GiftCreditsModal } from '../viralCards/GiftCreditsModal';
 import { FreeVedicServices } from '../kundlidarpan/FreeVedicServices';
 import { useLanguage } from '../../lib/languageContext';
 
@@ -27,19 +23,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onOpenOnboarding }) => {
-  const { dict, t, isHi } = useLanguage();
-  const [isGiftModalOpen, setIsGiftModalOpen] = useState(false);
-  const [giftSender, setGiftSender] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const giftFrom = params.get('giftFrom');
-      if (giftFrom) {
-        setGiftSender(giftFrom);
-      }
-    }
-  }, []);
+  const { t, isHi } = useLanguage();
 
   const userName = userProfile.displayName ? userProfile.displayName.split(' ')[0] : t('Seeker', 'जातक');
 
@@ -71,37 +55,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 pt-6 pb-28 sm:pb-12 text-[#1A1024]">
-      {/* Recipient Gift Welcome Toast */}
-      {giftSender && (
-        <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/70 to-white border border-emerald-300 shadow-lg flex items-center justify-between gap-4 animate-in slide-in-from-top">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-2xl shadow-md shrink-0">
-              🎁
-            </div>
-            <div>
-              <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">
-                {t("Gift Credits Claimed!", "उपहार क्रेडिट्स प्राप्त हुए!")}
-              </span>
-              <h3 className="font-serif font-bold text-sm sm:text-base text-[#1A1024]">
-                ✨ {giftSender} {t("gifted you 100 Free Vedic Credits!", "ने आपको 100 मुफ़्त वैदिक क्रेडिट्स उपहार दिए हैं!")}
-              </h3>
-              <p className="text-xs text-[#5A5266]">
-                {t(
-                  "Your complimentary credits are active in your account. Use them for your complete Janam Kundli, 36-Guna matching, or AI consultations.",
-                  "आपके मुफ़्त क्रेडिट्स खाते में जुड़ चुके हैं। इनका उपयोग जन्म कुंडली, 36-गुण मिलान या एआई परामर्श हेतु करें।"
-                )}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() => setGiftSender(null)}
-            className="text-xs text-[#5A5266] hover:text-[#1A1024] px-3 py-1.5 rounded-lg bg-white border border-[#E8DFD0] cursor-pointer shrink-0 font-medium"
-          >
-            {t("Dismiss", "हटाएं")}
-          </button>
-        </div>
-      )}
-
       {/* Welcome Banner */}
       <div className="card-paper p-6 sm:p-8 mb-8 relative overflow-hidden bg-gradient-to-r from-amber-100/60 via-white to-purple-100/50 border-amber-500/30 shadow-xl">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
@@ -133,35 +86,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
       {/* VIRAL HABIT LOOP: Daily Cosmic Coffee WhatsApp Status Widget */}
       <div className="mb-8">
         <DailyCosmicCoffeeWidget userProfile={userProfile} />
-      </div>
-
-      {/* VIRAL ALTRUISTIC GIFT LOOP: Gift 100 Credits CTA Banner */}
-      <div className="card-paper p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50 via-white to-amber-100/60 border border-amber-500/30 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/25 shrink-0">
-            🎁
-          </div>
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-200/70 text-amber-900 text-[10px] font-bold uppercase tracking-wider mb-0.5">
-              <Sparkles size={11} />
-              <span>{t("Free Credit Gift Loop", "मुफ़्त क्रेडिट्स उपहार")}</span>
-            </div>
-            <h3 className="font-serif font-bold text-sm sm:text-base text-[#1A1024]">
-              {t("Gift 100 Free Vedic Credits to a Friend", "मित्र को 100 मुफ़्त वैदिक क्रेडिट्स उपहार दें")}
-            </h3>
-            <p className="text-xs text-[#5A5266]">
-              {t("Send a free consultation via WhatsApp. When your friend claims it, you receive +50 Bonus Credits automatically!", "व्हाट्सएप पर मुफ़्त परामर्श लिंक साझा करें। मित्र के जुड़ते ही आपको मिलेंगे +50 बोनस क्रेडिट्स!")}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsGiftModalOpen(true)}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 shrink-0"
-        >
-          <Gift size={14} />
-          <span>{t("Gift 100 Credits 🎁", "100 क्रेडिट्स उपहार दें 🎁")}</span>
-        </button>
       </div>
 
       {/* Free Vedic Services (kundlidarpan.in inspired) */}
@@ -209,7 +133,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <div className="w-12 h-12 rounded-2xl bg-teal-100 border border-teal-300 flex items-center justify-center text-teal-800 mb-3 group-hover:scale-110 transition-transform">
             <Compass className="w-6 h-6" />
           </div>
-          <span className="text-xs sm:text-sm font-bold text-[#1A1024] group-hover:text-[#3B0759] mb-1">{t("Janma Kundli", "जन्म कुंडली")}</span>
+          <span className="text-xs sm:text-sm font-bold text-[#1A1024] group-hover:text-[#3B0759] mb-1">{t("Get Free Kundli", "मुफ़्त कुंडली")}</span>
           <span className="text-xs text-[#5A5266]">{t("D1 & D9 Charts", "D1 व D9 लग्न चक्र")}</span>
         </button>
 
@@ -236,17 +160,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
         </button>
 
         <button
-          onClick={() => onNavigate({ page: 'life-timeline' })}
-          className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-emerald-500/50 group cursor-pointer"
-        >
-          <div className="w-12 h-12 rounded-2xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-800 mb-3 group-hover:scale-110 transition-transform">
-            <TrendingUp className="w-6 h-6" />
-          </div>
-          <span className="text-xs sm:text-sm font-bold text-[#1A1024] group-hover:text-[#3B0759] mb-1">{t("Life Timeline", "जीवन चक्र")}</span>
-          <span className="text-xs text-[#5A5266]">{t("Future Peaks", "भविष्य के शिखर")}</span>
-        </button>
-
-        <button
           onClick={() => onNavigate({ page: 'remedies' })}
           className="card-cosmic p-4 text-center flex flex-col items-center justify-center hover:border-orange-500/50 group cursor-pointer"
         >
@@ -256,26 +169,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
           <span className="text-xs sm:text-sm font-bold text-[#1A1024] group-hover:text-[#3B0759] mb-1">{t("Daily Remedies", "दैनिक उपाय")}</span>
           <span className="text-xs text-[#5A5266]">{t("Mantras & Puja", "मंत्र एवं पूजा")}</span>
         </button>
-
-        <button
-          onClick={() => onNavigate({ page: 'tarot' })}
-          className="card-paper p-4 text-center flex flex-col items-center justify-center border-amber-900/10 hover:border-amber-500/40 hover:shadow-md group cursor-pointer transition-all"
-        >
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3 group-hover:scale-110 transition-transform">
-            <Sparkles className="w-6 h-6" />
-          </div>
-          <span className="text-xs sm:text-sm font-bold text-[#1A1024] group-hover:text-[#3B0759] mb-1">{t("Tarot Reading", "टैरो रीडिंग")}</span>
-          <span className="text-xs text-[#5A5266]">{t("3-Card Draw", "3-कार्ड मार्गदर्शन")}</span>
-        </button>
       </div>
 
-      {/* Instant AI Consultation Widget */}
+      {/* Instant Consultation Widget */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
         <div className="md:col-span-2 card-paper p-6 border-amber-500/30 shadow-md">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-lg text-[#1A1024] flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-amber-400" />
-              <span>{t("Ask Acharya Agastyaa (AI)", "आचार्य अगस्त्य से पूछें (AI)")}</span>
+              <span>{t("Ask Acharya Agastyaa", "आचार्य अगस्त्य से पूछें")}</span>
             </h3>
             <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full border border-emerald-300">
               ● {t("ONLINE 24/7", "सक्रिय 24/7")}
@@ -291,7 +193,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
               className="btn-cosmic-primary text-xs sm:text-sm px-5 py-2.5 flex items-center gap-2 cursor-pointer"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>{t("Start Free AI Chat", "मुफ़्त एआई चैट शुरू करें")}</span>
+              <span>{t("Start Free Chat", "मुफ़्त चैट शुरू करें")}</span>
             </button>
           </div>
         </div>
@@ -321,12 +223,34 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, userProfile, onO
         </div>
       </div>
 
-      {/* Gift Credits Modal */}
-      <GiftCreditsModal
-        isOpen={isGiftModalOpen}
-        onClose={() => setIsGiftModalOpen(false)}
-        userProfile={userProfile}
-      />
+      {/* Data Privacy Policy Notice */}
+      <div className="card-paper p-5 sm:p-6 border-emerald-500/30 bg-gradient-to-r from-emerald-50/60 via-white to-amber-50/40 shadow-sm mb-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700 shrink-0 mt-0.5">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm sm:text-base text-[#1A1024]">
+                {t("Your Data Privacy & Protection", "आपकी डेटा गोपनीयता एवं सुरक्षा")}
+              </h3>
+              <p className="text-xs text-[#5A5266] mt-1 leading-relaxed">
+                {t(
+                  "We collect your Email ID, Mobile Number, Date/Time/Place of Birth strictly to generate accurate Kundli charts and personalize your consultation. Your personal data is encrypted, never sold to third parties, and protected under India's DPDP Act.",
+                  "हम आपकी ईमेल आईडी, मोबाइल नंबर और जन्म तिथि/समय/स्थान का उपयोग केवल सटीक कुंडली निर्माण व परामर्श के लिए करते हैं। आपका डेटा पूर्णतः एन्क्रिप्टेड है और किसी तीसरे पक्ष को नहीं बेचा जाता।"
+                )}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate({ page: 'privacy' })}
+            className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 cursor-pointer transition-colors"
+          >
+            {t("Read Data Privacy Policy", "डेटा गोपनीयता नीति पढ़ें")}
+          </button>
+        </div>
+      </div>
     </div>
   );
 };

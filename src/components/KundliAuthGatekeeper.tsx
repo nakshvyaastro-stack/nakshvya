@@ -13,7 +13,7 @@ import {
   Clock,
   Layers,
 } from "lucide-react";
-import { SignInButton, SignUpButton } from "@clerk/nextjs";
+import { SignInButton, SignUpButton } from "@/src/lib/auth/AuthContext";
 import type { PageRoute } from "../types";
 
 interface KundliAuthGatekeeperProps {
@@ -149,6 +149,13 @@ export const KundliAuthGatekeeper: React.FC<KundliAuthGatekeeperProps> = ({
           )}
         </div>
 
+        {/* Login Methods Badge */}
+        <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 mb-4">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/90 border border-amber-500/30 text-amber-200 text-xs font-semibold">
+            ✉️ Verified Email &amp; Password Login
+          </span>
+        </div>
+
         {/* CTA Buttons */}
         <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto">
           <SignInButton mode="modal">
@@ -157,7 +164,7 @@ export const KundliAuthGatekeeper: React.FC<KundliAuthGatekeeperProps> = ({
               className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-sm sm:text-base shadow-[0_4px_25px_rgba(245,158,11,0.35)] transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-95"
             >
               <Sparkles size={18} className="fill-slate-950" />
-              <span>लॉगिन करें / Sign In</span>
+              <span>Sign In with Email</span>
             </button>
           </SignInButton>
 

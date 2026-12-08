@@ -15,7 +15,7 @@ import {
   Globe,
   MessageSquare,
 } from "lucide-react";
-import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { Show, SignInButton, SignUpButton, UserButton } from "@/src/lib/auth/AuthContext";
 import type { UserProfile, PageRoute } from "../types";
 import { isProfileFullySet } from "../lib/profileSanitizer";
 import { useLanguage } from "../lib/languageContext";
@@ -159,11 +159,10 @@ export default function Navbar({
   }[] = [
     { id: "home", label: t("Home", "होम"), route: { page: "landing" }, icon: Sparkles },
     { id: "consult", label: t("Consult", "परामर्श"), route: { page: "consult" }, icon: Phone },
-    { id: "kundli", label: t("Kundli", "कुंडली"), route: { page: "kundli" }, icon: ScrollText },
+    { id: "kundli", label: t("Get Free Kundli", "मुफ़्त कुंडली"), route: { page: "kundli" }, icon: ScrollText },
     { id: "matching", label: t("36 Gunas", "36 गुण"), route: { page: "kundli-matching" }, icon: HeartHandshake },
     { id: "love", label: t("Love Radar", "लव समस्या"), route: { page: "love-problem" }, icon: HeartCrack },
     { id: "horoscope", label: t("Horoscope", "राशिफल"), route: { page: "horoscope", initialTab: "rashifal" }, icon: Sun },
-    { id: "tarot", label: t("Tarot", "टैरो"), route: { page: "tarot" }, icon: Compass },
     { id: "blogs", label: t("Articles", "लेख"), route: { page: "blogs" }, icon: BookOpen },
   ];
 
@@ -281,24 +280,6 @@ export default function Navbar({
             <User size={14} className="text-[#3B0759]" />
             <span className="truncate max-w-[72px]">
               {userProfile.displayName ? userProfile.displayName.split(" ")[0] : t("Profile", "प्रोफाइल")}
-            </span>
-          </button>
-
-          {/* Wallet Button */}
-          <button
-            id="nav-wallet-btn"
-            type="button"
-            onClick={onOpenWallet}
-            aria-label={`Wallet: ${freeCredits} free credits, ${paidCredits} paid credits`}
-            className="flex items-center gap-1.5 pl-2.5 pr-2 py-1.5 rounded-full bg-slate-900/90 border border-white/15 hover:border-amber-400/50 shadow-xs transition-all cursor-pointer group"
-          >
-            <Wallet size={14} className="text-amber-400 group-hover:scale-110 transition-transform shrink-0" />
-            <div className="hidden sm:flex flex-col items-start leading-none">
-              <span className="text-[10px] font-bold text-amber-300">F:{freeCredits.toFixed(0)}</span>
-              <span className="text-[10px] font-bold text-amber-400">P:{paidCredits.toFixed(0)}</span>
-            </div>
-            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-[11px] font-bold flex items-center justify-center shadow-xs shrink-0">
-              +
             </span>
           </button>
         </div>

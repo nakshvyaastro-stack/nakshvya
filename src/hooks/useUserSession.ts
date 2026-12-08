@@ -10,7 +10,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import type { UserProfile } from "../types";
 import { SESSION_STALE_MS, INITIAL_FREE_CREDITS } from "../lib/constants";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/src/lib/auth/AuthContext";
 import { UserService } from "../services/user.service";
 
 // ─── localStorage keys ────────────────────────────────────────────────────────
