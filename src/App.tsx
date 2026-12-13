@@ -519,6 +519,12 @@ export default function App({ isClerkConfigured = false }: AppProps) {
             }}
             onOpenOnboarding={() => setIsOnboardingOpen(true)}
             onSwitchCounsellor={(c) => setActiveChatCounsellor(c)}
+            realAstrologers={counsellorCatalog.filter((c) => c.isAI === false)}
+            onBrowseRealAstrologers={() => {
+              setActiveChatCounsellor(null);
+              setConsultTypeTab("real");
+              handleNavigate({ page: "consult" });
+            }}
           />
           {isWalletOpen && (
             <WalletModal

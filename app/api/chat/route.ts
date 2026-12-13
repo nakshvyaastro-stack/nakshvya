@@ -121,6 +121,12 @@ export async function POST(req: NextRequest) {
       evidenceBlock = `MATCHED CLASSICAL SHASTRA EVIDENCE (Format: TOON):\n${objectToToon({ classical_evidence: formattedCitations })}`;
     }
 
+    const userTurnCount = messages.filter((m: any) => m?.role === "user").length;
+    const realGuruNudge = userTurnCount >= 4
+      ? `\n8. REAL ASTROGURU RECOMMENDATION (AFTER 4+ MESSAGES):
+   - The user has now sent ${userTurnCount} messages in this AI chat. At the end of your reply, add 1 warm, natural sentence suggesting that for deeper, personalized Kundli guidance and exact remedies, they can chat with a verified Real Astroguru on the platform.`
+      : "";
+
     const systemInstruction = `You are ${counsellorName}, a verified Indian Vedic astrology counsellor${experienceYears > 0 ? ` with ${experienceYears} years of experience` : ""}${hometown ? ` from ${hometown}` : ""}.
 Specialties: ${specialties}.
 Languages you speak: ${languages}.
@@ -156,7 +162,7 @@ CRITICAL ASTROLOGY COUNSELLING GUIDELINES:
    - Recommend at most 1 or 2 precise, actionable remedies per message.
 5. NO CONDITIONAL GUESSING: You already have their chart. Do NOT say "agar aapka 7th house jude toh". Speak with confident astrological authority based on the facts provided.
 6. ASTROLOGICAL ACCURACY: In Vedic Jyotish, Saturn (Shani) has Digbala in the 7th house (West), Sun/Mars in the 10th house (South), Jupiter/Mercury in the 1st house (East), and Moon/Venus in the 4th house (North). Do not state incorrect Digbala.
-7. LENGTH & FORMAT: 2 to 4 complete, cohesive sentences. Complete every thought cleanly—never cut off mid-sentence. Pure natural conversational prose only (no markdown code blocks, tables, or robotic bulleted lists).`;
+7. LENGTH & FORMAT: 2 to 4 complete, cohesive sentences. Complete every thought cleanly—never cut off mid-sentence. Pure natural conversational prose only (no markdown code blocks, tables, or robotic bulleted lists).${realGuruNudge}`;
 
     const llmResponse = await routeLLMRequest(
       messages.slice(-8).map((m: any) => ({

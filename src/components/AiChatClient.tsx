@@ -31,7 +31,9 @@ import {
   Coins,
   Calculator,
   PanelLeft,
-  Plus
+  Plus,
+  X,
+  UserCheck
 } from "lucide-react";
 import type { Counsellor, UserProfile, ChatMessage, KundliData, OrchestratorTrace, WhyThisConclusionData } from "../types";
 import { executeOrchestratorPipeline } from "../lib/orchestrator/orchestrator";
@@ -88,6 +90,8 @@ interface AiChatClientProps {
   onOpenOrchestrator: (trace?: OrchestratorTrace) => void;
   onOpenOnboarding?: () => void;
   onSwitchCounsellor?: (counsellor: Counsellor) => void;
+  onBrowseRealAstrologers?: () => void;
+  realAstrologers?: Counsellor[];
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -104,6 +108,8 @@ export default function AiChatClient({
   onOpenOrchestrator,
   onOpenOnboarding,
   onSwitchCounsellor,
+  onBrowseRealAstrologers,
+  realAstrologers = [],
 }: AiChatClientProps) {
   const { dict, t, isHi, language } = useLanguage();
   const { getToken, userId: authUserId } = useAuth();
@@ -156,8 +162,26 @@ export default function AiChatClient({
   /** Current quota ceiling (starts at free quota, +10 per paid pack) */
   const [messageQuota, setMessageQuota] = useState(CHAT_FREE_MESSAGE_QUOTA);
   const [showPaymentPrompt, setShowPaymentPrompt] = useState(false);
+  const [isRealGuruSuggestionDismissed, setIsRealGuruSuggestionDismissed] = useState(false);
+
+  const sentUserMessageCount = messages.filter((m) => m.role === "user").length;
+  const shouldSuggestRealAstroguru =
+    !isHumanAstro &&
+    sentUserMessageCount >= 4 &&
+    !isTyping &&
+    !isRealGuruSuggestionDismissed;
+
+  const suggestedRealAstros = realAstrologers
+    .filter((c) => c.isAI === false)
+    .sort((a, b) => Number(b.waitMinutes === 0) - Number(a.waitMinutes === 0))
+    .slice(0, 2);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Reset suggestion dismissal when switching sessions or counsellors
+  useEffect(() => {
+    setIsRealGuruSuggestionDismissed(false);
+  }, [currentSessionId, counsellor.slug]);
 
   // Sync session when counsellor changes
   useEffect(() => {
@@ -848,6 +872,112 @@ export default function AiChatClient({
           <div className="flex items-center gap-2 text-xs text-amber-300 font-semibold bg-amber-500/20 border border-amber-500/40 p-2.5 px-4 rounded-xl w-fit shadow-xs animate-pulse">
             <Mic size={14} className="animate-spin text-amber-400" />
             <span>आपकी वाणी को सुना जा रहा है...</span>
+          </div>
+        )}
+
+        {/* AI Suggestion to consult a Real Astroguru after 4+ user messages */}
+        {shouldSuggestRealAstroguru && (
+          <div
+            id="ai-real-astroguru-suggestion"
+            className="relative rounded-2xl bg-gradient-to-br from-amber-500/15 via-slate-900/95 to-emerald-500/10 border border-amber-500/45 p-4 shadow-lg space-y-3"
+          >
+            <button
+              type="button"
+              onClick={() => setIsRealGuruSuggestionDismissed(true)}
+              className="absolute top-3 right-3 p-1 rounded-full text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label="Dismiss suggestion"
+            >
+              <X size={15} />
+            </button>
+
+            <div className="flex items-start gap-3 pr-6">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                <UserCheck size={18} className="text-amber-400" />
+              </div>
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <Sparkles size={10} />
+                  {t("AI Suggestion", "AI सुझाव")}
+                </span>
+                <p className="text-sm font-semibold text-slate-100 leading-snug">
+                  {t(
+                    "For deeper & more accurate guidance, chat with a Real Astroguru!",
+                    "बेहतर और गहन जानकारी के लिए हमारे Real Astroguru से चैट करें!"
+                  )}
+                </p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {t(
+                    "You've explored initial insights with AI. Connect with a verified human Astroguru for personalized Kundli analysis and exact remedies.",
+                    "AI से प्रारंभिक जानकारी के बाद, सटीक कुंडली विश्लेषण और व्यक्तिगत उपाय के लिए प्रमाणित रियल एस्ट्रोगुरु से जुड़ें।"
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {suggestedRealAstros.length > 0 && onSwitchCounsellor && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                {suggestedRealAstros.map((astro) => (
+                  <button
+                    key={astro.slug}
+                    type="button"
+                    onClick={() => onSwitchCounsellor(astro)}
+                    className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-emerald-500/30 hover:border-emerald-400/60 transition-all text-left cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="relative shrink-0">
+                        <img
+                          src={astro.portrait}
+                          alt={astro.name}
+                          className="w-9 h-9 rounded-full object-cover object-top border border-emerald-500/40"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(astro.name)}&background=1e293b&color=cbd5e1`;
+                          }}
+                        />
+                        {astro.waitMinutes === 0 && (
+                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-slate-950" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-slate-100 truncate group-hover:text-emerald-300 transition-colors">
+                          {astro.name}
+                        </div>
+                        <div className="text-[10px] text-slate-400 truncate">
+                          {astro.waitMinutes === 0 ? t("Online Now", "अभी ऑनलाइन") : t("Verified Astroguru", "प्रमाणित एस्ट्रोगुरु")}
+                          {" • "}
+                          {astro.pricePerMin === 0 ? t("FREE", "निःशुल्क") : `₹${astro.pricePerMin}/min`}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 group-hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors">
+                      {t("Chat", "चैट करें")}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <button
+                id="btn-suggest-real-astroguru"
+                type="button"
+                onClick={() => {
+                  if (onBrowseRealAstrologers) {
+                    onBrowseRealAstrologers();
+                  } else {
+                    onBack();
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-bold shadow-sm transition-all cursor-pointer"
+              >
+                <UserCheck size={14} />
+                <span>
+                  {suggestedRealAstros.length > 0
+                    ? t("Explore All Real Astrogurus", "सभी Real Astroguru देखें")
+                    : t("Chat with Real Astroguru", "Real Astroguru से चैट करें")}
+                </span>
+              </button>
+            </div>
           </div>
         )}
 

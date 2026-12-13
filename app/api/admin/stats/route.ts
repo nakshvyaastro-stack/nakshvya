@@ -5,6 +5,7 @@ import {
   TransactionModel,
   AstrologerModel,
   CallSessionModel,
+  ChatMessageModel,
   PayoutRequestModel,
   SiteVisitorModel,
   memoryFallbackStore,
@@ -19,11 +20,13 @@ export async function GET(req: NextRequest) {
   try {
     const { isConnected } = await connectToDatabase();
 
-    let totalUsers = 1240;
-    let totalRevenue = 42500;
-    let activeCalls = 4;
-    let totalAstros = 8;
+    let totalUsers = 0;
+    let newUsersThisWeek = 0;
+    let totalRevenue = 0;
+    let activeCalls = 0;
+    let totalAstros = 0;
     let pendingPayouts = 0;
+    let totalChatMessages = 0;
     let totalVisits = 0;
     let uniqueVisitors = 0;
     let todayUniqueVisitors = 0;
@@ -31,17 +34,23 @@ export async function GET(req: NextRequest) {
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
 
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
     if (isConnected) {
       totalUsers = await UserModel.countDocuments();
+      newUsersThisWeek = await UserModel.countDocuments({
+        createdAt: { $gte: sevenDaysAgo },
+      });
       totalAstros = await AstrologerModel.countDocuments();
       activeCalls = await CallSessionModel.countDocuments({ status: "active" });
       pendingPayouts = await PayoutRequestModel.countDocuments({ status: "pending" });
+      totalChatMessages = await ChatMessageModel.countDocuments();
 
       const paidTxs = await TransactionModel.aggregate([
         { $match: { status: "paid" } },
         { $group: { _id: null, total: { $sum: "$amount" } } },
       ]);
-      if (paidTxs.length > 0) totalRevenue = paidTxs[0].total;
+      if (paidTxs.length > 0) totalRevenue = Number(paidTxs[0].total) || 0;
 
       uniqueVisitors = await SiteVisitorModel.countDocuments();
       todayUniqueVisitors = await SiteVisitorModel.countDocuments({
@@ -52,11 +61,19 @@ export async function GET(req: NextRequest) {
       ]);
       if (visitAgg.length > 0) totalVisits = Number(visitAgg[0].total) || 0;
     } else {
-      totalUsers = Math.max(12, memoryFallbackStore.users.size);
-      totalAstros = Math.max(7, memoryFallbackStore.astrologers.size);
+      const memUsers = Array.from(memoryFallbackStore.users.values());
+      totalUsers = memUsers.length;
+      newUsersThisWeek = memUsers.filter(
+        (u: any) => u.createdAt && new Date(u.createdAt).getTime() >= sevenDaysAgo.getTime()
+      ).length;
+      totalAstros = memoryFallbackStore.astrologers.size;
+      activeCalls = (memoryFallbackStore.calls || []).filter(
+        (c: any) => c.status === "active"
+      ).length;
       pendingPayouts = (memoryFallbackStore.payouts || []).filter(
         (p: any) => p.status === "pending"
       ).length;
+      totalChatMessages = (memoryFallbackStore.chats || []).length;
 
       const visitors = Array.from(memoryFallbackStore.visitors.values());
       uniqueVisitors = visitors.length;
@@ -70,15 +87,15 @@ export async function GET(req: NextRequest) {
       status: "ok",
       stats: {
         totalUsers,
+        newUsersThisWeek,
         totalRevenue,
         activeCalls,
         totalAstros,
         pendingPayouts,
+        totalChatMessages,
         totalVisits,
         uniqueVisitors,
         todayUniqueVisitors,
-        tokensSaved: "4.8M",
-        deterministicEfficiency: "98.7%",
       },
     });
   } catch (err: any) {

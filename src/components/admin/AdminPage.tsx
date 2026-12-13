@@ -70,16 +70,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
   // Stats State
   const [stats, setStats] = useState({
-    totalUsers: 1240,
-    totalRevenue: 42500,
-    activeCalls: 4,
-    totalAstros: 8,
-    pendingPayouts: 2,
+    totalUsers: 0,
+    newUsersThisWeek: 0,
+    totalRevenue: 0,
+    activeCalls: 0,
+    totalAstros: 0,
+    pendingPayouts: 0,
+    totalChatMessages: 0,
     totalVisits: 0,
     uniqueVisitors: 0,
     todayUniqueVisitors: 0,
-    tokensSaved: "4.8M",
-    deterministicEfficiency: "98.7%",
   });
 
   // Users CRM State
@@ -1096,7 +1096,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
                   <div className="text-3xl font-extrabold text-white font-display">
                     {stats.totalUsers.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-emerald-400 mt-2">+18% growth this week</div>
+                  <div className="text-[11px] text-emerald-400 mt-2">
+                    +{(stats.newUsersThisWeek ?? 0).toLocaleString()} joined this week
+                  </div>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-[#0b101f] border border-amber-500/30">
@@ -1114,14 +1116,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate, initialTab = "
 
                 <div className="p-5 rounded-2xl bg-[#0b101f] border border-purple-500/30">
                   <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                    <span>Deterministic AI Cache Ratio</span>
+                    <span>Consultation Messages</span>
                     <Cpu size={16} className="text-purple-400" />
                   </div>
                   <div className="text-3xl font-extrabold text-purple-300 font-display">
-                    {stats.deterministicEfficiency}
+                    {(stats.totalChatMessages ?? 0).toLocaleString()}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-2">
-                    {stats.tokensSaved} tokens saved via Parashari cache
+                    {(stats.activeCalls ?? 0).toLocaleString()} active calls •{" "}
+                    {(stats.totalAstros ?? 0).toLocaleString()} astrologers
                   </div>
                 </div>
               </div>
